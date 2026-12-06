@@ -85,7 +85,13 @@ export function BoardView({
     }
     const { width, height } = element.getBoundingClientRect();
     // fitted, but never so small the text cannot be read: a long board starts at its left end
-    const scale = Math.min(1.1, height / board.height, Math.max(0.8, width / board.width));
+    // (`?fit` in the address: the whole board, however small; for pictures)
+    const whole = new URLSearchParams(window.location.search).has('fit');
+    const scale = Math.min(
+      1.1,
+      height / board.height,
+      whole ? width / board.width : Math.max(0.8, width / board.width),
+    );
     const x = board.width * scale <= width ? (width - board.width * scale) / 2 : 0;
     setView({ scale, x, y: Math.max(0, (height - board.height * scale) / 2) });
   }, [board]);

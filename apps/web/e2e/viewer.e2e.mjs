@@ -2,9 +2,10 @@
 // the pipelines listed, the board drawn, constructs stepped into, every error wire ending at a
 // handler (or leaving the board), Esc going back.
 //   npm run ship && npm run e2e [-- <folder for screenshots>]
-//   npm run e2e -- --docs        the library's docs/images, from the example application
+//   npm run e2e -- --docs        the library's docs/images: the example application's pictures
+//                                (example-…), and every docs snippet marked `// Viewer:`
 import { execFileSync, spawn } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createServer } from 'node:net';
@@ -17,23 +18,22 @@ const docs = process.argv[2] === '--docs';
 const shots = docs
   ? (process.argv[3] ?? new URL('../../../../pipeline/docs/images', import.meta.url).pathname)
   : process.argv[2];
+// the example application's pictures the docs show
 const DOCS_NAMES = {
-  '11-run': 'run',
-  '2-choose': 'choose',
-  '3-create': 'create-user',
-  '4-validate': 'validate-all',
-  '6-handler': 'handler-pipeline',
-  '8-import': 'import',
-  '9-all': 'all',
-  '10-list': 'list-users',
+  '11-run': 'example-run',
+  '2-choose': 'example-choose',
+  '3-create': 'example-create-user',
+  '4-validate': 'example-validate-all',
 };
 
-const port = await new Promise((resolve) => {
-  const probe = createServer().listen(0, '127.0.0.1', () => {
-    const { port } = probe.address();
-    probe.close(() => resolve(port));
+const freePort = () =>
+  new Promise((resolve) => {
+    const probe = createServer().listen(0, '127.0.0.1', () => {
+      const { port } = probe.address();
+      probe.close(() => resolve(port));
+    });
   });
-});
+const port = await freePort();
 // runs to replay: the example's recording, in a folder of its own
 const traces = mkdtempSync(join(tmpdir(), 'pipeline-e2e-traces-'));
 execFileSync('php', ['examples/record.php', traces], { cwd: pipeline, stdio: 'ignore' });
@@ -213,6 +213,57 @@ try {
   process.kill(-server.pid);
   rmSync(traces, { recursive: true, force: true });
 }
+if (docs) {
+  await drawTheDocsSnippets();
+}
+
+/**
+ * Every docs snippet marked `// Viewer: <image> $pipeline [› chip …]`: the docs test lists them
+ * (var/docs/pipelines.php, var/docs/shots.json); each is served, the chips of its path opened,
+ * and its board written to docs/images/<image>.png.
+ */
+async function drawTheDocsSnippets() {
+  execFileSync('php', ['tests/docs-snippets.php'], { cwd: pipeline, stdio: 'inherit' });
+  const list = JSON.parse(readFileSync(join(pipeline, 'var/docs/shots.json'), 'utf8'));
+  const docsPort = await freePort();
+  const docsServer = spawn(
+    'php',
+    ['bin/pipeline', 'view', '--port', String(docsPort), '--pipelines', 'var/docs/pipelines.php'],
+    {
+      cwd: pipeline,
+      stdio: 'ignore',
+      detached: true,
+    },
+  );
+  const docsBrowser = await chromium.launch();
+  try {
+    const page = await docsBrowser.newPage({ viewport: { width: 1700, height: 560 } });
+    page.on('pageerror', (error) => failures.push(`page error: ${error.message}`));
+    for (let tries = 0; ; tries++) {
+      try {
+        await page.goto(`http://127.0.0.1:${docsPort}/?fit`);
+        break;
+      } catch (error) {
+        if (tries > 30) throw error;
+        await new Promise((resolve) => setTimeout(resolve, 100));
+      }
+    }
+    for (const shot of list) {
+      await page.locator('.pipelines button', { hasText: new RegExp(`^${shot.image}$`) }).click();
+      await page.waitForSelector('.chip');
+      for (const chip of shot.path) {
+        await page.dblclick(`[data-chip="${chip}"]`);
+        await page.waitForSelector('.crumbs button');
+      }
+      await page.locator('.stage').screenshot({ path: `${shots}/${shot.image}.png` });
+      check(true, `docs picture ${shot.image}`);
+    }
+  } finally {
+    await docsBrowser.close();
+    process.kill(-docsServer.pid);
+  }
+}
+
 if (failures.length > 0) {
   console.log(`\n${failures.length} failed:\n${failures.join('\n')}`);
   process.exit(1);

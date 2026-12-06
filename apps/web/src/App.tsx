@@ -73,6 +73,13 @@ export function App() {
   }, [picked]);
 
   const pick = (name: string): void => {
+    if (name === picked) {
+      // the pipeline shown: back to its top board
+      setSelected(null);
+      setBoards((loaded) => (loaded.state === 'ready' ? { state: 'ready', data: loaded.data.slice(0, 1) } : loaded));
+
+      return;
+    }
     setBoards({ state: 'loading' });
     setSelected(null);
     setTrace(null);
