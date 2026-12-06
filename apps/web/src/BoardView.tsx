@@ -239,7 +239,7 @@ function LineView({ line, chip }: { line: Line; chip: Chip }) {
 
   return (
     <path
-      className={`rail-line rail-${line.rail} ${line.carries ? '' : 'empty'} ${line.broken ? 'broken-switch' : ''}`}
+      className={`rail-line rail-${line.rail} ${line.carries ? '' : 'empty'}`}
       d={curve(line.from, line.to)}
       style={{ ['--rail' as string]: railColor(line.rail, pin?.carries ?? []) }}
     />

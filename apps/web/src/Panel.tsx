@@ -106,12 +106,6 @@ function Legend() {
       </li>
       <li>
         <svg width="34" height="10">
-          <line x1="0" y1="5" x2="34" y2="5" className="legend-broken" />
-        </svg>
-        if it throws: a ⚡ BrokenPipe (a chip not marked NoThrow)
-      </li>
-      <li>
-        <svg width="34" height="10">
           <circle cx="17" cy="5" r="4" className="legend-hub" />
         </svg>
         where a chip switches rails: a step's errors down, a handler's recovered value up
