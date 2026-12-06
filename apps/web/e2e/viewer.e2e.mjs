@@ -132,10 +132,10 @@ try {
   );
   await shoot('8-import');
   await page.locator('.crumbs button', { hasText: 'choose' }).click();
-  await page.dblclick('[data-chip="Show a profile"]');
+  await page.dblclick('[data-chip="Compare two users"]');
   await page.dblclick('[data-chip="all"]');
-  await page.waitForSelector('[data-chip="Profile"]');
-  check((await page.locator('.wire.rail-value[data-to="Profile"]').count()) === 2, 'an all combines its two parts');
+  await page.waitForSelector('[data-chip="Compare"]');
+  check((await page.locator('.wire.rail-value[data-to="Compare"]').count()) === 2, 'an all combines its two parts');
   await shoot('9-all');
 
   await page.locator('.pipelines button', { hasText: 'Unmarked handlers' }).click();

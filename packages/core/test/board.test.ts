@@ -152,21 +152,21 @@ describe('stepping inside', () => {
       'Create a user | Response | Import users',
       'Import users | Response | List users',
       'List users | Response | Get a user',
-      'Get a user | Response | Show a profile',
-      'Show a profile | Response | Output',
+      'Get a user | Response | Compare two users',
+      'Compare two users | Response | Output',
     ]);
     expect(rail(choose, 'input')).toEqual([
       'Input |  | Create a user',
       'Create a user | Request | Import users',
       'Import users | Request | List users',
       'List users | Request | Get a user',
-      'Get a user | Request | Show a profile',
-      'Show a profile |  | Output',
+      'Get a user | Request | Compare two users',
+      'Compare two users |  | Output',
     ]);
-    expect(rail(choose, 'error').at(-1)).toBe(`Show a profile | NoneAccepted, ${BROKEN} | Output`);
+    expect(rail(choose, 'error').at(-1)).toBe(`Compare two users | NoneAccepted, ${BROKEN} | Output`);
     expect(chip(choose, 'Create a user').hub?.y).toBe(chip(choose, 'Create a user').pins[0]?.at.y);
     expect(chip(choose, 'List users').hub?.y).toBe(chip(choose, 'List users').pins[1]?.at.y);
-    expect(chip(choose, 'Show a profile').labels[0]?.lines).toEqual(['+ NoneAccepted']);
+    expect(chip(choose, 'Compare two users').labels[0]?.lines).toEqual(['+ NoneAccepted']);
   });
 
   it('shows the parts of a validation in a column, each going straight into the combining chip', () => {
@@ -267,18 +267,18 @@ describe('stepping inside', () => {
       'Describe every user',
       'Describe a user',
       'Get a user',
-      'Show a profile',
+      'Compare two users',
       'all',
-      'the user',
-      'every user',
+      'the first',
+      'the second',
     ]);
   });
 
   it('shows an all: its parts side by side, the first error stopping it, combined', () => {
-    const all = inside(inside(choose, 'Show a profile'), 'all');
+    const all = inside(inside(choose, 'Compare two users'), 'all');
 
     expect(all.note).toMatch(/stopping at the first error/);
-    expect(chip(all, 'Profile').facts.takes).toEqual(['the user: User', 'every user: array']);
+    expect(chip(all, 'Compare').facts.takes).toEqual(['the first: User', 'the second: User']);
     expect(all.wires.at(-1)?.carries).toEqual(['UserNotFound', BROKEN]);
   });
 
