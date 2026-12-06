@@ -185,7 +185,6 @@ export function App() {
     },
     [trace],
   );
-  const where = event === undefined || boards.state !== 'ready' ? '' : boards.data.map((b) => b.title).join(' › ');
 
   return (
     <div className="app">
@@ -224,25 +223,23 @@ export function App() {
           <button onClick={() => step(cursor === null ? 0 : cursor - 1)} aria-label="Previous step">
             ◀
           </button>
+          <button onClick={() => step(cursor === null ? 0 : cursor + 1)} aria-label="Next step">
+            ▶
+          </button>
+          <button onClick={() => setCursor(null)} disabled={cursor === null} title="Show the whole run again">
+            Whole run
+          </button>
           <span className="cursor">
             {cursor === null ? (
               `the whole run: ${trace.events.length} steps; ▶ to go through them`
             ) : (
               <>
-                step {cursor + 1} of {trace.events.length}: {where} › <b>{current?.title ?? '?'}</b>{' '}
+                step {cursor + 1} of {trace.events.length} · <b>{current?.title ?? '?'}</b>{' '}
                 {event?.event === 'in' ? 'takes' : event?.event === 'out' ? 'gives' : 'throws'}{' '}
                 <code>{event === undefined ? '' : shown(event.value)}</code>
               </>
             )}
           </span>
-          <button onClick={() => step(cursor === null ? 0 : cursor + 1)} aria-label="Next step">
-            ▶
-          </button>
-          {cursor !== null && (
-            <button onClick={() => setCursor(null)} title="Show the whole run again">
-              Whole run
-            </button>
-          )}
           <button className="close" onClick={stopReplay}>
             Close the run
           </button>
