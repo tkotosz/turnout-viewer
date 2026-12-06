@@ -229,7 +229,7 @@
                                     }
                                 ],
                                 "combine": {
-                                    "title": "into User",
+                                    "title": "Make the user",
                                     "detail": "closure at App.php:26",
                                     "value": [
                                         "User"
@@ -955,8 +955,8 @@
             {
                 "id": "s49",
                 "kind": "handler",
-                "title": "NoneAccepted → Response",
-                "detail": "closure at App.php:88",
+                "title": "No such page",
+                "detail": "closure at App.php:89",
                 "input": "NoneAccepted",
                 "value": [
                     "Response"
@@ -971,8 +971,8 @@
             {
                 "id": "s50",
                 "kind": "handler",
-                "title": "BrokenPipe → Response",
-                "detail": "closure at App.php:91",
+                "title": "Something broke",
+                "detail": "closure at App.php:92",
                 "input": "BrokenPipe",
                 "value": [
                     "Response"

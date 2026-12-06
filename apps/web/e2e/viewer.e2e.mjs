@@ -120,10 +120,10 @@ try {
   await page.keyboard.press('Escape');
   await page.waitForSelector('[data-chip="SaveUser"]');
   await page.dblclick('[data-chip="validate all"]');
-  await page.waitForSelector('[data-chip="into User"]');
+  await page.waitForSelector('[data-chip="Make the user"]');
   check(
-    (await page.locator('.wire.rail-value[data-to="into User"]').count()) === 5 &&
-      (await page.locator('.wire.rail-error[data-to="into User"]').count()) === 5,
+    (await page.locator('.wire.rail-value[data-to="Make the user"]').count()) === 5 &&
+      (await page.locator('.wire.rail-error[data-to="Make the user"]').count()) === 5,
     'all five checks go into the combining function, each with its value and its error',
   );
   await shoot('4-validate');

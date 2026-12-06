@@ -68,9 +68,9 @@ describe('a pipeline on two rails', () => {
   it('ends with no error left when every one is handled, exceptions too', () => {
     const board = pipelineBoard(users);
 
-    expect(rail(board, 'error').at(-1)).toBe('BrokenPipe → Response |  | Output');
+    expect(rail(board, 'error').at(-1)).toBe('Something broke |  | Output');
     expect(chip(board, 'Output').labels.find((label) => label.rail === 'error')?.lines).toEqual(['never ✓']);
-    expect(chip(board, 'BrokenPipe → Response').labels[0]?.lines).toEqual([`takes ${BROKEN}`]);
+    expect(chip(board, 'Something broke').labels[0]?.lines).toEqual([`takes ${BROKEN}`]);
   });
 
   it('draws every chip as a two-track function: a value and an error rail in and out', () => {
@@ -120,7 +120,7 @@ describe('a pipeline on two rails', () => {
     // an exception goes to the first handler after the stage taking BrokenPipe
     expect(chip(pipelineBoard(users), 'choose').facts.errors.at(-1)).toEqual({
       name: BROKEN,
-      to: 'BrokenPipe → Response',
+      to: 'Something broke',
     });
     // a handler marked NoThrow gives no BrokenPipe
     expect(chip(create, 'ReportInvalid').facts.errors).toEqual([]);
@@ -171,18 +171,18 @@ describe('stepping inside', () => {
 
   it('shows the parts of a validation in a column, each going straight into the combining chip', () => {
     const validate = inside(create, 'validate all');
-    const combine = chip(validate, 'into User');
+    const combine = chip(validate, 'Make the user');
     const fields = ['name', 'email', 'password', 'confirm', 'terms'];
     const title = (id: string): string => validate.chips.find((c) => c.id === id)?.title ?? id;
 
     expect(validate.wires.map((w) => `${title(w.from.chip)} -${w.rail}-> ${title(w.to.chip)}`)).toEqual([
       ...fields.flatMap((field) => [
         `Input -value-> ${field}`,
-        `${field} -value-> into User`,
-        `${field} -error-> into User`,
+        `${field} -value-> Make the user`,
+        `${field} -error-> Make the user`,
       ]),
-      'into User -value-> Output',
-      'into User -error-> Output',
+      'Make the user -value-> Output',
+      'Make the user -error-> Output',
     ]);
     expect(combine.facts.takes).toEqual([
       'name: string',
