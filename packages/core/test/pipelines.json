@@ -6,7 +6,7 @@
             "Response"
         ],
         "errors": [],
-        "throws": "s27",
+        "throws": "s47",
         "broken": false,
         "stages": [
             {
@@ -22,7 +22,7 @@
                     "NoneAccepted"
                 ],
                 "routes": {
-                    "NoneAccepted": "s26"
+                    "NoneAccepted": "s46"
                 },
                 "breaks": true,
                 "choices": [
@@ -268,7 +268,7 @@
                         ]
                     },
                     {
-                        "name": "List users",
+                        "name": "Import users",
                         "input": "Request",
                         "value": [
                             "Response"
@@ -298,6 +298,249 @@
                             },
                             {
                                 "id": "s15",
+                                "kind": "step",
+                                "title": "ReadRows",
+                                "detail": "Pipeline\\Examples\\Users\\ReadRows",
+                                "input": "Request",
+                                "value": [
+                                    "array"
+                                ],
+                                "errors": [],
+                                "routes": {},
+                                "breaks": false
+                            },
+                            {
+                                "id": "s17",
+                                "kind": "validateEach",
+                                "title": "validate each Check a row",
+                                "detail": "validate each",
+                                "input": "list<Row>",
+                                "value": [
+                                    "list<User>"
+                                ],
+                                "errors": [
+                                    "Invalid"
+                                ],
+                                "routes": {
+                                    "Invalid": "s27"
+                                },
+                                "breaks": false,
+                                "pipeline": {
+                                    "name": "Check a row",
+                                    "input": "Row",
+                                    "value": [
+                                        "User"
+                                    ],
+                                    "errors": [
+                                        "InvalidField"
+                                    ],
+                                    "throws": null,
+                                    "broken": false,
+                                    "stages": [
+                                        {
+                                            "id": "s18",
+                                            "kind": "step",
+                                            "title": "CheckRow",
+                                            "detail": "Pipeline\\Examples\\Users\\CheckRow",
+                                            "input": "Row",
+                                            "value": [
+                                                "User"
+                                            ],
+                                            "errors": [
+                                                "InvalidField"
+                                            ],
+                                            "routes": {
+                                                "InvalidField": "out"
+                                            },
+                                            "breaks": false
+                                        }
+                                    ]
+                                }
+                            },
+                            {
+                                "id": "s20",
+                                "kind": "each",
+                                "title": "each Save a user",
+                                "detail": "each",
+                                "input": "list<User>",
+                                "value": [
+                                    "list<User>"
+                                ],
+                                "errors": [
+                                    "UserAlreadyExists"
+                                ],
+                                "routes": {
+                                    "UserAlreadyExists": "s23"
+                                },
+                                "breaks": true,
+                                "pipeline": {
+                                    "name": "Save a user",
+                                    "input": "User",
+                                    "value": [
+                                        "User"
+                                    ],
+                                    "errors": [
+                                        "UserAlreadyExists"
+                                    ],
+                                    "throws": null,
+                                    "broken": true,
+                                    "stages": [
+                                        {
+                                            "id": "s21",
+                                            "kind": "step",
+                                            "title": "SaveUser",
+                                            "detail": "Pipeline\\Examples\\Users\\SaveUser",
+                                            "input": "User",
+                                            "value": [
+                                                "User"
+                                            ],
+                                            "errors": [
+                                                "UserAlreadyExists"
+                                            ],
+                                            "routes": {
+                                                "UserAlreadyExists": "out"
+                                            },
+                                            "breaks": true
+                                        }
+                                    ]
+                                }
+                            },
+                            {
+                                "id": "s22",
+                                "kind": "step",
+                                "title": "Imported",
+                                "detail": "Pipeline\\Examples\\Users\\Imported",
+                                "input": "array",
+                                "value": [
+                                    "Response"
+                                ],
+                                "errors": [],
+                                "routes": {},
+                                "breaks": false
+                            },
+                            {
+                                "id": "s23",
+                                "kind": "handler",
+                                "title": "Answer a conflict",
+                                "detail": "Answer a conflict",
+                                "input": "UserAlreadyExists",
+                                "value": [
+                                    "Response"
+                                ],
+                                "errors": [],
+                                "routes": {},
+                                "breaks": false,
+                                "pipeline": {
+                                    "name": "Answer a conflict",
+                                    "input": "UserAlreadyExists",
+                                    "value": [
+                                        "Response"
+                                    ],
+                                    "errors": [],
+                                    "throws": null,
+                                    "broken": false,
+                                    "stages": [
+                                        {
+                                            "id": "s24",
+                                            "kind": "tee",
+                                            "title": "LogConflict",
+                                            "detail": "Pipeline\\Examples\\Users\\LogConflict",
+                                            "input": "UserAlreadyExists",
+                                            "value": [
+                                                "UserAlreadyExists"
+                                            ],
+                                            "errors": [
+                                                "LogUnavailable"
+                                            ],
+                                            "routes": {
+                                                "LogUnavailable": "s26"
+                                            },
+                                            "breaks": false
+                                        },
+                                        {
+                                            "id": "s25",
+                                            "kind": "step",
+                                            "title": "Conflict",
+                                            "detail": "Pipeline\\Examples\\Users\\Conflict",
+                                            "input": "UserAlreadyExists",
+                                            "value": [
+                                                "Response"
+                                            ],
+                                            "errors": [],
+                                            "routes": {},
+                                            "breaks": false
+                                        },
+                                        {
+                                            "id": "s26",
+                                            "kind": "handler",
+                                            "title": "AnswerWithoutLog",
+                                            "detail": "Pipeline\\Examples\\Users\\AnswerWithoutLog",
+                                            "input": "LogUnavailable",
+                                            "value": [
+                                                "Response"
+                                            ],
+                                            "errors": [],
+                                            "routes": {},
+                                            "breaks": false,
+                                            "takes": [
+                                                "LogUnavailable"
+                                            ]
+                                        }
+                                    ]
+                                },
+                                "takes": [
+                                    "UserAlreadyExists"
+                                ]
+                            },
+                            {
+                                "id": "s27",
+                                "kind": "handler",
+                                "title": "ReportInvalidRows",
+                                "detail": "Pipeline\\Examples\\Users\\ReportInvalidRows",
+                                "input": "Invalid",
+                                "value": [
+                                    "Response"
+                                ],
+                                "errors": [],
+                                "routes": {},
+                                "breaks": false,
+                                "takes": [
+                                    "Invalid"
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        "name": "List users",
+                        "input": "Request",
+                        "value": [
+                            "Response"
+                        ],
+                        "errors": [
+                            "NotAccepted"
+                        ],
+                        "throws": null,
+                        "broken": true,
+                        "stages": [
+                            {
+                                "id": "s28",
+                                "kind": "step",
+                                "title": "Route",
+                                "detail": "Pipeline\\Examples\\Users\\Route",
+                                "input": "Request",
+                                "value": [
+                                    "Request"
+                                ],
+                                "errors": [
+                                    "NotAccepted"
+                                ],
+                                "routes": {
+                                    "NotAccepted": "out"
+                                },
+                                "breaks": false
+                            },
+                            {
+                                "id": "s29",
                                 "kind": "pipeline",
                                 "title": "Describe every user",
                                 "detail": "Describe every user",
@@ -319,7 +562,7 @@
                                     "broken": true,
                                     "stages": [
                                         {
-                                            "id": "s16",
+                                            "id": "s30",
                                             "kind": "step",
                                             "title": "ListUsers",
                                             "detail": "Pipeline\\Examples\\Users\\ListUsers",
@@ -332,7 +575,7 @@
                                             "breaks": true
                                         },
                                         {
-                                            "id": "s18",
+                                            "id": "s32",
                                             "kind": "each",
                                             "title": "each Describe a user",
                                             "detail": "each",
@@ -354,7 +597,7 @@
                                                 "broken": false,
                                                 "stages": [
                                                     {
-                                                        "id": "s19",
+                                                        "id": "s33",
                                                         "kind": "step",
                                                         "title": "Describe",
                                                         "detail": "Pipeline\\Examples\\Users\\Describe",
@@ -373,7 +616,7 @@
                                 }
                             },
                             {
-                                "id": "s20",
+                                "id": "s34",
                                 "kind": "tee",
                                 "title": "Audit",
                                 "detail": "Pipeline\\Examples\\Users\\Audit",
@@ -386,7 +629,7 @@
                                 "breaks": true
                             },
                             {
-                                "id": "s21",
+                                "id": "s35",
                                 "kind": "step",
                                 "title": "Listed",
                                 "detail": "Pipeline\\Examples\\Users\\Listed",
@@ -413,7 +656,7 @@
                         "broken": true,
                         "stages": [
                             {
-                                "id": "s22",
+                                "id": "s36",
                                 "kind": "step",
                                 "title": "Route",
                                 "detail": "Pipeline\\Examples\\Users\\Route",
@@ -430,7 +673,7 @@
                                 "breaks": false
                             },
                             {
-                                "id": "s23",
+                                "id": "s37",
                                 "kind": "step",
                                 "title": "FindUser",
                                 "detail": "Pipeline\\Examples\\Users\\FindUser",
@@ -442,12 +685,12 @@
                                     "UserNotFound"
                                 ],
                                 "routes": {
-                                    "UserNotFound": "s25"
+                                    "UserNotFound": "s39"
                                 },
                                 "breaks": true
                             },
                             {
-                                "id": "s24",
+                                "id": "s38",
                                 "kind": "step",
                                 "title": "Found",
                                 "detail": "Pipeline\\Examples\\Users\\Found",
@@ -460,10 +703,141 @@
                                 "breaks": false
                             },
                             {
-                                "id": "s25",
+                                "id": "s39",
                                 "kind": "handler",
                                 "title": "UserNotFound → Response",
                                 "detail": "closure at App.php:46",
+                                "input": "UserNotFound",
+                                "value": [
+                                    "Response"
+                                ],
+                                "errors": [],
+                                "routes": {},
+                                "breaks": false,
+                                "takes": [
+                                    "UserNotFound"
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        "name": "Show a profile",
+                        "input": "Request",
+                        "value": [
+                            "Response"
+                        ],
+                        "errors": [
+                            "NotAccepted"
+                        ],
+                        "throws": null,
+                        "broken": true,
+                        "stages": [
+                            {
+                                "id": "s40",
+                                "kind": "step",
+                                "title": "Route",
+                                "detail": "Pipeline\\Examples\\Users\\Route",
+                                "input": "Request",
+                                "value": [
+                                    "Request"
+                                ],
+                                "errors": [
+                                    "NotAccepted"
+                                ],
+                                "routes": {
+                                    "NotAccepted": "out"
+                                },
+                                "breaks": false
+                            },
+                            {
+                                "id": "s42",
+                                "kind": "all",
+                                "title": "all",
+                                "detail": "Pipeline\\Examples\\Users\\Profile",
+                                "input": "Request",
+                                "value": [
+                                    "Response"
+                                ],
+                                "errors": [
+                                    "UserNotFound"
+                                ],
+                                "routes": {
+                                    "UserNotFound": "s45"
+                                },
+                                "breaks": true,
+                                "parts": [
+                                    {
+                                        "name": "the user",
+                                        "input": "Request",
+                                        "value": [
+                                            "User"
+                                        ],
+                                        "errors": [
+                                            "UserNotFound"
+                                        ],
+                                        "throws": null,
+                                        "broken": true,
+                                        "stages": [
+                                            {
+                                                "id": "s43",
+                                                "kind": "step",
+                                                "title": "FindUser",
+                                                "detail": "Pipeline\\Examples\\Users\\FindUser",
+                                                "input": "Request",
+                                                "value": [
+                                                    "User"
+                                                ],
+                                                "errors": [
+                                                    "UserNotFound"
+                                                ],
+                                                "routes": {
+                                                    "UserNotFound": "out"
+                                                },
+                                                "breaks": true
+                                            }
+                                        ]
+                                    },
+                                    {
+                                        "name": "every user",
+                                        "input": "Request",
+                                        "value": [
+                                            "array"
+                                        ],
+                                        "errors": [],
+                                        "throws": null,
+                                        "broken": true,
+                                        "stages": [
+                                            {
+                                                "id": "s44",
+                                                "kind": "step",
+                                                "title": "ListUsers",
+                                                "detail": "Pipeline\\Examples\\Users\\ListUsers",
+                                                "input": "Request",
+                                                "value": [
+                                                    "array"
+                                                ],
+                                                "errors": [],
+                                                "routes": {},
+                                                "breaks": true
+                                            }
+                                        ]
+                                    }
+                                ],
+                                "combine": {
+                                    "title": "Profile",
+                                    "detail": "Pipeline\\Examples\\Users\\Profile",
+                                    "value": [
+                                        "Response"
+                                    ],
+                                    "errors": [],
+                                    "breaks": false
+                                }
+                            },
+                            {
+                                "id": "s45",
+                                "kind": "handler",
+                                "title": "UserNotFound → Response",
+                                "detail": "closure at App.php:77",
                                 "input": "UserNotFound",
                                 "value": [
                                     "Response"
@@ -480,10 +854,10 @@
                 ]
             },
             {
-                "id": "s26",
+                "id": "s46",
                 "kind": "handler",
                 "title": "NoneAccepted → Response",
-                "detail": "closure at App.php:63",
+                "detail": "closure at App.php:84",
                 "input": "NoneAccepted",
                 "value": [
                     "Response"
@@ -496,10 +870,10 @@
                 ]
             },
             {
-                "id": "s27",
+                "id": "s47",
                 "kind": "handler",
                 "title": "BrokenPipe → Response",
-                "detail": "closure at App.php:66",
+                "detail": "closure at App.php:87",
                 "input": "BrokenPipe",
                 "value": [
                     "Response"

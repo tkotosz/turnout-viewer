@@ -71,7 +71,7 @@ try {
   check((await page.locator('.crumbs').textContent()).includes('choose'), 'choose stepped into, in the breadcrumb');
   check(
     (await carried('Input', 'value')) === 'Request' &&
-      (await page.locator('.wire.rail-input:not(.empty)').count()) === 2,
+      (await page.locator('.wire.rail-input:not(.empty)').count()) === 4,
     'the input comes on the value rail; what is not accepted goes on from choice to choice',
   );
   await shoot('2-choose');
@@ -121,6 +121,21 @@ try {
   await page.dblclick('[data-chip="each Describe a user"]');
   await page.waitForSelector('[data-chip="Describe"]');
   check((await page.locator('.crumbs .note').textContent()).includes('every item'), 'an each opens its item pipeline');
+
+  await page.locator('.crumbs button', { hasText: 'choose' }).click();
+  await page.dblclick('[data-chip="Import users"]');
+  await page.waitForSelector('[data-chip="validate each Check a row"]');
+  check(
+    (await carried('validate each Check a row', 'error')) === 'NotAccepted, Invalid',
+    "a validate each collects the rows' problems into one Invalid",
+  );
+  await shoot('8-import');
+  await page.locator('.crumbs button', { hasText: 'choose' }).click();
+  await page.dblclick('[data-chip="Show a profile"]');
+  await page.dblclick('[data-chip="all"]');
+  await page.waitForSelector('[data-chip="Profile"]');
+  check((await page.locator('.wire.rail-value[data-to="Profile"]').count()) === 2, 'an all combines its two parts');
+  await shoot('9-all');
 
   await page.locator('.pipelines button', { hasText: 'Unmarked handlers' }).click();
   await page.waitForSelector('[data-chip="FindUser"]');

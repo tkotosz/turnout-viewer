@@ -147,20 +147,24 @@ describe('stepping inside', () => {
     expect(choose.rails).toEqual(['value', 'input', 'error']);
     expect(rail(choose, 'value')).toEqual([
       'Input | Request | Create a user',
-      'Create a user | Response | List users',
+      'Create a user | Response | Import users',
+      'Import users | Response | List users',
       'List users | Response | Get a user',
-      'Get a user | Response | Output',
+      'Get a user | Response | Show a profile',
+      'Show a profile | Response | Output',
     ]);
     expect(rail(choose, 'input')).toEqual([
       'Input |  | Create a user',
-      'Create a user | Request | List users',
+      'Create a user | Request | Import users',
+      'Import users | Request | List users',
       'List users | Request | Get a user',
-      'Get a user |  | Output',
+      'Get a user | Request | Show a profile',
+      'Show a profile |  | Output',
     ]);
-    expect(rail(choose, 'error').at(-1)).toBe(`Get a user | NoneAccepted, ${BROKEN} | Output`);
+    expect(rail(choose, 'error').at(-1)).toBe(`Show a profile | NoneAccepted, ${BROKEN} | Output`);
     expect(chip(choose, 'Create a user').hub?.y).toBe(chip(choose, 'Create a user').pins[0]?.at.y);
     expect(chip(choose, 'List users').hub?.y).toBe(chip(choose, 'List users').pins[1]?.at.y);
-    expect(chip(choose, 'Get a user').labels[0]?.lines).toEqual(['+ NoneAccepted']);
+    expect(chip(choose, 'Show a profile').labels[0]?.lines).toEqual(['+ NoneAccepted']);
   });
 
   it('shows the parts of a validation side by side, combined, their errors collected', () => {
@@ -234,10 +238,34 @@ describe('stepping inside', () => {
       'name',
       'email',
       'Answer a conflict',
+      'Import users',
+      'Check a row',
+      'Save a user',
+      'Answer a conflict',
       'List users',
       'Describe every user',
       'Describe a user',
       'Get a user',
+      'Show a profile',
+      'all',
+      'the user',
+      'every user',
     ]);
+  });
+
+  it('shows an all: its parts side by side, the first error stopping it, combined', () => {
+    const all = inside(inside(choose, 'Show a profile'), 'all');
+
+    expect(all.note).toMatch(/stopping at the first error/);
+    expect(chip(all, 'Profile').facts.takes).toEqual(['the user: User', 'every user: array']);
+    expect(all.wires.at(-1)?.carries).toEqual(['UserNotFound', BROKEN]);
+  });
+
+  it('shows a validate each: the item pipeline, its errors collected', () => {
+    const rows = inside(inside(choose, 'Import users'), 'validate each Check a row');
+
+    expect(rows.title).toBe('Check a row');
+    expect(rows.note).toMatch(/collected into one Invalid/);
+    expect(rail(rows, 'value')).toEqual(['Input | Row | CheckRow', 'CheckRow | User | Output']);
   });
 });
