@@ -1,17 +1,28 @@
 import { OUT, type Pipeline, type Stage } from './format.ts';
 
 /**
- * A board: what one level of a pipeline looks like as chips and wires. A pipeline's board has
- * its stages in order; a construct opened has a board of its own (choose: its choices in turn;
- * all: its parts side by side and the combining chip).
+ * A board: one level of a pipeline drawn as a railway. Every chip is a two-track function: the
+ * value comes in on the top rail, errors on the bottom rail, and both leave on the right. A step
+ * reads the value and can switch to the error rail; errors already there pass it by. A handler
+ * reads the error rail and switches what it recovers back up to the value rail; the errors it
+ * does not take pass it by. Each rail between two chips is labeled with what it carries there:
+ * the value's type, and the errors so far.
+ *
+ * Inside a choose a third rail runs between them: the input a choice did not accept, going on to
+ * the next one. Inside an all (or validateAll) the parts run side by side into the combining chip.
+ *
+ * Everything here is geometry the web app draws as it is: positions in board units.
  */
+
+export type Rail = 'value' | 'input' | 'error';
+
+/** On the error rail after any step: an exception thrown by a step, as a BrokenPipe. */
+export const BROKEN = '⚡ BrokenPipe';
 
 export type ChipKind =
   | Stage['kind']
   | 'input'
   | 'output'
-  | 'errors'
-  | 'throws'
   /** a pipeline a choose tries */
   | 'choice'
   /** a pipeline an all runs */
@@ -19,16 +30,45 @@ export type ChipKind =
   /** the function combining the parts of an all */
   | 'combine';
 
-export type Track = 'value' | 'error';
+export interface Point {
+  x: number;
+  y: number;
+}
+
+/** What each rail carries at a place: types on the value and input rails, errors on the error rail. */
+export type Carried = Record<Rail, string[]>;
 
 export interface Pin {
-  /** unique on its chip: `in`, `value`, `e:<Error>`, `p<n>` */
-  id: string;
-  /** the type it takes or gives */
-  label: string;
-  /** what the value is, where a chip takes several: a part's name */
-  name?: string;
-  track: Track;
+  side: 'in' | 'out';
+  rail: Rail;
+  /** on its chip, from the chip's top left corner */
+  at: Point;
+  carries: string[];
+}
+
+/** A line inside a chip: a rail passing it, going in to where it reads, or switching out. */
+export interface Line {
+  from: Point;
+  to: Point;
+  rail: Rail;
+  /** false: an empty rail, drawn faint */
+  carries: boolean;
+}
+
+/** Text on a board: lines stacked downwards from the first baseline. */
+export interface Label {
+  at: Point;
+  lines: string[];
+  rail: Rail;
+  anchor: 'start' | 'middle' | 'end';
+}
+
+/** What the panel says about a chip. */
+export interface Facts {
+  takes: string[];
+  gives: string[];
+  /** each error the chip gives, and where it goes */
+  errors: { name: string; to: string }[];
 }
 
 /** What opens when a chip is stepped into. */
@@ -38,86 +78,151 @@ export interface Chip {
   id: string;
   kind: ChipKind;
   title: string;
-  /** what it is, in a few words */
   subtitle: string;
   /** a class, or a closure with its file and line */
   detail?: string;
-  inputs: Pin[];
-  outputs: Pin[];
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  pins: Pin[];
+  lines: Line[];
+  /** where the chip reads its rail and switches */
+  hub?: Point;
+  labels: Label[];
+  facts: Facts;
   inside?: Inside;
-  /** the stage it draws, for the panel */
-  stage?: Stage;
 }
 
 export interface Wire {
   id: string;
-  from: { chip: string; pin: string };
-  to: { chip: string; pin: string };
-  /** `declined`: the input a choice did not take, going on to the next one */
-  track: Track | 'declined';
-  /** what happens on the way, where the pins at its ends do not say it: `not accepted`, `collected` */
-  label?: string;
+  rail: Rail;
+  from: { chip: string; at: Point };
+  to: { chip: string; at: Point };
+  carries: string[];
+  label?: Label;
 }
 
 export interface Board {
   title: string;
   /** a line about how the board runs, for constructs */
   note?: string;
+  rails: Rail[];
+  width: number;
+  height: number;
   chips: Chip[];
   wires: Wire[];
 }
 
-const VALUE = 'value';
-const IN = 'in';
-const error = (name: string): string => `e:${name}`;
+export const GEOMETRY = {
+  /** the title bar */
+  head: 42,
+  /** from the title bar to the first rail */
+  first: 24,
+  /** from the last rail to the chip's bottom */
+  bottom: 18,
+  /** between two value pins of the combining chip */
+  row: 26,
+  /** a line of text */
+  line: 13,
+  /** approximate widths of a character: text on rails (11px mono), a title (14px bold), a subtitle (11px) */
+  char: 6.8,
+  titleChar: 8.2,
+  subtitleChar: 6.2,
+  padding: 40,
+  minGap: 72,
+  minWidth: 140,
+} as const;
 
-/** The board of a pipeline: its input, its stages in order, its value and the errors that leave it. */
+const G = GEOMETRY;
+
+/** A chip before it is placed: what it reads, what it writes, what each rail carries around it. */
+interface Spec {
+  id: string;
+  kind: ChipKind;
+  title: string;
+  subtitle: string;
+  detail?: string;
+  inside?: Inside;
+  /** the rail it reads; none for the input */
+  hub?: Rail;
+  /** the rails it switches to (other than the hub's) */
+  writes: Rail[];
+  before: Carried;
+  after: Carried;
+  /** text beside the hub: the errors it adds, the errors it takes */
+  notes: string[];
+  facts: Facts;
+}
+
+const unique = (names: string[]): string[] => [...new Set(names)];
+const nothing = (): Carried => ({ value: [], input: [], error: [] });
+
+/** Types as written in PHP: a union. */
+export function types(names: string[]): string {
+  return names.length > 0 ? names.join('|') : 'mixed';
+}
+
+/** The board of a pipeline: its stages in order on two rails. */
 export function pipelineBoard(pipeline: Pipeline, note?: string): Board {
-  const board = new Drawing(pipeline.name, note);
-  board.ends(pipeline.input, pipeline.value, pipeline.errors);
+  const titles = new Map(pipeline.stages.map((stage) => [stage.id, stage.title]));
+  const routes = new Map(pipeline.stages.map((stage) => [stage.id, stage.routes]));
+  const where = (to: string | undefined): string =>
+    to === undefined ? '—' : to === OUT ? 'leaves the pipeline' : (titles.get(to) ?? to);
+  const errorsOf = (stage: Stage): Facts['errors'] =>
+    stage.errors.map((name) => ({ name, to: where(stage.routes[name]) }));
 
-  // the chips whose value goes on to the next stage of the value track
-  let current = ['input'];
+  const specs: Spec[] = [inputSpec({ value: [pipeline.input], input: [], error: [] }, pipeline.input)];
+  let carried: Carried = { value: [pipeline.input], input: [], error: [] };
+  // each error on the error rail: the stage that gave it
+  let open: { from: string; error: string }[] = [];
+  let broken = false;
+  const onRail = (): string[] => [...unique(open.map((o) => o.error)), ...(broken ? [BROKEN] : [])];
+
   for (const stage of pipeline.stages) {
-    board.chips.push(stageChip(stage));
+    const before = carried;
+    const base = {
+      id: stage.id,
+      kind: stage.kind,
+      title: stage.title,
+      subtitle: subtitle(stage),
+      detail: stage.detail,
+      ...insideOf(stage),
+    };
     if (stage.kind === 'handler') {
-      // a handler's value joins the value track after it
-      if (stage.value.length > 0) {
-        current.push(stage.id);
-      }
+      const taken = open.filter((o) => routes.get(o.from)?.[o.error] === stage.id);
+      const takesBroken: boolean = broken && stage.id === pipeline.throws;
+      open = [...open.filter((o) => !taken.includes(o)), ...stage.errors.map((error) => ({ from: stage.id, error }))];
+      broken = broken && !takesBroken;
+      carried = { value: unique([...before.value, ...stage.value]), input: [], error: onRail() };
+      const takes = [...unique(taken.map((o) => o.error)), ...(takesBroken ? [BROKEN] : [])];
+      specs.push({
+        ...base,
+        hub: 'error',
+        writes: stage.value.length > 0 ? ['value'] : [],
+        before,
+        after: carried,
+        notes: [...(takes.length > 0 ? takes : ['nothing here']).map((name) => `takes ${name}`), ...plus(stage.errors)],
+        facts: { takes: stage.takes ?? [], gives: stage.value, errors: errorsOf(stage) },
+      });
     } else {
-      for (const from of current) {
-        board.value(from, stage.id, IN);
-      }
-      current = stage.value.length > 0 ? [stage.id] : [];
-    }
-    for (const name of stage.errors) {
-      const to = stage.routes[name];
-      if (to === OUT) {
-        board.error(stage.id, name, 'errors', error(name));
-      } else if (to !== undefined) {
-        board.error(stage.id, name, to, IN);
-      }
-    }
-  }
-  if (pipeline.value.length > 0) {
-    for (const from of current) {
-      board.value(from, 'output', VALUE);
+      open = [...open, ...stage.errors.map((error) => ({ from: stage.id, error }))];
+      broken = true;
+      carried = { value: stage.kind === 'tee' ? before.value : stage.value, input: [], error: onRail() };
+      specs.push({
+        ...base,
+        hub: 'value',
+        writes: stage.errors.length > 0 ? ['error'] : [],
+        before,
+        after: carried,
+        notes: plus(stage.errors),
+        facts: { takes: [stage.input], gives: carried.value, errors: errorsOf(stage) },
+      });
     }
   }
-  if (pipeline.throws !== null) {
-    board.chips.push({
-      id: 'throws',
-      kind: 'throws',
-      title: 'Any step throws',
-      subtitle: 'an exception, as a BrokenPipe',
-      inputs: [],
-      outputs: [{ id: error('BrokenPipe'), label: 'BrokenPipe', track: 'error' }],
-    });
-    board.error('throws', 'BrokenPipe', pipeline.throws, IN);
-  }
+  specs.push(outputSpec(carried));
 
-  return board.done();
+  return railway(pipeline.name, note, ['value', 'error'], specs);
 }
 
 /** The board inside a chip stepped into. */
@@ -137,133 +242,543 @@ export function boardInside(inside: Inside): Board {
   }
 }
 
-/** A choose: each choice tried in turn, a choice not taking the input passing it to the next. */
+/** A choose: its choices in turn on a middle rail carrying the input none has accepted yet. */
 function chooseBoard(stage: Stage): Board {
   const choices = stage.choices ?? [];
-  const board = new Drawing(
-    stage.title,
-    'Tries each pipeline in order; the first that takes the input gives the value. None taking it: NoneAccepted.',
-  );
-  board.ends(stage.input, stage.value, stage.errors);
-  board.value('input', 'c0', IN);
+  const start: Carried = { value: [], input: [stage.input], error: [] };
+  const specs: Spec[] = [inputSpec(start, stage.input)];
+  let carried = start;
   choices.forEach((choice, index) => {
-    const id = `c${index}`;
-    board.chips.push({
-      ...pipelineChip(id, 'choice', choice),
+    const before = carried;
+    const last = index === choices.length - 1;
+    const declines = choice.errors.includes('NotAccepted');
+    const errors = [
+      ...choice.errors.filter((name) => name !== 'NotAccepted'),
+      ...(declines && last ? ['NoneAccepted'] : []),
+    ];
+    carried = {
+      value: unique([...before.value, ...choice.value]),
+      input: declines && !last ? [stage.input] : [],
+      error: [...unique([...before.error.filter((name) => name !== BROKEN), ...errors]), BROKEN],
+    };
+    specs.push({
+      id: `c${index}`,
+      kind: 'choice',
+      title: choice.name,
       subtitle: `choice ${index + 1} of ${choices.length}`,
+      inside: { pipeline: choice },
+      hub: 'input',
+      writes: [
+        ...(choice.value.length > 0 ? ['value' as const] : []),
+        ...(errors.length > 0 ? ['error' as const] : []),
+      ],
+      before,
+      after: carried,
+      notes: [...plus(errors), ...(declines && !last ? ['not accepted: on'] : [])],
+      facts: {
+        takes: [choice.input],
+        gives: choice.value,
+        errors: [
+          ...(declines ? [{ name: 'NotAccepted', to: last ? 'leaves as NoneAccepted' : `the next choice` }] : []),
+          ...errors.filter((name) => name !== 'NoneAccepted').map((name) => ({ name, to: 'leaves the choose' })),
+        ],
+      },
     });
-    if (choice.value.length > 0) {
-      board.value(id, 'output', VALUE);
-    }
-    for (const name of choice.errors) {
-      if (name !== 'NotAccepted') {
-        board.error(id, name, 'errors', error(name));
-      } else if (index < choices.length - 1) {
-        board.wires.push({
-          id: `w${board.wires.length}`,
-          from: { chip: id, pin: error(name) },
-          to: { chip: `c${index + 1}`, pin: IN },
-          track: 'declined',
-          label: 'not accepted',
-        });
-      } else {
-        board.error(id, name, 'errors', error('NoneAccepted'), 'none accepted');
-      }
-    }
   });
+  specs.push(outputSpec(carried));
 
-  return board.done();
+  return railway(
+    stage.title,
+    'Tries each pipeline in order; the first that accepts the input gives the value. None accepting it: NoneAccepted.',
+    ['value', 'input', 'error'],
+    specs,
+  );
 }
 
-/** An all (or validateAll): the parts side by side, their values combined by one function. */
+/** Chips in a row on the rails, each rail wired straight to the next chip. */
+function railway(title: string, note: string | undefined, rails: Rail[], specs: Spec[]): Board {
+  const notes = Math.max(0, ...specs.map((spec) => spec.notes.length));
+  const gap = Math.max(56, 30 + notes * G.line);
+  const ys = Object.fromEntries(rails.map((rail, index) => [rail, G.head + G.first + index * gap])) as Record<
+    Rail,
+    number
+  >;
+  const errorLines = Math.max(0, ...specs.map((spec) => spec.after.error.length));
+
+  const chips: Chip[] = [];
+  const wires: Wire[] = [];
+  let x = G.padding;
+  const y = G.padding;
+  specs.forEach((spec, index) => {
+    const chip = place(spec, rails, ys, x, y);
+    const previous = chips[chips.length - 1];
+    const before = specs[index - 1];
+    if (previous !== undefined && before !== undefined) {
+      // the gap fits the rails' labels
+      const labels = rails.map((rail) => railLabel(rail, before.after[rail], { x: 0, y: 0 }));
+      const widest = Math.max(0, ...labels.flatMap((label) => label?.lines.map((line) => line.length * G.char) ?? []));
+      const gapWidth = Math.max(G.minGap, widest + 28);
+      chip.x = previous.x + previous.width + gapWidth;
+      for (const rail of rails) {
+        const from = { x: previous.x + previous.width, y: y + ys[rail] };
+        const to = { x: chip.x, y: y + ys[rail] };
+        const label = railLabel(rail, before.after[rail], { x: (from.x + to.x) / 2, y: from.y }, index === 1);
+        wires.push({
+          id: `w${wires.length}`,
+          rail,
+          from: { chip: previous.id, at: from },
+          to: { chip: chip.id, at: to },
+          carries: before.after[rail],
+          ...(label ? { label } : {}),
+        });
+      }
+    }
+    chips.push(chip);
+    x = chip.x + chip.width;
+  });
+
+  const height = Math.max(...chips.map((chip) => chip.y + chip.height), y + ys.error + 16 + errorLines * G.line);
+
+  return {
+    title,
+    ...(note !== undefined ? { note } : {}),
+    rails,
+    width: x + G.padding,
+    height: height + G.padding,
+    chips,
+    wires,
+  };
+}
+
+/** An all (or validateAll): the parts side by side, their values into the combining chip. */
 function allBoard(stage: Stage): Board {
   const parts = stage.parts ?? [];
   const combine = stage.combine ?? { title: 'combine', detail: '', value: stage.value, errors: [] };
   const validates = stage.kind === 'validateAll';
-  const board = new Drawing(
-    stage.title,
-    validates
-      ? 'Runs every part; when any fails, their errors come together as one Invalid. When all succeed, their values are combined.'
-      : 'Runs the parts in order, stopping at the first error; their values are combined.',
+  const rails: Rail[] = ['value', 'error'];
+
+  const partSpecs: Spec[] = parts.map((part, index) => ({
+    id: `p${index}`,
+    kind: 'part',
+    title: part.name,
+    subtitle: `part ${index + 1} of ${parts.length}`,
+    inside: { pipeline: part },
+    hub: 'value',
+    writes: part.errors.length > 0 ? ['error'] : [],
+    before: { value: [part.input], input: [], error: [] },
+    after: { value: part.value, input: [], error: [...part.errors, BROKEN] },
+    notes: plus(part.errors),
+    facts: {
+      takes: [part.input],
+      gives: part.value,
+      errors: part.errors.map((name) => ({ name, to: validates ? 'collected into Invalid' : 'leaves the all' })),
+    },
+  }));
+  const fromParts = unique(parts.flatMap((part) => part.errors));
+  const collected = validates ? (fromParts.length > 0 ? ['Invalid'] : []) : fromParts;
+  const after: Carried = {
+    value: combine.value,
+    input: [],
+    error: [...unique([...collected, ...combine.errors]), BROKEN],
+  };
+
+  // the parts in a column
+  const notes = Math.max(0, ...partSpecs.map((spec) => spec.notes.length), combine.errors.length);
+  const gap = Math.max(56, 30 + notes * G.line);
+  const ys: Record<Rail, number> = { value: G.head + G.first, input: 0, error: G.head + G.first + gap };
+  const input = place(inputSpec({ value: [stage.input], input: [], error: [] }, stage.input), rails, ys, G.padding, 0);
+  const partsX = input.x + input.width + Math.max(G.minGap, stage.input.length * G.char + 40);
+  const placedParts = partSpecs.map((spec, index) =>
+    place(spec, rails, ys, partsX, G.padding + index * (ys.error + G.bottom + 40)),
   );
-  board.ends(stage.input, stage.value, stage.errors);
-  parts.forEach((part, index) => {
-    const id = `p${index}`;
-    board.chips.push({ ...pipelineChip(id, 'part', part), subtitle: `part ${index + 1} of ${parts.length}` });
-    board.value('input', id, IN);
-    if (part.value.length > 0) {
-      board.value(id, 'combine', id);
-    }
-    for (const name of part.errors) {
-      if (validates && name !== 'BrokenPipe') {
-        board.error(id, name, 'errors', error('Invalid'), 'collected');
-      } else {
-        board.error(id, name, 'errors', error(name));
-      }
-    }
-  });
-  board.chips.push({
+  const partsWidth = Math.max(...placedParts.map((chip) => chip.width));
+  const top = G.padding;
+  const bottom = Math.max(...placedParts.map((chip) => chip.y + chip.height));
+  input.y = Math.round((top + bottom) / 2 - input.height / 2);
+
+  // the combining chip: a value pin per part, the error rail passing under them
+  const valueYs = parts.map((_, index) => G.head + G.first + index * G.row);
+  const combineErrorY = (valueYs[valueYs.length - 1] ?? G.head + G.first) + gap;
+  const combineNotes = plus(combine.errors);
+  const combineHub = Math.max(
+    56,
+    Math.max(0, ...combineNotes.map((n) => n.length * G.char)) + 22,
+    ...parts.map((p) => (p.name.length + 2) * G.char + 24),
+  );
+  const combineWidth = Math.round(
+    Math.max(
+      G.minWidth,
+      combine.title.length * G.titleChar + 28,
+      'combines the values'.length * G.subtitleChar + 24,
+      combineHub + 64,
+    ),
+  );
+  const combineHeight = combineErrorY + G.bottom;
+  const labelWidth = Math.max(
+    0,
+    ...parts.flatMap((part) => [types(part.value).length, ...part.errors.map((e) => e.length)]).map((n) => n * G.char),
+  );
+  const combineX = partsX + partsWidth + Math.max(G.minGap, labelWidth + 40);
+  const combineY = Math.round((top + bottom) / 2 - combineHeight / 2);
+  const valueY0 = valueYs[0] ?? G.head + G.first;
+  const hub = { x: combineHub, y: valueY0 };
+  const carriedErrors = fromParts.length > 0 ? [...collected, BROKEN] : [BROKEN];
+  const combineChip: Chip = {
     id: 'combine',
     kind: 'combine',
     title: combine.title,
     subtitle: 'combines the values',
     detail: combine.detail,
-    inputs: parts.map((part, index) => ({
-      id: `p${index}`,
-      label: types(part.value),
-      name: part.name,
-      track: 'value',
-    })),
-    outputs: outputs(combine.value, combine.errors),
-  });
-  if (combine.value.length > 0) {
-    board.value('combine', 'output', VALUE);
-  }
-  for (const name of combine.errors) {
-    board.error('combine', name, 'errors', error(name));
-  }
+    x: combineX,
+    y: combineY,
+    width: combineWidth,
+    height: combineHeight,
+    pins: [
+      ...parts.map((part, index) => ({
+        side: 'in' as const,
+        rail: 'value' as const,
+        at: { x: 0, y: valueYs[index] ?? 0 },
+        carries: part.value,
+      })),
+      { side: 'in', rail: 'error', at: { x: 0, y: combineErrorY }, carries: carriedErrors },
+      { side: 'out', rail: 'value', at: { x: combineWidth, y: valueY0 }, carries: after.value },
+      { side: 'out', rail: 'error', at: { x: combineWidth, y: combineErrorY }, carries: after.error },
+    ],
+    lines: [
+      ...parts.map((part, index) => ({
+        from: { x: 0, y: valueYs[index] ?? 0 },
+        to: hub,
+        rail: 'value' as const,
+        carries: part.value.length > 0,
+      })),
+      { from: hub, to: { x: combineWidth, y: valueY0 }, rail: 'value', carries: after.value.length > 0 },
+      { from: { x: 0, y: combineErrorY }, to: { x: combineWidth, y: combineErrorY }, rail: 'error', carries: true },
+      ...(combine.errors.length > 0
+        ? [{ from: hub, to: { x: combineWidth, y: combineErrorY }, rail: 'error' as const, carries: true }]
+        : []),
+    ],
+    hub,
+    labels: [
+      ...parts.map((part, index) => ({
+        at: { x: 8, y: (valueYs[index] ?? 0) - 6 },
+        lines: [part.name],
+        rail: 'value' as const,
+        anchor: 'start' as const,
+      })),
+      ...(combineNotes.length > 0
+        ? [
+            {
+              at: { x: 10, y: combineErrorY - 10 - (combineNotes.length - 1) * G.line },
+              lines: combineNotes,
+              rail: 'error' as const,
+              anchor: 'start' as const,
+            },
+          ]
+        : []),
+    ],
+    facts: {
+      takes: parts.map((part) => `${part.name}: ${types(part.value)}`),
+      gives: combine.value,
+      errors: combine.errors.map((name) => ({ name, to: 'leaves the all' })),
+    },
+  };
 
-  return board.done();
+  const outputYs: Record<Rail, number> = { value: valueY0, input: 0, error: combineErrorY };
+  const output = place(
+    outputSpec(after),
+    rails,
+    outputYs,
+    combineX +
+      combineWidth +
+      Math.max(G.minGap, Math.max(...after.error.map((e) => e.length), types(after.value).length) * G.char + 28),
+    combineY,
+  );
+
+  const wires: Wire[] = [];
+  const wire = (
+    rail: Rail,
+    from: Chip,
+    fromAt: Point,
+    to: Chip,
+    toAt: Point,
+    carries: string[],
+    label?: Label,
+  ): void => {
+    wires.push({
+      id: `w${wires.length}`,
+      rail,
+      from: { chip: from.id, at: { x: from.x + fromAt.x, y: from.y + fromAt.y } },
+      to: { chip: to.id, at: { x: to.x + toAt.x, y: to.y + toAt.y } },
+      carries,
+      ...(label ? { label } : {}),
+    });
+  };
+  const pinOf = (chip: Chip, side: 'in' | 'out', rail: Rail, nth = 0): Point =>
+    chip.pins.filter((pin) => pin.side === side && pin.rail === rail)[nth]?.at ?? { x: 0, y: 0 };
+
+  for (const [index, part] of placedParts.entries()) {
+    const spec = partSpecs[index];
+    if (spec === undefined) {
+      continue;
+    }
+    wire('value', input, pinOf(input, 'out', 'value'), part, pinOf(part, 'in', 'value'), [stage.input]);
+    wire(
+      'value',
+      part,
+      pinOf(part, 'out', 'value'),
+      combineChip,
+      pinOf(combineChip, 'in', 'value', index),
+      spec.after.value,
+      {
+        at: { x: part.x + part.width + 12, y: part.y + ys.value - 7 },
+        lines: [types(spec.after.value)],
+        rail: 'value',
+        anchor: 'start',
+      },
+    );
+    const errorFrom = { x: part.x + part.width, y: part.y + ys.error };
+    wire('error', part, pinOf(part, 'out', 'error'), combineChip, pinOf(combineChip, 'in', 'error'), spec.after.error, {
+      at: { x: errorFrom.x + 12, y: errorFrom.y + 15 },
+      lines: spec.after.error,
+      rail: 'error',
+      anchor: 'start',
+    });
+  }
+  const valueFrom = { x: combineChip.x + combineChip.width, y: combineChip.y + valueY0 };
+  const errorFrom = { x: combineChip.x + combineChip.width, y: combineChip.y + combineErrorY };
+  wire(
+    'value',
+    combineChip,
+    pinOf(combineChip, 'out', 'value'),
+    output,
+    pinOf(output, 'in', 'value'),
+    after.value,
+    railLabel('value', after.value, { x: (valueFrom.x + output.x) / 2, y: valueFrom.y }),
+  );
+  wire(
+    'error',
+    combineChip,
+    pinOf(combineChip, 'out', 'error'),
+    output,
+    pinOf(output, 'in', 'error'),
+    after.error,
+    railLabel('error', after.error, { x: (errorFrom.x + output.x) / 2, y: errorFrom.y }),
+  );
+
+  const chips = [input, ...placedParts, combineChip, output];
+  const lowest = Math.max(
+    ...chips.map((chip) => chip.y + chip.height),
+    ...wires.map((w) => (w.label ? w.label.at.y + w.label.lines.length * G.line : 0)),
+  );
+
+  return {
+    title: stage.title,
+    note: validates
+      ? 'Runs every part; when any fails, their errors are collected into one Invalid. When all succeed, the values are combined.'
+      : 'Runs the parts in order, stopping at the first error; their values are combined.',
+    rails,
+    width: output.x + output.width + G.padding,
+    height: lowest + G.padding,
+    chips,
+    wires,
+  };
 }
 
-function stageChip(stage: Stage): Chip {
-  const chip: Chip = {
-    id: stage.id,
-    kind: stage.kind,
-    title: stage.title,
-    subtitle: subtitle(stage),
-    detail: stage.detail,
-    inputs: [
-      stage.kind === 'handler'
-        ? { id: IN, label: types(stage.takes ?? []), track: 'error' }
-        : { id: IN, label: stage.input, track: 'value' },
-    ],
-    outputs: outputs(stage.value, stage.errors),
-    stage,
+/** A chip placed: its size, pins, the lines of its rails, its notes. */
+function place(spec: Spec, rails: Rail[], ys: Record<Rail, number>, x: number, y: number): Chip {
+  const noteWidth = Math.max(0, ...spec.notes.map((note) => note.length * G.char));
+  const hubX = Math.round(Math.max(56, noteWidth + 22));
+  const outputText = spec.kind === 'output' ? outputLines(spec.before) : null;
+  const textWidth = outputText
+    ? Math.max(
+        ...Object.values(outputText)
+          .flat()
+          .map((line) => line.length * G.char),
+      ) + 30
+    : 0;
+  const width = Math.round(
+    Math.max(
+      spec.kind === 'input' || spec.kind === 'output' ? 110 : G.minWidth,
+      spec.title.length * G.titleChar + 28,
+      (spec.subtitle.length + (spec.inside ? 8 : 0)) * G.subtitleChar + 24,
+      spec.hub !== undefined && spec.kind !== 'output' ? hubX + 64 : 0,
+      textWidth,
+    ),
+  );
+  const lastRail = rails[rails.length - 1] ?? 'error';
+  const errorLines = outputText ? outputText.error.length : 1;
+  const height = Math.max(ys[lastRail] + G.bottom, ys.error + 8 + errorLines * G.line);
+
+  const pins: Pin[] = [
+    ...(spec.kind === 'input'
+      ? []
+      : rails.map((rail) => ({ side: 'in' as const, rail, at: { x: 0, y: ys[rail] }, carries: spec.before[rail] }))),
+    ...(spec.kind === 'output'
+      ? []
+      : rails.map((rail) => ({
+          side: 'out' as const,
+          rail,
+          at: { x: width, y: ys[rail] },
+          carries: spec.after[rail],
+        }))),
+  ];
+  const lines: Line[] = [];
+  const labels: Label[] = [];
+  let hub: Point | undefined;
+  if (spec.kind === 'output' && outputText) {
+    for (const rail of rails) {
+      lines.push({
+        from: { x: 0, y: ys[rail] },
+        to: { x: 10, y: ys[rail] },
+        rail,
+        carries: spec.before[rail].length > 0,
+      });
+      labels.push({ at: { x: 16, y: ys[rail] + 4 }, lines: outputText[rail], rail, anchor: 'start' });
+    }
+  } else if (spec.kind === 'input') {
+    for (const rail of rails) {
+      lines.push({
+        from: { x: width - 10, y: ys[rail] },
+        to: { x: width, y: ys[rail] },
+        rail,
+        carries: spec.after[rail].length > 0,
+      });
+    }
+  } else if (spec.hub !== undefined) {
+    const hubRail = spec.hub;
+    hub = { x: hubX, y: ys[hubRail] };
+    for (const rail of rails) {
+      const railY = ys[rail];
+      if (rail === hubRail) {
+        lines.push({ from: { x: 0, y: railY }, to: hub, rail, carries: spec.before[rail].length > 0 });
+        if (spec.after[rail].length > 0) {
+          lines.push({ from: hub, to: { x: width, y: railY }, rail, carries: true });
+        }
+      } else {
+        lines.push({
+          from: { x: 0, y: railY },
+          to: { x: width, y: railY },
+          rail,
+          carries: spec.before[rail].length > 0,
+        });
+        if (spec.writes.includes(rail)) {
+          lines.push({ from: hub, to: { x: width, y: railY }, rail, carries: true });
+        }
+      }
+    }
+    if (spec.notes.length > 0) {
+      // the notes beside the hub, on the side of the next rail
+      const below = rails.indexOf(hubRail) < rails.length - 1;
+      labels.push({
+        at: { x: 10, y: below ? hub.y + 17 : hub.y - 9 - (spec.notes.length - 1) * G.line },
+        lines: spec.notes,
+        rail: spec.kind === 'handler' ? 'error' : below ? (rails[rails.indexOf(hubRail) + 1] ?? 'error') : 'error',
+        anchor: 'start',
+      });
+    }
+  }
+
+  return {
+    id: spec.id,
+    kind: spec.kind,
+    title: spec.title,
+    subtitle: spec.subtitle,
+    ...(spec.detail !== undefined ? { detail: spec.detail } : {}),
+    x,
+    y,
+    width,
+    height,
+    pins,
+    lines,
+    ...(hub ? { hub } : {}),
+    labels,
+    facts: spec.facts,
+    ...(spec.inside ? { inside: spec.inside } : {}),
   };
+}
+
+/** What a rail carries, as text beside it: a type above the value and input rails, errors below the error rail. */
+function railLabel(rail: Rail, carries: string[], mid: Point, first = false): Label | undefined {
+  if (carries.length === 0) {
+    return undefined;
+  }
+
+  return rail === 'error'
+    ? { at: { x: mid.x, y: mid.y + 16 }, lines: carries, rail, anchor: 'middle' }
+    : {
+        at: { x: mid.x, y: mid.y - 7 },
+        lines: [rail === 'input' && !first ? `${types(carries)}, not accepted` : types(carries)],
+        rail,
+        anchor: 'middle',
+      };
+}
+
+function inputSpec(carried: Carried, input: string): Spec {
+  return {
+    id: 'input',
+    kind: 'input',
+    title: 'Input',
+    subtitle: input,
+    writes: [],
+    before: nothing(),
+    after: carried,
+    notes: [],
+    facts: { takes: [], gives: [input], errors: [] },
+  };
+}
+
+function outputSpec(carried: Carried): Spec {
+  return {
+    id: 'output',
+    kind: 'output',
+    title: 'Output',
+    subtitle: carried.error.length === 0 ? 'every error handled' : 'value or errors',
+    writes: [],
+    before: carried,
+    after: nothing(),
+    notes: [],
+    facts: {
+      takes: [],
+      gives: carried.value,
+      errors: carried.error.map((name) => ({ name, to: 'leaves the pipeline' })),
+    },
+  };
+}
+
+/** What the output shows beside each rail. */
+function outputLines(carried: Carried): Record<Rail, string[]> {
+  return {
+    value: [carried.value.length > 0 ? types(carried.value) : 'no value'],
+    input: [],
+    error: carried.error.length > 0 ? carried.error : ['never ✓'],
+  };
+}
+
+const plus = (errors: string[]): string[] => errors.map((name) => `+ ${name}`);
+
+function insideOf(stage: Stage): { inside?: Inside } {
   switch (stage.kind) {
     case 'pipeline':
-      return stage.pipeline ? { ...chip, inside: { pipeline: stage.pipeline } } : chip;
+      return stage.pipeline ? { inside: { pipeline: stage.pipeline } } : {};
     case 'each':
     case 'validateEach':
       return stage.pipeline
         ? {
-            ...chip,
             inside: {
               pipeline: stage.pipeline,
               note:
                 stage.kind === 'each'
                   ? 'Runs for every item of the list, stopping at the first item that fails.'
-                  : "Runs for every item of the list; when any fails, the items' errors come together as one Invalid.",
+                  : "Runs for every item of the list; when any fails, the items' errors are collected into one Invalid.",
             },
           }
-        : chip;
+        : {};
     case 'choose':
     case 'all':
     case 'validateAll':
-      return { ...chip, inside: { construct: stage } };
+      return { inside: { construct: stage } };
     default:
-      return chip;
+      return {};
   }
 }
 
@@ -280,129 +795,14 @@ function subtitle(stage: Stage): string {
     case 'pipeline':
       return `pipeline: ${count(stage.pipeline?.stages.length ?? 0, 'stage')}`;
     case 'choose':
-      return `the first of ${count(stage.choices?.length ?? 0, 'choice')} taking it`;
+      return `the first of ${count(stage.choices?.length ?? 0, 'choice')} accepting it`;
     case 'all':
       return `${count(stage.parts?.length ?? 0, 'part')}, combined`;
     case 'validateAll':
-      return `${count(stage.parts?.length ?? 0, 'part')}, every error collected`;
+      return `${count(stage.parts?.length ?? 0, 'part')}, errors collected`;
     case 'each':
       return 'for each item';
     case 'validateEach':
-      return 'for each item, every error collected';
+      return 'for each item, errors collected';
   }
-}
-
-function pipelineChip(id: string, kind: 'choice' | 'part', pipeline: Pipeline): Chip {
-  return {
-    id,
-    kind,
-    title: pipeline.name,
-    subtitle: kind,
-    inputs: [{ id: IN, label: pipeline.input, track: 'value' }],
-    outputs: outputs(pipeline.value, pipeline.errors),
-    inside: { pipeline },
-  };
-}
-
-function outputs(value: string[], errors: string[]): Pin[] {
-  return [
-    ...(value.length > 0 ? [{ id: VALUE, label: types(value), track: 'value' as const }] : []),
-    ...errors.map((name) => ({ id: error(name), label: name, track: 'error' as const })),
-  ];
-}
-
-/** Types as written in PHP: a union. */
-export function types(names: string[]): string {
-  return names.length > 0 ? names.join('|') : 'mixed';
-}
-
-/** A board being drawn. */
-class Drawing implements Board {
-  chips: Chip[] = [];
-  wires: Wire[] = [];
-  private errorPins: string[] = [];
-
-  constructor(
-    public title: string,
-    public note?: string,
-  ) {}
-
-  /** The board's own chips: the input, the value given and the errors leaving it. */
-  ends(input: string, value: string[], errors: string[]): void {
-    this.chips.push({
-      id: 'input',
-      kind: 'input',
-      title: 'Input',
-      subtitle: input,
-      inputs: [],
-      outputs: [{ id: VALUE, label: input, track: 'value' }],
-    });
-    if (value.length > 0) {
-      this.chips.push({
-        id: 'output',
-        kind: 'output',
-        title: 'Value',
-        subtitle: types(value),
-        inputs: [{ id: VALUE, label: types(value), track: 'value' }],
-        outputs: [],
-      });
-    }
-    this.errorPins = [...errors];
-  }
-
-  value(from: string, to: string, pin: string): void {
-    this.wires.push({
-      id: `w${this.wires.length}`,
-      from: { chip: from, pin: VALUE },
-      to: { chip: to, pin },
-      track: 'value',
-    });
-  }
-
-  error(from: string, name: string, to: string, pin: string, label?: string): void {
-    if (to === 'errors' && !this.errorPins.includes(pin.slice(2))) {
-      this.errorPins.push(pin.slice(2));
-    }
-    this.wires.push({
-      id: `w${this.wires.length}`,
-      from: { chip: from, pin: error(name) },
-      to: { chip: to, pin },
-      track: 'error',
-      ...(label !== undefined ? { label } : {}),
-    });
-  }
-
-  done(): Board {
-    if (this.errorPins.length > 0) {
-      this.chips.push({
-        id: 'errors',
-        kind: 'errors',
-        title: 'Errors',
-        subtitle: 'leave unhandled',
-        inputs: this.errorPins.map((name) => ({ id: error(name), label: name, track: 'error' })),
-        outputs: [],
-      });
-    }
-
-    return {
-      title: this.title,
-      ...(this.note !== undefined ? { note: this.note } : {}),
-      chips: this.chips,
-      wires: this.wires,
-    };
-  }
-}
-
-/**
- * The error pins no wire leaves: an error the board does not say where it goes. Empty for every
- * board the PHP side exports; a check for the format.
- */
-export function unrouted(board: Board): { chip: string; pin: string }[] {
-  const wired = new Set(board.wires.map((wire) => `${wire.from.chip} ${wire.from.pin}`));
-
-  return board.chips.flatMap((chip) =>
-    chip.outputs
-      .filter((pin) => pin.track === 'error' && !wired.has(`${chip.id} ${pin.id}`))
-      .map((pin) => ({ chip: chip.id, pin: pin.id })),
-  );
 }

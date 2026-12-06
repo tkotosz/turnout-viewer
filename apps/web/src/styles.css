@@ -195,42 +195,82 @@ code {
   transform-origin: 0 0;
 }
 
-/* ---- wires ---- */
+/* ---- rails: between chips and inside them ---- */
 
-.wires {
+.wires,
+.chip-rails {
   position: absolute;
+  left: 0;
+  top: 0;
   overflow: visible;
   pointer-events: none;
+}
+
+.wires {
   z-index: 1;
 }
 
-.wire-line {
+.rail-line {
   fill: none;
-  stroke: var(--wire-color, var(--wire));
-  stroke-width: 2.5;
+  stroke: var(--rail, var(--wire));
+  stroke-width: 3;
+  stroke-linecap: round;
 }
 
-.wire.error .wire-line,
-.wire.declined .wire-line {
-  stroke-dasharray: 7 5;
+.rail-error .rail-line,
+.rail-line.rail-error {
+  stroke-dasharray: 8 5;
+  stroke-linecap: butt;
 }
 
-.wire.declined .wire-line {
-  stroke-width: 2;
+.rail-input .rail-line,
+.rail-line.rail-input {
+  stroke-dasharray: 3 5;
 }
 
-.wire-label {
+/* a rail carrying nothing there: faint */
+.empty .rail-line,
+.rail-line.empty {
+  stroke: var(--faint);
+  stroke-width: 1.5;
+  stroke-dasharray: 2 5;
+  opacity: 0.6;
+}
+
+.rail-label {
   font-family: var(--mono);
   font-size: 11px;
   fill: var(--muted);
-  text-anchor: middle;
   paint-order: stroke;
   stroke: var(--board);
   stroke-width: 4px;
 }
 
-.wire.error .wire-label {
+.rail-label.rail-error {
   fill: #f08a83;
+}
+
+.rail-label .broken {
+  fill: #b98d89;
+  font-style: italic;
+}
+
+.chip .rail-label {
+  stroke: #1e2127;
+}
+
+.hub {
+  fill: var(--text);
+}
+
+.pin {
+  fill: var(--board);
+  stroke: var(--pin, var(--wire));
+  stroke-width: 2;
+}
+
+.pin.wired {
+  fill: var(--pin, var(--wire));
 }
 
 /* ---- chips ---- */
@@ -308,101 +348,18 @@ code {
   border-color: var(--line-strong);
 }
 
-/* the board's own ends: what goes in, the value given, the errors leaving */
+/* the board's own ends: what goes in, and what comes out */
 .chip.kind-input,
-.chip.kind-output,
-.chip.kind-errors,
-.chip.kind-throws {
+.chip.kind-output {
   border-color: #4a505c;
   --head: #4b515d;
 }
 
-.chip.kind-errors {
-  border-color: color-mix(in srgb, var(--bad) 60%, #000);
-}
-
-.chip.kind-throws {
-  border-style: dashed;
-  border-color: var(--bad);
-}
-
 .chip.kind-input .chip-head b,
-.chip.kind-output .chip-head b,
-.chip.kind-errors .chip-head b,
-.chip.kind-throws .chip-head b {
+.chip.kind-output .chip-head b {
   font-size: 12.5px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-}
-
-.chip-row {
-  height: 26px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  font-size: 12.5px;
-}
-
-.port {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-  white-space: nowrap;
-}
-
-.port code {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-size: 12px;
-}
-
-.port.error code {
-  color: #f08a83;
-}
-
-.port.in .pin {
-  margin-left: -7px;
-}
-
-.port.out .pin {
-  margin-right: -7px;
-}
-
-.pin {
-  display: inline-block;
-  width: 13px;
-  height: 13px;
-  border-radius: 50%;
-  border: 2px solid var(--pin, var(--wire));
-  background: var(--board);
-  flex: none;
-}
-
-/* an error pin: a diamond */
-.pin.error {
-  border-radius: 2px;
-  transform: rotate(45deg) scale(0.85);
-}
-
-.pin.wired {
-  background: var(--pin, var(--wire));
-}
-
-/* a list pin: a small grid of nine cells */
-.pin.list {
-  border-radius: 2px;
-  border-width: 1.5px;
-  background:
-    radial-gradient(circle, var(--pin, var(--wire)) 1.1px, transparent 1.3px) center / 3.4px 3.4px,
-    var(--board);
-}
-
-.pin.list.wired {
-  background:
-    radial-gradient(circle, var(--board) 0.9px, transparent 1.1px) center / 3.4px 3.4px,
-    var(--pin, var(--wire));
 }
 
 /* ---- the panel ---- */
@@ -522,4 +479,12 @@ code {
 
 .pin-name {
   color: var(--muted);
+}
+
+.legend li svg {
+  flex: none;
+}
+
+.legend-hub {
+  fill: var(--text);
 }

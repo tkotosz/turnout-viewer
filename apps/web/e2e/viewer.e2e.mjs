@@ -43,30 +43,40 @@ try {
     }
   }
   const shoot = async (name) => shots && (await page.screenshot({ path: `${shots}/viewer-${name}.png` }));
-  const errorWiresEndRight = async () =>
-    page.$$eval(
-      '.wire.error',
-      (wires) => wires.length > 0 && wires.every((w) => ['handler', 'errors'].includes(w.dataset.toKind ?? '')),
-    );
+  const carried = async (from, rail) =>
+    page.locator(`.wire.rail-${rail}[data-from="${from}"]`).first().getAttribute('data-carries');
 
   await page.waitForSelector('.chip');
   check((await page.locator('.pipelines button').allTextContents()).join() === 'Users', 'the pipelines are listed');
   check(
-    (await page.locator('.chip').count()) === 6,
-    'the board of Users is drawn: input, choose, two handlers, throws, value',
+    (await page.locator('.chip').count()) === 5,
+    'the board of Users is drawn: input, choose, two handlers, output',
   );
-  check(await errorWiresEndRight(), 'every error wire of Users ends at a handler');
+  check(
+    (await page.locator('[data-chip="Output"]').textContent()).includes('never ✓'),
+    'every error of Users is handled',
+  );
   await shoot('1-users');
 
   await page.dblclick('[data-chip="choose"]');
   await page.waitForSelector('[data-chip="Create a user"]');
   check((await page.locator('.crumbs').textContent()).includes('choose'), 'choose stepped into, in the breadcrumb');
-  check((await page.locator('.wire.declined').count()) === 2, 'a choice not accepting passes on to the next one');
+  check(
+    (await page.locator('.wire.rail-input:not(.empty)').count()) === 3,
+    'the input not accepted goes on from choice to choice',
+  );
   await shoot('2-choose');
 
   await page.dblclick('[data-chip="Create a user"]');
   await page.waitForSelector('[data-chip="SaveUser"]');
-  check(await errorWiresEndRight(), 'every error wire of Create a user ends at a handler or leaves');
+  check(
+    (await carried('SaveUser', 'error')).includes('UserAlreadyExists'),
+    'SaveUser adds its error to the error rail',
+  );
+  check(
+    !(await carried('UserAlreadyExists → Response', 'error')).includes('UserAlreadyExists'),
+    'its handler takes it off the error rail',
+  );
   await page.click('[data-chip="SaveUser"]');
   check(
     (await page.locator('.panel').textContent()).includes('UserAlreadyExists → UserAlreadyExists → Response'),
@@ -77,7 +87,7 @@ try {
   await page.dblclick('[data-chip="validate all"]');
   await page.waitForSelector('[data-chip="into User"]');
   check(
-    (await page.locator('.wire[data-to-kind="combine"]').count()) === 2,
+    (await page.locator('.wire.rail-value[data-to="into User"]').count()) === 2,
     'both parts go into the combining function',
   );
   await shoot('4-validate');

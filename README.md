@@ -1,10 +1,12 @@
 # Pipeline viewer
 
-A read-only viewer for typed two-track pipelines: each pipeline drawn as a board of chips and
-wires, laid out automatically. Nothing on it can be edited.
+A read-only viewer for typed two-track pipelines: each pipeline drawn as a railway of chips, the
+value rail and the error rail running through every one. Nothing on it can be edited.
 
-- `packages/core`: the format the PHP side exports (`format.ts`), a pipeline (or a construct
-  stepped into) turned into a board (`board.ts`), and the layout (`layout.ts`, elkjs).
+- `packages/core`: the format the PHP side exports (`format.ts`), and a pipeline (or a construct
+  stepped into) turned into a board (`board.ts`): a railway, every chip a two-track function
+  (value rail on top, error rail below), each rail labeled with what it carries there, laid out
+  in fixed rows.
 - `apps/web`: the React app: the pipelines listed, the board drawn, a panel for the chip selected,
   stepping inside on a double click, a breadcrumb back (Esc).
 

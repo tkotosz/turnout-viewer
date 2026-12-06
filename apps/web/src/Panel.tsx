@@ -14,9 +14,7 @@ export function Panel({ board, chip, onOpen }: { board: Board; chip: Chip | null
       </aside>
     );
   }
-  const titleOf = (id: string): string => board.chips.find((c) => c.id === id)?.title ?? id;
-  const value = chip.outputs.filter((pin) => pin.track === 'value').map((pin) => pin.label);
-  const errors = chip.outputs.filter((pin) => pin.track === 'error');
+  const { takes, gives, errors } = chip.facts;
 
   return (
     <aside className="panel">
@@ -28,46 +26,37 @@ export function Panel({ board, chip, onOpen }: { board: Board; chip: Chip | null
         </p>
       )}
       <dl>
-        {chip.inputs.length > 0 && (
+        {takes.length > 0 && (
           <>
             <dt>Takes</dt>
             <dd>
-              {chip.inputs.map((pin) => (
-                <code key={pin.id}>{pin.label}</code>
+              {takes.map((type) => (
+                <code key={type} className={chip.kind === 'handler' ? 'error' : undefined}>
+                  {type}
+                </code>
               ))}
             </dd>
           </>
         )}
-        {value.length > 0 && (
+        {gives.length > 0 && (
           <>
             <dt>{chip.kind === 'tee' ? 'Passes on' : chip.kind === 'handler' ? 'Recovers with' : 'Gives'}</dt>
             <dd>
-              <code>{types(value)}</code>
+              <code>{types(gives)}</code>
             </dd>
           </>
         )}
         {errors.length > 0 && (
           <>
-            <dt>Errors</dt>
+            <dt>{chip.kind === 'output' ? 'Errors leaving' : 'Errors'}</dt>
             <dd>
               <ul className="routes">
-                {errors.map((pin) => {
-                  const wire = board.wires.find((w) => w.from.chip === chip.id && w.from.pin === pin.id);
-                  const to =
-                    wire === undefined
-                      ? '—'
-                      : wire.to.chip === 'errors'
-                        ? 'leaves the pipeline'
-                        : wire.track === 'declined'
-                          ? `not accepted: on to ${titleOf(wire.to.chip)}`
-                          : titleOf(wire.to.chip);
-
-                  return (
-                    <li key={pin.id}>
-                      <code className="error">{pin.label}</code> → {to}
-                    </li>
-                  );
-                })}
+                {errors.map(({ name, to }) => (
+                  <li key={name}>
+                    <code className="error">{name}</code>
+                    {chip.kind !== 'output' && <> → {to}</>}
+                  </li>
+                ))}
               </ul>
             </dd>
           </>
@@ -89,19 +78,25 @@ function Legend() {
         <svg width="34" height="10">
           <line x1="0" y1="5" x2="34" y2="5" className="legend-value" />
         </svg>
-        the value track
+        the value rail, with the value's type
       </li>
       <li>
         <svg width="34" height="10">
           <line x1="0" y1="5" x2="34" y2="5" className="legend-error" />
         </svg>
-        an error, to the handler that takes it
+        the error rail, with the errors so far
       </li>
       <li>
         <svg width="34" height="10">
           <line x1="0" y1="5" x2="34" y2="5" className="legend-declined" />
         </svg>
-        not accepted: on to the next choice
+        inside a choose: the input not accepted yet
+      </li>
+      <li>
+        <svg width="34" height="10">
+          <circle cx="17" cy="5" r="4" className="legend-hub" />
+        </svg>
+        where a chip reads its rail: a step switches errors down, a handler switches what it recovers up
       </li>
     </ul>
   );

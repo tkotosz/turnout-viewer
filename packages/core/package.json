@@ -7,8 +7,5 @@
       "source": "./src/index.ts",
       "default": "./src/index.ts"
     }
-  },
-  "dependencies": {
-    "elkjs": "^0.12.2"
   }
 }

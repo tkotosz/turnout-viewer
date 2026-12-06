@@ -1,5 +1,15 @@
-import { type Board, type Chip, layout, type Pin, pinAt, type Placed, type Wire } from '@pipeline-viewer/core';
-import { type PointerEvent, useEffect, useLayoutEffect, useRef, useState, type WheelEvent } from 'react';
+import {
+  type Board,
+  BROKEN,
+  type Chip,
+  type Label,
+  type Line,
+  type Pin,
+  type Point,
+  type Rail,
+  type Wire,
+} from '@pipeline-viewer/core';
+import { type PointerEvent, useLayoutEffect, useRef, useState, type WheelEvent } from 'react';
 
 interface View {
   x: number;
@@ -7,13 +17,16 @@ interface View {
   scale: number;
 }
 
-/** A pin's color: a value's by its type, an error's red. */
-export function pinColor(pin: Pick<Pin, 'label' | 'track'>): string {
-  if (pin.track === 'error') {
+/** A rail's color where it carries something: a value's by its type, the input's grey, errors red. */
+export function railColor(rail: Rail, carries: string[]): string {
+  if (rail === 'error') {
     return 'var(--bad)';
   }
-  const type = pin.label.replace(/^list<(.*)>$/, '$1');
-  switch (type) {
+  if (rail === 'input') {
+    return 'var(--muted)';
+  }
+  const only = carries.length === 1 ? (carries[0] ?? '').replace(/^list<(.*)>$/, '$1') : '';
+  switch (only) {
     case 'string':
       return 'var(--t-string)';
     case 'int':
@@ -22,19 +35,24 @@ export function pinColor(pin: Pick<Pin, 'label' | 'track'>): string {
       return 'var(--t-float)';
     case 'bool':
       return 'var(--t-bool)';
-    case 'mixed':
-      return 'var(--t-unknown)';
     default:
       return 'var(--t-other)';
   }
 }
 
-const isList = (pin: Pin): boolean => pin.label.startsWith('list<') || pin.label === 'array';
+/** A curve from one point to another, leaving and arriving level: straight when they are level. */
+function curve(from: Point, to: Point): string {
+  const bend = Math.max(12, Math.abs(to.x - from.x) / 2);
+
+  return from.y === to.y
+    ? `M ${from.x} ${from.y} L ${to.x} ${to.y}`
+    : `M ${from.x} ${from.y} C ${from.x + bend} ${from.y}, ${to.x - bend} ${to.y}, ${to.x} ${to.y}`;
+}
 
 /**
- * A board drawn: its chips where the layout puts them, wires from pin to pin. It can be moved
- * (drag the board) and zoomed (the wheel); nothing on it can be edited. A click selects a chip,
- * a double click steps into one that opens.
+ * A board drawn: chips where the board puts them, rails from chip to chip. It can be moved (drag
+ * the board) and zoomed (the wheel); nothing on it can be edited. A click selects a chip, a double
+ * click steps into one that opens.
  */
 export function BoardView({
   board,
@@ -47,36 +65,28 @@ export function BoardView({
   onSelect: (chip: Chip | null) => void;
   onOpen: (chip: Chip) => void;
 }) {
-  const [placed, setPlaced] = useState<Placed | null>(null);
   const [view, setView] = useState<View>({ x: 0, y: 0, scale: 1 });
   const frame = useRef<HTMLDivElement>(null);
   const drag = useRef<{ x: number; y: number; moved: boolean } | null>(null);
 
-  useEffect(() => {
-    let current = true;
-    void layout(board).then((result) => current && setPlaced(result));
-
-    return () => {
-      current = false;
-    };
-  }, [board]);
-
-  // the board fitted to the view when laid out
+  // the board fitted to the view
   useLayoutEffect(() => {
     const element = frame.current;
-    if (placed === null || element === null) {
+    if (element === null) {
       return;
     }
     const { width, height } = element.getBoundingClientRect();
-    const scale = Math.min(1, width / placed.width, height / placed.height);
-    setView({ scale, x: (width - placed.width * scale) / 2, y: Math.max(0, (height - placed.height * scale) / 2) });
-  }, [placed]);
+    // fitted, but never so small the text cannot be read: a long board starts at its left end
+    const scale = Math.min(1.1, height / board.height, Math.max(0.8, width / board.width));
+    const x = board.width * scale <= width ? (width - board.width * scale) / 2 : 0;
+    setView({ scale, x, y: Math.max(0, (height - board.height * scale) / 2) });
+  }, [board]);
 
   const onWheel = (event: WheelEvent): void => {
     const rect = event.currentTarget.getBoundingClientRect();
     const [px, py] = [event.clientX - rect.left, event.clientY - rect.top];
     setView((v) => {
-      const scale = Math.min(2, Math.max(0.2, v.scale * Math.exp(-event.deltaY * 0.0015)));
+      const scale = Math.min(2.5, Math.max(0.2, v.scale * Math.exp(-event.deltaY * 0.0015)));
 
       return { scale, x: px - ((px - v.x) * scale) / v.scale, y: py - ((py - v.y) * scale) / v.scale };
     });
@@ -108,8 +118,6 @@ export function BoardView({
     drag.current = null;
   };
 
-  const chips = new Map(board.chips.map((chip) => [chip.id, chip]));
-
   return (
     <div
       ref={frame}
@@ -118,68 +126,83 @@ export function BoardView({
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
-      style={{ backgroundPosition: `${view.x}px ${view.y}px`, backgroundSize: sizes(view.scale) }}
+      style={{ backgroundPosition: `${view.x}px ${view.y}px`, backgroundSize: grid(view.scale) }}
     >
-      {placed !== null && (
-        <div className="layer" style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})` }}>
-          <svg className="wires" width={placed.width} height={placed.height}>
-            {board.wires.map((wire) => (
-              <WireView key={wire.id} wire={wire} chips={chips} placed={placed} />
-            ))}
-          </svg>
-          {board.chips.map((chip) => (
-            <ChipView
-              key={chip.id}
-              chip={chip}
-              placed={placed}
-              selected={selected?.id === chip.id}
-              wired={
-                new Set(board.wires.flatMap((w) => [`${w.from.chip} out ${w.from.pin}`, `${w.to.chip} in ${w.to.pin}`]))
-              }
-              onSelect={onSelect}
-              onOpen={onOpen}
-            />
+      <div className="layer" style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})` }}>
+        <svg className="wires" width={board.width} height={board.height}>
+          {board.wires.map((wire) => (
+            <WireView key={wire.id} wire={wire} board={board} />
           ))}
-        </div>
-      )}
+        </svg>
+        {board.chips.map((chip) => (
+          <ChipView key={chip.id} chip={chip} selected={selected?.id === chip.id} onSelect={onSelect} onOpen={onOpen} />
+        ))}
+      </div>
     </div>
   );
 }
 
 /** The board's grid follows the zoom: a line every 20 units, a stronger one every 100. */
-function sizes(scale: number): string {
+function grid(scale: number): string {
   const [major, minor] = [100 * scale, 20 * scale];
 
   return `${major}px ${major}px, ${major}px ${major}px, ${minor}px ${minor}px, ${minor}px ${minor}px`;
 }
 
+function WireView({ wire, board }: { wire: Wire; board: Board }) {
+  const carries = wire.carries.length > 0;
+  const from = board.chips.find((c) => c.id === wire.from.chip);
+  const to = board.chips.find((c) => c.id === wire.to.chip);
+
+  return (
+    <g
+      className={`wire rail-${wire.rail} ${carries ? '' : 'empty'}`}
+      data-from={from?.title}
+      data-to={to?.title}
+      data-carries={wire.carries.join(', ')}
+      style={{ ['--rail' as string]: railColor(wire.rail, wire.carries) }}
+    >
+      <path className="rail-line" d={curve(wire.from.at, wire.to.at)} />
+      {wire.label && <LabelView label={wire.label} />}
+    </g>
+  );
+}
+
+function LabelView({ label }: { label: Label }) {
+  return (
+    <text className={`rail-label rail-${label.rail}`} x={label.at.x} y={label.at.y} textAnchor={label.anchor}>
+      {label.lines.map((line, index) => (
+        <tspan
+          key={index}
+          x={label.at.x}
+          dy={index === 0 ? 0 : 13}
+          className={line.includes(BROKEN) ? 'broken' : undefined}
+        >
+          {line}
+        </tspan>
+      ))}
+    </text>
+  );
+}
+
 function ChipView({
   chip,
-  placed,
   selected,
-  wired,
   onSelect,
   onOpen,
 }: {
   chip: Chip;
-  placed: Placed;
   selected: boolean;
-  wired: Set<string>;
   onSelect: (chip: Chip) => void;
   onOpen: (chip: Chip) => void;
 }) {
-  const box = placed.chips[chip.id];
-  if (box === undefined) {
-    return null;
-  }
-  const rows = Math.max(chip.inputs.length, chip.outputs.length);
   const classes = ['chip', `kind-${chip.kind}`, selected ? 'selected' : '', chip.inside ? 'opens' : ''];
 
   return (
     <div
       className={classes.filter(Boolean).join(' ')}
       data-chip={chip.title}
-      style={{ left: box.x, top: box.y, width: box.width, height: box.height }}
+      style={{ left: chip.x, top: chip.y, width: chip.width, height: chip.height }}
       onPointerDown={(event) => event.stopPropagation()}
       onClick={() => onSelect(chip)}
       onDoubleClick={() => onOpen(chip)}
@@ -192,72 +215,58 @@ function ChipView({
           {chip.inside && <em className="opens-mark"> ⤵ opens</em>}
         </span>
       </div>
-      {Array.from({ length: rows }, (_, row) => {
-        const input = chip.inputs[row];
-        const output = chip.outputs[row];
-
-        return (
-          <div className="chip-row" key={row}>
-            {input ? <PinView pin={input} side="in" wired={wired.has(`${chip.id} in ${input.id}`)} /> : <span />}
-            {output ? <PinView pin={output} side="out" wired={wired.has(`${chip.id} out ${output.id}`)} /> : <span />}
-          </div>
-        );
-      })}
+      <svg className="chip-rails" width={chip.width} height={chip.height}>
+        {chip.lines.map((line, index) => (
+          <LineView key={index} line={line} chip={chip} />
+        ))}
+        {chip.hub && <circle className="hub" cx={chip.hub.x} cy={chip.hub.y} r={4} />}
+        {chip.labels.map((label, index) => (
+          <LabelView key={index} label={label} />
+        ))}
+        {chip.pins.map((pin, index) => (
+          <PinView key={index} pin={pin} />
+        ))}
+      </svg>
     </div>
   );
 }
 
-function PinView({ pin, side, wired }: { pin: Pin; side: 'in' | 'out'; wired: boolean }) {
-  const dot = (
-    <i
-      className={['pin', pin.track, isList(pin) ? 'list' : '', wired ? 'wired' : ''].filter(Boolean).join(' ')}
-      style={{ ['--pin' as string]: pinColor(pin) }}
-    />
-  );
+function LineView({ line, chip }: { line: Line; chip: Chip }) {
+  // a value line takes the color of what the chip gives, or of what it takes
+  const pin =
+    chip.pins.find((p) => p.rail === line.rail && p.side === 'out' && p.carries.length > 0) ??
+    chip.pins.find((p) => p.rail === line.rail);
 
   return (
-    <span
-      className={`port ${side} ${pin.track}`}
-      title={pin.name !== undefined ? `${pin.name}: ${pin.label}` : pin.label}
-    >
-      {side === 'in' && dot}
-      <code>
-        {pin.name !== undefined && <span className="pin-name">{pin.name}: </span>}
-        {pin.label}
-      </code>
-      {side === 'out' && dot}
-    </span>
+    <path
+      className={`rail-line rail-${line.rail} ${line.carries ? '' : 'empty'}`}
+      d={curve(line.from, line.to)}
+      style={{ ['--rail' as string]: railColor(line.rail, pin?.carries ?? []) }}
+    />
   );
 }
 
-function WireView({ wire, chips, placed }: { wire: Wire; chips: Map<string, Chip>; placed: Placed }) {
-  const [from, to] = [chips.get(wire.from.chip), chips.get(wire.to.chip)];
-  const [a, b] = [placed.chips[wire.from.chip], placed.chips[wire.to.chip]];
-  if (!from || !to || !a || !b) {
-    return null;
-  }
-  const start = pinAt(from, a.width, 'out', wire.from.pin);
-  const end = pinAt(to, b.width, 'in', wire.to.pin);
-  const [x1, y1, x2, y2] = [a.x + start.x, a.y + start.y, b.x + end.x, b.y + end.y];
-  const bend = Math.max(40, Math.abs(x2 - x1) / 2);
-  const path = `M ${x1} ${y1} C ${x1 + bend} ${y1}, ${x2 - bend} ${y2}, ${x2} ${y2}`;
-  const pin = from.outputs.find((p) => p.id === wire.from.pin);
-  const color = wire.track === 'declined' ? 'var(--muted)' : pin ? pinColor(pin) : 'var(--wire)';
+function PinView({ pin }: { pin: Pin }) {
+  const color = railColor(pin.rail, pin.carries);
+  const filled = pin.carries.length > 0;
+  const { x, y } = pin.at;
+  const title = <title>{pin.carries.join(' | ') || 'nothing'}</title>;
 
-  return (
-    <g
-      className={`wire ${wire.track}`}
-      data-from={from.title}
-      data-to-kind={to.kind}
-      data-to={to.title}
-      style={{ ['--wire-color' as string]: color }}
+  return pin.rail === 'error' ? (
+    <rect
+      className={`pin ${filled ? 'wired' : ''}`}
+      x={x - 5}
+      y={y - 5}
+      width={10}
+      height={10}
+      transform={`rotate(45 ${x} ${y})`}
+      style={{ ['--pin' as string]: color }}
     >
-      <path className="wire-line" d={path} />
-      {wire.label !== undefined && (
-        <text className="wire-label" x={(x1 + x2) / 2} y={(y1 + y2) / 2 - 6}>
-          {wire.label}
-        </text>
-      )}
-    </g>
+      {title}
+    </rect>
+  ) : (
+    <circle className={`pin ${filled ? 'wired' : ''}`} cx={x} cy={y} r={6} style={{ ['--pin' as string]: color }}>
+      {title}
+    </circle>
   );
 }
