@@ -116,15 +116,23 @@ describe('a pipeline on two rails', () => {
 });
 
 describe('stepping inside', () => {
-  it('shows a choose on three rails: what is not accepted goes on to the next choice', () => {
+  it('shows a choose on three rails: the input on the value rail, what is not accepted going on below', () => {
     expect(choose.rails).toEqual(['value', 'input', 'error']);
-    expect(rail(choose, 'input')).toEqual([
+    expect(rail(choose, 'value')).toEqual([
       'Input | Request | Create a user',
+      'Create a user | Response | List users',
+      'List users | Response | Get a user',
+      'Get a user | Response | Output',
+    ]);
+    expect(rail(choose, 'input')).toEqual([
+      'Input |  | Create a user',
       'Create a user | Request | List users',
       'List users | Request | Get a user',
       'Get a user |  | Output',
     ]);
     expect(rail(choose, 'error').at(-1)).toBe(`Get a user | NoneAccepted, ${BROKEN} | Output`);
+    expect(chip(choose, 'Create a user').hub?.y).toBe(chip(choose, 'Create a user').pins[0]?.at.y);
+    expect(chip(choose, 'List users').hub?.y).toBe(chip(choose, 'List users').pins[1]?.at.y);
     expect(chip(choose, 'Get a user').labels[0]?.lines).toEqual(['+ NoneAccepted']);
   });
 

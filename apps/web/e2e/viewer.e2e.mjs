@@ -62,8 +62,9 @@ try {
   await page.waitForSelector('[data-chip="Create a user"]');
   check((await page.locator('.crumbs').textContent()).includes('choose'), 'choose stepped into, in the breadcrumb');
   check(
-    (await page.locator('.wire.rail-input:not(.empty)').count()) === 3,
-    'the input not accepted goes on from choice to choice',
+    (await carried('Input', 'value')) === 'Request' &&
+      (await page.locator('.wire.rail-input:not(.empty)').count()) === 2,
+    'the input comes on the value rail; what is not accepted goes on from choice to choice',
   );
   await shoot('2-choose');
 

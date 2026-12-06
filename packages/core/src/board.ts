@@ -242,10 +242,14 @@ export function boardInside(inside: Inside): Board {
   }
 }
 
-/** A choose: its choices in turn on a middle rail carrying the input none has accepted yet. */
+/**
+ * A choose: its input comes on the value rail, as any pipeline's. The first choice reads it there;
+ * what a choice does not accept goes down to a middle rail, from which the next choice reads it and
+ * switches what it gives up to the value rail.
+ */
 function chooseBoard(stage: Stage): Board {
   const choices = stage.choices ?? [];
-  const start: Carried = { value: [], input: [stage.input], error: [] };
+  const start: Carried = { value: [stage.input], input: [], error: [] };
   const specs: Spec[] = [inputSpec(start, stage.input)];
   let carried = start;
   choices.forEach((choice, index) => {
@@ -257,7 +261,8 @@ function chooseBoard(stage: Stage): Board {
       ...(declines && last ? ['NoneAccepted'] : []),
     ];
     carried = {
-      value: unique([...before.value, ...choice.value]),
+      // the first choice's value replaces the input on the value rail; later ones join it
+      value: index === 0 ? choice.value : unique([...before.value, ...choice.value]),
       input: declines && !last ? [stage.input] : [],
       error: [...unique([...before.error.filter((name) => name !== BROKEN), ...errors]), BROKEN],
     };
@@ -267,9 +272,10 @@ function chooseBoard(stage: Stage): Board {
       title: choice.name,
       subtitle: `choice ${index + 1} of ${choices.length}`,
       inside: { pipeline: choice },
-      hub: 'input',
+      hub: index === 0 ? 'value' : 'input',
       writes: [
-        ...(choice.value.length > 0 ? ['value' as const] : []),
+        ...(index > 0 && choice.value.length > 0 ? ['value' as const] : []),
+        ...(index === 0 && declines && !last ? ['input' as const] : []),
         ...(errors.length > 0 ? ['error' as const] : []),
       ],
       before,
@@ -322,7 +328,7 @@ function railway(title: string, note: string | undefined, rails: Rail[], specs: 
       for (const rail of rails) {
         const from = { x: previous.x + previous.width, y: y + ys[rail] };
         const to = { x: chip.x, y: y + ys[rail] };
-        const label = railLabel(rail, before.after[rail], { x: (from.x + to.x) / 2, y: from.y }, index === 1);
+        const label = railLabel(rail, before.after[rail], { x: (from.x + to.x) / 2, y: from.y });
         wires.push({
           id: `w${wires.length}`,
           rail,
@@ -698,7 +704,7 @@ function place(spec: Spec, rails: Rail[], ys: Record<Rail, number>, x: number, y
 }
 
 /** What a rail carries, as text beside it: a type above the value and input rails, errors below the error rail. */
-function railLabel(rail: Rail, carries: string[], mid: Point, first = false): Label | undefined {
+function railLabel(rail: Rail, carries: string[], mid: Point): Label | undefined {
   if (carries.length === 0) {
     return undefined;
   }
@@ -707,7 +713,7 @@ function railLabel(rail: Rail, carries: string[], mid: Point, first = false): La
     ? { at: { x: mid.x, y: mid.y + 16 }, lines: carries, rail, anchor: 'middle' }
     : {
         at: { x: mid.x, y: mid.y - 7 },
-        lines: [rail === 'input' && !first ? `${types(carries)}, not accepted` : types(carries)],
+        lines: [rail === 'input' ? `${types(carries)}, not accepted` : types(carries)],
         rail,
         anchor: 'middle',
       };
