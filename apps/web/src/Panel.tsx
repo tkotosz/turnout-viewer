@@ -1,4 +1,4 @@
-import { type Board, type Chip, types } from '@pipeline-viewer/core';
+import { type Board, BROKEN, type Chip, types } from '@pipeline-viewer/core';
 
 /** What the chip selected is, its types, and where each of its errors goes. */
 export function Panel({ board, chip, onOpen }: { board: Board; chip: Chip | null; onOpen: (chip: Chip) => void }) {
@@ -54,13 +54,14 @@ export function Panel({ board, chip, onOpen }: { board: Board; chip: Chip | null
                 <span className="none">
                   {chip.kind === 'output'
                     ? 'none: every error is handled ✓'
-                    : 'no domain errors; an exception it throws is not caught: it stops the run'}
+                    : 'no domain errors; if it throws, the exception is not caught: it stops the run'}
                 </span>
               )}
               <ul className="routes">
                 {errors.map(({ name, to }) => (
                   <li key={name}>
                     <code className="error">{name}</code>
+                    {name === BROKEN && chip.kind !== 'output' && <span className="none"> if it throws</span>}
                     {chip.kind !== 'output' && <> → {to}</>}
                   </li>
                 ))}
