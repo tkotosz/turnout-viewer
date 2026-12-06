@@ -19,6 +19,8 @@ const port = await new Promise((resolve) => {
 const server = spawn('php', ['bin/pipeline', 'view', '--port', String(port), '--pipelines', 'examples/pipelines.php'], {
   cwd: pipeline,
   stdio: 'ignore',
+  // its own process group: stopping it stops the PHP server it starts too
+  detached: true,
 });
 
 const failures = [];
@@ -93,7 +95,7 @@ try {
   check((await page.locator('.crumbs .note').textContent()).includes('every item'), 'an each opens its item pipeline');
 } finally {
   await browser.close();
-  server.kill();
+  process.kill(-server.pid);
 }
 if (failures.length > 0) {
   console.log(`\n${failures.length} failed:\n${failures.join('\n')}`);
