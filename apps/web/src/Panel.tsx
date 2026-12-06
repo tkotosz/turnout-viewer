@@ -3,12 +3,14 @@ import {
   BROKEN,
   type Chip,
   endOn,
+  pretty,
   type Run,
   shown,
   stagesOf,
   startOn,
   type Trace,
   types,
+  type Value,
 } from '@pipeline-viewer/core';
 import { when } from './time.ts';
 
@@ -201,10 +203,7 @@ function ThisRun({ chip, board, trace }: { chip: Chip; board: Board; trace: Trac
         {value === undefined ? (
           <p className="none">{chip.kind === 'input' ? 'The run did not come here.' : 'Nothing came out yet.'}</p>
         ) : (
-          <p>
-            {chip.kind === 'input' ? 'came in: ' : 'went out: '}
-            <code className={value.error || value.broken ? 'error' : ''}>{shown(value)}</code>
-          </p>
+          <ValueLine label={chip.kind === 'input' ? 'came in' : 'went out'} value={value} />
         )}
       </section>
     );
@@ -219,12 +218,34 @@ function ThisRun({ chip, board, trace }: { chip: Chip; board: Board; trace: Trac
       <ul>
         {events.slice(0, 40).map((event, index) => (
           <li key={index} className={event.event === 'failed' || event.value.error ? 'went-wrong' : ''}>
-            <span className="event-ms">{event.ms.toFixed(2)} ms</span>{' '}
-            {event.event === 'in' ? 'took' : event.event === 'out' ? 'gave' : 'threw'} <code>{shown(event.value)}</code>
+            <ValueLine
+              label={`${event.ms.toFixed(2)} ms ${event.event === 'in' ? 'took' : event.event === 'out' ? 'gave' : 'threw'}`}
+              value={event.value}
+            />
           </li>
         ))}
       </ul>
       {events.length > 40 && <p className="none">and {events.length - 40} more</p>}
     </section>
+  );
+}
+
+/** A value of a run: short, and, when the run kept it whole, opening to all of it. */
+function ValueLine({ label, value }: { label: string; value: Value }) {
+  const wrong = value.error === true || value.broken === true;
+  const line = (
+    <>
+      <span className="event-ms">{label}</span> <code className={wrong ? 'error' : ''}>{shown(value)}</code>
+    </>
+  );
+  if (value.full === undefined || (typeof value.full !== 'object' && shown(value) === String(value.full))) {
+    return <p className="value-line">{line}</p>;
+  }
+
+  return (
+    <details className="value-line">
+      <summary>{line}</summary>
+      <pre className={wrong ? 'error' : ''}>{pretty(value.full)}</pre>
+    </details>
   );
 }

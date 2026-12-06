@@ -1,18 +1,30 @@
 {
-    "id": "20261206-212406-616178-2aec",
+    "id": "20261206-213813-821579-aa44",
     "pipeline": "Users",
     "label": "GET /compare/ada/bob",
-    "at": "2026-12-06T21:24:06+00:00",
-    "ms": 0.112,
+    "at": "2026-12-06T21:38:13+00:00",
+    "ms": 0.114,
     "outcome": "value",
     "failed": false,
     "input": {
         "type": "Request",
-        "text": "Request(method: \"GET\", path: \"/compare/ada/bob\", body: list(0), …)"
+        "text": "Request(method: \"GET\", path: \"/compare/ada/bob\", body: list(0), …)",
+        "full": {
+            "@": "Request",
+            "method": "GET",
+            "path": "/compare/ada/bob",
+            "body": [],
+            "rows": []
+        }
     },
     "result": {
         "type": "Response",
-        "text": "Response(status: 404, body: \"no user bob\")"
+        "text": "Response(status: 404, body: \"no user bob\")",
+        "full": {
+            "@": "Response",
+            "status": 404,
+            "body": "no user bob"
+        }
     },
     "events": [
         {
@@ -20,18 +32,32 @@
             "event": "in",
             "value": {
                 "type": "Request",
-                "text": "Request(method: \"GET\", path: \"/compare/ada/bob\", body: list(0), …)"
+                "text": "Request(method: \"GET\", path: \"/compare/ada/bob\", body: list(0), …)",
+                "full": {
+                    "@": "Request",
+                    "method": "GET",
+                    "path": "/compare/ada/bob",
+                    "body": [],
+                    "rows": []
+                }
             },
-            "ms": 0.015
+            "ms": 0.013
         },
         {
             "stage": "s2",
             "event": "in",
             "value": {
                 "type": "Request",
-                "text": "Request(method: \"GET\", path: \"/compare/ada/bob\", body: list(0), …)"
+                "text": "Request(method: \"GET\", path: \"/compare/ada/bob\", body: list(0), …)",
+                "full": {
+                    "@": "Request",
+                    "method": "GET",
+                    "path": "/compare/ada/bob",
+                    "body": [],
+                    "rows": []
+                }
             },
-            "ms": 0.021
+            "ms": 0.019
         },
         {
             "stage": "s2",
@@ -39,18 +65,29 @@
             "value": {
                 "type": "NotAccepted",
                 "error": true,
-                "text": "NotAccepted(reason: \"not POST /users\")"
+                "text": "NotAccepted(reason: \"not POST /users\")",
+                "full": {
+                    "@": "NotAccepted",
+                    "reason": "not POST /users"
+                }
             },
-            "ms": 0.028
+            "ms": 0.025
         },
         {
             "stage": "s17",
             "event": "in",
             "value": {
                 "type": "Request",
-                "text": "Request(method: \"GET\", path: \"/compare/ada/bob\", body: list(0), …)"
+                "text": "Request(method: \"GET\", path: \"/compare/ada/bob\", body: list(0), …)",
+                "full": {
+                    "@": "Request",
+                    "method": "GET",
+                    "path": "/compare/ada/bob",
+                    "body": [],
+                    "rows": []
+                }
             },
-            "ms": 0.034
+            "ms": 0.032
         },
         {
             "stage": "s17",
@@ -58,18 +95,29 @@
             "value": {
                 "type": "NotAccepted",
                 "error": true,
-                "text": "NotAccepted(reason: \"not POST /users/import\")"
+                "text": "NotAccepted(reason: \"not POST /users/import\")",
+                "full": {
+                    "@": "NotAccepted",
+                    "reason": "not POST /users/import"
+                }
             },
-            "ms": 0.037
+            "ms": 0.035
         },
         {
             "stage": "s31",
             "event": "in",
             "value": {
                 "type": "Request",
-                "text": "Request(method: \"GET\", path: \"/compare/ada/bob\", body: list(0), …)"
+                "text": "Request(method: \"GET\", path: \"/compare/ada/bob\", body: list(0), …)",
+                "full": {
+                    "@": "Request",
+                    "method": "GET",
+                    "path": "/compare/ada/bob",
+                    "body": [],
+                    "rows": []
+                }
             },
-            "ms": 0.042
+            "ms": 0.041
         },
         {
             "stage": "s31",
@@ -77,7 +125,11 @@
             "value": {
                 "type": "NotAccepted",
                 "error": true,
-                "text": "NotAccepted(reason: \"not GET /users\")"
+                "text": "NotAccepted(reason: \"not GET /users\")",
+                "full": {
+                    "@": "NotAccepted",
+                    "reason": "not GET /users"
+                }
             },
             "ms": 0.044
         },
@@ -86,7 +138,14 @@
             "event": "in",
             "value": {
                 "type": "Request",
-                "text": "Request(method: \"GET\", path: \"/compare/ada/bob\", body: list(0), …)"
+                "text": "Request(method: \"GET\", path: \"/compare/ada/bob\", body: list(0), …)",
+                "full": {
+                    "@": "Request",
+                    "method": "GET",
+                    "path": "/compare/ada/bob",
+                    "body": [],
+                    "rows": []
+                }
             },
             "ms": 0.048
         },
@@ -96,63 +155,107 @@
             "value": {
                 "type": "NotAccepted",
                 "error": true,
-                "text": "NotAccepted(reason: \"not GET /users/*\")"
+                "text": "NotAccepted(reason: \"not GET /users/*\")",
+                "full": {
+                    "@": "NotAccepted",
+                    "reason": "not GET /users/*"
+                }
             },
-            "ms": 0.051
+            "ms": 0.052
         },
         {
             "stage": "s43",
             "event": "in",
             "value": {
                 "type": "Request",
-                "text": "Request(method: \"GET\", path: \"/compare/ada/bob\", body: list(0), …)"
+                "text": "Request(method: \"GET\", path: \"/compare/ada/bob\", body: list(0), …)",
+                "full": {
+                    "@": "Request",
+                    "method": "GET",
+                    "path": "/compare/ada/bob",
+                    "body": [],
+                    "rows": []
+                }
             },
-            "ms": 0.055
+            "ms": 0.057
         },
         {
             "stage": "s43",
             "event": "out",
             "value": {
                 "type": "Request",
-                "text": "Request(method: \"GET\", path: \"/compare/ada/bob\", body: list(0), …)"
+                "text": "Request(method: \"GET\", path: \"/compare/ada/bob\", body: list(0), …)",
+                "full": {
+                    "@": "Request",
+                    "method": "GET",
+                    "path": "/compare/ada/bob",
+                    "body": [],
+                    "rows": []
+                }
             },
-            "ms": 0.058
+            "ms": 0.061
         },
         {
             "stage": "s45",
             "event": "in",
             "value": {
                 "type": "Request",
-                "text": "Request(method: \"GET\", path: \"/compare/ada/bob\", body: list(0), …)"
+                "text": "Request(method: \"GET\", path: \"/compare/ada/bob\", body: list(0), …)",
+                "full": {
+                    "@": "Request",
+                    "method": "GET",
+                    "path": "/compare/ada/bob",
+                    "body": [],
+                    "rows": []
+                }
             },
-            "ms": 0.063
+            "ms": 0.067
         },
         {
             "stage": "s46",
             "event": "in",
             "value": {
                 "type": "Request",
-                "text": "Request(method: \"GET\", path: \"/compare/ada/bob\", body: list(0), …)"
+                "text": "Request(method: \"GET\", path: \"/compare/ada/bob\", body: list(0), …)",
+                "full": {
+                    "@": "Request",
+                    "method": "GET",
+                    "path": "/compare/ada/bob",
+                    "body": [],
+                    "rows": []
+                }
             },
-            "ms": 0.067
+            "ms": 0.071
         },
         {
             "stage": "s46",
             "event": "out",
             "value": {
                 "type": "User",
-                "text": "User(name: \"ada\", email: \"ada@example.com\")"
+                "text": "User(name: \"ada\", email: \"ada@example.com\")",
+                "full": {
+                    "@": "User",
+                    "name": "ada",
+                    "email": "ada@example.com"
+                }
             },
-            "ms": 0.072
+            "ms": 0.077
         },
         {
             "stage": "s47",
             "event": "in",
             "value": {
                 "type": "Request",
-                "text": "Request(method: \"GET\", path: \"/compare/ada/bob\", body: list(0), …)"
+                "text": "Request(method: \"GET\", path: \"/compare/ada/bob\", body: list(0), …)",
+                "full": {
+                    "@": "Request",
+                    "method": "GET",
+                    "path": "/compare/ada/bob",
+                    "body": [],
+                    "rows": []
+                }
             },
-            "ms": 0.075
+            "ms": 0.081
         },
         {
             "stage": "s47",
@@ -160,9 +263,13 @@
             "value": {
                 "type": "UserNotFound",
                 "error": true,
-                "text": "UserNotFound(name: \"bob\")"
+                "text": "UserNotFound(name: \"bob\")",
+                "full": {
+                    "@": "UserNotFound",
+                    "name": "bob"
+                }
             },
-            "ms": 0.078
+            "ms": 0.085
         },
         {
             "stage": "s45",
@@ -170,9 +277,13 @@
             "value": {
                 "type": "UserNotFound",
                 "error": true,
-                "text": "UserNotFound(name: \"bob\")"
+                "text": "UserNotFound(name: \"bob\")",
+                "full": {
+                    "@": "UserNotFound",
+                    "name": "bob"
+                }
             },
-            "ms": 0.08
+            "ms": 0.087
         },
         {
             "stage": "s48",
@@ -180,27 +291,41 @@
             "value": {
                 "type": "UserNotFound",
                 "error": true,
-                "text": "UserNotFound(name: \"bob\")"
+                "text": "UserNotFound(name: \"bob\")",
+                "full": {
+                    "@": "UserNotFound",
+                    "name": "bob"
+                }
             },
-            "ms": 0.084
+            "ms": 0.091
         },
         {
             "stage": "s48",
             "event": "out",
             "value": {
                 "type": "Response",
-                "text": "Response(status: 404, body: \"no user bob\")"
+                "text": "Response(status: 404, body: \"no user bob\")",
+                "full": {
+                    "@": "Response",
+                    "status": 404,
+                    "body": "no user bob"
+                }
             },
-            "ms": 0.087
+            "ms": 0.095
         },
         {
             "stage": "s1",
             "event": "out",
             "value": {
                 "type": "Response",
-                "text": "Response(status: 404, body: \"no user bob\")"
+                "text": "Response(status: 404, body: \"no user bob\")",
+                "full": {
+                    "@": "Response",
+                    "status": 404,
+                    "body": "no user bob"
+                }
             },
-            "ms": 0.09
+            "ms": 0.098
         }
     ]
 }

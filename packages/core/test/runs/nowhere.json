@@ -1,18 +1,30 @@
 {
-    "id": "20261206-212406-622391-30f6",
+    "id": "20261206-213813-827559-c18c",
     "pipeline": "Users",
     "label": "GET /nowhere",
-    "at": "2026-12-06T21:24:06+00:00",
-    "ms": 0.062,
+    "at": "2026-12-06T21:38:13+00:00",
+    "ms": 0.079,
     "outcome": "value",
     "failed": false,
     "input": {
         "type": "Request",
-        "text": "Request(method: \"GET\", path: \"/nowhere\", body: list(0), …)"
+        "text": "Request(method: \"GET\", path: \"/nowhere\", body: list(0), …)",
+        "full": {
+            "@": "Request",
+            "method": "GET",
+            "path": "/nowhere",
+            "body": [],
+            "rows": []
+        }
     },
     "result": {
         "type": "Response",
-        "text": "Response(status: 404, body: \"no such page\")"
+        "text": "Response(status: 404, body: \"no such page\")",
+        "full": {
+            "@": "Response",
+            "status": 404,
+            "body": "no such page"
+        }
     },
     "events": [
         {
@@ -20,75 +32,122 @@
             "event": "in",
             "value": {
                 "type": "Request",
-                "text": "Request(method: \"GET\", path: \"/nowhere\", body: list(0), …)"
+                "text": "Request(method: \"GET\", path: \"/nowhere\", body: list(0), …)",
+                "full": {
+                    "@": "Request",
+                    "method": "GET",
+                    "path": "/nowhere",
+                    "body": [],
+                    "rows": []
+                }
             },
-            "ms": 0.009
+            "ms": 0.011
         },
         {
             "stage": "s2",
             "event": "in",
             "value": {
                 "type": "Request",
-                "text": "Request(method: \"GET\", path: \"/nowhere\", body: list(0), …)"
-            },
-            "ms": 0.013
-        },
-        {
-            "stage": "s2",
-            "event": "out",
-            "value": {
-                "type": "NotAccepted",
-                "error": true,
-                "text": "NotAccepted(reason: \"not POST /users\")"
+                "text": "Request(method: \"GET\", path: \"/nowhere\", body: list(0), …)",
+                "full": {
+                    "@": "Request",
+                    "method": "GET",
+                    "path": "/nowhere",
+                    "body": [],
+                    "rows": []
+                }
             },
             "ms": 0.017
         },
         {
-            "stage": "s17",
-            "event": "in",
-            "value": {
-                "type": "Request",
-                "text": "Request(method: \"GET\", path: \"/nowhere\", body: list(0), …)"
-            },
-            "ms": 0.022
-        },
-        {
-            "stage": "s17",
+            "stage": "s2",
             "event": "out",
             "value": {
                 "type": "NotAccepted",
                 "error": true,
-                "text": "NotAccepted(reason: \"not POST /users/import\")"
+                "text": "NotAccepted(reason: \"not POST /users\")",
+                "full": {
+                    "@": "NotAccepted",
+                    "reason": "not POST /users"
+                }
             },
-            "ms": 0.025
+            "ms": 0.023
         },
         {
-            "stage": "s31",
+            "stage": "s17",
             "event": "in",
             "value": {
                 "type": "Request",
-                "text": "Request(method: \"GET\", path: \"/nowhere\", body: list(0), …)"
+                "text": "Request(method: \"GET\", path: \"/nowhere\", body: list(0), …)",
+                "full": {
+                    "@": "Request",
+                    "method": "GET",
+                    "path": "/nowhere",
+                    "body": [],
+                    "rows": []
+                }
             },
             "ms": 0.029
         },
         {
+            "stage": "s17",
+            "event": "out",
+            "value": {
+                "type": "NotAccepted",
+                "error": true,
+                "text": "NotAccepted(reason: \"not POST /users/import\")",
+                "full": {
+                    "@": "NotAccepted",
+                    "reason": "not POST /users/import"
+                }
+            },
+            "ms": 0.033
+        },
+        {
+            "stage": "s31",
+            "event": "in",
+            "value": {
+                "type": "Request",
+                "text": "Request(method: \"GET\", path: \"/nowhere\", body: list(0), …)",
+                "full": {
+                    "@": "Request",
+                    "method": "GET",
+                    "path": "/nowhere",
+                    "body": [],
+                    "rows": []
+                }
+            },
+            "ms": 0.039
+        },
+        {
             "stage": "s31",
             "event": "out",
             "value": {
                 "type": "NotAccepted",
                 "error": true,
-                "text": "NotAccepted(reason: \"not GET /users\")"
+                "text": "NotAccepted(reason: \"not GET /users\")",
+                "full": {
+                    "@": "NotAccepted",
+                    "reason": "not GET /users"
+                }
             },
-            "ms": 0.032
+            "ms": 0.042
         },
         {
             "stage": "s39",
             "event": "in",
             "value": {
                 "type": "Request",
-                "text": "Request(method: \"GET\", path: \"/nowhere\", body: list(0), …)"
+                "text": "Request(method: \"GET\", path: \"/nowhere\", body: list(0), …)",
+                "full": {
+                    "@": "Request",
+                    "method": "GET",
+                    "path": "/nowhere",
+                    "body": [],
+                    "rows": []
+                }
             },
-            "ms": 0.035
+            "ms": 0.046
         },
         {
             "stage": "s39",
@@ -96,18 +155,29 @@
             "value": {
                 "type": "NotAccepted",
                 "error": true,
-                "text": "NotAccepted(reason: \"not GET /users/*\")"
+                "text": "NotAccepted(reason: \"not GET /users/*\")",
+                "full": {
+                    "@": "NotAccepted",
+                    "reason": "not GET /users/*"
+                }
             },
-            "ms": 0.038
+            "ms": 0.05
         },
         {
             "stage": "s43",
             "event": "in",
             "value": {
                 "type": "Request",
-                "text": "Request(method: \"GET\", path: \"/nowhere\", body: list(0), …)"
+                "text": "Request(method: \"GET\", path: \"/nowhere\", body: list(0), …)",
+                "full": {
+                    "@": "Request",
+                    "method": "GET",
+                    "path": "/nowhere",
+                    "body": [],
+                    "rows": []
+                }
             },
-            "ms": 0.041
+            "ms": 0.054
         },
         {
             "stage": "s43",
@@ -115,9 +185,13 @@
             "value": {
                 "type": "NotAccepted",
                 "error": true,
-                "text": "NotAccepted(reason: \"not GET /compare/*\")"
+                "text": "NotAccepted(reason: \"not GET /compare/*\")",
+                "full": {
+                    "@": "NotAccepted",
+                    "reason": "not GET /compare/*"
+                }
             },
-            "ms": 0.043
+            "ms": 0.057
         },
         {
             "stage": "s1",
@@ -125,9 +199,12 @@
             "value": {
                 "type": "NoneAccepted",
                 "error": true,
-                "text": "NoneAccepted"
+                "text": "NoneAccepted",
+                "full": {
+                    "@": "NoneAccepted"
+                }
             },
-            "ms": 0.045
+            "ms": 0.06
         },
         {
             "stage": "s49",
@@ -135,18 +212,26 @@
             "value": {
                 "type": "NoneAccepted",
                 "error": true,
-                "text": "NoneAccepted"
+                "text": "NoneAccepted",
+                "full": {
+                    "@": "NoneAccepted"
+                }
             },
-            "ms": 0.048
+            "ms": 0.063
         },
         {
             "stage": "s49",
             "event": "out",
             "value": {
                 "type": "Response",
-                "text": "Response(status: 404, body: \"no such page\")"
+                "text": "Response(status: 404, body: \"no such page\")",
+                "full": {
+                    "@": "Response",
+                    "status": 404,
+                    "body": "no such page"
+                }
             },
-            "ms": 0.051
+            "ms": 0.067
         }
     ]
 }

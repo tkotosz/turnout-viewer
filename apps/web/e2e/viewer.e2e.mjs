@@ -186,7 +186,7 @@ try {
   );
   await page.click('[data-chip="Output"]');
   check(
-    (await page.locator('.this-run').textContent()).includes('went out: Response(status: 404'),
+    (await page.locator('.this-run').textContent()).includes('went out Response(status: 404'),
     'the Output says what went out',
   );
   await shoot('11-run');
