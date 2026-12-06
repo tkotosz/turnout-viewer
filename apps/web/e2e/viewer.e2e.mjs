@@ -75,10 +75,7 @@ try {
     page.locator(`.wire.rail-${rail}[data-from="${from}"]`).first().getAttribute('data-carries');
 
   await page.waitForSelector('.chip');
-  check(
-    (await page.locator('.pipelines button').allTextContents()).join() === 'Users,Unmarked handlers',
-    'the pipelines are listed',
-  );
+  check((await page.locator('.pipelines button').allTextContents()).join() === 'Users', 'the pipelines are listed');
   check(
     (await page.locator('.chip').count()) === 5,
     'the board of Users is drawn: input, choose, two handlers, output',
@@ -196,18 +193,6 @@ try {
   await page.keyboard.press('Escape');
   await page.waitForSelector('.replay', { state: 'detached' });
   check(true, 'Esc closes the run');
-
-  await page.locator('.pipelines button', { hasText: 'Unmarked handlers' }).click();
-  await page.waitForSelector('[data-chip="FindUser"]');
-  check(
-    (await carried('BrokenPipe → Response', 'error')) === '⚡ BrokenPipe',
-    'a handler not marked NoThrow gives a BrokenPipe, like a step',
-  );
-  check(
-    !(await page.locator('[data-chip="Output"]').textContent()).includes('never'),
-    'its last handler may throw: the Output does not claim never',
-  );
-  await shoot('7-unmarked');
 } finally {
   await browser.close();
   process.kill(-server.pid);

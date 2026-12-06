@@ -135,12 +135,15 @@ describe('a pipeline on two rails', () => {
     // every handler of the example is marked NoThrow
     expect(output(pipelineBoard(users))).toEqual(['never ✓']);
 
-    // the same route, its handlers not marked: each gives a BrokenPipe; the last one's is left
-    const unmarked = pipelineBoard(exported['Unmarked handlers'] as Pipeline);
-    expect(chip(unmarked, 'UserNotFound → Response').labels[0]?.lines).toEqual(['takes UserNotFound', `+ ${BROKEN}`]);
-    expect(chip(unmarked, 'BrokenPipe → Response').labels[0]?.lines).toEqual([`takes ${BROKEN}`, `+ ${BROKEN}`]);
+    // the same app, its two handlers not marked: each gives a BrokenPipe; the last one's is left
+    const unmarked = pipelineBoard({
+      ...users,
+      stages: users.stages.map((stage) => (stage.kind === 'handler' ? { ...stage, breaks: true } : stage)),
+    });
+    expect(chip(unmarked, 'No such page').labels[0]?.lines).toEqual(['takes NoneAccepted', `+ ${BROKEN}`]);
+    expect(chip(unmarked, 'Something broke').labels[0]?.lines).toEqual([`takes ${BROKEN}`, `+ ${BROKEN}`]);
     expect(output(unmarked)).toEqual([BROKEN]);
-    expect(chip(unmarked, 'BrokenPipe → Response').facts.errors).toEqual([{ name: BROKEN, to: 'leaves the pipeline' }]);
+    expect(chip(unmarked, 'Something broke').facts.errors).toEqual([{ name: BROKEN, to: 'leaves the pipeline' }]);
   });
 });
 
