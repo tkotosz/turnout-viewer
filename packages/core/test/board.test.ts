@@ -94,7 +94,8 @@ describe('a pipeline on two rails', () => {
     expect(save.labels[0]?.lines).toEqual(['+ UserAlreadyExists']);
     expect(handler.hub?.y).toBe(handler.pins.find((pin) => pin.rail === 'error')?.at.y);
     expect(switches(handler)).toEqual(['value']);
-    expect(handler.labels[0]?.lines).toEqual(['takes UserAlreadyExists']);
+    // its steps can throw: it gives a BrokenPipe of its own
+    expect(handler.labels[0]?.lines).toEqual(['takes UserAlreadyExists', `+ ${BROKEN}`]);
   });
 
   it('keeps the rails straight: every wire level, chips left to right without overlaps', () => {
@@ -108,8 +109,18 @@ describe('a pipeline on two rails', () => {
   });
 
   it('says where each error goes', () => {
-    expect(chip(create, 'SaveUser').facts.errors).toEqual([{ name: 'UserAlreadyExists', to: 'Answer a conflict' }]);
-    expect(chip(create, 'Route').facts.errors).toEqual([{ name: 'NotAccepted', to: 'leaves the pipeline' }]);
+    expect(chip(create, 'SaveUser').facts.errors).toEqual([
+      { name: 'UserAlreadyExists', to: 'Answer a conflict' },
+      { name: BROKEN, to: 'leaves the pipeline' },
+    ]);
+    expect(chip(create, 'Answer a conflict').facts.errors).toEqual([{ name: BROKEN, to: 'leaves the pipeline' }]);
+    // an exception goes to the first handler after the stage taking BrokenPipe
+    expect(chip(pipelineBoard(users), 'choose').facts.errors.at(-1)).toEqual({
+      name: BROKEN,
+      to: 'BrokenPipe → Response',
+    });
+    // a plain handler's exception is not caught: no BrokenPipe from it
+    expect(chip(create, 'ReportInvalid').facts.errors).toEqual([]);
   });
 });
 

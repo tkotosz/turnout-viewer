@@ -52,7 +52,9 @@ export function Panel({ board, chip, onOpen }: { board: Board; chip: Chip | null
             <dd>
               {errors.length === 0 && (
                 <span className="none">
-                  {chip.kind === 'output' ? 'none: every error is handled ✓' : 'none: it cannot fail'}
+                  {chip.kind === 'output'
+                    ? 'none: every error is handled ✓'
+                    : 'no domain errors; an exception it throws is not caught: it stops the run'}
                 </span>
               )}
               <ul className="routes">

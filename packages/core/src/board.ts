@@ -169,8 +169,16 @@ export function pipelineBoard(pipeline: Pipeline, note?: string): Board {
   const routes = new Map(pipeline.stages.map((stage) => [stage.id, stage.routes]));
   const where = (to: string | undefined): string =>
     to === undefined ? '—' : to === OUT ? 'leaves the pipeline' : (titles.get(to) ?? to);
-  const errorsOf = (stage: Stage): Facts['errors'] =>
-    stage.errors.map((name) => ({ name, to: where(stage.routes[name]) }));
+  // an exception thrown in a stage: on to the first handler after it taking BrokenPipe
+  const brokenTo = (index: number): string =>
+    pipeline.stages
+      .slice(index + 1)
+      .find((s) => s.kind === 'handler' && (s.takes ?? []).some((t) => t === 'BrokenPipe' || t === 'DomainError'))
+      ?.title ?? 'leaves the pipeline';
+  const errorsOf = (stage: Stage, index: number): Facts['errors'] => [
+    ...stage.errors.map((name) => ({ name, to: where(stage.routes[name]) })),
+    ...(canThrow(stage) ? [{ name: BROKEN, to: brokenTo(index) }] : []),
+  ];
 
   const specs: Spec[] = [inputSpec({ value: [pipeline.input], input: [], error: [] }, pipeline.input)];
   let carried: Carried = { value: [pipeline.input], input: [], error: [] };
@@ -179,7 +187,7 @@ export function pipelineBoard(pipeline: Pipeline, note?: string): Board {
   let broken = false;
   const onRail = (): string[] => [...unique(open.map((o) => o.error)), ...(broken ? [BROKEN] : [])];
 
-  for (const stage of pipeline.stages) {
+  for (const [index, stage] of pipeline.stages.entries()) {
     const before = carried;
     const base = {
       id: stage.id,
@@ -193,7 +201,8 @@ export function pipelineBoard(pipeline: Pipeline, note?: string): Board {
       const taken = open.filter((o) => routes.get(o.from)?.[o.error] === stage.id);
       const takesBroken: boolean = broken && stage.id === pipeline.throws;
       open = [...open.filter((o) => !taken.includes(o)), ...stage.errors.map((error) => ({ from: stage.id, error }))];
-      broken = broken && !takesBroken;
+      // a handler that is a pipeline runs steps: an exception in one becomes a BrokenPipe
+      broken = (broken && !takesBroken) || canThrow(stage);
       carried = { value: unique([...before.value, ...stage.value]), input: [], error: onRail() };
       const takes = [...unique(taken.map((o) => o.error)), ...(takesBroken ? [BROKEN] : [])];
       specs.push({
@@ -202,8 +211,11 @@ export function pipelineBoard(pipeline: Pipeline, note?: string): Board {
         writes: stage.value.length > 0 ? ['value'] : [],
         before,
         after: carried,
-        notes: [...(takes.length > 0 ? takes : ['nothing here']).map((name) => `takes ${name}`), ...plus(stage.errors)],
-        facts: { takes: stage.takes ?? [], gives: stage.value, errors: errorsOf(stage) },
+        notes: [
+          ...(takes.length > 0 ? takes : ['nothing here']).map((name) => `takes ${name}`),
+          ...plus([...stage.errors, ...(canThrow(stage) ? [BROKEN] : [])]),
+        ],
+        facts: { takes: stage.takes ?? [], gives: stage.value, errors: errorsOf(stage, index) },
       });
     } else {
       open = [...open, ...stage.errors.map((error) => ({ from: stage.id, error }))];
@@ -216,7 +228,7 @@ export function pipelineBoard(pipeline: Pipeline, note?: string): Board {
         before,
         after: carried,
         notes: plus(stage.errors),
-        facts: { takes: [stage.input], gives: carried.value, errors: errorsOf(stage) },
+        facts: { takes: [stage.input], gives: carried.value, errors: errorsOf(stage, index) },
       });
     }
   }
@@ -287,6 +299,7 @@ function chooseBoard(stage: Stage): Board {
         errors: [
           ...(declines ? [{ name: 'NotAccepted', to: last ? 'leaves as NoneAccepted' : `the next choice` }] : []),
           ...errors.filter((name) => name !== 'NoneAccepted').map((name) => ({ name, to: 'leaves the choose' })),
+          { name: BROKEN, to: 'leaves the choose' },
         ],
       },
     });
@@ -377,7 +390,11 @@ function allBoard(stage: Stage): Board {
     facts: {
       takes: [part.input],
       gives: part.value,
-      errors: part.errors.map((name) => ({ name, to: validates ? 'collected into Invalid' : 'leaves the all' })),
+      errors: [
+        ...part.errors.map((name) => ({ name, to: validates ? 'collected into Invalid' : 'leaves the all' })),
+        // something broken is not a validation problem: it is never collected
+        { name: BROKEN, to: 'leaves the all' },
+      ],
     },
   }));
   const fromParts = unique(parts.flatMap((part) => part.errors));
@@ -485,7 +502,10 @@ function allBoard(stage: Stage): Board {
     facts: {
       takes: parts.map((part) => `${part.name}: ${types(part.value)}`),
       gives: combine.value,
-      errors: combine.errors.map((name) => ({ name, to: 'leaves the all' })),
+      errors: [
+        ...combine.errors.map((name) => ({ name, to: 'leaves the all' })),
+        { name: BROKEN, to: 'leaves the all' },
+      ],
     },
   };
 
@@ -761,6 +781,15 @@ function outputLines(carried: Carried): Record<Rail, string[]> {
 }
 
 const plus = (errors: string[]): string[] => errors.map((name) => `+ ${name}`);
+
+/**
+ * Whether an exception can come out of a stage as a BrokenPipe: from any step, tee or construct,
+ * and from a handler that is a pipeline with steps. A plain handler's exception is not caught: it
+ * stops the run.
+ */
+function canThrow(stage: Stage): boolean {
+  return stage.kind !== 'handler' || (stage.pipeline?.stages.some((inner) => inner.kind !== 'handler') ?? false);
+}
 
 function insideOf(stage: Stage): { inside?: Inside } {
   switch (stage.kind) {
