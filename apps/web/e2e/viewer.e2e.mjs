@@ -80,16 +80,25 @@ try {
     'SaveUser adds its error to the error rail',
   );
   check(
-    !(await carried('UserAlreadyExists → Response', 'error')).includes('UserAlreadyExists'),
+    !(await carried('Answer a conflict', 'error')).includes('UserAlreadyExists'),
     'its handler takes it off the error rail',
   );
   await page.click('[data-chip="SaveUser"]');
   check(
-    (await page.locator('.panel').textContent()).includes('UserAlreadyExists → UserAlreadyExists → Response'),
+    (await page.locator('.panel').textContent()).includes('UserAlreadyExists → Answer a conflict'),
     'the panel says where an error goes',
   );
   await shoot('3-create');
 
+  await page.dblclick('[data-chip="Answer a conflict"]');
+  await page.waitForSelector('[data-chip="LogConflict"]');
+  check(
+    (await carried('Input', 'value')) === 'UserAlreadyExists',
+    'a handler that is a pipeline opens, the error it takes on its value rail',
+  );
+  await shoot('6-handler');
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('[data-chip="SaveUser"]');
   await page.dblclick('[data-chip="validate all"]');
   await page.waitForSelector('[data-chip="into User"]');
   check(

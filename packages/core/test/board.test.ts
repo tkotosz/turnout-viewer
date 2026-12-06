@@ -46,8 +46,8 @@ describe('a pipeline on two rails', () => {
       'Route | Request | validate all',
       'validate all | User | SaveUser',
       'SaveUser | User | Created',
-      'Created | Response | UserAlreadyExists → Response',
-      'UserAlreadyExists → Response | Response | ReportInvalid',
+      'Created | Response | Answer a conflict',
+      'Answer a conflict | Response | ReportInvalid',
       'ReportInvalid | Response | Output',
     ]);
   });
@@ -58,8 +58,8 @@ describe('a pipeline on two rails', () => {
       `Route | NotAccepted, ${BROKEN} | validate all`,
       `validate all | NotAccepted, Invalid, ${BROKEN} | SaveUser`,
       `SaveUser | NotAccepted, Invalid, UserAlreadyExists, ${BROKEN} | Created`,
-      `Created | NotAccepted, Invalid, UserAlreadyExists, ${BROKEN} | UserAlreadyExists → Response`,
-      `UserAlreadyExists → Response | NotAccepted, Invalid, ${BROKEN} | ReportInvalid`,
+      `Created | NotAccepted, Invalid, UserAlreadyExists, ${BROKEN} | Answer a conflict`,
+      `Answer a conflict | NotAccepted, Invalid, ${BROKEN} | ReportInvalid`,
       `ReportInvalid | NotAccepted, ${BROKEN} | Output`,
     ]);
   });
@@ -85,7 +85,7 @@ describe('a pipeline on two rails', () => {
 
   it('switches a step to the error rail, and a handler back to the value rail', () => {
     const save = chip(create, 'SaveUser');
-    const handler = chip(create, 'UserAlreadyExists → Response');
+    const handler = chip(create, 'Answer a conflict');
     const switches = (c: Chip): string[] =>
       c.lines.filter((line) => line.from === c.hub && line.from.y !== line.to.y).map((line) => line.rail);
 
@@ -108,9 +108,7 @@ describe('a pipeline on two rails', () => {
   });
 
   it('says where each error goes', () => {
-    expect(chip(create, 'SaveUser').facts.errors).toEqual([
-      { name: 'UserAlreadyExists', to: 'UserAlreadyExists → Response' },
-    ]);
+    expect(chip(create, 'SaveUser').facts.errors).toEqual([{ name: 'UserAlreadyExists', to: 'Answer a conflict' }]);
     expect(chip(create, 'Route').facts.errors).toEqual([{ name: 'NotAccepted', to: 'leaves the pipeline' }]);
   });
 });
@@ -170,6 +168,19 @@ describe('stepping inside', () => {
     expect(each.note).toMatch(/every item/);
   });
 
+  it('opens an error handler that is a pipeline: the error it takes is its value', () => {
+    const handler = inside(create, 'Answer a conflict');
+
+    expect(chip(create, 'Answer a conflict').subtitle).toBe('error handler: pipeline, 2 stages');
+    expect(rail(handler, 'value')).toEqual([
+      'Input | UserAlreadyExists | LogConflict',
+      'LogConflict | UserAlreadyExists | Conflict',
+      'Conflict | Response | Output',
+    ]);
+    expect(rail(handler, 'error')[0]).toBe('Input |  | LogConflict');
+    expect(handler.note).toMatch(/UserAlreadyExists it takes comes in as its value/);
+  });
+
   it('opens every board of the example', () => {
     const titles: string[] = [];
     const visit = (board: Board): void => {
@@ -185,6 +196,7 @@ describe('stepping inside', () => {
       'validate all',
       'name',
       'email',
+      'Answer a conflict',
       'List users',
       'Describe every user',
       'Describe a user',
