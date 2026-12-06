@@ -1,0 +1,183 @@
+{
+  "id": "20261206-205203-237074-baf8",
+  "pipeline": "Users",
+  "at": "2026-12-06T20:52:03+00:00",
+  "ms": 0.094,
+  "outcome": "value",
+  "failed": false,
+  "input": {
+    "type": "Request"
+  },
+  "result": {
+    "type": "Response"
+  },
+  "events": [
+    {
+      "stage": "s1",
+      "event": "in",
+      "value": {
+        "type": "Request"
+      },
+      "ms": 0.008
+    },
+    {
+      "stage": "s2",
+      "event": "in",
+      "value": {
+        "type": "Request"
+      },
+      "ms": 0.011
+    },
+    {
+      "stage": "s2",
+      "event": "out",
+      "value": {
+        "type": "NotAccepted",
+        "error": true
+      },
+      "ms": 0.016
+    },
+    {
+      "stage": "s17",
+      "event": "in",
+      "value": {
+        "type": "Request"
+      },
+      "ms": 0.019
+    },
+    {
+      "stage": "s17",
+      "event": "out",
+      "value": {
+        "type": "NotAccepted",
+        "error": true
+      },
+      "ms": 0.021
+    },
+    {
+      "stage": "s31",
+      "event": "in",
+      "value": {
+        "type": "Request"
+      },
+      "ms": 0.023
+    },
+    {
+      "stage": "s31",
+      "event": "out",
+      "value": {
+        "type": "NotAccepted",
+        "error": true
+      },
+      "ms": 0.025
+    },
+    {
+      "stage": "s39",
+      "event": "in",
+      "value": {
+        "type": "Request"
+      },
+      "ms": 0.026
+    },
+    {
+      "stage": "s39",
+      "event": "out",
+      "value": {
+        "type": "NotAccepted",
+        "error": true
+      },
+      "ms": 0.029
+    },
+    {
+      "stage": "s43",
+      "event": "in",
+      "value": {
+        "type": "Request"
+      },
+      "ms": 0.031
+    },
+    {
+      "stage": "s43",
+      "event": "out",
+      "value": {
+        "type": "Request"
+      },
+      "ms": 0.032
+    },
+    {
+      "stage": "s45",
+      "event": "in",
+      "value": {
+        "type": "Request"
+      },
+      "ms": 0.036
+    },
+    {
+      "stage": "s46",
+      "event": "in",
+      "value": {
+        "type": "Request"
+      },
+      "ms": 0.038
+    },
+    {
+      "stage": "s46",
+      "event": "out",
+      "value": {
+        "type": "User"
+      },
+      "ms": 0.042
+    },
+    {
+      "stage": "s47",
+      "event": "in",
+      "value": {
+        "type": "Request"
+      },
+      "ms": 0.043
+    },
+    {
+      "stage": "s47",
+      "event": "out",
+      "value": {
+        "type": "UserNotFound",
+        "error": true
+      },
+      "ms": 0.045
+    },
+    {
+      "stage": "s45",
+      "event": "out",
+      "value": {
+        "type": "UserNotFound",
+        "error": true
+      },
+      "ms": 0.046
+    },
+    {
+      "stage": "s48",
+      "event": "in",
+      "value": {
+        "type": "UserNotFound",
+        "error": true
+      },
+      "ms": 0.048
+    },
+    {
+      "stage": "s48",
+      "event": "out",
+      "value": {
+        "type": "Response"
+      },
+      "ms": 0.05
+    },
+    {
+      "stage": "s1",
+      "event": "out",
+      "value": {
+        "type": "Response"
+      },
+      "ms": 0.051
+    }
+  ]
+}

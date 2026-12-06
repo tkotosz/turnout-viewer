@@ -3,7 +3,10 @@
 // handler (or leaving the board), Esc going back.
 //   npm run ship && npm run e2e [-- <folder for screenshots>]
 //   npm run e2e -- --docs        the library's docs/images, from the example application
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { createServer } from 'node:net';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
@@ -15,6 +18,7 @@ const shots = docs
   ? (process.argv[3] ?? new URL('../../../../pipeline/docs/images', import.meta.url).pathname)
   : process.argv[2];
 const DOCS_NAMES = {
+  '11-run': 'run',
   '2-choose': 'choose',
   '3-create': 'create-user',
   '4-validate': 'validate-all',
@@ -30,12 +34,19 @@ const port = await new Promise((resolve) => {
     probe.close(() => resolve(port));
   });
 });
-const server = spawn('php', ['bin/pipeline', 'view', '--port', String(port), '--pipelines', 'examples/pipelines.php'], {
-  cwd: pipeline,
-  stdio: 'ignore',
-  // its own process group: stopping it stops the PHP server it starts too
-  detached: true,
-});
+// runs to replay: the example's recording, in a folder of its own
+const traces = mkdtempSync(join(tmpdir(), 'pipeline-e2e-traces-'));
+execFileSync('php', ['examples/record.php', traces], { cwd: pipeline, stdio: 'ignore' });
+const server = spawn(
+  'php',
+  ['bin/pipeline', 'view', '--port', String(port), '--pipelines', 'examples/pipelines.php', '--traces', traces],
+  {
+    cwd: pipeline,
+    stdio: 'ignore',
+    // its own process group: stopping it stops the PHP server it starts too
+    detached: true,
+  },
+);
 
 const failures = [];
 const check = (ok, what) => {
@@ -157,6 +168,35 @@ try {
   check((await page.locator('.wire.rail-value[data-to="Compare"]').count()) === 2, 'an all combines its two parts');
   await shoot('9-all');
 
+  // a run replayed: the newest kept, a request for no page
+  await page.locator('.crumbs button').first().click();
+  await page.waitForSelector('.run');
+  check((await page.locator('.run').count()) === 8, 'the runs kept are listed');
+  await page.locator('.run').first().click();
+  await page.waitForSelector('.replay');
+  check(
+    (await page.locator('[data-chip="choose"] .run-badge').getAttribute('data-badge')) === '✖ NoneAccepted',
+    'a run replayed: choose gave NoneAccepted',
+  );
+  check(
+    (await page.locator('[data-chip="No such page"]').getAttribute('class')).includes('ran') &&
+      (await page.locator('[data-chip="Something broke"]').getAttribute('class')).includes('idle'),
+    'the handler that ran is lit, the one that did not is dimmed',
+  );
+  await page.click('[aria-label="Next event"]');
+  check((await page.locator('.chip.current').count()) === 1, 'stepping through the events outlines the chip of each');
+  await shoot('11-run');
+  await page.dblclick('[data-chip="choose"]');
+  await page.waitForSelector('[data-chip="Compare two users"]');
+  check(
+    (await page.locator('[data-chip="Compare two users"] .run-badge').getAttribute('data-badge')) === '✖ NotAccepted',
+    'stepping inside keeps the run: every route declined',
+  );
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('.replay', { state: 'detached' });
+  check(true, 'Esc closes the run');
+
   await page.locator('.pipelines button', { hasText: 'Unmarked handlers' }).click();
   await page.waitForSelector('[data-chip="FindUser"]');
   check(
@@ -171,6 +211,7 @@ try {
 } finally {
   await browser.close();
   process.kill(-server.pid);
+  rmSync(traces, { recursive: true, force: true });
 }
 if (failures.length > 0) {
   console.log(`\n${failures.length} failed:\n${failures.join('\n')}`);

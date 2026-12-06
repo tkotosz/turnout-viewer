@@ -1,7 +1,9 @@
 import {
+  badge,
   type Board,
   BROKEN,
   type Chip,
+  type ChipRun,
   type Label,
   type Line,
   type Pin,
@@ -59,11 +61,17 @@ export function BoardView({
   selected,
   onSelect,
   onOpen,
+  ran,
+  current,
 }: {
   board: Board;
   selected: Chip | null;
   onSelect: (chip: Chip | null) => void;
   onOpen: (chip: Chip) => void;
+  /** a run replayed: what each chip did (a chip that did not run is not in it) */
+  ran: Map<string, ChipRun> | null;
+  /** the chip of the event looked at, step by step */
+  current: string | null;
 }) {
   const [view, setView] = useState<View>({ x: 0, y: 0, scale: 1 });
   const frame = useRef<HTMLDivElement>(null);
@@ -135,7 +143,15 @@ export function BoardView({
           ))}
         </svg>
         {board.chips.map((chip) => (
-          <ChipView key={chip.id} chip={chip} selected={selected?.id === chip.id} onSelect={onSelect} onOpen={onOpen} />
+          <ChipView
+            key={chip.id}
+            chip={chip}
+            selected={selected?.id === chip.id}
+            onSelect={onSelect}
+            onOpen={onOpen}
+            ran={ran === null ? undefined : (ran.get(chip.id) ?? null)}
+            current={current === chip.id}
+          />
         ))}
       </div>
     </div>
@@ -190,13 +206,27 @@ function ChipView({
   selected,
   onSelect,
   onOpen,
+  ran,
+  current,
 }: {
   chip: Chip;
   selected: boolean;
   onSelect: (chip: Chip) => void;
   onOpen: (chip: Chip) => void;
+  /** in a replay: what it did, or null when it did not run; undefined: no replay */
+  ran: ChipRun | null | undefined;
+  current: boolean;
 }) {
-  const classes = ['chip', `kind-${chip.kind}`, selected ? 'selected' : '', chip.inside ? 'opens' : ''];
+  const classes = [
+    'chip',
+    `kind-${chip.kind}`,
+    selected ? 'selected' : '',
+    chip.inside ? 'opens' : '',
+    ran === null ? 'idle' : '',
+    ran ? 'ran' : '',
+    current ? 'current' : '',
+  ];
+  const said = ran && chip.kind !== 'input' && chip.kind !== 'output' ? badge(ran) : '';
 
   return (
     <div
@@ -208,6 +238,11 @@ function ChipView({
       onDoubleClick={() => onOpen(chip)}
       title={chip.inside ? 'Double-click to step inside' : undefined}
     >
+      {said !== '' && (
+        <em className={`run-badge ${said.startsWith('→') ? '' : 'went-wrong'}`} data-badge={said}>
+          {said}
+        </em>
+      )}
       <div className="chip-head">
         <b>{chip.title}</b>
         <span>

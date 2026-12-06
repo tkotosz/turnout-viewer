@@ -492,3 +492,136 @@ code {
 .panel .none {
   color: var(--muted);
 }
+
+/* ---- runs ---- */
+
+.replay {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 34px;
+  padding: 0 14px;
+  background: color-mix(in srgb, var(--accent) 14%, var(--panel));
+  border-bottom: 1px solid var(--line);
+}
+
+.replay button {
+  border: 1px solid var(--line-strong);
+  background: var(--panel-raised);
+  border-radius: 6px;
+  padding: 2px 9px;
+}
+
+.replay .close {
+  margin-left: auto;
+}
+
+.replay .cursor {
+  color: var(--muted);
+}
+
+.runs h3,
+.this-run h3 {
+  margin: 20px 0 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.runs ul,
+.this-run ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.run {
+  display: grid;
+  grid-template-columns: auto auto 1fr auto;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  border: 1px solid transparent;
+  background: none;
+  border-radius: 6px;
+  padding: 4px 6px;
+  font-size: 12px;
+}
+
+.run:hover {
+  background: var(--panel-raised);
+}
+
+.run.picked {
+  border-color: var(--accent);
+}
+
+.run.failed .run-outcome {
+  color: var(--bad);
+}
+
+.run-when,
+.run-ms,
+.event-ms {
+  color: var(--muted);
+}
+
+.this-run li {
+  margin: 3px 0;
+}
+
+.this-run .went-wrong code {
+  color: #f08a83;
+}
+
+.event-text {
+  color: var(--muted);
+}
+
+/* a run replayed on the board: what ran is lit, the rest dimmed */
+.chip.idle {
+  opacity: 0.35;
+}
+
+.chip.ran {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent),
+    0 6px 18px rgb(0 0 0 / 0.45);
+}
+
+.chip.current {
+  box-shadow:
+    0 0 0 3px var(--accent),
+    0 8px 24px rgb(0 0 0 / 0.5);
+}
+
+.run-badge {
+  position: absolute;
+  left: 8px;
+  bottom: -24px;
+  max-width: calc(100% + 60px);
+  font-style: normal;
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 18px;
+  padding: 0 7px;
+  border-radius: 9px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #0c1a33;
+  background: #9cc0ff;
+}
+
+.run-badge.went-wrong {
+  color: #fff;
+  background: var(--bad);
+}
+
+.run-result {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
