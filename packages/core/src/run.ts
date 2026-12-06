@@ -101,10 +101,33 @@ export function runOn(board: Board, trace: Trace): Map<string, ChipRun> {
   return runs;
 }
 
-/** The chip of a board an event belongs to, if it is on this board. */
+/**
+ * The chip of a board an event belongs to, if it is on this board: its own chip, or the chip of a
+ * pipeline of one plain step holding it (stepping does not open those).
+ */
 export function chipOf(board: Board, event: TraceEvent): Chip | undefined {
-  return board.chips.find(
-    (chip) => chip.kind !== 'input' && chip.kind !== 'output' && stagesOf(chip, board).includes(event.stage),
+  const chips = board.chips.filter((chip) => chip.kind !== 'input' && chip.kind !== 'output');
+
+  return (
+    chips.find((chip) => stagesOf(chip, board).includes(event.stage)) ??
+    chips.find(
+      (chip) => chip.inside !== undefined && single(chip.inside) && idsWithin(chip.inside).includes(event.stage),
+    )
+  );
+}
+
+/** What a chip opens to is a pipeline of one plain step: nothing to see inside but that step. */
+function single(inside: Inside): boolean {
+  if (!('pipeline' in inside)) {
+    return false;
+  }
+  const [only, ...rest] = inside.pipeline.stages;
+
+  return (
+    only !== undefined &&
+    rest.length === 0 &&
+    ['step', 'tee', 'handler'].includes(only.kind) &&
+    only.pipeline === undefined
   );
 }
 
@@ -205,8 +228,9 @@ export function wiresOn(board: Board, trace: Trace): Map<string, Value> {
     }
     const result = resultOf(chip, board, trace);
     if (result === undefined) {
-      // not run: what came passes it by, on the rail it came on (the parts of an all do not run in a row)
-      if (chip.kind !== 'part') {
+      // not run: what came passes it by, on the rail it came on; the parts of an all and its
+      // combining chip do not stand in a row: nothing passes them by
+      if (chip.kind !== 'part' && chip.kind !== 'combine') {
         leaving.set(chip.id, current);
       }
       continue;
@@ -226,8 +250,14 @@ export function wiresOn(board: Board, trace: Trace): Map<string, Value> {
     }
   }
   const carried = new Map<string, Value>();
+  const started = (chip: Chip): boolean => trace.events.some((event) => topStages(chip, board).has(event.stage));
   for (const wire of board.wires) {
     const at = leaving.get(wire.from.chip);
+    const to = board.chips.find((chip) => chip.id === wire.to.chip);
+    if (to?.kind === 'part' && !started(to)) {
+      // the input of an all reaches a part when the part starts
+      continue;
+    }
     if (at !== undefined && at.rail === wire.rail) {
       carried.set(wire.id, at.value);
     }
@@ -269,6 +299,10 @@ export function pathTo(top: Board, stage: string): Board[] | null {
       return [top];
     }
     if (chip.inside !== undefined && idsWithin(chip.inside).includes(stage)) {
+      if (single(chip.inside)) {
+        // a pipeline of one plain step (a part of an all, say): the step shows on this chip
+        return [top];
+      }
       const deeper = pathTo(boardInside(chip.inside), stage);
       if (deeper !== null) {
         return [top, ...deeper];

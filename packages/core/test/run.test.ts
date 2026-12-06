@@ -143,8 +143,31 @@ describe('stepping through a run', () => {
 
     expect(steps[0]).toBe('Users | choose');
     expect(steps).toContain('Users › choose › Create a user | SaveUser');
-    expect(steps).toContain('Users › choose › Create a user › validate all › name | CheckName');
+    expect(steps).toContain('Users › choose › Create a user › validate all | name');
     expect(steps).toContain('Users › choose › Create a user › Answer a conflict | Conflict');
+  });
+
+  it('does not open a pipeline of one plain step: the step shows on its chip', () => {
+    const conflict = run('conflict');
+    const email = conflict.events.find((event) => event.value.text === '"ada@example.com"');
+    const boards = email === undefined ? null : pathTo(top, email.stage);
+    const last = boards?.[boards.length - 1];
+
+    expect(boards?.map((b) => b.title)).toEqual(['Users', 'choose', 'Create a user', 'validate all']);
+    expect(last && email && chipOf(last, email)?.title).toBe('email');
+  });
+
+  it('lights an all only as far as its parts have run, at a step', () => {
+    const conflict = run('conflict');
+    const email = conflict.events.findIndex((event) => event.value.text === '"ada@example.com"');
+    const validate = inside(create, 'validate all');
+
+    expect(path(validate, upTo(conflict, email))).toEqual([
+      'Input -value-> name: Request(method: "POST", path: "/users", body: array(5), …)',
+      'name -value-> Make the user: "ada2"',
+      'Input -value-> email: Request(method: "POST", path: "/users", body: array(5), …)',
+      'email -value-> Make the user: "ada@example.com"',
+    ]);
   });
 
   it('lights the path only up to the step', () => {
