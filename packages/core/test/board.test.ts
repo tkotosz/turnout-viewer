@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { type Board, boardInside, type Chip, layout, type Pipeline, pipelineBoard, unrouted } from '../src/index.ts';
+import { type Board, boardInside, BROKEN, type Chip, type Pipeline, pipelineBoard, type Rail } from '../src/index.ts';
 
 // written by the PHP side from its example application: `pipeline export --pipelines examples/pipelines.php`
 const exported = JSON.parse(readFileSync(new URL('./pipelines.json', import.meta.url), 'utf8')) as Record<
@@ -9,63 +9,168 @@ const exported = JSON.parse(readFileSync(new URL('./pipelines.json', import.meta
 >;
 const users = exported['Users'] as Pipeline;
 
-/** The wires of a board, as `from --> to` (values) or `from -[label]-> to`, each chip by its title. */
-function wires(board: Board): string[] {
-  const title = (id: string): string => board.chips.find((chip) => chip.id === id)?.title ?? id;
-
-  return board.wires.map((wire) =>
-    wire.track === 'value'
-      ? `${title(wire.from.chip)} --> ${title(wire.to.chip)}`
-      : `${title(wire.from.chip)} -[${wire.label ?? wire.from.pin.slice(2)}]-> ${title(wire.to.chip)}`,
-  );
-}
-
 function chip(board: Board, title: string): Chip {
   const found = board.chips.find((c) => c.title === title);
-  if (!found?.inside) {
-    throw new Error(`no chip ${title} to step into`);
+  if (found === undefined) {
+    throw new Error(`no chip ${title} on ${board.title}`);
   }
 
   return found;
 }
 
 function inside(board: Board, title: string): Board {
-  return boardInside(chip(board, title).inside ?? { pipeline: users });
+  const opens = chip(board, title).inside;
+  if (opens === undefined) {
+    throw new Error(`${title} does not open`);
+  }
+
+  return boardInside(opens);
 }
 
-describe('the board of a pipeline', () => {
-  const board = pipelineBoard(users);
+/** What a rail carries between the chips, in order: `Route | NotAccepted, ⚡ BrokenPipe | validate all`. */
+function rail(board: Board, which: Rail): string[] {
+  const title = (id: string): string => board.chips.find((c) => c.id === id)?.title ?? id;
 
-  it('has the value track, and every error going to its handler', () => {
-    expect(board.title).toBe('Users');
-    expect(wires(board)).toEqual([
-      'Input --> choose',
-      'choose -[NoneAccepted]-> NoneAccepted → Response',
-      'choose --> Value',
-      'NoneAccepted → Response --> Value',
-      'BrokenPipe → Response --> Value',
-      'Any step throws -[BrokenPipe]-> BrokenPipe → Response',
+  return board.wires
+    .filter((wire) => wire.rail === which)
+    .map((wire) => `${title(wire.from.chip)} | ${wire.carries.join(', ')} | ${title(wire.to.chip)}`);
+}
+
+const choose = inside(pipelineBoard(users), 'choose');
+const create = inside(choose, 'Create a user');
+
+describe('a pipeline on two rails', () => {
+  it('carries the value along its steps, and what handlers recover', () => {
+    expect(rail(create, 'value')).toEqual([
+      'Input | Request | Route',
+      'Route | Request | validate all',
+      'validate all | User | SaveUser',
+      'SaveUser | User | Created',
+      'Created | Response | UserAlreadyExists → Response',
+      'UserAlreadyExists → Response | Response | ReportInvalid',
+      'ReportInvalid | Response | Output',
     ]);
-    expect(board.chips.map((c) => c.kind)).not.toContain('errors');
   });
 
-  it('gives each chip a pin per error, and a handler the errors it takes', () => {
-    const choose = board.chips.find((c) => c.kind === 'choose');
-    const handler = board.chips.find((c) => c.title === 'NoneAccepted → Response');
-
-    expect(choose?.outputs.map((pin) => `${pin.track} ${pin.label}`)).toEqual(['value Response', 'error NoneAccepted']);
-    expect(handler?.inputs).toEqual([{ id: 'in', label: 'NoneAccepted', track: 'error' }]);
+  it('carries the errors so far: each added by a step, taken by its handler', () => {
+    expect(rail(create, 'error')).toEqual([
+      'Input |  | Route',
+      `Route | NotAccepted, ${BROKEN} | validate all`,
+      `validate all | NotAccepted, Invalid, ${BROKEN} | SaveUser`,
+      `SaveUser | NotAccepted, Invalid, UserAlreadyExists, ${BROKEN} | Created`,
+      `Created | NotAccepted, Invalid, UserAlreadyExists, ${BROKEN} | UserAlreadyExists → Response`,
+      `UserAlreadyExists → Response | NotAccepted, Invalid, ${BROKEN} | ReportInvalid`,
+      `ReportInvalid | NotAccepted, ${BROKEN} | Output`,
+    ]);
   });
 
-  it('routes every error of every board', () => {
-    const boards: Board[] = [];
-    const visit = (b: Board): void => {
-      boards.push(b);
-      b.chips.forEach((c) => c.inside && visit(boardInside(c.inside)));
+  it('ends with no error left when every one is handled, exceptions too', () => {
+    const board = pipelineBoard(users);
+
+    expect(rail(board, 'error').at(-1)).toBe('BrokenPipe → Response |  | Output');
+    expect(chip(board, 'Output').labels.find((label) => label.rail === 'error')?.lines).toEqual(['never ✓']);
+    expect(chip(board, 'BrokenPipe → Response').labels[0]?.lines).toEqual([`takes ${BROKEN}`]);
+  });
+
+  it('draws every chip as a two-track function: a value and an error rail in and out', () => {
+    for (const c of create.chips.filter((c) => c.kind !== 'input' && c.kind !== 'output')) {
+      expect(c.pins.map((pin) => `${pin.side} ${pin.rail}`).sort(), c.title).toEqual([
+        'in error',
+        'in value',
+        'out error',
+        'out value',
+      ]);
+    }
+  });
+
+  it('switches a step to the error rail, and a handler back to the value rail', () => {
+    const save = chip(create, 'SaveUser');
+    const handler = chip(create, 'UserAlreadyExists → Response');
+    const switches = (c: Chip): string[] =>
+      c.lines.filter((line) => line.from === c.hub && line.from.y !== line.to.y).map((line) => line.rail);
+
+    expect(save.hub?.y).toBe(save.pins.find((pin) => pin.rail === 'value')?.at.y);
+    expect(switches(save)).toEqual(['error']);
+    expect(save.labels[0]?.lines).toEqual(['+ UserAlreadyExists']);
+    expect(handler.hub?.y).toBe(handler.pins.find((pin) => pin.rail === 'error')?.at.y);
+    expect(switches(handler)).toEqual(['value']);
+    expect(handler.labels[0]?.lines).toEqual(['takes UserAlreadyExists']);
+  });
+
+  it('keeps the rails straight: every wire level, chips left to right without overlaps', () => {
+    for (const board of [create, pipelineBoard(users), choose]) {
+      expect(board.wires.every((wire) => wire.from.at.y === wire.to.at.y && wire.from.at.x < wire.to.at.x)).toBe(true);
+      board.chips.slice(1).forEach((c, index) => {
+        const previous = board.chips[index] as Chip;
+        expect(previous.x + previous.width, `${previous.title} and ${c.title}`).toBeLessThan(c.x);
+      });
+    }
+  });
+
+  it('says where each error goes', () => {
+    expect(chip(create, 'SaveUser').facts.errors).toEqual([
+      { name: 'UserAlreadyExists', to: 'UserAlreadyExists → Response' },
+    ]);
+    expect(chip(create, 'Route').facts.errors).toEqual([{ name: 'NotAccepted', to: 'leaves the pipeline' }]);
+  });
+});
+
+describe('stepping inside', () => {
+  it('shows a choose on three rails: what is not accepted goes on to the next choice', () => {
+    expect(choose.rails).toEqual(['value', 'input', 'error']);
+    expect(rail(choose, 'input')).toEqual([
+      'Input | Request | Create a user',
+      'Create a user | Request | List users',
+      'List users | Request | Get a user',
+      'Get a user |  | Output',
+    ]);
+    expect(rail(choose, 'error').at(-1)).toBe(`Get a user | NoneAccepted, ${BROKEN} | Output`);
+    expect(chip(choose, 'Get a user').labels[0]?.lines).toEqual(['+ NoneAccepted']);
+  });
+
+  it('shows the parts of a validation side by side, combined, their errors collected', () => {
+    const validate = inside(create, 'validate all');
+    const combine = chip(validate, 'into User');
+    const title = (id: string): string => validate.chips.find((c) => c.id === id)?.title ?? id;
+
+    expect(validate.wires.map((w) => `${title(w.from.chip)} -${w.rail}-> ${title(w.to.chip)}`)).toEqual([
+      'Input -value-> name',
+      'name -value-> into User',
+      'name -error-> into User',
+      'Input -value-> email',
+      'email -value-> into User',
+      'email -error-> into User',
+      'into User -value-> Output',
+      'into User -error-> Output',
+    ]);
+    expect(combine.facts.takes).toEqual(['name: string', 'email: string']);
+    expect(validate.wires.at(-1)?.carries).toEqual(['Invalid', BROKEN]);
+  });
+
+  it('shows a nested pipeline, the item pipeline of an each, and a tee on the value rail', () => {
+    const list = inside(choose, 'List users');
+    const nested = inside(list, 'Describe every user');
+    const each = inside(nested, 'each Describe a user');
+
+    expect(rail(list, 'value')).toContain('Audit | list<string> | Listed');
+    expect(rail(nested, 'value')).toEqual([
+      'Input | Request | ListUsers',
+      'ListUsers | array | each Describe a user',
+      'each Describe a user | list<string> | Output',
+    ]);
+    expect(each.title).toBe('Describe a user');
+    expect(each.note).toMatch(/every item/);
+  });
+
+  it('opens every board of the example', () => {
+    const titles: string[] = [];
+    const visit = (board: Board): void => {
+      titles.push(board.title);
+      board.chips.forEach((c) => c.inside && visit(boardInside(c.inside)));
     };
-    visit(board);
+    visit(pipelineBoard(users));
 
-    expect(boards.map((b) => b.title)).toEqual([
+    expect(titles).toEqual([
       'Users',
       'choose',
       'Create a user',
@@ -77,102 +182,5 @@ describe('the board of a pipeline', () => {
       'Describe a user',
       'Get a user',
     ]);
-    expect(boards.flatMap(unrouted)).toEqual([]);
-  });
-});
-
-describe('stepping inside', () => {
-  const choose = inside(pipelineBoard(users), 'choose');
-
-  it('shows a choose trying its choices in turn', () => {
-    expect(wires(choose)).toEqual([
-      'Input --> Create a user',
-      'Create a user --> Value',
-      'Create a user -[not accepted]-> List users',
-      'List users --> Value',
-      'List users -[not accepted]-> Get a user',
-      'Get a user --> Value',
-      'Get a user -[none accepted]-> Errors',
-    ]);
-  });
-
-  it('shows a pipeline with its handlers', () => {
-    const create = inside(choose, 'Create a user');
-
-    expect(wires(create)).toEqual([
-      'Input --> Route',
-      'Route -[NotAccepted]-> Errors',
-      'Route --> validate all',
-      'validate all -[Invalid]-> ReportInvalid',
-      'validate all --> SaveUser',
-      'SaveUser -[UserAlreadyExists]-> UserAlreadyExists → Response',
-      'SaveUser --> Created',
-      'Created --> Value',
-      'UserAlreadyExists → Response --> Value',
-      'ReportInvalid --> Value',
-    ]);
-  });
-
-  it('shows the parts of a validation combined, their errors collected', () => {
-    const validate = inside(inside(choose, 'Create a user'), 'validate all');
-    const errors = validate.chips.find((c) => c.kind === 'errors');
-
-    expect(wires(validate)).toEqual([
-      'Input --> name',
-      'name --> into User',
-      'name -[collected]-> Errors',
-      'Input --> email',
-      'email --> into User',
-      'email -[collected]-> Errors',
-      'into User --> Value',
-    ]);
-    expect(errors?.inputs.map((pin) => pin.label)).toEqual(['Invalid']);
-    expect(validate.chips.find((c) => c.kind === 'combine')?.inputs.map((pin) => `${pin.name}: ${pin.label}`)).toEqual([
-      'name: string',
-      'email: string',
-    ]);
-  });
-
-  it('shows a nested pipeline and the item pipeline of an each', () => {
-    const nested = inside(inside(choose, 'List users'), 'Describe every user');
-    const each = inside(nested, 'each Describe a user');
-
-    expect(wires(nested)).toEqual([
-      'Input --> ListUsers',
-      'ListUsers --> each Describe a user',
-      'each Describe a user --> Value',
-    ]);
-    expect(each.title).toBe('Describe a user');
-    expect(each.note).toMatch(/every item/);
-  });
-
-  it('keeps a tee on the value track', () => {
-    expect(wires(inside(choose, 'List users'))).toContain('Audit --> Listed');
-  });
-});
-
-describe('the layout', () => {
-  it('places every chip, left to right, without overlaps', async () => {
-    const board = inside(inside(pipelineBoard(users), 'choose'), 'Create a user');
-    const placed = await layout(board);
-    const boxes = board.chips.map((c) => ({ id: c.id, ...placed.chips[c.id] }));
-
-    expect(boxes.every((box) => box.width !== undefined && box.width > 0)).toBe(true);
-    for (const [index, a] of boxes.entries()) {
-      for (const b of boxes.slice(index + 1)) {
-        const apart =
-          (a.x ?? 0) + (a.width ?? 0) <= (b.x ?? 0) ||
-          (b.x ?? 0) + (b.width ?? 0) <= (a.x ?? 0) ||
-          (a.y ?? 0) + (a.height ?? 0) <= (b.y ?? 0) ||
-          (b.y ?? 0) + (b.height ?? 0) <= (a.y ?? 0);
-        expect(apart, `${a.id} and ${b.id} overlap`).toBe(true);
-      }
-    }
-    const x = (id: string): number => placed.chips[id]?.x ?? -1;
-    const route = board.chips.find((c) => c.title === 'Route')?.id ?? '';
-    const created = board.chips.find((c) => c.title === 'Created')?.id ?? '';
-    expect(x('input')).toBeLessThan(x(route));
-    expect(x(route)).toBeLessThan(x(created));
-    expect(x(created)).toBeLessThan(x('output'));
   });
 });
