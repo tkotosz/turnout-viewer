@@ -3,11 +3,15 @@ import {
   boardInside,
   type Chip,
   chipOf,
+  pathTo,
   type Pipeline,
   pipelineBoard,
   type Run,
   runOn,
+  shown,
   type Trace,
+  upTo,
+  wiresOn,
 } from '@pipeline-viewer/core';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { BoardView } from './BoardView.tsx';
@@ -143,9 +147,45 @@ export function App() {
   }, [selected, depth, back, trace, stopReplay]);
 
   const board = boards.state === 'ready' ? boards.data[boards.data.length - 1] : undefined;
-  const ran = useMemo(() => (board !== undefined && trace !== null ? runOn(board, trace) : null), [board, trace]);
+  // the run as far as it is looked at: all of it, or up to the step
+  const shownRun = useMemo(
+    () => (trace === null ? null : cursor === null ? trace : upTo(trace, cursor)),
+    [trace, cursor],
+  );
+  const ran = useMemo(
+    () => (board !== undefined && shownRun !== null ? runOn(board, shownRun) : null),
+    [board, shownRun],
+  );
+  const carried = useMemo(
+    () => (board !== undefined && shownRun !== null ? wiresOn(board, shownRun) : null),
+    [board, shownRun],
+  );
   const event = trace !== null && cursor !== null ? trace.events[cursor] : undefined;
   const current = board !== undefined && event !== undefined ? chipOf(board, event) : undefined;
+
+  // stepping opens the boards the step is on: the breadcrumb follows the run
+  const step = useCallback(
+    (to: number): void => {
+      if (trace === null) {
+        return;
+      }
+      const at = Math.max(0, Math.min(trace.events.length - 1, to));
+      const target = trace.events[at];
+      setCursor(at);
+      setSelected(null);
+      setBoards((loaded) => {
+        if (loaded.state !== 'ready' || target === undefined) {
+          return loaded;
+        }
+        const top = loaded.data[0];
+        const path = top === undefined ? null : pathTo(top, target.stage);
+
+        return path === null ? loaded : { state: 'ready', data: path };
+      });
+    },
+    [trace],
+  );
+  const where = event === undefined || boards.state !== 'ready' ? '' : boards.data.map((b) => b.title).join(' › ');
 
   return (
     <div className="app">
@@ -181,26 +221,28 @@ export function App() {
           <b>
             {trace.label ?? 'Run'} · {when(trace.at)} · {trace.failed ? 'failed' : trace.outcome} · {trace.ms} ms
           </b>
-          <button onClick={() => setCursor((c) => (c === null ? 0 : Math.max(0, c - 1)))} aria-label="Previous event">
+          <button onClick={() => step(cursor === null ? 0 : cursor - 1)} aria-label="Previous step">
             ◀
           </button>
           <span className="cursor">
-            {cursor === null ? `${trace.events.length} events` : `event ${cursor + 1} of ${trace.events.length}`}
-            {event !== undefined && (
+            {cursor === null ? (
+              `the whole run: ${trace.events.length} steps; ▶ to go through them`
+            ) : (
               <>
-                {': '}
-                {current?.title ?? 'elsewhere'}{' '}
-                {event.event === 'in' ? 'takes' : event.event === 'out' ? 'gives' : 'throws'}{' '}
-                <code>{event.value.type}</code>
+                step {cursor + 1} of {trace.events.length}: {where} › <b>{current?.title ?? '?'}</b>{' '}
+                {event?.event === 'in' ? 'takes' : event?.event === 'out' ? 'gives' : 'throws'}{' '}
+                <code>{event === undefined ? '' : shown(event.value)}</code>
               </>
             )}
           </span>
-          <button
-            onClick={() => setCursor((c) => (c === null ? 0 : Math.min(trace.events.length - 1, c + 1)))}
-            aria-label="Next event"
-          >
+          <button onClick={() => step(cursor === null ? 0 : cursor + 1)} aria-label="Next step">
             ▶
           </button>
+          {cursor !== null && (
+            <button onClick={() => setCursor(null)} title="Show the whole run again">
+              Whole run
+            </button>
+          )}
           <button className="close" onClick={stopReplay}>
             Close the run
           </button>
@@ -218,12 +260,14 @@ export function App() {
               onSelect={setSelected}
               onOpen={stepInto}
               ran={ran}
+              carried={carried}
               current={current?.id ?? null}
+              stepping={cursor !== null}
             />
           )}
         </div>
         {board !== undefined && (
-          <Panel board={board} chip={selected} onOpen={stepInto} runs={runs} trace={trace} onReplay={replay} />
+          <Panel board={board} chip={selected} onOpen={stepInto} runs={runs} trace={shownRun} onReplay={replay} />
         )}
       </main>
     </div>

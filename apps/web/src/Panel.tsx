@@ -1,4 +1,15 @@
-import { type Board, BROKEN, type Chip, type Run, stagesOf, type Trace, types } from '@pipeline-viewer/core';
+import {
+  type Board,
+  BROKEN,
+  type Chip,
+  endOn,
+  type Run,
+  shown,
+  stagesOf,
+  startOn,
+  type Trace,
+  types,
+} from '@pipeline-viewer/core';
 import { when } from './time.ts';
 
 /** What the chip selected is, its types, and where each of its errors goes. */
@@ -167,7 +178,9 @@ function Runs({ runs, trace, onReplay }: { runs: Run[]; trace: Trace | null; onR
               <span className="run-outcome">
                 {run.failed ? '✖ failed' : run.outcome === 'value' ? '✓' : run.outcome}
               </span>
-              <span className="run-result">{run.label ?? <code>{run.result.type}</code>}</span>
+              <span className="run-result" title={shown(run.result)}>
+                {run.label ?? <code>{run.result.type}</code>}
+              </span>
               <span className="run-ms">{run.ms} ms</span>
             </button>
           </li>
@@ -177,8 +190,25 @@ function Runs({ runs, trace, onReplay }: { runs: Run[]; trace: Trace | null; onR
   );
 }
 
-/** What the chip selected did in the run replayed. */
+/** What the chip selected did in the run replayed (the board's Input and Output: what came in, what went out). */
 function ThisRun({ chip, board, trace }: { chip: Chip; board: Board; trace: Trace }) {
+  if (chip.kind === 'input' || chip.kind === 'output') {
+    const value = chip.kind === 'input' ? startOn(board, trace) : endOn(board, trace);
+
+    return (
+      <section className="this-run">
+        <h3>In this run</h3>
+        {value === undefined ? (
+          <p className="none">{chip.kind === 'input' ? 'The run did not come here.' : 'Nothing came out yet.'}</p>
+        ) : (
+          <p>
+            {chip.kind === 'input' ? 'came in: ' : 'went out: '}
+            <code className={value.error || value.broken ? 'error' : ''}>{shown(value)}</code>
+          </p>
+        )}
+      </section>
+    );
+  }
   const ids = new Set(stagesOf(chip, board));
   const events = trace.events.filter((event) => ids.has(event.stage));
 
@@ -190,8 +220,7 @@ function ThisRun({ chip, board, trace }: { chip: Chip; board: Board; trace: Trac
         {events.slice(0, 40).map((event, index) => (
           <li key={index} className={event.event === 'failed' || event.value.error ? 'went-wrong' : ''}>
             <span className="event-ms">{event.ms.toFixed(2)} ms</span>{' '}
-            {event.event === 'in' ? 'took' : event.event === 'out' ? 'gave' : 'threw'} <code>{event.value.type}</code>
-            {event.value.text !== undefined && <span className="event-text"> {event.value.text}</span>}
+            {event.event === 'in' ? 'took' : event.event === 'out' ? 'gave' : 'threw'} <code>{shown(event.value)}</code>
           </li>
         ))}
       </ul>

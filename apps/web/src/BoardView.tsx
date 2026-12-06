@@ -1,5 +1,4 @@
 import {
-  badge,
   type Board,
   BROKEN,
   type Chip,
@@ -9,6 +8,9 @@ import {
   type Pin,
   type Point,
   type Rail,
+  shown,
+  tag,
+  type Value,
   type Wire,
 } from '@pipeline-viewer/core';
 import { type PointerEvent, useLayoutEffect, useRef, useState, type WheelEvent } from 'react';
@@ -62,7 +64,9 @@ export function BoardView({
   onSelect,
   onOpen,
   ran,
+  carried,
   current,
+  stepping,
 }: {
   board: Board;
   selected: Chip | null;
@@ -70,8 +74,12 @@ export function BoardView({
   onOpen: (chip: Chip) => void;
   /** a run replayed: what each chip did (a chip that did not run is not in it) */
   ran: Map<string, ChipRun> | null;
+  /** a run replayed: what each rail segment carried (a wire not in it carried nothing) */
+  carried: Map<string, Value> | null;
   /** the chip of the event looked at, step by step */
   current: string | null;
+  /** looking at the run step by step: what has not run may still run */
+  stepping: boolean;
 }) {
   const [view, setView] = useState<View>({ x: 0, y: 0, scale: 1 });
   const frame = useRef<HTMLDivElement>(null);
@@ -145,7 +153,12 @@ export function BoardView({
       <div className="layer" style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})` }}>
         <svg className="wires" width={board.width} height={board.height}>
           {board.wires.map((wire) => (
-            <WireView key={wire.id} wire={wire} board={board} />
+            <WireView
+              key={wire.id}
+              wire={wire}
+              board={board}
+              carried={carried === null ? undefined : (carried.get(wire.id) ?? null)}
+            />
           ))}
         </svg>
         {board.chips.map((chip) => (
@@ -157,6 +170,7 @@ export function BoardView({
             onOpen={onOpen}
             ran={ran === null ? undefined : (ran.get(chip.id) ?? null)}
             current={current === chip.id}
+            stepping={stepping}
           />
         ))}
       </div>
@@ -171,21 +185,50 @@ function grid(scale: number): string {
   return `${major}px ${major}px, ${major}px ${major}px, ${minor}px ${minor}px, ${minor}px ${minor}px`;
 }
 
-function WireView({ wire, board }: { wire: Wire; board: Board }) {
+function WireView({ wire, board, carried }: { wire: Wire; board: Board; carried: Value | null | undefined }) {
   const carries = wire.carries.length > 0;
   const from = board.chips.find((c) => c.id === wire.from.chip);
   const to = board.chips.find((c) => c.id === wire.to.chip);
+  // in a replay: the path the run took is lit, with what passed; the rest fades
+  const replay = carried === undefined ? '' : carried === null ? 'off-path' : 'on-path';
 
   return (
     <g
-      className={`wire rail-${wire.rail} ${carries ? '' : 'empty'}`}
+      className={`wire rail-${wire.rail} ${carries ? '' : 'empty'} ${replay}`}
       data-from={from?.title}
       data-to={to?.title}
       data-carries={wire.carries.join(', ')}
+      data-carried={carried ? shown(carried) : undefined}
       style={{ ['--rail' as string]: railColor(wire.rail, wire.carries) }}
     >
       <path className="rail-line" d={curve(wire.from.at, wire.to.at)} />
-      {wire.label && <LabelView label={wire.label} />}
+      {wire.label && carried === undefined && <LabelView label={wire.label} />}
+      {carried && <ValueBubble value={carried} from={wire.from.at} to={wire.to.at} rail={wire.rail} />}
+    </g>
+  );
+}
+
+/**
+ * What passed along a rail segment in a run, on it: the value when it fits the segment, else its
+ * type (the class), else as much as fits; all of it on hover, and in the panel.
+ */
+function ValueBubble({ value, from, to, rail }: { value: Value; from: Point; to: Point; rail: Rail }) {
+  const text = shown(value);
+  const room = Math.max(4, Math.floor((Math.abs(to.x - from.x) - 30) / 6.3));
+  const type = value.type.replace(/^BrokenPipe: /, '⚡ ');
+  const short = text.length <= room ? text : type.length <= room ? type : `${type.slice(0, room - 1)}…`;
+  const width = short.length * 6.3 + 14;
+  const wrong = rail === 'error' || value.error === true || value.broken === true;
+  const x = (from.x + to.x) / 2 - width / 2;
+  const y = (from.y + to.y) / 2 - 9;
+
+  return (
+    <g className={`value-bubble ${wrong ? 'went-wrong' : ''}`} transform={`translate(${x} ${y})`}>
+      <title>{text}</title>
+      <rect width={width} height={18} rx={9} />
+      <text x={7} y={12.5}>
+        {short}
+      </text>
     </g>
   );
 }
@@ -214,6 +257,7 @@ function ChipView({
   onOpen,
   ran,
   current,
+  stepping,
 }: {
   chip: Chip;
   selected: boolean;
@@ -222,6 +266,7 @@ function ChipView({
   /** in a replay: what it did, or null when it did not run; undefined: no replay */
   ran: ChipRun | null | undefined;
   current: boolean;
+  stepping: boolean;
 }) {
   const classes = [
     'chip',
@@ -232,7 +277,24 @@ function ChipView({
     ran ? 'ran' : '',
     current ? 'current' : '',
   ];
-  const said = ran && chip.kind !== 'input' && chip.kind !== 'output' ? badge(ran) : '';
+  const end = chip.kind === 'input' || chip.kind === 'output';
+  const said =
+    end || ran === undefined
+      ? ''
+      : ran === null
+        ? stepping
+          ? 'not yet'
+          : 'not run'
+        : ran.last === undefined
+          ? 'running'
+          : tag(ran);
+  const status = said.startsWith('✓')
+    ? 'went-well'
+    : said === 'not run' || said === 'not yet'
+      ? 'not-run'
+      : said === 'running'
+        ? 'running'
+        : 'went-wrong';
 
   return (
     <div
@@ -244,12 +306,12 @@ function ChipView({
       onDoubleClick={() => onOpen(chip)}
       title={chip.inside ? 'Double-click to step inside' : undefined}
     >
-      {said !== '' && (
-        <em className={`run-badge ${said.startsWith('→') ? '' : 'went-wrong'}`} data-badge={said}>
-          {said}
-        </em>
-      )}
       <div className="chip-head">
+        {said !== '' && (
+          <em className={`run-tag ${status}`} data-badge={said}>
+            {said}
+          </em>
+        )}
         <b>{chip.title}</b>
         <span>
           {chip.subtitle}

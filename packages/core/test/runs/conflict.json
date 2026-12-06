@@ -1,212 +1,239 @@
 {
-  "id": "20261206-205203-230939-8a4d",
-  "pipeline": "Users",
-  "at": "2026-12-06T20:52:03+00:00",
-  "ms": 0.326,
-  "outcome": "value",
-  "failed": false,
-  "input": {
-    "type": "Request"
-  },
-  "result": {
-    "type": "Response"
-  },
-  "events": [
-    {
-      "stage": "s1",
-      "event": "in",
-      "value": {
-        "type": "Request"
-      },
-      "ms": 0.137
+    "id": "20261206-212406-610149-7a8c",
+    "pipeline": "Users",
+    "label": "POST /users",
+    "at": "2026-12-06T21:24:06+00:00",
+    "ms": 0.475,
+    "outcome": "value",
+    "failed": false,
+    "input": {
+        "type": "Request",
+        "text": "Request(method: \"POST\", path: \"/users\", body: array(5), …)"
     },
-    {
-      "stage": "s2",
-      "event": "in",
-      "value": {
-        "type": "Request"
-      },
-      "ms": 0.145
+    "result": {
+        "type": "Response",
+        "text": "Response(status: 409, body: \"ada@example.com is taken\")"
     },
-    {
-      "stage": "s2",
-      "event": "out",
-      "value": {
-        "type": "Request"
-      },
-      "ms": 0.182
-    },
-    {
-      "stage": "s4",
-      "event": "in",
-      "value": {
-        "type": "Request"
-      },
-      "ms": 0.187
-    },
-    {
-      "stage": "s5",
-      "event": "in",
-      "value": {
-        "type": "Request"
-      },
-      "ms": 0.233
-    },
-    {
-      "stage": "s5",
-      "event": "out",
-      "value": {
-        "type": "string"
-      },
-      "ms": 0.235
-    },
-    {
-      "stage": "s6",
-      "event": "in",
-      "value": {
-        "type": "Request"
-      },
-      "ms": 0.237
-    },
-    {
-      "stage": "s6",
-      "event": "out",
-      "value": {
-        "type": "string"
-      },
-      "ms": 0.239
-    },
-    {
-      "stage": "s7",
-      "event": "in",
-      "value": {
-        "type": "Request"
-      },
-      "ms": 0.24
-    },
-    {
-      "stage": "s7",
-      "event": "out",
-      "value": {
-        "type": "string"
-      },
-      "ms": 0.241
-    },
-    {
-      "stage": "s8",
-      "event": "in",
-      "value": {
-        "type": "Request"
-      },
-      "ms": 0.243
-    },
-    {
-      "stage": "s8",
-      "event": "out",
-      "value": {
-        "type": "string"
-      },
-      "ms": 0.244
-    },
-    {
-      "stage": "s9",
-      "event": "in",
-      "value": {
-        "type": "Request"
-      },
-      "ms": 0.245
-    },
-    {
-      "stage": "s9",
-      "event": "out",
-      "value": {
-        "type": "bool"
-      },
-      "ms": 0.245
-    },
-    {
-      "stage": "s4",
-      "event": "out",
-      "value": {
-        "type": "User"
-      },
-      "ms": 0.248
-    },
-    {
-      "stage": "s10",
-      "event": "in",
-      "value": {
-        "type": "User"
-      },
-      "ms": 0.25
-    },
-    {
-      "stage": "s10",
-      "event": "out",
-      "value": {
-        "type": "UserAlreadyExists",
-        "error": true
-      },
-      "ms": 0.253
-    },
-    {
-      "stage": "s12",
-      "event": "in",
-      "value": {
-        "type": "UserAlreadyExists",
-        "error": true
-      },
-      "ms": 0.256
-    },
-    {
-      "stage": "s13",
-      "event": "in",
-      "value": {
-        "type": "UserAlreadyExists",
-        "error": true
-      },
-      "ms": 0.257
-    },
-    {
-      "stage": "s13",
-      "event": "out",
-      "value": {
-        "type": "null"
-      },
-      "ms": 0.259
-    },
-    {
-      "stage": "s14",
-      "event": "in",
-      "value": {
-        "type": "UserAlreadyExists",
-        "error": true
-      },
-      "ms": 0.26
-    },
-    {
-      "stage": "s14",
-      "event": "out",
-      "value": {
-        "type": "Response"
-      },
-      "ms": 0.262
-    },
-    {
-      "stage": "s12",
-      "event": "out",
-      "value": {
-        "type": "Response"
-      },
-      "ms": 0.262
-    },
-    {
-      "stage": "s1",
-      "event": "out",
-      "value": {
-        "type": "Response"
-      },
-      "ms": 0.264
-    }
-  ]
+    "events": [
+        {
+            "stage": "s1",
+            "event": "in",
+            "value": {
+                "type": "Request",
+                "text": "Request(method: \"POST\", path: \"/users\", body: array(5), …)"
+            },
+            "ms": 0.268
+        },
+        {
+            "stage": "s2",
+            "event": "in",
+            "value": {
+                "type": "Request",
+                "text": "Request(method: \"POST\", path: \"/users\", body: array(5), …)"
+            },
+            "ms": 0.279
+        },
+        {
+            "stage": "s2",
+            "event": "out",
+            "value": {
+                "type": "Request",
+                "text": "Request(method: \"POST\", path: \"/users\", body: array(5), …)"
+            },
+            "ms": 0.315
+        },
+        {
+            "stage": "s4",
+            "event": "in",
+            "value": {
+                "type": "Request",
+                "text": "Request(method: \"POST\", path: \"/users\", body: array(5), …)"
+            },
+            "ms": 0.322
+        },
+        {
+            "stage": "s5",
+            "event": "in",
+            "value": {
+                "type": "Request",
+                "text": "Request(method: \"POST\", path: \"/users\", body: array(5), …)"
+            },
+            "ms": 0.372
+        },
+        {
+            "stage": "s5",
+            "event": "out",
+            "value": {
+                "type": "string",
+                "text": "\"ada2\""
+            },
+            "ms": 0.374
+        },
+        {
+            "stage": "s6",
+            "event": "in",
+            "value": {
+                "type": "Request",
+                "text": "Request(method: \"POST\", path: \"/users\", body: array(5), …)"
+            },
+            "ms": 0.378
+        },
+        {
+            "stage": "s6",
+            "event": "out",
+            "value": {
+                "type": "string",
+                "text": "\"ada@example.com\""
+            },
+            "ms": 0.38
+        },
+        {
+            "stage": "s7",
+            "event": "in",
+            "value": {
+                "type": "Request",
+                "text": "Request(method: \"POST\", path: \"/users\", body: array(5), …)"
+            },
+            "ms": 0.383
+        },
+        {
+            "stage": "s7",
+            "event": "out",
+            "value": {
+                "type": "string",
+                "text": "\"correct horse\""
+            },
+            "ms": 0.385
+        },
+        {
+            "stage": "s8",
+            "event": "in",
+            "value": {
+                "type": "Request",
+                "text": "Request(method: \"POST\", path: \"/users\", body: array(5), …)"
+            },
+            "ms": 0.388
+        },
+        {
+            "stage": "s8",
+            "event": "out",
+            "value": {
+                "type": "string",
+                "text": "\"correct horse\""
+            },
+            "ms": 0.389
+        },
+        {
+            "stage": "s9",
+            "event": "in",
+            "value": {
+                "type": "Request",
+                "text": "Request(method: \"POST\", path: \"/users\", body: array(5), …)"
+            },
+            "ms": 0.392
+        },
+        {
+            "stage": "s9",
+            "event": "out",
+            "value": {
+                "type": "bool",
+                "text": "true"
+            },
+            "ms": 0.394
+        },
+        {
+            "stage": "s4",
+            "event": "out",
+            "value": {
+                "type": "User",
+                "text": "User(name: \"ada2\", email: \"ada@example.com\")"
+            },
+            "ms": 0.398
+        },
+        {
+            "stage": "s10",
+            "event": "in",
+            "value": {
+                "type": "User",
+                "text": "User(name: \"ada2\", email: \"ada@example.com\")"
+            },
+            "ms": 0.402
+        },
+        {
+            "stage": "s10",
+            "event": "out",
+            "value": {
+                "type": "UserAlreadyExists",
+                "error": true,
+                "text": "UserAlreadyExists(email: \"ada@example.com\")"
+            },
+            "ms": 0.407
+        },
+        {
+            "stage": "s12",
+            "event": "in",
+            "value": {
+                "type": "UserAlreadyExists",
+                "error": true,
+                "text": "UserAlreadyExists(email: \"ada@example.com\")"
+            },
+            "ms": 0.412
+        },
+        {
+            "stage": "s13",
+            "event": "in",
+            "value": {
+                "type": "UserAlreadyExists",
+                "error": true,
+                "text": "UserAlreadyExists(email: \"ada@example.com\")"
+            },
+            "ms": 0.415
+        },
+        {
+            "stage": "s13",
+            "event": "out",
+            "value": {
+                "type": "null",
+                "text": "null"
+            },
+            "ms": 0.417
+        },
+        {
+            "stage": "s14",
+            "event": "in",
+            "value": {
+                "type": "UserAlreadyExists",
+                "error": true,
+                "text": "UserAlreadyExists(email: \"ada@example.com\")"
+            },
+            "ms": 0.419
+        },
+        {
+            "stage": "s14",
+            "event": "out",
+            "value": {
+                "type": "Response",
+                "text": "Response(status: 409, body: \"ada@example.com is taken\")"
+            },
+            "ms": 0.423
+        },
+        {
+            "stage": "s12",
+            "event": "out",
+            "value": {
+                "type": "Response",
+                "text": "Response(status: 409, body: \"ada@example.com is taken\")"
+            },
+            "ms": 0.425
+        },
+        {
+            "stage": "s1",
+            "event": "out",
+            "value": {
+                "type": "Response",
+                "text": "Response(status: 409, body: \"ada@example.com is taken\")"
+            },
+            "ms": 0.427
+        }
+    ]
 }

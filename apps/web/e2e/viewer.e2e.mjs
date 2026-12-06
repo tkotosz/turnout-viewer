@@ -172,21 +172,40 @@ try {
   await page.locator('.run').first().click();
   await page.waitForSelector('.replay');
   check(
-    (await page.locator('[data-chip="choose"] .run-badge').getAttribute('data-badge')) === '✖ NoneAccepted',
-    'a run replayed: choose gave NoneAccepted',
+    (await page.locator('[data-chip="choose"] .run-tag').getAttribute('data-badge')) === '✖ NoneAccepted',
+    'a run replayed: choose tagged with the error it gave',
   );
   check(
-    (await page.locator('[data-chip="No such page"]').getAttribute('class')).includes('ran') &&
-      (await page.locator('[data-chip="Something broke"]').getAttribute('class')).includes('idle'),
-    'the handler that ran is lit, the one that did not is dimmed',
+    (await page.locator('[data-chip="Something broke"] .run-tag').getAttribute('data-badge')) === 'not run',
+    'a chip the run did not reach is tagged not run',
   );
-  await page.click('[aria-label="Next event"]');
-  check((await page.locator('.chip.current').count()) === 1, 'stepping through the events outlines the chip of each');
+  check(
+    (await page.locator('.wire.on-path[data-from="No such page"]').first().getAttribute('data-carried')) ===
+      'Response(status: 404, body: "no such page")',
+    'the path the run took is lit, with the value that passed',
+  );
+  await page.click('[data-chip="Output"]');
+  check(
+    (await page.locator('.this-run').textContent()).includes('went out: Response(status: 404'),
+    'the Output says what went out',
+  );
   await shoot('11-run');
+  await page.click('[aria-label="Next step"]');
+  await page.click('[aria-label="Next step"]');
+  await page.waitForSelector('.crumbs button');
+  check(
+    (await page.locator('.cursor').textContent()).includes('step 2 of') &&
+      (await page.locator('.crumbs').textContent()).includes('Create a user'),
+    'stepping opens the board the step is on, and says where it is',
+  );
+  check((await page.locator('.chip.current').count()) === 1, 'the chip of the step is outlined');
+  await shoot('12-step');
+  await page.click('[title="Show the whole run again"]');
+  await page.locator('.crumbs button').first().click();
   await page.dblclick('[data-chip="choose"]');
   await page.waitForSelector('[data-chip="Compare two users"]');
   check(
-    (await page.locator('[data-chip="Compare two users"] .run-badge').getAttribute('data-badge')) === '✖ NotAccepted',
+    (await page.locator('[data-chip="Compare two users"] .run-tag').getAttribute('data-badge')) === '✖ NotAccepted',
     'stepping inside keeps the run: every route declined',
   );
   await page.keyboard.press('Escape');
