@@ -3,6 +3,7 @@ import {
   boardInside,
   type Chip,
   chipOf,
+  compareOn,
   pathTo,
   type Pipeline,
   pipelineBoard,
@@ -44,6 +45,10 @@ export function App() {
   const [selected, setSelected] = useState<Chip | null>(null);
   const [runs, setRuns] = useState<Run[]>([]);
   const [trace, setTrace] = useState<Trace | null>(null);
+  /** a second run, compared with the one replayed */
+  const [other, setOther] = useState<Trace | null>(null);
+  /** runs that came in while the viewer was open, shown as new for a moment */
+  const [fresh, setFresh] = useState<Set<string>>(new Set());
   /** the event of the run being looked at, step by step */
   const [cursor, setCursor] = useState<number | null>(null);
 
@@ -66,13 +71,39 @@ export function App() {
       (pipeline) => current && setBoards({ state: 'ready', data: [pipelineBoard(pipeline)] }),
       (error: unknown) => current && setBoards({ state: 'failed', error: String(error) }),
     );
-    fetchJson<Run[]>(`api/runs?name=${encodeURIComponent(picked)}`).then(
-      (list) => current && setRuns(list),
-      () => current && setRuns([]),
-    );
+    // the runs, and new ones as the application records them: asked for every 2 seconds while
+    // the tab is shown (PHP's built-in server answers one request at a time: no held connection)
+    let known: Set<string> | null = null;
+    const load = (): void => {
+      if (document.visibilityState === 'hidden') {
+        return;
+      }
+      fetchJson<Run[]>(`api/runs?name=${encodeURIComponent(picked)}`).then(
+        (list) => {
+          if (!current) {
+            return;
+          }
+          const ids = new Set(list.map((run) => run.id));
+          if (known !== null) {
+            const added = list.filter((run) => !known?.has(run.id)).map((run) => run.id);
+            if (added.length > 0) {
+              setFresh(new Set(added));
+            }
+          }
+          known = ids;
+          setRuns((before) =>
+            before.length === list.length && before.every((run, index) => run.id === list[index]?.id) ? before : list,
+          );
+        },
+        () => current && setRuns([]),
+      );
+    };
+    load();
+    const timer = window.setInterval(load, 2000);
 
     return () => {
       current = false;
+      window.clearInterval(timer);
     };
   }, [picked]);
 
@@ -87,7 +118,9 @@ export function App() {
     setBoards({ state: 'loading' });
     setSelected(null);
     setTrace(null);
+    setOther(null);
     setCursor(null);
+    setFresh(new Set());
     setPicked(name);
   };
 
@@ -99,6 +132,7 @@ export function App() {
       fetchJson<Trace>(`api/run?name=${encodeURIComponent(picked)}&id=${encodeURIComponent(id)}`).then(
         (loaded) => {
           setTrace(loaded);
+          setOther(null);
           setCursor(null);
         },
         () => setTrace(null),
@@ -106,8 +140,25 @@ export function App() {
     },
     [picked],
   );
+  const compareWith = useCallback(
+    (id: string): void => {
+      if (picked === null) {
+        return;
+      }
+      fetchJson<Trace>(`api/run?name=${encodeURIComponent(picked)}&id=${encodeURIComponent(id)}`).then(
+        (loaded) => {
+          setOther(loaded);
+          // a step is of one run: comparing shows both whole
+          setCursor(null);
+        },
+        () => setOther(null),
+      );
+    },
+    [picked],
+  );
   const stopReplay = useCallback((): void => {
     setTrace(null);
+    setOther(null);
     setCursor(null);
   }, []);
 
@@ -159,6 +210,14 @@ export function App() {
   const carried = useMemo(
     () => (board !== undefined && shownRun !== null ? wiresOn(board, shownRun) : null),
     [board, shownRun],
+  );
+  const compared = useMemo(
+    () => (board !== undefined && trace !== null && other !== null ? compareOn(board, trace, other) : null),
+    [board, trace, other],
+  );
+  const otherCarried = useMemo(
+    () => (board !== undefined && other !== null ? wiresOn(board, other) : null),
+    [board, other],
   );
   const event = trace !== null && cursor !== null ? trace.events[cursor] : undefined;
   const current = board !== undefined && event !== undefined ? chipOf(board, event) : undefined;
@@ -220,17 +279,30 @@ export function App() {
           <b>
             {trace.label ?? 'Run'} · {when(trace.at)} · {trace.failed ? 'failed' : trace.outcome} · {trace.ms} ms
           </b>
-          <button onClick={() => step(cursor === null ? 0 : cursor - 1)} aria-label="Previous step">
+          <button
+            onClick={() => step(cursor === null ? 0 : cursor - 1)}
+            aria-label="Previous step"
+            disabled={other !== null}
+          >
             ◀
           </button>
-          <button onClick={() => step(cursor === null ? 0 : cursor + 1)} aria-label="Next step">
+          <button
+            onClick={() => step(cursor === null ? 0 : cursor + 1)}
+            aria-label="Next step"
+            disabled={other !== null}
+          >
             ▶
           </button>
           <button onClick={() => setCursor(null)} disabled={cursor === null} title="Show the whole run again">
             Whole run
           </button>
           <span className="cursor">
-            {cursor === null ? (
+            {other !== null ? (
+              <>
+                compared with <b className="other-run">{other.label ?? 'a run'}</b> ({when(other.at)}): where the two
+                went another way is marked; its path, where it differs, is dashed
+              </>
+            ) : cursor === null ? (
               `the whole run: ${trace.events.length} steps; ▶ to go through them`
             ) : (
               <>
@@ -240,6 +312,11 @@ export function App() {
               </>
             )}
           </span>
+          {other !== null && (
+            <button onClick={() => setOther(null)} title="Stop comparing">
+              Stop comparing
+            </button>
+          )}
           <button className="close" onClick={stopReplay}>
             Close the run
           </button>
@@ -257,6 +334,8 @@ export function App() {
               onSelect={setSelected}
               onOpen={stepInto}
               ran={ran}
+              compared={compared}
+              otherCarried={otherCarried}
               carried={carried}
               current={current?.id ?? null}
               stepping={cursor !== null}
@@ -264,7 +343,17 @@ export function App() {
           )}
         </div>
         {board !== undefined && (
-          <Panel board={board} chip={selected} onOpen={stepInto} runs={runs} trace={shownRun} onReplay={replay} />
+          <Panel
+            board={board}
+            chip={selected}
+            onOpen={stepInto}
+            runs={runs}
+            trace={shownRun}
+            other={other}
+            fresh={fresh}
+            onReplay={replay}
+            onCompare={compareWith}
+          />
         )}
       </main>
     </div>

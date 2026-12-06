@@ -21,7 +21,10 @@ export function Panel({
   onOpen,
   runs,
   trace,
+  other,
+  fresh,
   onReplay,
+  onCompare,
 }: {
   board: Board;
   chip: Chip | null;
@@ -30,7 +33,12 @@ export function Panel({
   runs: Run[];
   /** the run replayed */
   trace: Trace | null;
+  /** a second run, compared with it */
+  other: Trace | null;
+  /** runs that came in while the viewer was open */
+  fresh: Set<string>;
   onReplay: (id: string) => void;
+  onCompare: (id: string) => void;
 }) {
   if (chip === null) {
     return (
@@ -41,7 +49,7 @@ export function Panel({
           Click a chip to see what it is. Double-click a chip marked <em>⤵ opens</em> to step inside; Esc goes back.
         </p>
         <Legend />
-        <Runs runs={runs} trace={trace} onReplay={onReplay} />
+        <Runs runs={runs} trace={trace} other={other} fresh={fresh} onReplay={onReplay} onCompare={onCompare} />
       </aside>
     );
   }
@@ -105,7 +113,17 @@ export function Panel({
           </>
         )}
       </dl>
-      {trace !== null && <ThisRun chip={chip} board={board} trace={trace} />}
+      {trace !== null && (
+        <ThisRun
+          chip={chip}
+          board={board}
+          trace={trace}
+          title={other === null ? 'In this run' : `In this run (${trace.label ?? 'replayed'})`}
+        />
+      )}
+      {other !== null && (
+        <ThisRun chip={chip} board={board} trace={other} title={`In the other run (${other.label ?? 'compared'})`} />
+      )}
       {chip.inside && (
         <button className="open" onClick={() => onOpen(chip)}>
           Step inside ⤵
@@ -155,8 +173,25 @@ function Exceptions({ chip }: { chip: Chip }) {
   return <span className="none">none: it throws nothing (NoThrow, checked by PHPStan)</span>;
 }
 
-/** The runs kept of the pipeline, to pick one to replay. */
-function Runs({ runs, trace, onReplay }: { runs: Run[]; trace: Trace | null; onReplay: (id: string) => void }) {
+/**
+ * The runs kept of the pipeline, newest first (new ones come in while the viewer is open): pick
+ * one to replay; while one is replayed, compare it with another.
+ */
+function Runs({
+  runs,
+  trace,
+  other,
+  fresh,
+  onReplay,
+  onCompare,
+}: {
+  runs: Run[];
+  trace: Trace | null;
+  other: Trace | null;
+  fresh: Set<string>;
+  onReplay: (id: string) => void;
+  onCompare: (id: string) => void;
+}) {
   if (runs.length === 0) {
     return (
       <p className="hint runs-none">
@@ -171,9 +206,9 @@ function Runs({ runs, trace, onReplay }: { runs: Run[]; trace: Trace | null; onR
       <h3>Runs</h3>
       <ul>
         {runs.map((run) => (
-          <li key={run.id}>
+          <li key={run.id} className={fresh.has(run.id) ? 'fresh' : ''}>
             <button
-              className={`run ${run.id === trace?.id ? 'picked' : ''} ${run.failed ? 'failed' : ''}`}
+              className={`run ${run.id === trace?.id ? 'picked' : ''} ${run.id === other?.id ? 'compared' : ''} ${run.failed ? 'failed' : ''}`}
               onClick={() => onReplay(run.id)}
             >
               <span className="run-when">{when(run.at)}</span>
@@ -185,6 +220,15 @@ function Runs({ runs, trace, onReplay }: { runs: Run[]; trace: Trace | null; onR
               </span>
               <span className="run-ms">{run.ms} ms</span>
             </button>
+            {trace !== null && run.id !== trace.id && (
+              <button
+                className={`compare ${run.id === other?.id ? 'compared' : ''}`}
+                onClick={() => onCompare(run.id)}
+                title="Compare the run replayed with this one"
+              >
+                ⇄
+              </button>
+            )}
           </li>
         ))}
       </ul>
@@ -193,13 +237,13 @@ function Runs({ runs, trace, onReplay }: { runs: Run[]; trace: Trace | null; onR
 }
 
 /** What the chip selected did in the run replayed (the board's Input and Output: what came in, what went out). */
-function ThisRun({ chip, board, trace }: { chip: Chip; board: Board; trace: Trace }) {
+function ThisRun({ chip, board, trace, title }: { chip: Chip; board: Board; trace: Trace; title: string }) {
   if (chip.kind === 'input' || chip.kind === 'output') {
     const value = chip.kind === 'input' ? startOn(board, trace) : endOn(board, trace);
 
     return (
       <section className="this-run">
-        <h3>In this run</h3>
+        <h3>{title}</h3>
         {value === undefined ? (
           <p className="none">{chip.kind === 'input' ? 'The run did not come here.' : 'Nothing came out yet.'}</p>
         ) : (
@@ -213,7 +257,7 @@ function ThisRun({ chip, board, trace }: { chip: Chip; board: Board; trace: Trac
 
   return (
     <section className="this-run">
-      <h3>In this run</h3>
+      <h3>{title}</h3>
       {events.length === 0 && <p className="none">It did not run.</p>}
       <ul>
         {events.slice(0, 40).map((event, index) => (

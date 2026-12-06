@@ -5,6 +5,7 @@ import {
   boardInside,
   type Chip,
   chipOf,
+  compareOn,
   endOn,
   pathTo,
   type Pipeline,
@@ -203,5 +204,39 @@ describe('a value kept whole', () => {
       ].join('\n'),
     );
     expect(pretty(['a', 1, null])).toBe('[\n  "a",\n  1,\n  null\n]');
+  });
+});
+
+describe('two runs compared', () => {
+  const differing = (board: Board, a: Trace, b: Trace, how: 'way' | 'value'): string[] =>
+    [...compareOn(board, a, b).entries()].filter(([, c]) => c.differs === how).map(([id]) => title(board, id));
+
+  it('marks the chips where two runs went another way', () => {
+    // a user created, and one whose email was taken: the same way until saving
+    expect(differing(create, run('created'), run('conflict'), 'way')).toEqual([
+      'SaveUser',
+      'Created',
+      'Answer a conflict',
+    ]);
+    // the same way with other values
+    expect(differing(create, run('created'), run('conflict'), 'value')).toEqual(['Route', 'validate all']);
+    // on the top board both went through choose to a Response
+    expect(differing(top, run('created'), run('conflict'), 'way')).toEqual([]);
+  });
+
+  it('marks a chip one run reached and the other did not', () => {
+    expect(differing(choose, run('created'), run('nowhere'), 'way')).toEqual([
+      'Create a user',
+      'Import users',
+      'List users',
+      'Get a user',
+      'Compare two users',
+    ]);
+  });
+
+  it('finds nothing different in a run compared with itself', () => {
+    expect([...compareOn(create, run('conflict'), run('conflict')).values()].every((c) => c.differs === null)).toBe(
+      true,
+    );
   });
 });
