@@ -302,7 +302,8 @@ function chooseBoard(stage: Stage): Board {
       ],
       before,
       after: carried,
-      notes: [...plus(errors), ...(declines && !last ? ['not accepted: on'] : [])],
+      // what it does not accept needs no note: the rail it drops to is labeled with it
+      notes: plus(errors),
       facts: {
         takes: [choice.input],
         gives: choice.value,
@@ -715,7 +716,8 @@ function place(spec: Spec, rails: Rail[], ys: Record<Rail, number>, x: number, y
       labels.push({
         at: { x: 10, y: below ? hub.y + 17 : hub.y - 9 - (spec.notes.length - 1) * G.line },
         lines: spec.notes,
-        rail: spec.kind === 'handler' ? 'error' : below ? (rails[rails.indexOf(hubRail) + 1] ?? 'error') : 'error',
+        // the notes are errors: what a chip adds, what a handler takes
+        rail: 'error',
         anchor: 'start',
       });
     }
