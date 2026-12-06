@@ -347,7 +347,7 @@
                                 "kind": "handler",
                                 "title": "ReportInvalid",
                                 "detail": "Pipeline\\Examples\\Users\\ReportInvalid",
-                                "input": "Invalid",
+                                "input": "Invalid<InvalidField>",
                                 "value": [
                                     "Response"
                                 ],
@@ -396,7 +396,7 @@
                                 "detail": "Pipeline\\Examples\\Users\\ReadRows",
                                 "input": "Request",
                                 "value": [
-                                    "array"
+                                    "list<Row>"
                                 ],
                                 "errors": [],
                                 "routes": {},
@@ -503,7 +503,7 @@
                                 "kind": "step",
                                 "title": "Imported",
                                 "detail": "Pipeline\\Examples\\Users\\Imported",
-                                "input": "array",
+                                "input": "list<User>",
                                 "value": [
                                     "Response"
                                 ],
@@ -590,7 +590,7 @@
                                 "kind": "handler",
                                 "title": "ReportInvalidRows",
                                 "detail": "Pipeline\\Examples\\Users\\ReportInvalidRows",
-                                "input": "Invalid",
+                                "input": "Invalid<InvalidField>",
                                 "value": [
                                     "Response"
                                 ],
@@ -661,7 +661,7 @@
                                             "detail": "Pipeline\\Examples\\Users\\ListUsers",
                                             "input": "Request",
                                             "value": [
-                                                "array"
+                                                "list<User>"
                                             ],
                                             "errors": [],
                                             "routes": {},
@@ -713,7 +713,7 @@
                                 "kind": "tee",
                                 "title": "Audit",
                                 "detail": "Pipeline\\Examples\\Users\\Audit",
-                                "input": "array",
+                                "input": "list<string>",
                                 "value": [
                                     "list<string>"
                                 ],
@@ -726,7 +726,7 @@
                                 "kind": "step",
                                 "title": "Listed",
                                 "detail": "Pipeline\\Examples\\Users\\Listed",
-                                "input": "array",
+                                "input": "list<string>",
                                 "value": [
                                     "Response"
                                 ],

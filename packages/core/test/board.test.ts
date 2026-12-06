@@ -213,7 +213,7 @@ describe('stepping inside', () => {
     expect(rail(list, 'value')).toContain('Audit | list<string> | Listed');
     expect(rail(nested, 'value')).toEqual([
       'Input | Request | ListUsers',
-      'ListUsers | array | each Describe a user',
+      'ListUsers | list<User> | each Describe a user',
       'each Describe a user | list<string> | Output',
     ]);
     expect(each.title).toBe('Describe a user');
