@@ -2,13 +2,27 @@
 // the pipelines listed, the board drawn, constructs stepped into, every error wire ending at a
 // handler (or leaving the board), Esc going back.
 //   npm run ship && npm run e2e [-- <folder for screenshots>]
+//   npm run e2e -- --docs        the library's docs/images, from the example application
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:net';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
 const pipeline = fileURLToPath(new URL('../../../../pipeline/', import.meta.url));
-const shots = process.argv[2];
+// a folder for screenshots; with --docs, the library's docs/images, named as the docs use them
+const docs = process.argv[2] === '--docs';
+const shots = docs
+  ? (process.argv[3] ?? new URL('../../../../pipeline/docs/images', import.meta.url).pathname)
+  : process.argv[2];
+const DOCS_NAMES = {
+  '2-choose': 'choose',
+  '3-create': 'create-user',
+  '4-validate': 'validate-all',
+  '6-handler': 'handler-pipeline',
+  '8-import': 'import',
+  '9-all': 'all',
+  '10-list': 'list-users',
+};
 
 const port = await new Promise((resolve) => {
   const probe = createServer().listen(0, '127.0.0.1', () => {
@@ -42,7 +56,10 @@ try {
       await new Promise((resolve) => setTimeout(resolve, 100));
     }
   }
-  const shoot = async (name) => shots && (await page.screenshot({ path: `${shots}/viewer-${name}.png` }));
+  const shoot = async (name) => {
+    if (!shots || (docs && !DOCS_NAMES[name])) return;
+    await page.screenshot({ path: docs ? `${shots}/${DOCS_NAMES[name]}.png` : `${shots}/viewer-${name}.png` });
+  };
   const carried = async (from, rail) =>
     page.locator(`.wire.rail-${rail}[data-from="${from}"]`).first().getAttribute('data-carries');
 
@@ -116,6 +133,8 @@ try {
   check(true, 'Esc goes back');
   await page.locator('.crumbs button', { hasText: 'choose' }).click();
   await page.dblclick('[data-chip="List users"]');
+  await page.waitForSelector('[data-chip="Audit"]');
+  await shoot('10-list');
   await page.dblclick('[data-chip="Describe every user"]');
   await page.waitForSelector('[data-chip="each Describe a user"]');
   await shoot('5-nested');
