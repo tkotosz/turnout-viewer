@@ -3,6 +3,7 @@ import {
   BROKEN,
   type Chip,
   type ChipRun,
+  type Compared,
   type Label,
   type Line,
   type Pin,
@@ -67,6 +68,8 @@ export function BoardView({
   carried,
   current,
   stepping,
+  compared,
+  otherCarried,
 }: {
   board: Board;
   selected: Chip | null;
@@ -80,6 +83,10 @@ export function BoardView({
   current: string | null;
   /** looking at the run step by step: what has not run may still run */
   stepping: boolean;
+  /** a second run compared: how each chip differs */
+  compared: Map<string, Compared> | null;
+  /** a second run compared: what its rail segments carried */
+  otherCarried: Map<string, Value> | null;
 }) {
   const [view, setView] = useState<View>({ x: 0, y: 0, scale: 1 });
   const frame = useRef<HTMLDivElement>(null);
@@ -158,6 +165,7 @@ export function BoardView({
               wire={wire}
               board={board}
               carried={carried === null ? undefined : (carried.get(wire.id) ?? null)}
+              other={otherCarried === null ? undefined : (otherCarried.get(wire.id) ?? null)}
             />
           ))}
         </svg>
@@ -171,6 +179,8 @@ export function BoardView({
             ran={ran === null ? undefined : (ran.get(chip.id) ?? null)}
             current={current === chip.id}
             stepping={stepping}
+            differs={compared?.get(chip.id)?.differs ?? null}
+            otherTag={compared === null ? undefined : (compared.get(chip.id)?.b ?? null)}
           />
         ))}
       </div>
@@ -185,12 +195,25 @@ function grid(scale: number): string {
   return `${major}px ${major}px, ${major}px ${major}px, ${minor}px ${minor}px, ${minor}px ${minor}px`;
 }
 
-function WireView({ wire, board, carried }: { wire: Wire; board: Board; carried: Value | null | undefined }) {
+function WireView({
+  wire,
+  board,
+  carried,
+  other,
+}: {
+  wire: Wire;
+  board: Board;
+  carried: Value | null | undefined;
+  /** a second run compared: what it carried here (undefined: no comparison) */
+  other: Value | null | undefined;
+}) {
   const carries = wire.carries.length > 0;
   const from = board.chips.find((c) => c.id === wire.from.chip);
   const to = board.chips.find((c) => c.id === wire.to.chip);
   // in a replay: the path the run took is lit, with what passed; the rest fades
   const replay = carried === undefined ? '' : carried === null ? 'off-path' : 'on-path';
+  // the other run's path, where it is not this one's
+  const otherPath = other !== undefined && other !== null && (carried === null || carried === undefined);
 
   return (
     <g
@@ -202,6 +225,7 @@ function WireView({ wire, board, carried }: { wire: Wire; board: Board; carried:
       style={{ ['--rail' as string]: railColor(wire.rail, wire.carries) }}
     >
       <path className="rail-line" d={curve(wire.from.at, wire.to.at)} />
+      {otherPath && <path className="other-path" d={curve(wire.from.at, wire.to.at)} />}
       {wire.label && carried === undefined && <LabelView label={wire.label} />}
       {carried && <ValueBubble value={carried} from={wire.from.at} to={wire.to.at} rail={wire.rail} />}
     </g>
@@ -258,6 +282,8 @@ function ChipView({
   ran,
   current,
   stepping,
+  differs,
+  otherTag,
 }: {
   chip: Chip;
   selected: boolean;
@@ -267,6 +293,10 @@ function ChipView({
   ran: ChipRun | null | undefined;
   current: boolean;
   stepping: boolean;
+  /** compared with a second run: whether they went another way here, or gave another value */
+  differs: Compared['differs'];
+  /** compared with a second run: what it did here (null: it did not run it; undefined: no comparison) */
+  otherTag: ChipRun | null | undefined;
 }) {
   const classes = [
     'chip',
@@ -276,6 +306,7 @@ function ChipView({
     ran === null ? 'idle' : '',
     ran ? 'ran' : '',
     current ? 'current' : '',
+    differs === 'way' ? 'differs' : '',
   ];
   const end = chip.kind === 'input' || chip.kind === 'output';
   const said =
@@ -306,6 +337,11 @@ function ChipView({
       onDoubleClick={() => onOpen(chip)}
       title={chip.inside ? 'Double-click to step inside' : undefined}
     >
+      {differs === 'way' && otherTag !== undefined && (
+        <em className="other-tag" title="What the other run did here">
+          other: {otherTag === null ? 'not run' : tag(otherTag)}
+        </em>
+      )}
       <div className="chip-head">
         {said !== '' && (
           <em className={`run-tag ${status}`} data-badge={said}>

@@ -217,6 +217,34 @@ try {
   await page.keyboard.press('Escape');
   await page.waitForSelector('.replay', { state: 'detached' });
   check(true, 'Esc closes the run');
+
+  // two runs compared: a user created, and one whose email was taken
+  await page.locator('.pipelines button').first().click();
+  const created = page.locator('.runs li', { has: page.locator('.run-result[title*="201"]') });
+  const taken = page.locator('.runs li', { has: page.locator('.run-result[title*="409"]') });
+  await created.locator('.run').click();
+  await page.waitForSelector('.replay');
+  await taken.locator('.compare').click();
+  await page.waitForSelector('.other-run');
+  await page.dblclick('[data-chip="choose"]');
+  await page.dblclick('[data-chip="Create a user"]');
+  await page.waitForSelector('[data-chip="SaveUser"]');
+  check(
+    (await page.locator('[data-chip="SaveUser"]').getAttribute('class')).includes('differs') &&
+      (await page.locator('[data-chip="SaveUser"] .other-tag').textContent()).includes('UserAlreadyExists'),
+    'two runs compared: where they went another way is marked, with what the other run did',
+  );
+  check((await page.locator('.other-path').count()) > 0, "the other run's path, where it differs, is drawn");
+  await shoot('13-compare');
+  await page.keyboard.press('Escape');
+  await page.locator('.pipelines button').first().click();
+  await page.click('.replay .close');
+
+  // live: a run recorded while the viewer is open comes in by itself
+  const before = await page.locator('.run').count();
+  execFileSync('php', ['examples/record.php', traces], { cwd: pipeline, stdio: 'ignore' });
+  await page.waitForFunction((count) => document.querySelectorAll('.run').length > count, before, { timeout: 10000 });
+  check(true, 'runs recorded while the viewer is open come in by themselves');
 } finally {
   await browser.close();
   process.kill(-server.pid);

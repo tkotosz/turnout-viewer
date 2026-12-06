@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# a new push to a branch or pull request cancels its runs that are still going
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Types, lint, formatting, unit tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check
+        run: npm run check
+
+      - name: Build
+        run: npm run build
+
+  e2e:
+    name: In a browser, served by the library
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      # side by side, as on a developer's machine: viewer/ and the library in pipeline/
+      - uses: actions/checkout@v7
+        with:
+          path: viewer
+
+      # the library's repository (renamed with the project); a private one needs a token with read access
+      - uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository_owner }}/pipeline
+          path: pipeline
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          coverage: none
+          tools: composer:v2
+
+      - name: Install the library's dependencies
+        working-directory: pipeline
+        run: composer install --no-interaction --no-progress
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: viewer/package-lock.json
+
+      - name: Install dependencies and the browser
+        working-directory: viewer
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      # built and copied into the library, as `npm run ship` does, then driven in Chromium
+      - name: End-to-end checks
+        working-directory: viewer
+        run: |
+          npm run ship
+          npm run e2e

@@ -30,3 +30,7 @@ application. After changing the export:
 ```sh
 (cd ../pipeline && php bin/pipeline export --pipelines examples/pipelines.php) > packages/core/test/pipelines.json
 ```
+
+## License
+
+MIT, see `LICENSE`.
