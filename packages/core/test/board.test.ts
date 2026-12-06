@@ -167,22 +167,38 @@ describe('stepping inside', () => {
     expect(chip(choose, 'Show a profile').labels[0]?.lines).toEqual(['+ NoneAccepted']);
   });
 
-  it('shows the parts of a validation side by side, combined, their errors collected', () => {
+  it('shows the parts of a validation in a column, each going straight into the combining chip', () => {
     const validate = inside(create, 'validate all');
     const combine = chip(validate, 'into User');
+    const fields = ['name', 'email', 'password', 'confirm', 'terms'];
     const title = (id: string): string => validate.chips.find((c) => c.id === id)?.title ?? id;
 
     expect(validate.wires.map((w) => `${title(w.from.chip)} -${w.rail}-> ${title(w.to.chip)}`)).toEqual([
-      'Input -value-> name',
-      'name -value-> into User',
-      'name -error-> into User',
-      'Input -value-> email',
-      'email -value-> into User',
-      'email -error-> into User',
+      ...fields.flatMap((field) => [
+        `Input -value-> ${field}`,
+        `${field} -value-> into User`,
+        `${field} -error-> into User`,
+      ]),
       'into User -value-> Output',
       'into User -error-> Output',
     ]);
-    expect(combine.facts.takes).toEqual(['name: string', 'email: string']);
+    expect(combine.facts.takes).toEqual([
+      'name: string',
+      'email: string',
+      'password: string',
+      'confirm: string',
+      'terms: bool',
+    ]);
+    // every wire after the split is level: nothing crosses, however many parts
+    expect(validate.wires.filter((w) => w.from.chip !== 'input').every((w) => w.from.at.y === w.to.at.y)).toBe(true);
+    // the parts in a column, without overlaps
+    const parts = validate.chips.filter((c) => c.kind === 'part');
+    parts.slice(1).forEach((part, index) => {
+      const above = parts[index] as Chip;
+      expect(above.y + above.height).toBeLessThan(part.y);
+    });
+    // the errors gathered: collected into one Invalid
+    expect(combine.labels.find((label) => label.rail === 'error')?.lines).toEqual(['collected → Invalid']);
     // the parts and the combining function are marked NoThrow: only the collected Invalid leaves
     expect(validate.wires.at(-1)?.carries).toEqual(['Invalid']);
   });
@@ -237,6 +253,9 @@ describe('stepping inside', () => {
       'validate all',
       'name',
       'email',
+      'password',
+      'confirm',
+      'terms',
       'Answer a conflict',
       'Import users',
       'Check a row',

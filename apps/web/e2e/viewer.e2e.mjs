@@ -105,8 +105,9 @@ try {
   await page.dblclick('[data-chip="validate all"]');
   await page.waitForSelector('[data-chip="into User"]');
   check(
-    (await page.locator('.wire.rail-value[data-to="into User"]').count()) === 2,
-    'both parts go into the combining function',
+    (await page.locator('.wire.rail-value[data-to="into User"]').count()) === 5 &&
+      (await page.locator('.wire.rail-error[data-to="into User"]').count()) === 5,
+    'all five checks go into the combining function, each with its value and its error',
   );
   await shoot('4-validate');
 

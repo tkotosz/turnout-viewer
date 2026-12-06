@@ -40,11 +40,11 @@ export function railColor(rail: Rail, carries: string[]): string {
   }
 }
 
-/** A curve from one point to another, leaving and arriving level: straight when they are level. */
+/** A curve from one point to another, leaving and arriving level: straight when they are level, or one above the other. */
 function curve(from: Point, to: Point): string {
   const bend = Math.max(12, Math.abs(to.x - from.x) / 2);
 
-  return from.y === to.y
+  return from.y === to.y || from.x === to.x
     ? `M ${from.x} ${from.y} L ${to.x} ${to.y}`
     : `M ${from.x} ${from.y} C ${from.x + bend} ${from.y}, ${to.x - bend} ${to.y}, ${to.x} ${to.y}`;
 }
