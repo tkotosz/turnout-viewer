@@ -56,6 +56,11 @@ try {
     (await page.locator('[data-chip="Output"]').textContent()).includes('never ✓'),
     'every error of Users is handled',
   );
+  await page.click('[data-chip="Output"]');
+  check(
+    (await page.locator('.panel').textContent()).includes('none: every error is handled'),
+    'the panel says no error leaves',
+  );
   await shoot('1-users');
 
   await page.dblclick('[data-chip="choose"]');

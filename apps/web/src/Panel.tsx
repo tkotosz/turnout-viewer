@@ -46,10 +46,15 @@ export function Panel({ board, chip, onOpen }: { board: Board; chip: Chip | null
             </dd>
           </>
         )}
-        {errors.length > 0 && (
+        {chip.kind !== 'input' && (
           <>
             <dt>{chip.kind === 'output' ? 'Errors leaving' : 'Errors'}</dt>
             <dd>
+              {errors.length === 0 && (
+                <span className="none">
+                  {chip.kind === 'output' ? 'none: every error is handled ✓' : 'none: it cannot fail'}
+                </span>
+              )}
               <ul className="routes">
                 {errors.map(({ name, to }) => (
                   <li key={name}>

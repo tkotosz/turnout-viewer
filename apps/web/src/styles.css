@@ -488,3 +488,7 @@ code {
 .legend-hub {
   fill: var(--text);
 }
+
+.panel .none {
+  color: var(--muted);
+}
