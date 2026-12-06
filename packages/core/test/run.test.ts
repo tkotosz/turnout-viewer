@@ -9,6 +9,7 @@ import {
   pathTo,
   type Pipeline,
   pipelineBoard,
+  pretty,
   runOn,
   shown,
   startOn,
@@ -155,5 +156,29 @@ describe('stepping through a run', () => {
     expect(path(create, upTo(conflict, save)).at(-1)).toBe(
       'SaveUser -error-> Created: UserAlreadyExists(email: "ada@example.com")',
     );
+  });
+});
+
+describe('a value kept whole', () => {
+  it('is laid out to read, nested values indented', () => {
+    const request = run('conflict').events[0]?.value.full;
+
+    expect(pretty(request)).toBe(
+      [
+        'Request {',
+        '  method: "POST",',
+        '  path: "/users",',
+        '  body: {',
+        '    name: "ada2",',
+        '    email: "ada@example.com",',
+        '    password: "correct horse",',
+        '    confirm: "correct horse",',
+        '    terms: "yes"',
+        '  },',
+        '  rows: []',
+        '}',
+      ].join('\n'),
+    );
+    expect(pretty(['a', 1, null])).toBe('[\n  "a",\n  1,\n  null\n]');
   });
 });

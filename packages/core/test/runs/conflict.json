@@ -1,18 +1,36 @@
 {
-    "id": "20261206-212406-610149-7a8c",
+    "id": "20261206-213813-815471-b6f4",
     "pipeline": "Users",
     "label": "POST /users",
-    "at": "2026-12-06T21:24:06+00:00",
-    "ms": 0.475,
+    "at": "2026-12-06T21:38:13+00:00",
+    "ms": 0.454,
     "outcome": "value",
     "failed": false,
     "input": {
         "type": "Request",
-        "text": "Request(method: \"POST\", path: \"/users\", body: array(5), …)"
+        "text": "Request(method: \"POST\", path: \"/users\", body: array(5), …)",
+        "full": {
+            "@": "Request",
+            "method": "POST",
+            "path": "/users",
+            "body": {
+                "name": "ada2",
+                "email": "ada@example.com",
+                "password": "correct horse",
+                "confirm": "correct horse",
+                "terms": "yes"
+            },
+            "rows": []
+        }
     },
     "result": {
         "type": "Response",
-        "text": "Response(status: 409, body: \"ada@example.com is taken\")"
+        "text": "Response(status: 409, body: \"ada@example.com is taken\")",
+        "full": {
+            "@": "Response",
+            "status": 409,
+            "body": "ada@example.com is taken"
+        }
     },
     "events": [
         {
@@ -20,144 +38,276 @@
             "event": "in",
             "value": {
                 "type": "Request",
-                "text": "Request(method: \"POST\", path: \"/users\", body: array(5), …)"
+                "text": "Request(method: \"POST\", path: \"/users\", body: array(5), …)",
+                "full": {
+                    "@": "Request",
+                    "method": "POST",
+                    "path": "/users",
+                    "body": {
+                        "name": "ada2",
+                        "email": "ada@example.com",
+                        "password": "correct horse",
+                        "confirm": "correct horse",
+                        "terms": "yes"
+                    },
+                    "rows": []
+                }
             },
-            "ms": 0.268
+            "ms": 0.217
         },
         {
             "stage": "s2",
             "event": "in",
             "value": {
                 "type": "Request",
-                "text": "Request(method: \"POST\", path: \"/users\", body: array(5), …)"
+                "text": "Request(method: \"POST\", path: \"/users\", body: array(5), …)",
+                "full": {
+                    "@": "Request",
+                    "method": "POST",
+                    "path": "/users",
+                    "body": {
+                        "name": "ada2",
+                        "email": "ada@example.com",
+                        "password": "correct horse",
+                        "confirm": "correct horse",
+                        "terms": "yes"
+                    },
+                    "rows": []
+                }
             },
-            "ms": 0.279
+            "ms": 0.23
         },
         {
             "stage": "s2",
             "event": "out",
             "value": {
                 "type": "Request",
-                "text": "Request(method: \"POST\", path: \"/users\", body: array(5), …)"
+                "text": "Request(method: \"POST\", path: \"/users\", body: array(5), …)",
+                "full": {
+                    "@": "Request",
+                    "method": "POST",
+                    "path": "/users",
+                    "body": {
+                        "name": "ada2",
+                        "email": "ada@example.com",
+                        "password": "correct horse",
+                        "confirm": "correct horse",
+                        "terms": "yes"
+                    },
+                    "rows": []
+                }
             },
-            "ms": 0.315
+            "ms": 0.27
         },
         {
             "stage": "s4",
             "event": "in",
             "value": {
                 "type": "Request",
-                "text": "Request(method: \"POST\", path: \"/users\", body: array(5), …)"
+                "text": "Request(method: \"POST\", path: \"/users\", body: array(5), …)",
+                "full": {
+                    "@": "Request",
+                    "method": "POST",
+                    "path": "/users",
+                    "body": {
+                        "name": "ada2",
+                        "email": "ada@example.com",
+                        "password": "correct horse",
+                        "confirm": "correct horse",
+                        "terms": "yes"
+                    },
+                    "rows": []
+                }
             },
-            "ms": 0.322
+            "ms": 0.279
         },
         {
             "stage": "s5",
             "event": "in",
             "value": {
                 "type": "Request",
-                "text": "Request(method: \"POST\", path: \"/users\", body: array(5), …)"
+                "text": "Request(method: \"POST\", path: \"/users\", body: array(5), …)",
+                "full": {
+                    "@": "Request",
+                    "method": "POST",
+                    "path": "/users",
+                    "body": {
+                        "name": "ada2",
+                        "email": "ada@example.com",
+                        "password": "correct horse",
+                        "confirm": "correct horse",
+                        "terms": "yes"
+                    },
+                    "rows": []
+                }
             },
-            "ms": 0.372
+            "ms": 0.34
         },
         {
             "stage": "s5",
             "event": "out",
             "value": {
                 "type": "string",
-                "text": "\"ada2\""
+                "text": "\"ada2\"",
+                "full": "ada2"
             },
-            "ms": 0.374
+            "ms": 0.343
         },
         {
             "stage": "s6",
             "event": "in",
             "value": {
                 "type": "Request",
-                "text": "Request(method: \"POST\", path: \"/users\", body: array(5), …)"
+                "text": "Request(method: \"POST\", path: \"/users\", body: array(5), …)",
+                "full": {
+                    "@": "Request",
+                    "method": "POST",
+                    "path": "/users",
+                    "body": {
+                        "name": "ada2",
+                        "email": "ada@example.com",
+                        "password": "correct horse",
+                        "confirm": "correct horse",
+                        "terms": "yes"
+                    },
+                    "rows": []
+                }
             },
-            "ms": 0.378
+            "ms": 0.349
         },
         {
             "stage": "s6",
             "event": "out",
             "value": {
                 "type": "string",
-                "text": "\"ada@example.com\""
+                "text": "\"ada@example.com\"",
+                "full": "ada@example.com"
             },
-            "ms": 0.38
+            "ms": 0.351
         },
         {
             "stage": "s7",
             "event": "in",
             "value": {
                 "type": "Request",
-                "text": "Request(method: \"POST\", path: \"/users\", body: array(5), …)"
+                "text": "Request(method: \"POST\", path: \"/users\", body: array(5), …)",
+                "full": {
+                    "@": "Request",
+                    "method": "POST",
+                    "path": "/users",
+                    "body": {
+                        "name": "ada2",
+                        "email": "ada@example.com",
+                        "password": "correct horse",
+                        "confirm": "correct horse",
+                        "terms": "yes"
+                    },
+                    "rows": []
+                }
             },
-            "ms": 0.383
+            "ms": 0.355
         },
         {
             "stage": "s7",
             "event": "out",
             "value": {
                 "type": "string",
-                "text": "\"correct horse\""
+                "text": "\"correct horse\"",
+                "full": "correct horse"
             },
-            "ms": 0.385
+            "ms": 0.357
         },
         {
             "stage": "s8",
             "event": "in",
             "value": {
                 "type": "Request",
-                "text": "Request(method: \"POST\", path: \"/users\", body: array(5), …)"
+                "text": "Request(method: \"POST\", path: \"/users\", body: array(5), …)",
+                "full": {
+                    "@": "Request",
+                    "method": "POST",
+                    "path": "/users",
+                    "body": {
+                        "name": "ada2",
+                        "email": "ada@example.com",
+                        "password": "correct horse",
+                        "confirm": "correct horse",
+                        "terms": "yes"
+                    },
+                    "rows": []
+                }
             },
-            "ms": 0.388
+            "ms": 0.362
         },
         {
             "stage": "s8",
             "event": "out",
             "value": {
                 "type": "string",
-                "text": "\"correct horse\""
+                "text": "\"correct horse\"",
+                "full": "correct horse"
             },
-            "ms": 0.389
+            "ms": 0.364
         },
         {
             "stage": "s9",
             "event": "in",
             "value": {
                 "type": "Request",
-                "text": "Request(method: \"POST\", path: \"/users\", body: array(5), …)"
+                "text": "Request(method: \"POST\", path: \"/users\", body: array(5), …)",
+                "full": {
+                    "@": "Request",
+                    "method": "POST",
+                    "path": "/users",
+                    "body": {
+                        "name": "ada2",
+                        "email": "ada@example.com",
+                        "password": "correct horse",
+                        "confirm": "correct horse",
+                        "terms": "yes"
+                    },
+                    "rows": []
+                }
             },
-            "ms": 0.392
+            "ms": 0.368
         },
         {
             "stage": "s9",
             "event": "out",
             "value": {
                 "type": "bool",
-                "text": "true"
+                "text": "true",
+                "full": true
             },
-            "ms": 0.394
+            "ms": 0.37
         },
         {
             "stage": "s4",
             "event": "out",
             "value": {
                 "type": "User",
-                "text": "User(name: \"ada2\", email: \"ada@example.com\")"
+                "text": "User(name: \"ada2\", email: \"ada@example.com\")",
+                "full": {
+                    "@": "User",
+                    "name": "ada2",
+                    "email": "ada@example.com"
+                }
             },
-            "ms": 0.398
+            "ms": 0.376
         },
         {
             "stage": "s10",
             "event": "in",
             "value": {
                 "type": "User",
-                "text": "User(name: \"ada2\", email: \"ada@example.com\")"
+                "text": "User(name: \"ada2\", email: \"ada@example.com\")",
+                "full": {
+                    "@": "User",
+                    "name": "ada2",
+                    "email": "ada@example.com"
+                }
             },
-            "ms": 0.402
+            "ms": 0.381
         },
         {
             "stage": "s10",
@@ -165,9 +315,13 @@
             "value": {
                 "type": "UserAlreadyExists",
                 "error": true,
-                "text": "UserAlreadyExists(email: \"ada@example.com\")"
+                "text": "UserAlreadyExists(email: \"ada@example.com\")",
+                "full": {
+                    "@": "UserAlreadyExists",
+                    "email": "ada@example.com"
+                }
             },
-            "ms": 0.407
+            "ms": 0.386
         },
         {
             "stage": "s12",
@@ -175,9 +329,13 @@
             "value": {
                 "type": "UserAlreadyExists",
                 "error": true,
-                "text": "UserAlreadyExists(email: \"ada@example.com\")"
+                "text": "UserAlreadyExists(email: \"ada@example.com\")",
+                "full": {
+                    "@": "UserAlreadyExists",
+                    "email": "ada@example.com"
+                }
             },
-            "ms": 0.412
+            "ms": 0.391
         },
         {
             "stage": "s13",
@@ -185,18 +343,23 @@
             "value": {
                 "type": "UserAlreadyExists",
                 "error": true,
-                "text": "UserAlreadyExists(email: \"ada@example.com\")"
+                "text": "UserAlreadyExists(email: \"ada@example.com\")",
+                "full": {
+                    "@": "UserAlreadyExists",
+                    "email": "ada@example.com"
+                }
             },
-            "ms": 0.415
+            "ms": 0.394
         },
         {
             "stage": "s13",
             "event": "out",
             "value": {
                 "type": "null",
-                "text": "null"
+                "text": "null",
+                "full": null
             },
-            "ms": 0.417
+            "ms": 0.396
         },
         {
             "stage": "s14",
@@ -204,36 +367,55 @@
             "value": {
                 "type": "UserAlreadyExists",
                 "error": true,
-                "text": "UserAlreadyExists(email: \"ada@example.com\")"
+                "text": "UserAlreadyExists(email: \"ada@example.com\")",
+                "full": {
+                    "@": "UserAlreadyExists",
+                    "email": "ada@example.com"
+                }
             },
-            "ms": 0.419
+            "ms": 0.399
         },
         {
             "stage": "s14",
             "event": "out",
             "value": {
                 "type": "Response",
-                "text": "Response(status: 409, body: \"ada@example.com is taken\")"
+                "text": "Response(status: 409, body: \"ada@example.com is taken\")",
+                "full": {
+                    "@": "Response",
+                    "status": 409,
+                    "body": "ada@example.com is taken"
+                }
             },
-            "ms": 0.423
+            "ms": 0.404
         },
         {
             "stage": "s12",
             "event": "out",
             "value": {
                 "type": "Response",
-                "text": "Response(status: 409, body: \"ada@example.com is taken\")"
+                "text": "Response(status: 409, body: \"ada@example.com is taken\")",
+                "full": {
+                    "@": "Response",
+                    "status": 409,
+                    "body": "ada@example.com is taken"
+                }
             },
-            "ms": 0.425
+            "ms": 0.407
         },
         {
             "stage": "s1",
             "event": "out",
             "value": {
                 "type": "Response",
-                "text": "Response(status: 409, body: \"ada@example.com is taken\")"
+                "text": "Response(status: 409, body: \"ada@example.com is taken\")",
+                "full": {
+                    "@": "Response",
+                    "status": 409,
+                    "body": "ada@example.com is taken"
+                }
             },
-            "ms": 0.427
+            "ms": 0.41
         }
     ]
 }

@@ -16,6 +16,8 @@ export interface Value {
   broken?: true;
   /** the value itself, short: only when the application kept values */
   text?: string;
+  /** the whole value as data (an object as `{"@": class, field: …}`): only when values are kept */
+  full?: unknown;
 }
 
 export interface TraceEvent {
@@ -123,6 +125,37 @@ export function tag(run: ChipRun): string {
 /** A value as people read it, short: the value itself when the run kept it, else its type. */
 export function shown(value: Value): string {
   return value.text ?? value.type;
+}
+
+/**
+ * The whole value, laid out to read: an object as its class and its fields, one per line, nested
+ * ones indented; a list as its items; a string quoted.
+ */
+export function pretty(full: unknown, indent = ''): string {
+  if (typeof full === 'string') {
+    return JSON.stringify(full);
+  }
+  if (full === null || typeof full !== 'object') {
+    return String(full);
+  }
+  const inner = `${indent}  `;
+  const entries = Object.entries(full as Record<string, unknown>);
+  const isList = Array.isArray(full);
+  const name =
+    !isList && typeof (full as Record<string, unknown>)['@'] === 'string'
+      ? `${String((full as Record<string, unknown>)['@'])} `
+      : '';
+  const fields = entries.filter(([key]) => key !== '@');
+  if (fields.length === 0) {
+    return isList ? '[]' : `${name}{}`;
+  }
+  const lines = fields.map(([key, value]) =>
+    key === '…'
+      ? `${inner}… ${value === true ? '' : String(value)}`.trimEnd()
+      : `${inner}${isList ? '' : `${key}: `}${pretty(value, inner)}`,
+  );
+
+  return `${name}${isList ? '[' : '{'}\n${lines.join(',\n')}\n${indent}${isList ? ']' : '}'}`;
 }
 
 /** Where a run is at a chip's right edge: on which rail, carrying what. */

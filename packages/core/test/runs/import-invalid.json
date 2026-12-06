@@ -1,18 +1,39 @@
 {
-    "id": "20261206-212406-619404-d383",
+    "id": "20261206-213813-824605-d345",
     "pipeline": "Users",
     "label": "POST /users/import",
-    "at": "2026-12-06T21:24:06+00:00",
-    "ms": 0.136,
+    "at": "2026-12-06T21:38:13+00:00",
+    "ms": 0.164,
     "outcome": "value",
     "failed": false,
     "input": {
         "type": "Request",
-        "text": "Request(method: \"POST\", path: \"/users/import\", body: list(0), …)"
+        "text": "Request(method: \"POST\", path: \"/users/import\", body: list(0), …)",
+        "full": {
+            "@": "Request",
+            "method": "POST",
+            "path": "/users/import",
+            "body": [],
+            "rows": [
+                {
+                    "name": "linus",
+                    "email": "linus@example.com"
+                },
+                {
+                    "name": "y",
+                    "email": "nope"
+                }
+            ]
+        }
     },
     "result": {
         "type": "Response",
-        "text": "Response(status: 422, body: \"row 2: name: at least 2 characters\")"
+        "text": "Response(status: 422, body: \"row 2: name: at least 2 characters\")",
+        "full": {
+            "@": "Response",
+            "status": 422,
+            "body": "row 2: name: at least 2 characters"
+        }
     },
     "events": [
         {
@@ -20,18 +41,50 @@
             "event": "in",
             "value": {
                 "type": "Request",
-                "text": "Request(method: \"POST\", path: \"/users/import\", body: list(0), …)"
+                "text": "Request(method: \"POST\", path: \"/users/import\", body: list(0), …)",
+                "full": {
+                    "@": "Request",
+                    "method": "POST",
+                    "path": "/users/import",
+                    "body": [],
+                    "rows": [
+                        {
+                            "name": "linus",
+                            "email": "linus@example.com"
+                        },
+                        {
+                            "name": "y",
+                            "email": "nope"
+                        }
+                    ]
+                }
             },
-            "ms": 0.01
+            "ms": 0.014
         },
         {
             "stage": "s2",
             "event": "in",
             "value": {
                 "type": "Request",
-                "text": "Request(method: \"POST\", path: \"/users/import\", body: list(0), …)"
+                "text": "Request(method: \"POST\", path: \"/users/import\", body: list(0), …)",
+                "full": {
+                    "@": "Request",
+                    "method": "POST",
+                    "path": "/users/import",
+                    "body": [],
+                    "rows": [
+                        {
+                            "name": "linus",
+                            "email": "linus@example.com"
+                        },
+                        {
+                            "name": "y",
+                            "email": "nope"
+                        }
+                    ]
+                }
             },
-            "ms": 0.014
+            "ms": 0.021
         },
         {
             "stage": "s2",
@@ -39,81 +92,172 @@
             "value": {
                 "type": "NotAccepted",
                 "error": true,
-                "text": "NotAccepted(reason: \"not POST /users\")"
+                "text": "NotAccepted(reason: \"not POST /users\")",
+                "full": {
+                    "@": "NotAccepted",
+                    "reason": "not POST /users"
+                }
             },
-            "ms": 0.019
+            "ms": 0.027
         },
         {
             "stage": "s17",
             "event": "in",
             "value": {
                 "type": "Request",
-                "text": "Request(method: \"POST\", path: \"/users/import\", body: list(0), …)"
+                "text": "Request(method: \"POST\", path: \"/users/import\", body: list(0), …)",
+                "full": {
+                    "@": "Request",
+                    "method": "POST",
+                    "path": "/users/import",
+                    "body": [],
+                    "rows": [
+                        {
+                            "name": "linus",
+                            "email": "linus@example.com"
+                        },
+                        {
+                            "name": "y",
+                            "email": "nope"
+                        }
+                    ]
+                }
             },
-            "ms": 0.024
+            "ms": 0.035
         },
         {
             "stage": "s17",
             "event": "out",
             "value": {
                 "type": "Request",
-                "text": "Request(method: \"POST\", path: \"/users/import\", body: list(0), …)"
+                "text": "Request(method: \"POST\", path: \"/users/import\", body: list(0), …)",
+                "full": {
+                    "@": "Request",
+                    "method": "POST",
+                    "path": "/users/import",
+                    "body": [],
+                    "rows": [
+                        {
+                            "name": "linus",
+                            "email": "linus@example.com"
+                        },
+                        {
+                            "name": "y",
+                            "email": "nope"
+                        }
+                    ]
+                }
             },
-            "ms": 0.027
+            "ms": 0.04
         },
         {
             "stage": "s18",
             "event": "in",
             "value": {
                 "type": "Request",
-                "text": "Request(method: \"POST\", path: \"/users/import\", body: list(0), …)"
+                "text": "Request(method: \"POST\", path: \"/users/import\", body: list(0), …)",
+                "full": {
+                    "@": "Request",
+                    "method": "POST",
+                    "path": "/users/import",
+                    "body": [],
+                    "rows": [
+                        {
+                            "name": "linus",
+                            "email": "linus@example.com"
+                        },
+                        {
+                            "name": "y",
+                            "email": "nope"
+                        }
+                    ]
+                }
             },
-            "ms": 0.03
+            "ms": 0.045
         },
         {
             "stage": "s18",
             "event": "out",
             "value": {
                 "type": "list(2)",
-                "text": "list(2)"
+                "text": "list(2)",
+                "full": [
+                    {
+                        "@": "Row",
+                        "name": "linus",
+                        "email": "linus@example.com"
+                    },
+                    {
+                        "@": "Row",
+                        "name": "y",
+                        "email": "nope"
+                    }
+                ]
             },
-            "ms": 0.087
+            "ms": 0.106
         },
         {
             "stage": "s20",
             "event": "in",
             "value": {
                 "type": "list(2)",
-                "text": "list(2)"
+                "text": "list(2)",
+                "full": [
+                    {
+                        "@": "Row",
+                        "name": "linus",
+                        "email": "linus@example.com"
+                    },
+                    {
+                        "@": "Row",
+                        "name": "y",
+                        "email": "nope"
+                    }
+                ]
             },
-            "ms": 0.091
+            "ms": 0.112
         },
         {
             "stage": "s21",
             "event": "in",
             "value": {
                 "type": "Row",
-                "text": "Row(name: \"linus\", email: \"linus@example.com\")"
+                "text": "Row(name: \"linus\", email: \"linus@example.com\")",
+                "full": {
+                    "@": "Row",
+                    "name": "linus",
+                    "email": "linus@example.com"
+                }
             },
-            "ms": 0.097
+            "ms": 0.119
         },
         {
             "stage": "s21",
             "event": "out",
             "value": {
                 "type": "User",
-                "text": "User(name: \"linus\", email: \"linus@example.com\")"
+                "text": "User(name: \"linus\", email: \"linus@example.com\")",
+                "full": {
+                    "@": "User",
+                    "name": "linus",
+                    "email": "linus@example.com"
+                }
             },
-            "ms": 0.101
+            "ms": 0.123
         },
         {
             "stage": "s21",
             "event": "in",
             "value": {
                 "type": "Row",
-                "text": "Row(name: \"y\", email: \"nope\")"
+                "text": "Row(name: \"y\", email: \"nope\")",
+                "full": {
+                    "@": "Row",
+                    "name": "y",
+                    "email": "nope"
+                }
             },
-            "ms": 0.105
+            "ms": 0.127
         },
         {
             "stage": "s21",
@@ -121,9 +265,14 @@
             "value": {
                 "type": "InvalidField",
                 "error": true,
-                "text": "InvalidField(field: \"name\", problem: \"at least 2 characters\")"
+                "text": "InvalidField(field: \"name\", problem: \"at least 2 characters\")",
+                "full": {
+                    "@": "InvalidField",
+                    "field": "name",
+                    "problem": "at least 2 characters"
+                }
             },
-            "ms": 0.108
+            "ms": 0.132
         },
         {
             "stage": "s20",
@@ -131,9 +280,19 @@
             "value": {
                 "type": "Invalid",
                 "error": true,
-                "text": "Invalid(errors: array(1))"
+                "text": "Invalid(errors: array(1))",
+                "full": {
+                    "@": "Invalid",
+                    "errors": {
+                        "1": {
+                            "@": "InvalidField",
+                            "field": "name",
+                            "problem": "at least 2 characters"
+                        }
+                    }
+                }
             },
-            "ms": 0.112
+            "ms": 0.137
         },
         {
             "stage": "s30",
@@ -141,27 +300,47 @@
             "value": {
                 "type": "Invalid",
                 "error": true,
-                "text": "Invalid(errors: array(1))"
+                "text": "Invalid(errors: array(1))",
+                "full": {
+                    "@": "Invalid",
+                    "errors": {
+                        "1": {
+                            "@": "InvalidField",
+                            "field": "name",
+                            "problem": "at least 2 characters"
+                        }
+                    }
+                }
             },
-            "ms": 0.116
+            "ms": 0.143
         },
         {
             "stage": "s30",
             "event": "out",
             "value": {
                 "type": "Response",
-                "text": "Response(status: 422, body: \"row 2: name: at least 2 characters\")"
+                "text": "Response(status: 422, body: \"row 2: name: at least 2 characters\")",
+                "full": {
+                    "@": "Response",
+                    "status": 422,
+                    "body": "row 2: name: at least 2 characters"
+                }
             },
-            "ms": 0.12
+            "ms": 0.148
         },
         {
             "stage": "s1",
             "event": "out",
             "value": {
                 "type": "Response",
-                "text": "Response(status: 422, body: \"row 2: name: at least 2 characters\")"
+                "text": "Response(status: 422, body: \"row 2: name: at least 2 characters\")",
+                "full": {
+                    "@": "Response",
+                    "status": 422,
+                    "body": "row 2: name: at least 2 characters"
+                }
             },
-            "ms": 0.123
+            "ms": 0.151
         }
     ]
 }
