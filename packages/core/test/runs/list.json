@@ -1,0 +1,194 @@
+{
+  "id": "20261206-205203-233916-38eb",
+  "pipeline": "Users",
+  "at": "2026-12-06T20:52:03+00:00",
+  "ms": 0.118,
+  "outcome": "value",
+  "failed": false,
+  "input": {
+    "type": "Request"
+  },
+  "result": {
+    "type": "Response"
+  },
+  "events": [
+    {
+      "stage": "s1",
+      "event": "in",
+      "value": {
+        "type": "Request"
+      },
+      "ms": 0.006
+    },
+    {
+      "stage": "s2",
+      "event": "in",
+      "value": {
+        "type": "Request"
+      },
+      "ms": 0.008
+    },
+    {
+      "stage": "s2",
+      "event": "out",
+      "value": {
+        "type": "NotAccepted",
+        "error": true
+      },
+      "ms": 0.011
+    },
+    {
+      "stage": "s17",
+      "event": "in",
+      "value": {
+        "type": "Request"
+      },
+      "ms": 0.047
+    },
+    {
+      "stage": "s17",
+      "event": "out",
+      "value": {
+        "type": "NotAccepted",
+        "error": true
+      },
+      "ms": 0.048
+    },
+    {
+      "stage": "s31",
+      "event": "in",
+      "value": {
+        "type": "Request"
+      },
+      "ms": 0.05
+    },
+    {
+      "stage": "s31",
+      "event": "out",
+      "value": {
+        "type": "Request"
+      },
+      "ms": 0.051
+    },
+    {
+      "stage": "s32",
+      "event": "in",
+      "value": {
+        "type": "Request"
+      },
+      "ms": 0.052
+    },
+    {
+      "stage": "s33",
+      "event": "in",
+      "value": {
+        "type": "Request"
+      },
+      "ms": 0.054
+    },
+    {
+      "stage": "s33",
+      "event": "out",
+      "value": {
+        "type": "list(2)"
+      },
+      "ms": 0.075
+    },
+    {
+      "stage": "s35",
+      "event": "in",
+      "value": {
+        "type": "list(2)"
+      },
+      "ms": 0.078
+    },
+    {
+      "stage": "s36",
+      "event": "in",
+      "value": {
+        "type": "User"
+      },
+      "ms": 0.08
+    },
+    {
+      "stage": "s36",
+      "event": "out",
+      "value": {
+        "type": "string"
+      },
+      "ms": 0.081
+    },
+    {
+      "stage": "s36",
+      "event": "in",
+      "value": {
+        "type": "User"
+      },
+      "ms": 0.082
+    },
+    {
+      "stage": "s36",
+      "event": "out",
+      "value": {
+        "type": "string"
+      },
+      "ms": 0.083
+    },
+    {
+      "stage": "s35",
+      "event": "out",
+      "value": {
+        "type": "list(2)"
+      },
+      "ms": 0.084
+    },
+    {
+      "stage": "s32",
+      "event": "out",
+      "value": {
+        "type": "list(2)"
+      },
+      "ms": 0.085
+    },
+    {
+      "stage": "s37",
+      "event": "in",
+      "value": {
+        "type": "list(2)"
+      },
+      "ms": 0.086
+    },
+    {
+      "stage": "s37",
+      "event": "out",
+      "value": {
+        "type": "null"
+      },
+      "ms": 0.088
+    },
+    {
+      "stage": "s38",
+      "event": "in",
+      "value": {
+        "type": "list(2)"
+      },
+      "ms": 0.089
+    },
+    {
+      "stage": "s38",
+      "event": "out",
+      "value": {
+        "type": "Response"
+      },
+      "ms": 0.091
+    },
+    {
+      "stage": "s1",
+      "event": "out",
+      "value": {
+        "type": "Response"
+      },
+      "ms": 0.092
+    }
+  ]
+}

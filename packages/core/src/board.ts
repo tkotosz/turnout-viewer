@@ -112,6 +112,8 @@ export interface Board {
   height: number;
   chips: Chip[];
   wires: Wire[];
+  /** a construct's board: the construct's stage (its combining chip is that stage) */
+  stage?: string;
 }
 
 export const GEOMETRY = {
@@ -253,10 +255,10 @@ export function boardInside(inside: Inside): Board {
   const stage = inside.construct;
   switch (stage.kind) {
     case 'choose':
-      return chooseBoard(stage);
+      return { ...chooseBoard(stage), stage: stage.id };
     case 'all':
     case 'validateAll':
-      return allBoard(stage);
+      return { ...allBoard(stage), stage: stage.id };
     default:
       throw new Error(`${stage.kind} has no board of its own`);
   }

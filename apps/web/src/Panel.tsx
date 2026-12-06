@@ -1,7 +1,24 @@
-import { type Board, BROKEN, type Chip, types } from '@pipeline-viewer/core';
+import { type Board, BROKEN, type Chip, type Run, stagesOf, type Trace, types } from '@pipeline-viewer/core';
+import { when } from './time.ts';
 
 /** What the chip selected is, its types, and where each of its errors goes. */
-export function Panel({ board, chip, onOpen }: { board: Board; chip: Chip | null; onOpen: (chip: Chip) => void }) {
+export function Panel({
+  board,
+  chip,
+  onOpen,
+  runs,
+  trace,
+  onReplay,
+}: {
+  board: Board;
+  chip: Chip | null;
+  onOpen: (chip: Chip) => void;
+  /** the runs kept of the pipeline, newest first */
+  runs: Run[];
+  /** the run replayed */
+  trace: Trace | null;
+  onReplay: (id: string) => void;
+}) {
   if (chip === null) {
     return (
       <aside className="panel">
@@ -11,6 +28,7 @@ export function Panel({ board, chip, onOpen }: { board: Board; chip: Chip | null
           Click a chip to see what it is. Double-click a chip marked <em>⤵ opens</em> to step inside; Esc goes back.
         </p>
         <Legend />
+        <Runs runs={runs} trace={trace} onReplay={onReplay} />
       </aside>
     );
   }
@@ -74,6 +92,7 @@ export function Panel({ board, chip, onOpen }: { board: Board; chip: Chip | null
           </>
         )}
       </dl>
+      {trace !== null && <ThisRun chip={chip} board={board} trace={trace} />}
       {chip.inside && (
         <button className="open" onClick={() => onOpen(chip)}>
           Step inside ⤵
@@ -121,4 +140,62 @@ function Exceptions({ chip }: { chip: Chip }) {
   }
 
   return <span className="none">none: it throws nothing (NoThrow, checked by PHPStan)</span>;
+}
+
+/** The runs kept of the pipeline, to pick one to replay. */
+function Runs({ runs, trace, onReplay }: { runs: Run[]; trace: Trace | null; onReplay: (id: string) => void }) {
+  if (runs.length === 0) {
+    return (
+      <p className="hint runs-none">
+        No runs kept. Record them with <code>Pipeline\Trace\Traces</code> and start the viewer with{' '}
+        <code>--traces</code> to replay them here.
+      </p>
+    );
+  }
+
+  return (
+    <section className="runs">
+      <h3>Runs</h3>
+      <ul>
+        {runs.map((run) => (
+          <li key={run.id}>
+            <button
+              className={`run ${run.id === trace?.id ? 'picked' : ''} ${run.failed ? 'failed' : ''}`}
+              onClick={() => onReplay(run.id)}
+            >
+              <span className="run-when">{when(run.at)}</span>
+              <span className="run-outcome">
+                {run.failed ? '✖ failed' : run.outcome === 'value' ? '✓' : run.outcome}
+              </span>
+              <span className="run-result">{run.label ?? <code>{run.result.type}</code>}</span>
+              <span className="run-ms">{run.ms} ms</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** What the chip selected did in the run replayed. */
+function ThisRun({ chip, board, trace }: { chip: Chip; board: Board; trace: Trace }) {
+  const ids = new Set(stagesOf(chip, board));
+  const events = trace.events.filter((event) => ids.has(event.stage));
+
+  return (
+    <section className="this-run">
+      <h3>In this run</h3>
+      {events.length === 0 && <p className="none">It did not run.</p>}
+      <ul>
+        {events.slice(0, 40).map((event, index) => (
+          <li key={index} className={event.event === 'failed' || event.value.error ? 'went-wrong' : ''}>
+            <span className="event-ms">{event.ms.toFixed(2)} ms</span>{' '}
+            {event.event === 'in' ? 'took' : event.event === 'out' ? 'gave' : 'threw'} <code>{event.value.type}</code>
+            {event.value.text !== undefined && <span className="event-text"> {event.value.text}</span>}
+          </li>
+        ))}
+      </ul>
+      {events.length > 40 && <p className="none">and {events.length - 40} more</p>}
+    </section>
+  );
 }
