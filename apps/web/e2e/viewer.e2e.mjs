@@ -168,8 +168,13 @@ try {
   // a run replayed: the newest kept, a request for no page
   await page.locator('.crumbs button').first().click();
   await page.waitForSelector('.run');
-  check((await page.locator('.run').count()) === 8, 'the runs kept are listed');
-  await page.locator('.run').first().click();
+  check((await page.locator('.run').count()) === 10, 'the runs kept are listed');
+  check(
+    (await page.locator('.run.failed').count()) === 1 &&
+      (await page.locator('.run.failed').textContent()).includes('store down'),
+    'the run where something broke is listed as failed',
+  );
+  await page.locator('.run', { hasText: 'GET /nowhere' }).click();
   await page.waitForSelector('.replay');
   check(
     (await page.locator('[data-chip="choose"] .run-tag').getAttribute('data-badge')) === '✖ NoneAccepted',

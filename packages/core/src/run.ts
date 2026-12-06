@@ -242,9 +242,12 @@ export function wiresOn(board: Board, trace: Trace): Map<string, Value> {
     } else if (chip.kind === 'tee' && !failed) {
       // a tee passes on the value it was given
     } else {
-      current = { rail: failed ? 'error' : 'value', value: result.value };
+      current = { rail: failed ? 'error' : 'value', value: travelling(result) };
     }
-    leaving.set(chip.id, chip.kind === 'part' ? { rail: failed ? 'error' : 'value', value: result.value } : current);
+    leaving.set(
+      chip.id,
+      chip.kind === 'part' ? { rail: failed ? 'error' : 'value', value: travelling(result) } : current,
+    );
     if (holdsLatest && chip.kind !== 'part') {
       break;
     }
@@ -264,6 +267,13 @@ export function wiresOn(board: Board, trace: Trace): Map<string, Value> {
   }
 
   return carried;
+}
+
+/** What goes on along the rails after an event: a thrown exception travels as a BrokenPipe. */
+function travelling(event: TraceEvent): Value {
+  return event.event === 'failed'
+    ? { ...event.value, type: `BrokenPipe: ${event.value.type}`, error: true, broken: true }
+    : event.value;
 }
 
 /** What the run ended with on this board: what reached the Output, if anything. */
