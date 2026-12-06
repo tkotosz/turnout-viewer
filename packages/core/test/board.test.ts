@@ -91,7 +91,14 @@ describe('a pipeline on two rails', () => {
       c.lines.filter((line) => line.from === c.hub && line.from.y !== line.to.y).map((line) => line.rail);
 
     expect(save.hub?.y).toBe(save.pins.find((pin) => pin.rail === 'value')?.at.y);
+    // its UserAlreadyExists from the hub, and (not marked NoThrow) a dotted BrokenPipe switch beside it
     expect(switches(save)).toEqual(['error']);
+    const broken = save.lines.filter((line) => line.broken);
+    expect(broken).toHaveLength(1);
+    expect(broken[0]?.from.x).toBeGreaterThan(save.hub?.x ?? 0);
+    // marked NoThrow: no BrokenPipe switch; and nothing to switch at all: no hub
+    expect(chip(create, 'Route').lines.some((line) => line.broken)).toBe(false);
+    expect(chip(create, 'Created').hub).toBeUndefined();
     expect(save.labels[0]?.lines).toEqual(['+ UserAlreadyExists']);
     expect(handler.hub?.y).toBe(handler.pins.find((pin) => pin.rail === 'error')?.at.y);
     expect(switches(handler)).toEqual(['value']);
