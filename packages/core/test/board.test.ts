@@ -53,10 +53,11 @@ describe('a pipeline on two rails', () => {
   });
 
   it('carries the errors so far: each added by a step, taken by its handler', () => {
+    // Route and validate all are marked NoThrow: no BrokenPipe after them; SaveUser is not
     expect(rail(create, 'error')).toEqual([
       'Input |  | Route',
-      `Route | NotAccepted, ${BROKEN} | validate all`,
-      `validate all | NotAccepted, Invalid, ${BROKEN} | SaveUser`,
+      'Route | NotAccepted | validate all',
+      'validate all | NotAccepted, Invalid | SaveUser',
       `SaveUser | NotAccepted, Invalid, UserAlreadyExists, ${BROKEN} | Created`,
       `Created | NotAccepted, Invalid, UserAlreadyExists, ${BROKEN} | Answer a conflict`,
       `Answer a conflict | NotAccepted, Invalid, ${BROKEN} | ReportInvalid`,
@@ -121,6 +122,29 @@ describe('a pipeline on two rails', () => {
     });
     // a plain handler's exception is not caught: no BrokenPipe from it
     expect(chip(create, 'ReportInvalid').facts.errors).toEqual([]);
+    // a step marked NoThrow gives no BrokenPipe
+    expect(chip(create, 'Route').facts.errors).toEqual([{ name: 'NotAccepted', to: 'leaves the pipeline' }]);
+  });
+
+  it('says never only when no error value is left and no exception can leave the run', () => {
+    const output = (board: Board): string[] =>
+      chip(board, 'Output').labels.find((label) => label.rail === 'error')?.lines ?? [];
+
+    // every handler of the example is marked NoThrow
+    expect(output(pipelineBoard(users))).toEqual(['never ✓']);
+    expect(chip(pipelineBoard(users), 'Output').facts.escapes).toEqual([]);
+
+    // the same app, its last two handlers not marked
+    const unmarked: Pipeline = {
+      ...users,
+      escapes: ['NoneAccepted → Response', 'BrokenPipe → Response'],
+      stages: users.stages.map((stage) => (stage.kind === 'handler' ? { ...stage, escapes: true } : stage)),
+    };
+    const board = pipelineBoard(unmarked);
+    expect(output(board)).toEqual(['no error values', 'may throw (2)']);
+    expect(chip(board, 'Output').subtitle).toBe('no error values; may throw');
+    expect(chip(board, 'Output').facts.escapes).toEqual(['NoneAccepted → Response', 'BrokenPipe → Response']);
+    expect(chip(board, 'BrokenPipe → Response').facts.escapes).toEqual(['BrokenPipe → Response']);
   });
 });
 
@@ -161,7 +185,8 @@ describe('stepping inside', () => {
       'into User -error-> Output',
     ]);
     expect(combine.facts.takes).toEqual(['name: string', 'email: string']);
-    expect(validate.wires.at(-1)?.carries).toEqual(['Invalid', BROKEN]);
+    // the parts and the combining function are marked NoThrow: only the collected Invalid leaves
+    expect(validate.wires.at(-1)?.carries).toEqual(['Invalid']);
   });
 
   it('shows a nested pipeline, the item pipeline of an each, and a tee on the value rail', () => {

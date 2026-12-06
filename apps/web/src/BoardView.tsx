@@ -209,6 +209,11 @@ function ChipView({
       title={chip.inside ? 'Double-click to step inside' : undefined}
     >
       <div className="chip-head">
+        {chip.kind !== 'output' && chip.facts.escapes.length > 0 && (
+          <em className="may-throw" title={`An exception may leave the run from: ${chip.facts.escapes.join(', ')}`}>
+            may throw
+          </em>
+        )}
         <b>{chip.title}</b>
         <span>
           {chip.subtitle}

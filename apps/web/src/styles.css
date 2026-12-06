@@ -13,6 +13,7 @@
   --faint: #5f6673;
   --accent: #4d8dff;
   --accent-soft: rgb(77 141 255 / 0.18);
+  --warn: #e3a83c;
   --bad: #e5544b;
 
   --board: #121417;
@@ -315,6 +316,10 @@ code {
   color: #fff;
 }
 
+.chip-head:has(.may-throw) b {
+  padding-right: 70px;
+}
+
 .chip-head span {
   font-size: 11px;
   color: rgb(255 255 255 / 0.65);
@@ -491,4 +496,28 @@ code {
 
 .panel .none {
   color: var(--muted);
+}
+
+/* an exception may leave the run from this chip */
+.chip-head .may-throw {
+  position: absolute;
+  top: 5px;
+  right: 7px;
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+  border-radius: 8px;
+  padding: 0 6px;
+  color: #1a1200;
+  background: var(--warn);
+  cursor: help;
+}
+
+.chip-head {
+  position: relative;
+}
+
+.panel .warn {
+  color: var(--warn);
 }
