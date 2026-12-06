@@ -1,18 +1,24 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
-  badge,
   type Board,
   boardInside,
   type Chip,
   chipOf,
+  endOn,
+  pathTo,
   type Pipeline,
   pipelineBoard,
   runOn,
+  shown,
+  startOn,
+  tag,
   type Trace,
+  upTo,
+  wiresOn,
 } from '../src/index.ts';
 
-// written by the PHP side from its example application: a run each, recorded by Trace\Traces
+// written by the PHP side from its example application: a run each, recorded by Trace\Traces with values
 const exported = JSON.parse(readFileSync(new URL('./pipelines.json', import.meta.url), 'utf8')) as Record<
   string,
   Pipeline
@@ -30,88 +36,124 @@ function inside(board: Board, title: string): Board {
   return boardInside(chip.inside);
 }
 
-/** Every chip that ran, by title, with its badge. */
-function badges(board: Board, trace: Trace): string[] {
-  const runs = runOn(board, trace);
-  const title = (id: string): string => board.chips.find((c: Chip) => c.id === id)?.title ?? id;
+const title = (board: Board, id: string): string => board.chips.find((c: Chip) => c.id === id)?.title ?? id;
 
-  return [...runs.entries()]
+/** Every chip that ran, by title, with its status tag. */
+function tags(board: Board, trace: Trace): string[] {
+  return [...runOn(board, trace).entries()]
     .filter(([id]) => id !== 'input' && id !== 'output')
-    .map(([id, chipRun]) => `${title(id)}: ${badge(chipRun)}`);
+    .map(([id, chipRun]) => `${title(board, id)}: ${tag(chipRun)}`);
 }
 
-const choose = inside(pipelineBoard(users), 'choose');
+/** The rail segments a run went along: `from -rail-> to: value`. */
+function path(board: Board, trace: Trace): string[] {
+  const carried = wiresOn(board, trace);
 
-describe('a run on the boards', () => {
-  it('lights the chips that ran, with what they gave', () => {
+  return board.wires
+    .filter((wire) => carried.has(wire.id))
+    .map((wire) => {
+      const value = carried.get(wire.id);
+
+      return `${title(board, wire.from.chip)} -${wire.rail}-> ${title(board, wire.to.chip)}: ${value ? shown(value) : ''}`;
+    });
+}
+
+const top = pipelineBoard(users);
+const choose = inside(top, 'choose');
+const create = inside(choose, 'Create a user');
+
+describe('a run on a board', () => {
+  it('lights the path: the value rail, switched to the error rail, and back by a handler', () => {
+    expect(path(create, run('conflict'))).toEqual([
+      'Input -value-> Route: Request(method: "POST", path: "/users", body: array(5), …)',
+      'Route -value-> validate all: Request(method: "POST", path: "/users", body: array(5), …)',
+      'validate all -value-> SaveUser: User(name: "ada2", email: "ada@example.com")',
+      'SaveUser -error-> Created: UserAlreadyExists(email: "ada@example.com")',
+      'Created -error-> Answer a conflict: UserAlreadyExists(email: "ada@example.com")',
+      'Answer a conflict -value-> ReportInvalid: Response(status: 409, body: "ada@example.com is taken")',
+      'ReportInvalid -value-> Output: Response(status: 409, body: "ada@example.com is taken")',
+    ]);
+  });
+
+  it('tags every chip that ran with how it went', () => {
+    expect(tags(create, run('conflict'))).toEqual([
+      'Route: ✓',
+      'validate all: ✓',
+      'SaveUser: ✖ UserAlreadyExists',
+      'Answer a conflict: ✓',
+    ]);
+    expect(
+      tags(inside(inside(inside(choose, 'List users'), 'Describe every user'), 'each Describe a user'), run('list')),
+    ).toEqual(['Describe: ✓ ×2']);
+  });
+
+  it("gives what came in and what went out, for the board's Input and Output", () => {
     const conflict = run('conflict');
 
-    expect(badges(pipelineBoard(users), conflict)).toEqual(['choose: → Response']);
-    expect(badges(choose, conflict)).toEqual(['Create a user: → Response']);
-    expect(badges(inside(choose, 'Create a user'), conflict)).toEqual([
-      'Route: → Request',
-      'validate all: → User',
-      'SaveUser: ✖ UserAlreadyExists',
-      'Answer a conflict: → Response',
+    expect(shown(startOn(create, conflict) ?? { type: '' })).toMatch(/^Request\(method: "POST"/);
+    expect(shown(endOn(create, conflict) ?? { type: '' })).toBe(
+      'Response(status: 409, body: "ada@example.com is taken")',
+    );
+    expect(shown(endOn(top, conflict) ?? { type: '' })).toBe('Response(status: 409, body: "ada@example.com is taken")');
+  });
+
+  it('shows the input going from choice to choice until one accepts it', () => {
+    expect(path(choose, run('compare-missing'))).toEqual([
+      'Input -value-> Create a user: Request(method: "GET", path: "/compare/ada/bob", body: list(0), …)',
+      'Create a user -input-> Import users: Request(method: "GET", path: "/compare/ada/bob", body: list(0), …)',
+      'Import users -input-> List users: Request(method: "GET", path: "/compare/ada/bob", body: list(0), …)',
+      'List users -input-> Get a user: Request(method: "GET", path: "/compare/ada/bob", body: list(0), …)',
+      'Get a user -input-> Compare two users: Request(method: "GET", path: "/compare/ada/bob", body: list(0), …)',
+      'Compare two users -value-> Output: Response(status: 404, body: "no user bob")',
     ]);
   });
 
-  it('shows the error handled inside a handler pipeline', () => {
-    const answer = inside(inside(choose, 'Create a user'), 'Answer a conflict');
-
-    expect(badges(answer, run('conflict'))).toEqual(['LogConflict: → null', 'Conflict: → Response']);
-  });
-
-  it('counts the runs of an item pipeline', () => {
-    const describe = inside(inside(inside(choose, 'List users'), 'Describe every user'), 'each Describe a user');
-
-    expect(badges(describe, run('list'))).toEqual(['Describe: → string ×2']);
-  });
-
-  it('shows the choices not taken as not accepted, and the first error of an all stopping it', () => {
-    const missing = run('compare-missing');
-
-    expect(badges(choose, missing)).toEqual([
-      'Create a user: ✖ NotAccepted',
-      'Import users: ✖ NotAccepted',
-      'List users: ✖ NotAccepted',
-      'Get a user: ✖ NotAccepted',
-      'Compare two users: → Response',
-    ]);
+  it('shows the parts of an all, the first error stopping it', () => {
     const all = inside(inside(choose, 'Compare two users'), 'all');
-    expect(badges(all, missing)).toEqual([
-      'the first: → User',
-      'the second: ✖ UserNotFound',
-      'Compare: ✖ UserNotFound',
+
+    expect(path(all, run('compare-missing'))).toEqual([
+      'Input -value-> the first: Request(method: "GET", path: "/compare/ada/bob", body: list(0), …)',
+      'the first -value-> Compare: User(name: "ada", email: "ada@example.com")',
+      'Input -value-> the second: Request(method: "GET", path: "/compare/ada/bob", body: list(0), …)',
+      'the second -error-> Compare: UserNotFound(name: "bob")',
+      'Compare -error-> Output: UserNotFound(name: "bob")',
     ]);
   });
 
-  it('shows every problem of a validation collected', () => {
-    const importing = inside(choose, 'Import users');
-
-    expect(badges(importing, run('import-invalid'))).toEqual([
-      'Route: → Request',
-      'ReadRows: → list(2)',
-      'validate each Check a row: ✖ Invalid',
-      'ReportInvalidRows: → Response',
-    ]);
-  });
-
-  it('finds the chip of every event that is on a board', () => {
-    const create = inside(choose, 'Create a user');
-    const trace = run('conflict');
-    const on = trace.events.map((event) => chipOf(create, event)?.title).filter((title) => title !== undefined);
-
-    expect(on[0]).toBe('Route');
-    expect(on).toContain('Answer a conflict');
-    expect(chipOf(pipelineBoard(users), trace.events[0] as Trace['events'][number])?.title).toBe('choose');
+  it('keeps a tee on the value rail', () => {
+    expect(path(inside(choose, 'List users'), run('list'))).toContain('Audit -value-> Listed: list(2)');
   });
 
   it('leaves dark what a run did not reach', () => {
-    const nowhere = run('nowhere');
+    expect(tags(inside(choose, 'Import users'), run('nowhere'))).toEqual(['Route: ✖ NotAccepted']);
+    expect(path(inside(inside(choose, 'Compare two users'), 'all'), run('nowhere'))).toEqual([]);
+  });
+});
 
-    // the import's guard ran, and did not accept the request: nothing after it ran
-    expect(badges(inside(choose, 'Import users'), nowhere)).toEqual(['Route: ✖ NotAccepted']);
-    expect(runOn(inside(inside(choose, 'Compare two users'), 'all'), nowhere).size).toBe(0);
+describe('stepping through a run', () => {
+  it('finds the boards to open for every event, and the chip on the last one', () => {
+    const conflict = run('conflict');
+    const steps = conflict.events.map((event) => {
+      const boards = pathTo(top, event.stage);
+      const last = boards?.[boards.length - 1];
+
+      return `${boards?.map((b) => b.title).join(' › ')} | ${last && chipOf(last, event)?.title}`;
+    });
+
+    expect(steps[0]).toBe('Users | choose');
+    expect(steps).toContain('Users › choose › Create a user | SaveUser');
+    expect(steps).toContain('Users › choose › Create a user › validate all › name | CheckName');
+    expect(steps).toContain('Users › choose › Create a user › Answer a conflict | Conflict');
+  });
+
+  it('lights the path only up to the step', () => {
+    const conflict = run('conflict');
+    const save = conflict.events.findIndex(
+      (event) => event.event === 'out' && event.value.type === 'UserAlreadyExists',
+    );
+
+    expect(path(create, upTo(conflict, save)).at(-1)).toBe(
+      'SaveUser -error-> Created: UserAlreadyExists(email: "ada@example.com")',
+    );
   });
 });

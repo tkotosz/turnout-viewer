@@ -597,27 +597,77 @@ code {
     0 8px 24px rgb(0 0 0 / 0.5);
 }
 
-.run-badge {
+.chip-head:has(.run-tag) b {
+  padding-right: 90px;
+}
+
+/* a chip's status in a run, in its header: how it went, or that it did not run */
+.chip-head .run-tag {
   position: absolute;
-  left: 8px;
-  bottom: -24px;
-  max-width: calc(100% + 60px);
+  top: 5px;
+  right: 7px;
+  max-width: 55%;
   font-style: normal;
   font-family: var(--mono);
-  font-size: 11px;
-  line-height: 18px;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 17px;
   padding: 0 7px;
   border-radius: 9px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.run-tag.went-well {
+  color: #0f2a1d;
+  background: #47c38a;
+}
+
+.run-tag.went-wrong {
+  color: #fff;
+  background: var(--bad);
+}
+
+.run-tag.running {
   color: #0c1a33;
   background: #9cc0ff;
 }
 
-.run-badge.went-wrong {
-  color: #fff;
-  background: var(--bad);
+.run-tag.not-run {
+  color: var(--muted);
+  background: rgb(0 0 0 / 0.35);
+}
+
+/* a run replayed: its path along the rails lit, the rest faded */
+.wire.on-path .rail-line {
+  stroke-width: 4.5;
+  filter: drop-shadow(0 0 4px var(--rail));
+}
+
+.wire.off-path .rail-line {
+  opacity: 0.18;
+}
+
+.value-bubble rect {
+  fill: #1b2a45;
+  stroke: #6fa0ff;
+  stroke-width: 1;
+}
+
+.value-bubble text {
+  font-family: var(--mono);
+  font-size: 11px;
+  fill: #e6eeff;
+}
+
+.value-bubble.went-wrong rect {
+  fill: #3d1b1a;
+  stroke: var(--bad);
+}
+
+.value-bubble.went-wrong text {
+  fill: #ffd9d6;
 }
 
 .run-result {

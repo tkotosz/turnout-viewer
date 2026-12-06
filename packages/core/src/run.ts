@@ -1,4 +1,4 @@
-import type { Board, Chip } from './board.ts';
+import { type Board, boardInside, type Chip, type Inside, type Rail, type Wire } from './board.ts';
 import type { Pipeline } from './format.ts';
 
 /**
@@ -41,6 +41,8 @@ export interface Trace extends Run {
   pipeline: string;
   input: Value;
   events: TraceEvent[];
+  /** cut at an event, for stepping (`upTo()`): what comes after it has not happened yet */
+  cut?: true;
 }
 
 /** What a chip did in a run. */
@@ -104,22 +106,170 @@ export function chipOf(board: Board, event: TraceEvent): Chip | undefined {
   );
 }
 
-/** What a badge says of a chip's run: what it gave (→), the error (✖), the exception (⚡), how many times. */
-export function badge(run: ChipRun): string {
+/** The status in a chip's header: it gave a value (✓), a domain error (✖), threw (⚡); ×n runs. */
+export function tag(run: ChipRun): string {
   const times = run.count > 1 ? ` ×${run.count}` : '';
-  if (run.last === undefined) {
-    return times.trim();
+  const value = run.last?.value;
+  if (run.last === undefined || value === undefined) {
+    return `running${times}`;
   }
-  const value = run.last.value;
-  const text = value.text !== undefined ? ` ${value.text}` : '';
-  if (run.last.event === 'failed') {
-    return `⚡ ${value.type}${times}`;
-  }
-  if (value.broken) {
+  if (run.last.event === 'failed' || value.broken) {
     return `⚡ ${value.type.replace(/^BrokenPipe: /, '')}${times}`;
   }
 
-  return `${value.error ? '✖' : '→'} ${value.type}${text}${times}`;
+  return value.error ? `✖ ${value.type}${times}` : `✓${times}`;
+}
+
+/** A value as people read it, short: the value itself when the run kept it, else its type. */
+export function shown(value: Value): string {
+  return value.text ?? value.type;
+}
+
+/** Where a run is at a chip's right edge: on which rail, carrying what. */
+interface At {
+  rail: Rail;
+  value: Value;
+}
+
+/**
+ * What every rail segment of a board carried in a run: a wire's id → the value that went along
+ * it. A wire that is not in the map carried nothing: the run went another way, or did not reach
+ * it. Read left to right: where the run switched to the error rail, where a handler switched it
+ * back, where a choice did not accept the input.
+ */
+export function wiresOn(board: Board, trace: Trace): Map<string, Value> {
+  const leaving = new Map<string, At>();
+  const first = trace.events.find(
+    (event) => event.event === 'in' && board.chips.some((chip) => topStages(chip, board).has(event.stage)),
+  );
+  if (first === undefined) {
+    return new Map();
+  }
+  let current: At = { rail: 'value', value: first.value };
+  // a run cut at an event (stepping): nothing goes past the chip of that event until it gave
+  const latest = trace.cut ? trace.events[trace.events.length - 1] : undefined;
+  for (const chip of board.chips) {
+    const holdsLatest =
+      latest !== undefined &&
+      chip.kind !== 'input' &&
+      chip.kind !== 'output' &&
+      (stagesOf(chip, board).includes(latest.stage) ||
+        (chip.inside !== undefined && idsWithin(chip.inside).includes(latest.stage)));
+    const gaveLatest = holdsLatest && latest.event !== 'in' && topStages(chip, board).has(latest.stage);
+    if (chip.kind === 'input') {
+      leaving.set(chip.id, current);
+      continue;
+    }
+    if (chip.kind === 'output') {
+      continue;
+    }
+    if (holdsLatest && !gaveLatest) {
+      // still running at the step looked at: nothing has left it yet
+      if (chip.kind === 'part') {
+        continue;
+      }
+      break;
+    }
+    const result = resultOf(chip, board, trace);
+    if (result === undefined) {
+      // not run: what came passes it by, on the rail it came on (the parts of an all do not run in a row)
+      if (chip.kind !== 'part') {
+        leaving.set(chip.id, current);
+      }
+      continue;
+    }
+    const failed = result.event === 'failed' || result.value.error === true || result.value.broken === true;
+    if (chip.kind === 'choice' && result.value.type === 'NotAccepted') {
+      // not accepted: the input goes on to the next choice
+      current = { rail: 'input', value: first.value };
+    } else if (chip.kind === 'tee' && !failed) {
+      // a tee passes on the value it was given
+    } else {
+      current = { rail: failed ? 'error' : 'value', value: result.value };
+    }
+    leaving.set(chip.id, chip.kind === 'part' ? { rail: failed ? 'error' : 'value', value: result.value } : current);
+    if (holdsLatest && chip.kind !== 'part') {
+      break;
+    }
+  }
+  const carried = new Map<string, Value>();
+  for (const wire of board.wires) {
+    const at = leaving.get(wire.from.chip);
+    if (at !== undefined && at.rail === wire.rail) {
+      carried.set(wire.id, at.value);
+    }
+  }
+
+  return carried;
+}
+
+/** What the run ended with on this board: what reached the Output, if anything. */
+export function endOn(board: Board, trace: Trace): Value | undefined {
+  const carried = wiresOn(board, trace);
+  const into = board.wires.filter((wire) => wire.to.chip === 'output' && carried.has(wire.id));
+
+  return into.length > 0 ? carried.get((into[into.length - 1] as Wire).id) : undefined;
+}
+
+/** What came into this board in a run: the first value its chips took. */
+export function startOn(board: Board, trace: Trace): Value | undefined {
+  return trace.events.find(
+    (event) => event.event === 'in' && board.chips.some((chip) => topStages(chip, board).has(event.stage)),
+  )?.value;
+}
+
+/** The run cut at an event: what happened up to it (for stepping). */
+export function upTo(trace: Trace, cursor: number): Trace {
+  return { ...trace, events: trace.events.slice(0, cursor + 1), cut: true };
+}
+
+/**
+ * The boards from the top board to the one where a stage is a chip (the boards to open to see
+ * it), or null when the stage is on none of them.
+ */
+export function pathTo(top: Board, stage: string): Board[] | null {
+  for (const chip of top.chips) {
+    if (chip.kind === 'input' || chip.kind === 'output') {
+      continue;
+    }
+    if (topStages(chip, top).has(stage) && chip.kind !== 'choice' && chip.kind !== 'part') {
+      return [top];
+    }
+    if (chip.inside !== undefined && idsWithin(chip.inside).includes(stage)) {
+      const deeper = pathTo(boardInside(chip.inside), stage);
+      if (deeper !== null) {
+        return [top, ...deeper];
+      }
+    }
+  }
+
+  return null;
+}
+
+/** The stages whose events are the chip's own: its stage; a choice's or part's top-level stages. */
+function topStages(chip: Chip, board: Board): Set<string> {
+  if ((chip.kind === 'choice' || chip.kind === 'part') && chip.inside && 'pipeline' in chip.inside) {
+    return new Set(chip.inside.pipeline.stages.map((stage) => stage.id));
+  }
+
+  return new Set(stagesOf(chip, board));
+}
+
+/** What a chip gave last in a run (its last own event out), if it ran. */
+function resultOf(chip: Chip, board: Board, trace: Trace): TraceEvent | undefined {
+  const own = topStages(chip, board);
+  const ended = trace.events.filter((event) => event.event !== 'in' && own.has(event.stage));
+
+  return ended[ended.length - 1];
+}
+
+/** Every stage inside what a chip opens to, however deep. */
+function idsWithin(inside: Inside): string[] {
+  if ('pipeline' in inside) {
+    return idsIn(inside.pipeline);
+  }
+
+  return [...(inside.construct.choices ?? []), ...(inside.construct.parts ?? [])].flatMap(idsIn);
 }
 
 function idsIn(pipeline: Pipeline): string[] {

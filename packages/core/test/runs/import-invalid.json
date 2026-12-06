@@ -1,148 +1,167 @@
 {
-  "id": "20261206-205203-240432-c626",
-  "pipeline": "Users",
-  "at": "2026-12-06T20:52:03+00:00",
-  "ms": 0.161,
-  "outcome": "value",
-  "failed": false,
-  "input": {
-    "type": "Request"
-  },
-  "result": {
-    "type": "Response"
-  },
-  "events": [
-    {
-      "stage": "s1",
-      "event": "in",
-      "value": {
-        "type": "Request"
-      },
-      "ms": 0.008
+    "id": "20261206-212406-619404-d383",
+    "pipeline": "Users",
+    "label": "POST /users/import",
+    "at": "2026-12-06T21:24:06+00:00",
+    "ms": 0.136,
+    "outcome": "value",
+    "failed": false,
+    "input": {
+        "type": "Request",
+        "text": "Request(method: \"POST\", path: \"/users/import\", body: list(0), …)"
     },
-    {
-      "stage": "s2",
-      "event": "in",
-      "value": {
-        "type": "Request"
-      },
-      "ms": 0.011
+    "result": {
+        "type": "Response",
+        "text": "Response(status: 422, body: \"row 2: name: at least 2 characters\")"
     },
-    {
-      "stage": "s2",
-      "event": "out",
-      "value": {
-        "type": "NotAccepted",
-        "error": true
-      },
-      "ms": 0.015
-    },
-    {
-      "stage": "s17",
-      "event": "in",
-      "value": {
-        "type": "Request"
-      },
-      "ms": 0.019
-    },
-    {
-      "stage": "s17",
-      "event": "out",
-      "value": {
-        "type": "Request"
-      },
-      "ms": 0.02
-    },
-    {
-      "stage": "s18",
-      "event": "in",
-      "value": {
-        "type": "Request"
-      },
-      "ms": 0.021
-    },
-    {
-      "stage": "s18",
-      "event": "out",
-      "value": {
-        "type": "list(2)"
-      },
-      "ms": 0.101
-    },
-    {
-      "stage": "s20",
-      "event": "in",
-      "value": {
-        "type": "list(2)"
-      },
-      "ms": 0.106
-    },
-    {
-      "stage": "s21",
-      "event": "in",
-      "value": {
-        "type": "Row"
-      },
-      "ms": 0.109
-    },
-    {
-      "stage": "s21",
-      "event": "out",
-      "value": {
-        "type": "User"
-      },
-      "ms": 0.113
-    },
-    {
-      "stage": "s21",
-      "event": "in",
-      "value": {
-        "type": "Row"
-      },
-      "ms": 0.115
-    },
-    {
-      "stage": "s21",
-      "event": "out",
-      "value": {
-        "type": "InvalidField",
-        "error": true
-      },
-      "ms": 0.116
-    },
-    {
-      "stage": "s20",
-      "event": "out",
-      "value": {
-        "type": "Invalid",
-        "error": true
-      },
-      "ms": 0.119
-    },
-    {
-      "stage": "s30",
-      "event": "in",
-      "value": {
-        "type": "Invalid",
-        "error": true
-      },
-      "ms": 0.122
-    },
-    {
-      "stage": "s30",
-      "event": "out",
-      "value": {
-        "type": "Response"
-      },
-      "ms": 0.124
-    },
-    {
-      "stage": "s1",
-      "event": "out",
-      "value": {
-        "type": "Response"
-      },
-      "ms": 0.125
-    }
-  ]
+    "events": [
+        {
+            "stage": "s1",
+            "event": "in",
+            "value": {
+                "type": "Request",
+                "text": "Request(method: \"POST\", path: \"/users/import\", body: list(0), …)"
+            },
+            "ms": 0.01
+        },
+        {
+            "stage": "s2",
+            "event": "in",
+            "value": {
+                "type": "Request",
+                "text": "Request(method: \"POST\", path: \"/users/import\", body: list(0), …)"
+            },
+            "ms": 0.014
+        },
+        {
+            "stage": "s2",
+            "event": "out",
+            "value": {
+                "type": "NotAccepted",
+                "error": true,
+                "text": "NotAccepted(reason: \"not POST /users\")"
+            },
+            "ms": 0.019
+        },
+        {
+            "stage": "s17",
+            "event": "in",
+            "value": {
+                "type": "Request",
+                "text": "Request(method: \"POST\", path: \"/users/import\", body: list(0), …)"
+            },
+            "ms": 0.024
+        },
+        {
+            "stage": "s17",
+            "event": "out",
+            "value": {
+                "type": "Request",
+                "text": "Request(method: \"POST\", path: \"/users/import\", body: list(0), …)"
+            },
+            "ms": 0.027
+        },
+        {
+            "stage": "s18",
+            "event": "in",
+            "value": {
+                "type": "Request",
+                "text": "Request(method: \"POST\", path: \"/users/import\", body: list(0), …)"
+            },
+            "ms": 0.03
+        },
+        {
+            "stage": "s18",
+            "event": "out",
+            "value": {
+                "type": "list(2)",
+                "text": "list(2)"
+            },
+            "ms": 0.087
+        },
+        {
+            "stage": "s20",
+            "event": "in",
+            "value": {
+                "type": "list(2)",
+                "text": "list(2)"
+            },
+            "ms": 0.091
+        },
+        {
+            "stage": "s21",
+            "event": "in",
+            "value": {
+                "type": "Row",
+                "text": "Row(name: \"linus\", email: \"linus@example.com\")"
+            },
+            "ms": 0.097
+        },
+        {
+            "stage": "s21",
+            "event": "out",
+            "value": {
+                "type": "User",
+                "text": "User(name: \"linus\", email: \"linus@example.com\")"
+            },
+            "ms": 0.101
+        },
+        {
+            "stage": "s21",
+            "event": "in",
+            "value": {
+                "type": "Row",
+                "text": "Row(name: \"y\", email: \"nope\")"
+            },
+            "ms": 0.105
+        },
+        {
+            "stage": "s21",
+            "event": "out",
+            "value": {
+                "type": "InvalidField",
+                "error": true,
+                "text": "InvalidField(field: \"name\", problem: \"at least 2 characters\")"
+            },
+            "ms": 0.108
+        },
+        {
+            "stage": "s20",
+            "event": "out",
+            "value": {
+                "type": "Invalid",
+                "error": true,
+                "text": "Invalid(errors: array(1))"
+            },
+            "ms": 0.112
+        },
+        {
+            "stage": "s30",
+            "event": "in",
+            "value": {
+                "type": "Invalid",
+                "error": true,
+                "text": "Invalid(errors: array(1))"
+            },
+            "ms": 0.116
+        },
+        {
+            "stage": "s30",
+            "event": "out",
+            "value": {
+                "type": "Response",
+                "text": "Response(status: 422, body: \"row 2: name: at least 2 characters\")"
+            },
+            "ms": 0.12
+        },
+        {
+            "stage": "s1",
+            "event": "out",
+            "value": {
+                "type": "Response",
+                "text": "Response(status: 422, body: \"row 2: name: at least 2 characters\")"
+            },
+            "ms": 0.123
+        }
+    ]
 }
