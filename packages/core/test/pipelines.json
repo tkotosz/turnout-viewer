@@ -814,7 +814,7 @@
                         ]
                     },
                     {
-                        "name": "Show a profile",
+                        "name": "Compare two users",
                         "input": "Request",
                         "value": [
                             "Response"
@@ -846,7 +846,7 @@
                                 "id": "s45",
                                 "kind": "all",
                                 "title": "all",
-                                "detail": "Pipeline\\Examples\\Users\\Profile",
+                                "detail": "Pipeline\\Examples\\Users\\Compare",
                                 "input": "Request",
                                 "value": [
                                     "Response"
@@ -860,7 +860,7 @@
                                 "breaks": true,
                                 "parts": [
                                     {
-                                        "name": "the user",
+                                        "name": "the first",
                                         "input": "Request",
                                         "value": [
                                             "User"
@@ -874,8 +874,8 @@
                                             {
                                                 "id": "s46",
                                                 "kind": "step",
-                                                "title": "FindUser",
-                                                "detail": "Pipeline\\Examples\\Users\\FindUser",
+                                                "title": "FindCompared",
+                                                "detail": "Pipeline\\Examples\\Users\\FindCompared",
                                                 "input": "Request",
                                                 "value": [
                                                     "User"
@@ -891,34 +891,40 @@
                                         ]
                                     },
                                     {
-                                        "name": "every user",
+                                        "name": "the second",
                                         "input": "Request",
                                         "value": [
-                                            "array"
+                                            "User"
                                         ],
-                                        "errors": [],
+                                        "errors": [
+                                            "UserNotFound"
+                                        ],
                                         "throws": null,
                                         "broken": true,
                                         "stages": [
                                             {
                                                 "id": "s47",
                                                 "kind": "step",
-                                                "title": "ListUsers",
-                                                "detail": "Pipeline\\Examples\\Users\\ListUsers",
+                                                "title": "FindCompared",
+                                                "detail": "Pipeline\\Examples\\Users\\FindCompared",
                                                 "input": "Request",
                                                 "value": [
-                                                    "array"
+                                                    "User"
                                                 ],
-                                                "errors": [],
-                                                "routes": {},
+                                                "errors": [
+                                                    "UserNotFound"
+                                                ],
+                                                "routes": {
+                                                    "UserNotFound": "out"
+                                                },
                                                 "breaks": true
                                             }
                                         ]
                                     }
                                 ],
                                 "combine": {
-                                    "title": "Profile",
-                                    "detail": "Pipeline\\Examples\\Users\\Profile",
+                                    "title": "Compare",
+                                    "detail": "Pipeline\\Examples\\Users\\Compare",
                                     "value": [
                                         "Response"
                                     ],
