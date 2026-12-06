@@ -228,14 +228,6 @@ code {
   stroke-dasharray: 3 5;
 }
 
-/* the switch an exception takes, down to the error rail as a BrokenPipe: only if it throws */
-.rail-line.broken-switch {
-  stroke-width: 1.6;
-  stroke-dasharray: 1.5 4;
-  stroke-linecap: round;
-  opacity: 0.85;
-}
-
 /* a rail carrying nothing there: faint */
 .empty .rail-line,
 .rail-line.empty {
@@ -491,13 +483,6 @@ code {
 
 .legend li svg {
   flex: none;
-}
-
-.legend-broken {
-  stroke: var(--bad);
-  stroke-width: 1.6;
-  stroke-dasharray: 1.5 4;
-  stroke-linecap: round;
 }
 
 .legend-hub {

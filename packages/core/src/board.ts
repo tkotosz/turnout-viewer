@@ -53,8 +53,6 @@ export interface Line {
   rail: Rail;
   /** false: an empty rail, drawn faint */
   carries: boolean;
-  /** the switch an exception takes: down to the error rail as a BrokenPipe, drawn dotted */
-  broken?: boolean;
 }
 
 /** Text on a board: lines stacked downwards from the first baseline. */
@@ -150,8 +148,6 @@ interface Spec {
   hub?: Rail;
   /** the rails it switches to (other than the hub's) */
   writes: Rail[];
-  /** an exception in it becomes a BrokenPipe on the error rail (not marked NoThrow) */
-  breaks?: boolean;
   before: Carried;
   after: Carried;
   /** text beside the hub: the errors it adds, the errors it takes */
@@ -233,7 +229,6 @@ export function pipelineBoard(pipeline: Pipeline, note?: string): Board {
         ...base,
         hub: 'value',
         writes: stage.errors.length > 0 ? ['error'] : [],
-        breaks: stage.breaks,
         before,
         after: carried,
         notes: plus(stage.errors),
@@ -300,7 +295,6 @@ function chooseBoard(stage: Stage): Board {
       subtitle: `choice ${index + 1} of ${choices.length}`,
       inside: { pipeline: choice },
       hub: index === 0 ? 'value' : 'input',
-      breaks: choice.broken,
       writes: [
         ...(index > 0 && choice.value.length > 0 ? ['value' as const] : []),
         ...(index === 0 && declines && !last ? ['input' as const] : []),
@@ -410,7 +404,6 @@ function allBoard(stage: Stage): Board {
     inside: { pipeline: part },
     hub: 'value',
     writes: part.errors.length > 0 ? ['error'] : [],
-    breaks: part.broken,
     before: { value: [part.input], input: [], error: [] },
     after: { value: part.value, input: [], error: [...part.errors, ...(part.broken ? [BROKEN] : [])] },
     notes: plus(part.errors),
@@ -738,12 +731,6 @@ function place(spec: Spec, rails: Rail[], ys: Record<Rail, number>, x: number, y
         if (spec.after[rail].length > 0) {
           lines.push({ from: hub, to: { x: width, y: railY }, rail, carries: true });
         }
-        if (spec.breaks && rail !== 'error') {
-          // an exception: a BrokenPipe, down to the error rail; beside the switch of its domain
-          // errors, when it has one, not on it
-          const from = spec.writes.includes('error') ? { x: Math.min(hub.x + 18, width - 24), y: hub.y } : hub;
-          lines.push({ from, to: { x: width, y: ys.error }, rail: 'error', carries: true, broken: true });
-        }
       } else {
         lines.push({
           from: { x: 0, y: railY },
@@ -781,9 +768,9 @@ function place(spec: Spec, rails: Rail[], ys: Record<Rail, number>, x: number, y
     height,
     pins,
     lines,
-    // the hub is drawn where something switches: an error down, a recovered value up, a
-    // BrokenPipe; a handler always takes its errors off the rail there
-    ...(hub && (spec.kind === 'handler' || spec.writes.length > 0 || spec.breaks) ? { hub } : {}),
+    // the hub is drawn where something switches: an error down, a recovered value up; a handler
+    // always takes its errors off the rail there
+    ...(hub && (spec.kind === 'handler' || spec.writes.length > 0) ? { hub } : {}),
     labels,
     facts: spec.facts,
     ...(spec.inside ? { inside: spec.inside } : {}),
