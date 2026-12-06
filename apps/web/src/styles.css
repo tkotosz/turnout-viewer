@@ -1,0 +1,525 @@
+/* The look of a flow editor's board: a dark board, chips with a colored title bar and typed,
+   colored pins, curved wires. Read-only: nothing here is dragged or edited but the view. */
+
+:root {
+  --bg: #16181c;
+  --chrome: #1e2126;
+  --panel: #23262c;
+  --panel-raised: #2c3038;
+  --line: #31353d;
+  --line-strong: #464b55;
+  --text: #dde1e8;
+  --muted: #8d94a1;
+  --faint: #5f6673;
+  --accent: #4d8dff;
+  --accent-soft: rgb(77 141 255 / 0.18);
+  --bad: #e5544b;
+
+  --board: #121417;
+  --grid: rgb(255 255 255 / 0.035);
+  --grid-major: rgb(255 255 255 / 0.075);
+  --node: rgb(30 33 39 / 0.94);
+  --node-line: #3a3f49;
+
+  /* what a chip is: the color of its title bar */
+  --step: #2f6bd1;
+  --construct: #7a4fd4;
+  --tee: #178f86;
+  --handler: #b5473f;
+
+  /* value types: pins and wires */
+  --t-string: #e05ccc;
+  --t-int: #2ccfb2;
+  --t-float: #8edb4c;
+  --t-bool: #e5544b;
+  --t-other: #4d8dff;
+  --t-unknown: #8d94a1;
+  --wire: #8d94a1;
+
+  --mono: ui-monospace, 'SFMono-Regular', 'JetBrains Mono', Menlo, Consolas, monospace;
+
+  color-scheme: dark;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  font-size: 13px;
+  color: var(--text);
+  background: var(--bg);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+code {
+  font-family: var(--mono);
+}
+
+.app {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---- the bar: the pipelines, the breadcrumb ---- */
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  height: 44px;
+  padding: 0 14px;
+  background: var(--chrome);
+  border-bottom: 1px solid var(--line);
+}
+
+.brand {
+  font-size: 14px;
+  letter-spacing: 0.02em;
+}
+
+.pipelines {
+  display: flex;
+  gap: 4px;
+}
+
+.pipelines button {
+  border: 1px solid transparent;
+  background: none;
+  border-radius: 6px;
+  padding: 4px 10px;
+  color: var(--muted);
+}
+
+.pipelines button:hover {
+  color: var(--text);
+  background: var(--panel);
+}
+
+.pipelines button.picked {
+  color: var(--text);
+  background: var(--panel-raised);
+  border-color: var(--line-strong);
+}
+
+.crumbs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 14px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+}
+
+.crumbs i {
+  font-style: normal;
+  color: var(--faint);
+  margin-right: 6px;
+}
+
+.crumbs button {
+  background: none;
+  border: none;
+  padding: 2px 4px;
+  color: var(--accent);
+}
+
+.crumbs button:hover {
+  text-decoration: underline;
+}
+
+.crumbs .note {
+  margin-left: 14px;
+  font-style: normal;
+  color: var(--muted);
+}
+
+.problem {
+  color: var(--bad);
+}
+
+/* ---- the work area: the board and the panel ---- */
+
+.work {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+
+.stage {
+  flex: 1;
+  position: relative;
+}
+
+.empty {
+  margin: 40px;
+  color: var(--muted);
+}
+
+.board {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  cursor: grab;
+  background-color: var(--board);
+  background-image:
+    linear-gradient(var(--grid-major) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-major) 1px, transparent 1px), linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  touch-action: none;
+  user-select: none;
+}
+
+.board:active {
+  cursor: grabbing;
+}
+
+.layer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+
+/* ---- wires ---- */
+
+.wires {
+  position: absolute;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.wire-line {
+  fill: none;
+  stroke: var(--wire-color, var(--wire));
+  stroke-width: 2.5;
+}
+
+.wire.error .wire-line,
+.wire.declined .wire-line {
+  stroke-dasharray: 7 5;
+}
+
+.wire.declined .wire-line {
+  stroke-width: 2;
+}
+
+.wire-label {
+  font-family: var(--mono);
+  font-size: 11px;
+  fill: var(--muted);
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: var(--board);
+  stroke-width: 4px;
+}
+
+.wire.error .wire-label {
+  fill: #f08a83;
+}
+
+/* ---- chips ---- */
+
+.chip {
+  position: absolute;
+  z-index: 2;
+  background: var(--node);
+  border: 1px solid var(--node-line);
+  border-radius: 8px;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.45);
+  cursor: pointer;
+  --head: var(--step);
+}
+
+.chip.selected {
+  border-color: #fff;
+  box-shadow:
+    0 0 0 1px #fff,
+    0 8px 24px rgb(0 0 0 / 0.5);
+}
+
+.chip-head {
+  height: 42px;
+  padding: 4px 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border-radius: 7px 7px 0 0;
+  background: linear-gradient(180deg, var(--head), color-mix(in srgb, var(--head) 55%, #000));
+}
+
+.chip-head b,
+.chip-head span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chip-head b {
+  font-size: 14px;
+  color: #fff;
+}
+
+.chip-head span {
+  font-size: 11px;
+  color: rgb(255 255 255 / 0.65);
+}
+
+.chip-head .opens-mark {
+  font-style: normal;
+  color: #fff;
+}
+
+.chip.kind-tee {
+  --head: var(--tee);
+}
+
+.chip.kind-handler {
+  --head: var(--handler);
+}
+
+.chip.kind-pipeline,
+.chip.kind-choose,
+.chip.kind-all,
+.chip.kind-each,
+.chip.kind-validateAll,
+.chip.kind-validateEach,
+.chip.kind-choice,
+.chip.kind-part {
+  --head: var(--construct);
+}
+
+.chip.opens:hover {
+  border-color: var(--line-strong);
+}
+
+/* the board's own ends: what goes in, the value given, the errors leaving */
+.chip.kind-input,
+.chip.kind-output,
+.chip.kind-errors,
+.chip.kind-throws {
+  border-color: #4a505c;
+  --head: #4b515d;
+}
+
+.chip.kind-errors {
+  border-color: color-mix(in srgb, var(--bad) 60%, #000);
+}
+
+.chip.kind-throws {
+  border-style: dashed;
+  border-color: var(--bad);
+}
+
+.chip.kind-input .chip-head b,
+.chip.kind-output .chip-head b,
+.chip.kind-errors .chip-head b,
+.chip.kind-throws .chip-head b {
+  font-size: 12.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.chip-row {
+  height: 26px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+}
+
+.port {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.port code {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 12px;
+}
+
+.port.error code {
+  color: #f08a83;
+}
+
+.port.in .pin {
+  margin-left: -7px;
+}
+
+.port.out .pin {
+  margin-right: -7px;
+}
+
+.pin {
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 2px solid var(--pin, var(--wire));
+  background: var(--board);
+  flex: none;
+}
+
+/* an error pin: a diamond */
+.pin.error {
+  border-radius: 2px;
+  transform: rotate(45deg) scale(0.85);
+}
+
+.pin.wired {
+  background: var(--pin, var(--wire));
+}
+
+/* a list pin: a small grid of nine cells */
+.pin.list {
+  border-radius: 2px;
+  border-width: 1.5px;
+  background:
+    radial-gradient(circle, var(--pin, var(--wire)) 1.1px, transparent 1.3px) center / 3.4px 3.4px,
+    var(--board);
+}
+
+.pin.list.wired {
+  background:
+    radial-gradient(circle, var(--board) 0.9px, transparent 1.1px) center / 3.4px 3.4px,
+    var(--pin, var(--wire));
+}
+
+/* ---- the panel ---- */
+
+.panel {
+  width: 300px;
+  flex: none;
+  overflow: auto;
+  padding: 14px 16px;
+  background: var(--panel);
+  border-left: 1px solid var(--line);
+}
+
+.panel h2 {
+  margin: 0 0 4px;
+  font-size: 15px;
+}
+
+.panel p {
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.panel .kind {
+  margin: 0 0 10px;
+}
+
+.panel .hint em {
+  font-style: normal;
+  color: var(--text);
+}
+
+.panel .detail {
+  font-size: 11.5px;
+  color: var(--text);
+  word-break: break-all;
+}
+
+.panel dl {
+  margin: 0;
+}
+
+.panel dt {
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.panel dd {
+  margin: 4px 0 0;
+}
+
+.panel dd code {
+  display: inline-block;
+  margin-right: 6px;
+}
+
+.panel .error {
+  color: #f08a83;
+}
+
+.routes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.routes li {
+  margin: 3px 0;
+}
+
+.open {
+  margin-top: 16px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--line-strong);
+  background: var(--panel-raised);
+}
+
+.open:hover {
+  border-color: var(--accent);
+}
+
+.legend {
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 0;
+}
+
+.legend line {
+  stroke-width: 2.5;
+}
+
+.legend-value {
+  stroke: var(--t-other);
+}
+
+.legend-error {
+  stroke: var(--bad);
+  stroke-dasharray: 7 5;
+}
+
+.legend-declined {
+  stroke: var(--muted);
+  stroke-dasharray: 7 5;
+}
+
+.pin-name {
+  color: var(--muted);
+}

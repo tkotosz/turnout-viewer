@@ -1,0 +1,14 @@
+{
+  "name": "@pipeline-viewer/web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@pipeline-viewer/core": "*",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}
