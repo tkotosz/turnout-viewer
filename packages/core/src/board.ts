@@ -1,4 +1,4 @@
-import { OUT, type Pipeline, type Stage } from './format.ts';
+import { type Combine, OUT, type Pipeline, type Stage } from './format.ts';
 
 /**
  * A board: one level of a pipeline drawn as a railway. Every chip is a two-track function: the
@@ -69,6 +69,8 @@ export interface Facts {
   gives: string[];
   /** each error the chip gives, and where it goes */
   errors: { name: string; to: string }[];
+  /** the error handlers an exception can leave the run from: itself, or ones it holds */
+  escapes: string[];
 }
 
 /** What opens when a chip is stepped into. */
@@ -177,7 +179,7 @@ export function pipelineBoard(pipeline: Pipeline, note?: string): Board {
       ?.title ?? 'leaves the pipeline';
   const errorsOf = (stage: Stage, index: number): Facts['errors'] => [
     ...stage.errors.map((name) => ({ name, to: where(stage.routes[name]) })),
-    ...(canThrow(stage) ? [{ name: BROKEN, to: brokenTo(index) }] : []),
+    ...(stage.breaks ? [{ name: BROKEN, to: brokenTo(index) }] : []),
   ];
 
   const specs: Spec[] = [inputSpec({ value: [pipeline.input], input: [], error: [] }, pipeline.input)];
@@ -201,8 +203,8 @@ export function pipelineBoard(pipeline: Pipeline, note?: string): Board {
       const taken = open.filter((o) => routes.get(o.from)?.[o.error] === stage.id);
       const takesBroken: boolean = broken && stage.id === pipeline.throws;
       open = [...open.filter((o) => !taken.includes(o)), ...stage.errors.map((error) => ({ from: stage.id, error }))];
-      // a handler that is a pipeline runs steps: an exception in one becomes a BrokenPipe
-      broken = (broken && !takesBroken) || canThrow(stage);
+      // a handler that is a pipeline runs steps: an exception in one may become a BrokenPipe
+      broken = (broken && !takesBroken) || stage.breaks;
       carried = { value: unique([...before.value, ...stage.value]), input: [], error: onRail() };
       const takes = [...unique(taken.map((o) => o.error)), ...(takesBroken ? [BROKEN] : [])];
       specs.push({
@@ -213,13 +215,18 @@ export function pipelineBoard(pipeline: Pipeline, note?: string): Board {
         after: carried,
         notes: [
           ...(takes.length > 0 ? takes : ['nothing here']).map((name) => `takes ${name}`),
-          ...plus([...stage.errors, ...(canThrow(stage) ? [BROKEN] : [])]),
+          ...plus([...stage.errors, ...(stage.breaks ? [BROKEN] : [])]),
         ],
-        facts: { takes: stage.takes ?? [], gives: stage.value, errors: errorsOf(stage, index) },
+        facts: {
+          takes: stage.takes ?? [],
+          gives: stage.value,
+          errors: errorsOf(stage, index),
+          escapes: escapesOf(stage),
+        },
       });
     } else {
       open = [...open, ...stage.errors.map((error) => ({ from: stage.id, error }))];
-      broken = true;
+      broken = broken || stage.breaks;
       carried = { value: stage.kind === 'tee' ? before.value : stage.value, input: [], error: onRail() };
       specs.push({
         ...base,
@@ -228,11 +235,16 @@ export function pipelineBoard(pipeline: Pipeline, note?: string): Board {
         before,
         after: carried,
         notes: plus(stage.errors),
-        facts: { takes: [stage.input], gives: carried.value, errors: errorsOf(stage, index) },
+        facts: {
+          takes: [stage.input],
+          gives: carried.value,
+          errors: errorsOf(stage, index),
+          escapes: escapesOf(stage),
+        },
       });
     }
   }
-  specs.push(outputSpec(carried));
+  specs.push(outputSpec(carried, pipeline.escapes));
 
   return railway(pipeline.name, note, ['value', 'error'], specs);
 }
@@ -264,6 +276,7 @@ function chooseBoard(stage: Stage): Board {
   const start: Carried = { value: [stage.input], input: [], error: [] };
   const specs: Spec[] = [inputSpec(start, stage.input)];
   let carried = start;
+  let broken = false;
   choices.forEach((choice, index) => {
     const before = carried;
     const last = index === choices.length - 1;
@@ -272,11 +285,12 @@ function chooseBoard(stage: Stage): Board {
       ...choice.errors.filter((name) => name !== 'NotAccepted'),
       ...(declines && last ? ['NoneAccepted'] : []),
     ];
+    broken = broken || choice.broken;
     carried = {
       // the first choice's value replaces the input on the value rail; later ones join it
       value: index === 0 ? choice.value : unique([...before.value, ...choice.value]),
       input: declines && !last ? [stage.input] : [],
-      error: [...unique([...before.error.filter((name) => name !== BROKEN), ...errors]), BROKEN],
+      error: [...unique([...before.error.filter((name) => name !== BROKEN), ...errors]), ...(broken ? [BROKEN] : [])],
     };
     specs.push({
       id: `c${index}`,
@@ -299,12 +313,13 @@ function chooseBoard(stage: Stage): Board {
         errors: [
           ...(declines ? [{ name: 'NotAccepted', to: last ? 'leaves as NoneAccepted' : `the next choice` }] : []),
           ...errors.filter((name) => name !== 'NoneAccepted').map((name) => ({ name, to: 'leaves the choose' })),
-          { name: BROKEN, to: 'leaves the choose' },
+          ...(choice.broken ? [{ name: BROKEN, to: 'leaves the choose' }] : []),
         ],
+        escapes: choice.escapes,
       },
     });
   });
-  specs.push(outputSpec(carried));
+  specs.push(outputSpec(carried, unique(choices.flatMap((choice) => choice.escapes))));
 
   return railway(
     stage.title,
@@ -372,7 +387,13 @@ function railway(title: string, note: string | undefined, rails: Rail[], specs: 
 /** An all (or validateAll): the parts side by side, their values into the combining chip. */
 function allBoard(stage: Stage): Board {
   const parts = stage.parts ?? [];
-  const combine = stage.combine ?? { title: 'combine', detail: '', value: stage.value, errors: [] };
+  const combine: Combine = stage.combine ?? {
+    title: 'combine',
+    detail: '',
+    value: stage.value,
+    errors: [],
+    breaks: true,
+  };
   const validates = stage.kind === 'validateAll';
   const rails: Rail[] = ['value', 'error'];
 
@@ -385,7 +406,7 @@ function allBoard(stage: Stage): Board {
     hub: 'value',
     writes: part.errors.length > 0 ? ['error'] : [],
     before: { value: [part.input], input: [], error: [] },
-    after: { value: part.value, input: [], error: [...part.errors, BROKEN] },
+    after: { value: part.value, input: [], error: [...part.errors, ...(part.broken ? [BROKEN] : [])] },
     notes: plus(part.errors),
     facts: {
       takes: [part.input],
@@ -393,16 +414,18 @@ function allBoard(stage: Stage): Board {
       errors: [
         ...part.errors.map((name) => ({ name, to: validates ? 'collected into Invalid' : 'leaves the all' })),
         // something broken is not a validation problem: it is never collected
-        { name: BROKEN, to: 'leaves the all' },
+        ...(part.broken ? [{ name: BROKEN, to: 'leaves the all' }] : []),
       ],
+      escapes: part.escapes,
     },
   }));
+  const partsBreak = parts.some((part) => part.broken);
   const fromParts = unique(parts.flatMap((part) => part.errors));
   const collected = validates ? (fromParts.length > 0 ? ['Invalid'] : []) : fromParts;
   const after: Carried = {
     value: combine.value,
     input: [],
-    error: [...unique([...collected, ...combine.errors]), BROKEN],
+    error: [...unique([...collected, ...combine.errors]), ...(partsBreak || combine.breaks ? [BROKEN] : [])],
   };
 
   // the parts in a column
@@ -445,7 +468,7 @@ function allBoard(stage: Stage): Board {
   const combineY = Math.round((top + bottom) / 2 - combineHeight / 2);
   const valueY0 = valueYs[0] ?? G.head + G.first;
   const hub = { x: combineHub, y: valueY0 };
-  const carriedErrors = fromParts.length > 0 ? [...collected, BROKEN] : [BROKEN];
+  const carriedErrors = [...collected, ...(partsBreak ? [BROKEN] : [])];
   const combineChip: Chip = {
     id: 'combine',
     kind: 'combine',
@@ -504,14 +527,15 @@ function allBoard(stage: Stage): Board {
       gives: combine.value,
       errors: [
         ...combine.errors.map((name) => ({ name, to: 'leaves the all' })),
-        { name: BROKEN, to: 'leaves the all' },
+        ...(combine.breaks ? [{ name: BROKEN, to: 'leaves the all' }] : []),
       ],
+      escapes: [],
     },
   };
 
   const outputYs: Record<Rail, number> = { value: valueY0, input: 0, error: combineErrorY };
   const output = place(
-    outputSpec(after),
+    outputSpec(after, unique(parts.flatMap((part) => part.escapes))),
     rails,
     outputYs,
     combineX +
@@ -614,7 +638,7 @@ function allBoard(stage: Stage): Board {
 function place(spec: Spec, rails: Rail[], ys: Record<Rail, number>, x: number, y: number): Chip {
   const noteWidth = Math.max(0, ...spec.notes.map((note) => note.length * G.char));
   const hubX = Math.round(Math.max(56, noteWidth + 22));
-  const outputText = spec.kind === 'output' ? outputLines(spec.before) : null;
+  const outputText = spec.kind === 'output' ? outputLines(spec.before, spec.facts.escapes) : null;
   const textWidth = outputText
     ? Math.max(
         ...Object.values(outputText)
@@ -625,7 +649,8 @@ function place(spec: Spec, rails: Rail[], ys: Record<Rail, number>, x: number, y
   const width = Math.round(
     Math.max(
       spec.kind === 'input' || spec.kind === 'output' ? 110 : G.minWidth,
-      spec.title.length * G.titleChar + 28,
+      // room for the "may throw" badge beside the title
+      spec.title.length * G.titleChar + 28 + (spec.kind !== 'output' && spec.facts.escapes.length > 0 ? 70 : 0),
       (spec.subtitle.length + (spec.inside ? 8 : 0)) * G.subtitleChar + 24,
       spec.hub !== undefined && spec.kind !== 'output' ? hubX + 64 : 0,
       textWidth,
@@ -749,16 +774,25 @@ function inputSpec(carried: Carried, input: string): Spec {
     before: nothing(),
     after: carried,
     notes: [],
-    facts: { takes: [], gives: [input], errors: [] },
+    facts: { takes: [], gives: [input], errors: [], escapes: [] },
   };
 }
 
-function outputSpec(carried: Carried): Spec {
+/**
+ * What leaves the board: the value, the errors left on the error rail, and (the handlers it may
+ * leave from) whether an exception can leave the run. `never ✓` only when neither can.
+ */
+function outputSpec(carried: Carried, escapes: string[]): Spec {
   return {
     id: 'output',
     kind: 'output',
     title: 'Output',
-    subtitle: carried.error.length === 0 ? 'every error handled' : 'value or errors',
+    subtitle:
+      carried.error.length > 0
+        ? 'value or errors'
+        : escapes.length > 0
+          ? 'no error values; may throw'
+          : 'every error handled',
     writes: [],
     before: carried,
     after: nothing(),
@@ -767,28 +801,33 @@ function outputSpec(carried: Carried): Spec {
       takes: [],
       gives: carried.value,
       errors: carried.error.map((name) => ({ name, to: 'leaves the pipeline' })),
+      escapes,
     },
   };
 }
 
 /** What the output shows beside each rail. */
-function outputLines(carried: Carried): Record<Rail, string[]> {
+function outputLines(carried: Carried, escapes: string[]): Record<Rail, string[]> {
   return {
     value: [carried.value.length > 0 ? types(carried.value) : 'no value'],
     input: [],
-    error: carried.error.length > 0 ? carried.error : ['never ✓'],
+    error: [
+      ...(carried.error.length > 0 ? carried.error : escapes.length > 0 ? ['no error values'] : ['never ✓']),
+      ...(escapes.length > 0 ? [`may throw (${escapes.length})`] : []),
+    ],
   };
 }
 
 const plus = (errors: string[]): string[] => errors.map((name) => `+ ${name}`);
 
-/**
- * Whether an exception can come out of a stage as a BrokenPipe: from any step, tee or construct,
- * and from a handler that is a pipeline with steps. A plain handler's exception is not caught: it
- * stops the run.
- */
-function canThrow(stage: Stage): boolean {
-  return stage.kind !== 'handler' || (stage.pipeline?.stages.some((inner) => inner.kind !== 'handler') ?? false);
+/** The error handlers an exception can leave the run from: a plain handler itself, or ones it holds. */
+function escapesOf(stage: Stage): string[] {
+  if (stage.kind === 'handler' && stage.pipeline === undefined) {
+    return stage.escapes ? [stage.title] : [];
+  }
+  const held = [...(stage.pipeline ? [stage.pipeline] : []), ...(stage.choices ?? []), ...(stage.parts ?? [])];
+
+  return unique(held.flatMap((pipeline) => pipeline.escapes));
 }
 
 function insideOf(stage: Stage): { inside?: Inside } {

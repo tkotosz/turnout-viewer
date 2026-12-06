@@ -47,7 +47,10 @@ try {
     page.locator(`.wire.rail-${rail}[data-from="${from}"]`).first().getAttribute('data-carries');
 
   await page.waitForSelector('.chip');
-  check((await page.locator('.pipelines button').allTextContents()).join() === 'Users', 'the pipelines are listed');
+  check(
+    (await page.locator('.pipelines button').allTextContents()).join() === 'Users,Unmarked handlers',
+    'the pipelines are listed',
+  );
   check(
     (await page.locator('.chip').count()) === 5,
     'the board of Users is drawn: input, choose, two handlers, output',
@@ -60,6 +63,10 @@ try {
   check(
     (await page.locator('.panel').textContent()).includes('none: every error is handled'),
     'the panel says no error leaves',
+  );
+  check(
+    (await page.locator('.panel').textContent()).includes('none can leave the run ✓'),
+    'the panel says no exception leaves the run either',
   );
   await shoot('1-users');
 
@@ -118,6 +125,20 @@ try {
   await page.dblclick('[data-chip="each Describe a user"]');
   await page.waitForSelector('[data-chip="Describe"]');
   check((await page.locator('.crumbs .note').textContent()).includes('every item'), 'an each opens its item pipeline');
+
+  await page.locator('.pipelines button', { hasText: 'Unmarked handlers' }).click();
+  await page.waitForSelector('[data-chip="FindUser"]');
+  check((await page.locator('.may-throw').count()) === 2, 'the two handlers not marked NoThrow may throw');
+  check(
+    (await page.locator('[data-chip="Output"]').textContent()).includes('no error values'),
+    'the Output does not claim never',
+  );
+  await page.click('[data-chip="Output"]');
+  check(
+    (await page.locator('.panel').textContent()).includes('may leave the run from:'),
+    'the panel names the handlers an exception may leave from',
+  );
+  await shoot('7-unmarked');
 } finally {
   await browser.close();
   process.kill(-server.pid);
