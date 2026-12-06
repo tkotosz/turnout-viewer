@@ -65,7 +65,7 @@ export function Panel({ board, chip, onOpen }: { board: Board; chip: Chip | null
             </dd>
           </>
         )}
-        {chip.kind !== 'input' && (
+        {chip.kind !== 'input' && chip.kind !== 'output' && (
           <>
             <dt>Exceptions</dt>
             <dd className="exceptions">
@@ -116,30 +116,7 @@ function Legend() {
 
 /** Whether an exception can come from a chip, and what becomes of it. */
 function Exceptions({ chip }: { chip: Chip }) {
-  const { escapes, errors } = chip.facts;
-  if (chip.kind === 'output') {
-    return escapes.length === 0 ? (
-      <span className="none">none can leave the run ✓</span>
-    ) : (
-      <>
-        <span className="warn">may leave the run from:</span>
-        <ul className="routes">
-          {escapes.map((title) => (
-            <li key={title}>{title}</li>
-          ))}
-        </ul>
-      </>
-    );
-  }
-  if (escapes.length === 1 && escapes[0] === chip.title) {
-    return (
-      <span className="warn">if it throws, the exception is not caught: it leaves the run, thrown to the caller</span>
-    );
-  }
-  if (escapes.length > 0) {
-    return <span className="warn">may leave the run from inside it: {escapes.join(', ')}</span>;
-  }
-  if (errors.some(({ name }) => name === BROKEN)) {
+  if (chip.facts.errors.some(({ name }) => name === BROKEN)) {
     return <span className="none">if it throws: a ⚡ BrokenPipe (above)</span>;
   }
 

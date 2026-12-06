@@ -69,8 +69,6 @@ export interface Facts {
   gives: string[];
   /** each error the chip gives, and where it goes */
   errors: { name: string; to: string }[];
-  /** the error handlers an exception can leave the run from: itself, or ones it holds */
-  escapes: string[];
 }
 
 /** What opens when a chip is stepped into. */
@@ -221,7 +219,6 @@ export function pipelineBoard(pipeline: Pipeline, note?: string): Board {
           takes: stage.takes ?? [],
           gives: stage.value,
           errors: errorsOf(stage, index),
-          escapes: escapesOf(stage),
         },
       });
     } else {
@@ -239,12 +236,11 @@ export function pipelineBoard(pipeline: Pipeline, note?: string): Board {
           takes: [stage.input],
           gives: carried.value,
           errors: errorsOf(stage, index),
-          escapes: escapesOf(stage),
         },
       });
     }
   }
-  specs.push(outputSpec(carried, pipeline.escapes));
+  specs.push(outputSpec(carried));
 
   return railway(pipeline.name, note, ['value', 'error'], specs);
 }
@@ -315,11 +311,10 @@ function chooseBoard(stage: Stage): Board {
           ...errors.filter((name) => name !== 'NoneAccepted').map((name) => ({ name, to: 'leaves the choose' })),
           ...(choice.broken ? [{ name: BROKEN, to: 'leaves the choose' }] : []),
         ],
-        escapes: choice.escapes,
       },
     });
   });
-  specs.push(outputSpec(carried, unique(choices.flatMap((choice) => choice.escapes))));
+  specs.push(outputSpec(carried));
 
   return railway(
     stage.title,
@@ -416,7 +411,6 @@ function allBoard(stage: Stage): Board {
         // something broken is not a validation problem: it is never collected
         ...(part.broken ? [{ name: BROKEN, to: 'leaves the all' }] : []),
       ],
-      escapes: part.escapes,
     },
   }));
   const partsBreak = parts.some((part) => part.broken);
@@ -529,13 +523,12 @@ function allBoard(stage: Stage): Board {
         ...combine.errors.map((name) => ({ name, to: 'leaves the all' })),
         ...(combine.breaks ? [{ name: BROKEN, to: 'leaves the all' }] : []),
       ],
-      escapes: [],
     },
   };
 
   const outputYs: Record<Rail, number> = { value: valueY0, input: 0, error: combineErrorY };
   const output = place(
-    outputSpec(after, unique(parts.flatMap((part) => part.escapes))),
+    outputSpec(after),
     rails,
     outputYs,
     combineX +
@@ -638,7 +631,7 @@ function allBoard(stage: Stage): Board {
 function place(spec: Spec, rails: Rail[], ys: Record<Rail, number>, x: number, y: number): Chip {
   const noteWidth = Math.max(0, ...spec.notes.map((note) => note.length * G.char));
   const hubX = Math.round(Math.max(56, noteWidth + 22));
-  const outputText = spec.kind === 'output' ? outputLines(spec.before, spec.facts.escapes) : null;
+  const outputText = spec.kind === 'output' ? outputLines(spec.before) : null;
   const textWidth = outputText
     ? Math.max(
         ...Object.values(outputText)
@@ -649,8 +642,7 @@ function place(spec: Spec, rails: Rail[], ys: Record<Rail, number>, x: number, y
   const width = Math.round(
     Math.max(
       spec.kind === 'input' || spec.kind === 'output' ? 110 : G.minWidth,
-      // room for the "may throw" badge beside the title
-      spec.title.length * G.titleChar + 28 + (spec.kind !== 'output' && spec.facts.escapes.length > 0 ? 70 : 0),
+      spec.title.length * G.titleChar + 28,
       (spec.subtitle.length + (spec.inside ? 8 : 0)) * G.subtitleChar + 24,
       spec.hub !== undefined && spec.kind !== 'output' ? hubX + 64 : 0,
       textWidth,
@@ -774,25 +766,17 @@ function inputSpec(carried: Carried, input: string): Spec {
     before: nothing(),
     after: carried,
     notes: [],
-    facts: { takes: [], gives: [input], errors: [], escapes: [] },
+    facts: { takes: [], gives: [input], errors: [] },
   };
 }
 
-/**
- * What leaves the board: the value, the errors left on the error rail, and (the handlers it may
- * leave from) whether an exception can leave the run. `never ✓` only when neither can.
- */
-function outputSpec(carried: Carried, escapes: string[]): Spec {
+/** What leaves the board: the value, and the errors left on the error rail (exceptions as BrokenPipe). */
+function outputSpec(carried: Carried): Spec {
   return {
     id: 'output',
     kind: 'output',
     title: 'Output',
-    subtitle:
-      carried.error.length > 0
-        ? 'value or errors'
-        : escapes.length > 0
-          ? 'no error values; may throw'
-          : 'every error handled',
+    subtitle: carried.error.length === 0 ? 'every error handled' : 'value or errors',
     writes: [],
     before: carried,
     after: nothing(),
@@ -801,34 +785,20 @@ function outputSpec(carried: Carried, escapes: string[]): Spec {
       takes: [],
       gives: carried.value,
       errors: carried.error.map((name) => ({ name, to: 'leaves the pipeline' })),
-      escapes,
     },
   };
 }
 
 /** What the output shows beside each rail. */
-function outputLines(carried: Carried, escapes: string[]): Record<Rail, string[]> {
+function outputLines(carried: Carried): Record<Rail, string[]> {
   return {
     value: [carried.value.length > 0 ? types(carried.value) : 'no value'],
     input: [],
-    error: [
-      ...(carried.error.length > 0 ? carried.error : escapes.length > 0 ? ['no error values'] : ['never ✓']),
-      ...(escapes.length > 0 ? [`may throw (${escapes.length})`] : []),
-    ],
+    error: carried.error.length > 0 ? carried.error : ['never ✓'],
   };
 }
 
 const plus = (errors: string[]): string[] => errors.map((name) => `+ ${name}`);
-
-/** The error handlers an exception can leave the run from: a plain handler itself, or ones it holds. */
-function escapesOf(stage: Stage): string[] {
-  if (stage.kind === 'handler' && stage.pipeline === undefined) {
-    return stage.escapes ? [stage.title] : [];
-  }
-  const held = [...(stage.pipeline ? [stage.pipeline] : []), ...(stage.choices ?? []), ...(stage.parts ?? [])];
-
-  return unique(held.flatMap((pipeline) => pipeline.escapes));
-}
 
 function insideOf(stage: Stage): { inside?: Inside } {
   switch (stage.kind) {

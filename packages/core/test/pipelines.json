@@ -6,9 +6,8 @@
             "Response"
         ],
         "errors": [],
-        "throws": "s26",
+        "throws": "s27",
         "broken": false,
-        "escapes": [],
         "stages": [
             {
                 "id": "s1",
@@ -23,10 +22,9 @@
                     "NoneAccepted"
                 ],
                 "routes": {
-                    "NoneAccepted": "s25"
+                    "NoneAccepted": "s26"
                 },
                 "breaks": true,
-                "escapes": false,
                 "choices": [
                     {
                         "name": "Create a user",
@@ -39,7 +37,6 @@
                         ],
                         "throws": null,
                         "broken": true,
-                        "escapes": [],
                         "stages": [
                             {
                                 "id": "s2",
@@ -56,8 +53,7 @@
                                 "routes": {
                                     "NotAccepted": "out"
                                 },
-                                "breaks": false,
-                                "escapes": false
+                                "breaks": false
                             },
                             {
                                 "id": "s4",
@@ -72,10 +68,9 @@
                                     "Invalid"
                                 ],
                                 "routes": {
-                                    "Invalid": "s12"
+                                    "Invalid": "s13"
                                 },
                                 "breaks": false,
-                                "escapes": false,
                                 "parts": [
                                     {
                                         "name": "name",
@@ -88,7 +83,6 @@
                                         ],
                                         "throws": null,
                                         "broken": false,
-                                        "escapes": [],
                                         "stages": [
                                             {
                                                 "id": "s5",
@@ -105,8 +99,7 @@
                                                 "routes": {
                                                     "InvalidField": "out"
                                                 },
-                                                "breaks": false,
-                                                "escapes": false
+                                                "breaks": false
                                             }
                                         ]
                                     },
@@ -121,7 +114,6 @@
                                         ],
                                         "throws": null,
                                         "broken": false,
-                                        "escapes": [],
                                         "stages": [
                                             {
                                                 "id": "s6",
@@ -138,8 +130,7 @@
                                                 "routes": {
                                                     "InvalidField": "out"
                                                 },
-                                                "breaks": false,
-                                                "escapes": false
+                                                "breaks": false
                                             }
                                         ]
                                     }
@@ -169,8 +160,7 @@
                                 "routes": {
                                     "UserAlreadyExists": "s9"
                                 },
-                                "breaks": true,
-                                "escapes": false
+                                "breaks": true
                             },
                             {
                                 "id": "s8",
@@ -183,8 +173,7 @@
                                 ],
                                 "errors": [],
                                 "routes": {},
-                                "breaks": false,
-                                "escapes": false
+                                "breaks": false
                             },
                             {
                                 "id": "s9",
@@ -197,8 +186,7 @@
                                 ],
                                 "errors": [],
                                 "routes": {},
-                                "breaks": true,
-                                "escapes": false,
+                                "breaks": false,
                                 "pipeline": {
                                     "name": "Answer a conflict",
                                     "input": "UserAlreadyExists",
@@ -207,8 +195,7 @@
                                     ],
                                     "errors": [],
                                     "throws": null,
-                                    "broken": true,
-                                    "escapes": [],
+                                    "broken": false,
                                     "stages": [
                                         {
                                             "id": "s10",
@@ -219,10 +206,13 @@
                                             "value": [
                                                 "UserAlreadyExists"
                                             ],
-                                            "errors": [],
-                                            "routes": {},
-                                            "breaks": true,
-                                            "escapes": false
+                                            "errors": [
+                                                "LogUnavailable"
+                                            ],
+                                            "routes": {
+                                                "LogUnavailable": "s12"
+                                            },
+                                            "breaks": false
                                         },
                                         {
                                             "id": "s11",
@@ -235,8 +225,23 @@
                                             ],
                                             "errors": [],
                                             "routes": {},
+                                            "breaks": false
+                                        },
+                                        {
+                                            "id": "s12",
+                                            "kind": "handler",
+                                            "title": "AnswerWithoutLog",
+                                            "detail": "Pipeline\\Examples\\Users\\AnswerWithoutLog",
+                                            "input": "LogUnavailable",
+                                            "value": [
+                                                "Response"
+                                            ],
+                                            "errors": [],
+                                            "routes": {},
                                             "breaks": false,
-                                            "escapes": false
+                                            "takes": [
+                                                "LogUnavailable"
+                                            ]
                                         }
                                     ]
                                 },
@@ -245,7 +250,7 @@
                                 ]
                             },
                             {
-                                "id": "s12",
+                                "id": "s13",
                                 "kind": "handler",
                                 "title": "ReportInvalid",
                                 "detail": "Pipeline\\Examples\\Users\\ReportInvalid",
@@ -256,7 +261,6 @@
                                 "errors": [],
                                 "routes": {},
                                 "breaks": false,
-                                "escapes": false,
                                 "takes": [
                                     "Invalid"
                                 ]
@@ -274,10 +278,9 @@
                         ],
                         "throws": null,
                         "broken": true,
-                        "escapes": [],
                         "stages": [
                             {
-                                "id": "s13",
+                                "id": "s14",
                                 "kind": "step",
                                 "title": "Route",
                                 "detail": "Pipeline\\Examples\\Users\\Route",
@@ -291,11 +294,10 @@
                                 "routes": {
                                     "NotAccepted": "out"
                                 },
-                                "breaks": false,
-                                "escapes": false
+                                "breaks": false
                             },
                             {
-                                "id": "s14",
+                                "id": "s15",
                                 "kind": "pipeline",
                                 "title": "Describe every user",
                                 "detail": "Describe every user",
@@ -306,7 +308,6 @@
                                 "errors": [],
                                 "routes": {},
                                 "breaks": true,
-                                "escapes": false,
                                 "pipeline": {
                                     "name": "Describe every user",
                                     "input": "Request",
@@ -316,10 +317,9 @@
                                     "errors": [],
                                     "throws": null,
                                     "broken": true,
-                                    "escapes": [],
                                     "stages": [
                                         {
-                                            "id": "s15",
+                                            "id": "s16",
                                             "kind": "step",
                                             "title": "ListUsers",
                                             "detail": "Pipeline\\Examples\\Users\\ListUsers",
@@ -329,11 +329,10 @@
                                             ],
                                             "errors": [],
                                             "routes": {},
-                                            "breaks": true,
-                                            "escapes": false
+                                            "breaks": true
                                         },
                                         {
-                                            "id": "s17",
+                                            "id": "s18",
                                             "kind": "each",
                                             "title": "each Describe a user",
                                             "detail": "each",
@@ -344,7 +343,6 @@
                                             "errors": [],
                                             "routes": {},
                                             "breaks": false,
-                                            "escapes": false,
                                             "pipeline": {
                                                 "name": "Describe a user",
                                                 "input": "User",
@@ -354,10 +352,9 @@
                                                 "errors": [],
                                                 "throws": null,
                                                 "broken": false,
-                                                "escapes": [],
                                                 "stages": [
                                                     {
-                                                        "id": "s18",
+                                                        "id": "s19",
                                                         "kind": "step",
                                                         "title": "Describe",
                                                         "detail": "Pipeline\\Examples\\Users\\Describe",
@@ -367,8 +364,7 @@
                                                         ],
                                                         "errors": [],
                                                         "routes": {},
-                                                        "breaks": false,
-                                                        "escapes": false
+                                                        "breaks": false
                                                     }
                                                 ]
                                             }
@@ -377,7 +373,7 @@
                                 }
                             },
                             {
-                                "id": "s19",
+                                "id": "s20",
                                 "kind": "tee",
                                 "title": "Audit",
                                 "detail": "Pipeline\\Examples\\Users\\Audit",
@@ -387,11 +383,10 @@
                                 ],
                                 "errors": [],
                                 "routes": {},
-                                "breaks": true,
-                                "escapes": false
+                                "breaks": true
                             },
                             {
-                                "id": "s20",
+                                "id": "s21",
                                 "kind": "step",
                                 "title": "Listed",
                                 "detail": "Pipeline\\Examples\\Users\\Listed",
@@ -401,8 +396,7 @@
                                 ],
                                 "errors": [],
                                 "routes": {},
-                                "breaks": false,
-                                "escapes": false
+                                "breaks": false
                             }
                         ]
                     },
@@ -417,10 +411,9 @@
                         ],
                         "throws": null,
                         "broken": true,
-                        "escapes": [],
                         "stages": [
                             {
-                                "id": "s21",
+                                "id": "s22",
                                 "kind": "step",
                                 "title": "Route",
                                 "detail": "Pipeline\\Examples\\Users\\Route",
@@ -434,11 +427,10 @@
                                 "routes": {
                                     "NotAccepted": "out"
                                 },
-                                "breaks": false,
-                                "escapes": false
+                                "breaks": false
                             },
                             {
-                                "id": "s22",
+                                "id": "s23",
                                 "kind": "step",
                                 "title": "FindUser",
                                 "detail": "Pipeline\\Examples\\Users\\FindUser",
@@ -450,13 +442,12 @@
                                     "UserNotFound"
                                 ],
                                 "routes": {
-                                    "UserNotFound": "s24"
+                                    "UserNotFound": "s25"
                                 },
-                                "breaks": true,
-                                "escapes": false
+                                "breaks": true
                             },
                             {
-                                "id": "s23",
+                                "id": "s24",
                                 "kind": "step",
                                 "title": "Found",
                                 "detail": "Pipeline\\Examples\\Users\\Found",
@@ -466,14 +457,13 @@
                                 ],
                                 "errors": [],
                                 "routes": {},
-                                "breaks": false,
-                                "escapes": false
+                                "breaks": false
                             },
                             {
-                                "id": "s24",
+                                "id": "s25",
                                 "kind": "handler",
                                 "title": "UserNotFound → Response",
-                                "detail": "closure at App.php:45",
+                                "detail": "closure at App.php:46",
                                 "input": "UserNotFound",
                                 "value": [
                                     "Response"
@@ -481,7 +471,6 @@
                                 "errors": [],
                                 "routes": {},
                                 "breaks": false,
-                                "escapes": false,
                                 "takes": [
                                     "UserNotFound"
                                 ]
@@ -491,10 +480,10 @@
                 ]
             },
             {
-                "id": "s25",
+                "id": "s26",
                 "kind": "handler",
                 "title": "NoneAccepted → Response",
-                "detail": "closure at App.php:62",
+                "detail": "closure at App.php:63",
                 "input": "NoneAccepted",
                 "value": [
                     "Response"
@@ -502,16 +491,15 @@
                 "errors": [],
                 "routes": {},
                 "breaks": false,
-                "escapes": false,
                 "takes": [
                     "NoneAccepted"
                 ]
             },
             {
-                "id": "s26",
+                "id": "s27",
                 "kind": "handler",
                 "title": "BrokenPipe → Response",
-                "detail": "closure at App.php:65",
+                "detail": "closure at App.php:66",
                 "input": "BrokenPipe",
                 "value": [
                     "Response"
@@ -519,7 +507,6 @@
                 "errors": [],
                 "routes": {},
                 "breaks": false,
-                "escapes": false,
                 "takes": [
                     "BrokenPipe"
                 ]
@@ -534,11 +521,7 @@
         ],
         "errors": [],
         "throws": "s3",
-        "broken": false,
-        "escapes": [
-            "UserNotFound → Response",
-            "BrokenPipe → Response"
-        ],
+        "broken": true,
         "stages": [
             {
                 "id": "s0",
@@ -555,8 +538,7 @@
                 "routes": {
                     "UserNotFound": "s2"
                 },
-                "breaks": true,
-                "escapes": false
+                "breaks": true
             },
             {
                 "id": "s1",
@@ -569,22 +551,20 @@
                 ],
                 "errors": [],
                 "routes": {},
-                "breaks": false,
-                "escapes": false
+                "breaks": false
             },
             {
                 "id": "s2",
                 "kind": "handler",
                 "title": "UserNotFound → Response",
-                "detail": "closure at Unmarked.php:22",
+                "detail": "closure at Unmarked.php:23",
                 "input": "UserNotFound",
                 "value": [
                     "Response"
                 ],
                 "errors": [],
                 "routes": {},
-                "breaks": false,
-                "escapes": true,
+                "breaks": true,
                 "takes": [
                     "UserNotFound"
                 ]
@@ -593,15 +573,14 @@
                 "id": "s3",
                 "kind": "handler",
                 "title": "BrokenPipe → Response",
-                "detail": "closure at Unmarked.php:23",
+                "detail": "closure at Unmarked.php:24",
                 "input": "BrokenPipe",
                 "value": [
                     "Response"
                 ],
                 "errors": [],
                 "routes": {},
-                "breaks": false,
-                "escapes": true,
+                "breaks": true,
                 "takes": [
                     "BrokenPipe"
                 ]

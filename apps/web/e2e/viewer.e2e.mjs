@@ -64,10 +64,6 @@ try {
     (await page.locator('.panel').textContent()).includes('none: every error is handled'),
     'the panel says no error leaves',
   );
-  check(
-    (await page.locator('.panel').textContent()).includes('none can leave the run ✓'),
-    'the panel says no exception leaves the run either',
-  );
   await shoot('1-users');
 
   await page.dblclick('[data-chip="choose"]');
@@ -128,15 +124,13 @@ try {
 
   await page.locator('.pipelines button', { hasText: 'Unmarked handlers' }).click();
   await page.waitForSelector('[data-chip="FindUser"]');
-  check((await page.locator('.may-throw').count()) === 2, 'the two handlers not marked NoThrow may throw');
   check(
-    (await page.locator('[data-chip="Output"]').textContent()).includes('no error values'),
-    'the Output does not claim never',
+    (await carried('BrokenPipe → Response', 'error')) === '⚡ BrokenPipe',
+    'a handler not marked NoThrow gives a BrokenPipe, like a step',
   );
-  await page.click('[data-chip="Output"]');
   check(
-    (await page.locator('.panel').textContent()).includes('may leave the run from:'),
-    'the panel names the handlers an exception may leave from',
+    !(await page.locator('[data-chip="Output"]').textContent()).includes('never'),
+    'its last handler may throw: the Output does not claim never',
   );
   await shoot('7-unmarked');
 } finally {

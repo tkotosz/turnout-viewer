@@ -95,8 +95,8 @@ describe('a pipeline on two rails', () => {
     expect(save.labels[0]?.lines).toEqual(['+ UserAlreadyExists']);
     expect(handler.hub?.y).toBe(handler.pins.find((pin) => pin.rail === 'error')?.at.y);
     expect(switches(handler)).toEqual(['value']);
-    // its steps can throw: it gives a BrokenPipe of its own
-    expect(handler.labels[0]?.lines).toEqual(['takes UserAlreadyExists', `+ ${BROKEN}`]);
+    // every stage in it is marked NoThrow: no BrokenPipe of its own
+    expect(handler.labels[0]?.lines).toEqual(['takes UserAlreadyExists']);
   });
 
   it('keeps the rails straight: every wire level, chips left to right without overlaps', () => {
@@ -114,37 +114,31 @@ describe('a pipeline on two rails', () => {
       { name: 'UserAlreadyExists', to: 'Answer a conflict' },
       { name: BROKEN, to: 'leaves the pipeline' },
     ]);
-    expect(chip(create, 'Answer a conflict').facts.errors).toEqual([{ name: BROKEN, to: 'leaves the pipeline' }]);
+    expect(chip(create, 'Answer a conflict').facts.errors).toEqual([]);
     // an exception goes to the first handler after the stage taking BrokenPipe
     expect(chip(pipelineBoard(users), 'choose').facts.errors.at(-1)).toEqual({
       name: BROKEN,
       to: 'BrokenPipe → Response',
     });
-    // a plain handler's exception is not caught: no BrokenPipe from it
+    // a handler marked NoThrow gives no BrokenPipe
     expect(chip(create, 'ReportInvalid').facts.errors).toEqual([]);
     // a step marked NoThrow gives no BrokenPipe
     expect(chip(create, 'Route').facts.errors).toEqual([{ name: 'NotAccepted', to: 'leaves the pipeline' }]);
   });
 
-  it('says never only when no error value is left and no exception can leave the run', () => {
+  it('draws a handler that may throw like a step: its BrokenPipe goes on, never only when none is left', () => {
     const output = (board: Board): string[] =>
       chip(board, 'Output').labels.find((label) => label.rail === 'error')?.lines ?? [];
 
     // every handler of the example is marked NoThrow
     expect(output(pipelineBoard(users))).toEqual(['never ✓']);
-    expect(chip(pipelineBoard(users), 'Output').facts.escapes).toEqual([]);
 
-    // the same app, its last two handlers not marked
-    const unmarked: Pipeline = {
-      ...users,
-      escapes: ['NoneAccepted → Response', 'BrokenPipe → Response'],
-      stages: users.stages.map((stage) => (stage.kind === 'handler' ? { ...stage, escapes: true } : stage)),
-    };
-    const board = pipelineBoard(unmarked);
-    expect(output(board)).toEqual(['no error values', 'may throw (2)']);
-    expect(chip(board, 'Output').subtitle).toBe('no error values; may throw');
-    expect(chip(board, 'Output').facts.escapes).toEqual(['NoneAccepted → Response', 'BrokenPipe → Response']);
-    expect(chip(board, 'BrokenPipe → Response').facts.escapes).toEqual(['BrokenPipe → Response']);
+    // the same route, its handlers not marked: each gives a BrokenPipe; the last one's is left
+    const unmarked = pipelineBoard(exported['Unmarked handlers'] as Pipeline);
+    expect(chip(unmarked, 'UserNotFound → Response').labels[0]?.lines).toEqual(['takes UserNotFound', `+ ${BROKEN}`]);
+    expect(chip(unmarked, 'BrokenPipe → Response').labels[0]?.lines).toEqual([`takes ${BROKEN}`, `+ ${BROKEN}`]);
+    expect(output(unmarked)).toEqual([BROKEN]);
+    expect(chip(unmarked, 'BrokenPipe → Response').facts.errors).toEqual([{ name: BROKEN, to: 'leaves the pipeline' }]);
   });
 });
 
@@ -207,13 +201,20 @@ describe('stepping inside', () => {
   it('opens an error handler that is a pipeline: the error it takes is its value', () => {
     const handler = inside(create, 'Answer a conflict');
 
-    expect(chip(create, 'Answer a conflict').subtitle).toBe('error handler: pipeline, 2 stages');
+    expect(chip(create, 'Answer a conflict').subtitle).toBe('error handler: pipeline, 3 stages');
     expect(rail(handler, 'value')).toEqual([
       'Input | UserAlreadyExists | LogConflict',
       'LogConflict | UserAlreadyExists | Conflict',
-      'Conflict | Response | Output',
+      'Conflict | Response | AnswerWithoutLog',
+      'AnswerWithoutLog | Response | Output',
     ]);
-    expect(rail(handler, 'error')[0]).toBe('Input |  | LogConflict');
+    // the log's failure is a domain error, answered all the same
+    expect(rail(handler, 'error')).toEqual([
+      'Input |  | LogConflict',
+      'LogConflict | LogUnavailable | Conflict',
+      'Conflict | LogUnavailable | AnswerWithoutLog',
+      'AnswerWithoutLog |  | Output',
+    ]);
     expect(handler.note).toMatch(/UserAlreadyExists it takes comes in as its value/);
   });
 

@@ -18,8 +18,6 @@ export interface Pipeline {
   throws: string | null;
   /** whether a BrokenPipe can leave it */
   broken: boolean;
-  /** the error handlers an exception can leave the run from (not marked NoThrow), also nested ones */
-  escapes: string[];
   stages: Stage[];
 }
 
@@ -38,8 +36,6 @@ export interface Stage {
   routes: Record<string, string>;
   /** an exception in it becomes a BrokenPipe (not marked NoThrow, or something it holds does) */
   breaks: boolean;
-  /** an exception can leave the run from it: a handler not marked NoThrow, or one it holds */
-  escapes: boolean;
   /** a handler: the errors it takes */
   takes?: string[];
   /** `pipeline`, `each`, `validateEach`: the pipeline it runs (per item, for the latter two) */
