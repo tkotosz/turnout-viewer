@@ -20,6 +20,7 @@ npm install
 npm run check      # types, lint, formatting, unit tests
 npm run ship       # build, and copy the build into ../pipeline/dist/viewer
 npm run e2e        # the shipped viewer in Chromium, served by ../pipeline (PHP); a screenshot folder as argument
+npm run e2e -- --docs   # the same, writing the screenshots of the library's docs (../pipeline/docs/images)
 npm run dev        # Vite; /api goes to `php bin/pipeline view --pipelines examples/pipelines.php` in ../pipeline
 ```
 
