@@ -19,17 +19,18 @@ reads `api/pipelines` (their names) and `api/pipeline?name=…` (one, exported).
 npm install
 npm run check      # types, lint, formatting, unit tests
 npm run ship       # build, and copy the build into ../turnout/dist/viewer
-npm run e2e        # the shipped viewer in Chromium, served by ../turnout (PHP); a screenshot folder as argument
+npm run e2e        # the shipped viewer in Chromium, served by the demo application in ../demo; a screenshot folder as argument
 npm run e2e -- --docs   # the same, writing the screenshots of the library's docs (../turnout/docs/images)
-npm run dev        # Vite; /api goes to `php bin/turnout view --pipelines examples/pipelines.php` in ../turnout
+npm run dev        # Vite; /api goes to `vendor/bin/turnout view` run in ../demo
 ```
 
 The unit tests read `packages/core/test/pipelines.json` and the runs in `packages/core/test/runs`,
-written by the PHP side from its example application. After changing the export or the example:
+written by the PHP side from the demo application (`../demo`). After changing the export or the
+demo:
 
 ```sh
-(cd ../turnout && php bin/turnout export --pipelines examples/pipelines.php) > packages/core/test/pipelines.json
-php packages/core/test/record-runs.php ../turnout    # the runs they replay, in packages/core/test/runs
+(cd ../demo && vendor/bin/turnout export) > packages/core/test/pipelines.json
+php packages/core/test/record-runs.php ../demo    # the runs they replay, in packages/core/test/runs
 ```
 
 ## License

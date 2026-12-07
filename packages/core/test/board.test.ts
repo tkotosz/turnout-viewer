@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { type Board, boardInside, BROKEN, type Chip, type Pipeline, pipelineBoard, type Rail } from '../src/index.ts';
 
-// written by the PHP side from its example application: `turnout export --pipelines examples/pipelines.php`
+// written by the PHP side from the demo application: `vendor/bin/turnout export` in ../demo
 const exported = JSON.parse(readFileSync(new URL('./pipelines.json', import.meta.url), 'utf8')) as Record<
   string,
   Pipeline
@@ -134,7 +134,7 @@ describe('a pipeline on two rails', () => {
     const output = (board: Board): string[] =>
       chip(board, 'Output').labels.find((label) => label.rail === 'error')?.lines ?? [];
 
-    // every handler of the example is marked NoThrow
+    // every handler of the demo is marked NoThrow
     expect(output(pipelineBoard(users))).toEqual(['never ✓']);
 
     // the same app, its two handlers not marked: each gives a BrokenPipe; the last one's is left
@@ -302,7 +302,7 @@ describe('stepping inside', () => {
     expect(rail(board, 'error')).toContain('Confirm | MailDown | Output');
   });
 
-  it('opens every board of the example', () => {
+  it('opens every board of the demo', () => {
     const titles: string[] = [];
     const visit = (board: Board): void => {
       titles.push(board.title);
