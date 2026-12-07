@@ -1,5 +1,6 @@
 import { type Board, boardInside, type Chip, type Inside, type Rail, type Wire } from './board.ts';
 import type { Pipeline } from './format.ts';
+import { boardsAlong, chipKey } from './where.ts';
 
 /**
  * A run of a pipeline, as the PHP side records it: every event (a stage started, gave, failed)
@@ -297,30 +298,37 @@ export function upTo(trace: Trace, cursor: number): Trace {
 }
 
 /**
- * The boards from the top board to the one where a stage is a chip (the boards to open to see
- * it), or null when the stage is on none of them.
+ * The chips to open, by key, from the top board to the board where a stage is a chip, or null
+ * when the stage is on none of them.
  */
-export function pathTo(top: Board, stage: string): Board[] | null {
+export function keysTo(top: Board, stage: string): string[] | null {
   for (const chip of top.chips) {
     if (chip.kind === 'input' || chip.kind === 'output') {
       continue;
     }
     if (topStages(chip, top).has(stage) && chip.kind !== 'choice' && chip.kind !== 'part') {
-      return [top];
+      return [];
     }
     if (chip.inside !== undefined && idsWithin(chip.inside).includes(stage)) {
       if (single(chip.inside)) {
         // a pipeline of one plain step (a part of an all, say): the step shows on this chip
-        return [top];
+        return [];
       }
-      const deeper = pathTo(boardInside(chip.inside), stage);
+      const deeper = keysTo(boardInside(chip.inside), stage);
       if (deeper !== null) {
-        return [top, ...deeper];
+        return [chipKey(top, chip), ...deeper];
       }
     }
   }
 
   return null;
+}
+
+/** The boards from the top board to the one where a stage is a chip, or null when it is on none. */
+export function pathTo(top: Board, stage: string): Board[] | null {
+  const keys = keysTo(top, stage);
+
+  return keys === null ? null : boardsAlong(top, keys).boards;
 }
 
 /** The stages whose events are the chip's own: its stage; a choice's or part's top-level stages. */

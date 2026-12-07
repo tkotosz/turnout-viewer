@@ -720,3 +720,56 @@ code {
     background: color-mix(in srgb, var(--accent) 35%, transparent);
   }
 }
+
+/* ---- BrokenPipe drawn or not ---- */
+
+.toggle {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 12.5px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.toggle.forced {
+  cursor: help;
+}
+
+.replay .replaying {
+  margin-right: 4px;
+  padding: 1px 7px;
+  border-radius: 9px;
+  font-size: 10.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--board);
+  background: var(--accent);
+}
+
+.replay.missing .cursor {
+  color: var(--text);
+}
+
+/* ---- a narrow window: the panel under the board ---- */
+
+@media (max-width: 760px) {
+  .work {
+    flex-direction: column;
+  }
+
+  .panel {
+    width: auto;
+    height: 40vh;
+    border-left: none;
+    border-top: 1px solid var(--line);
+  }
+
+  .replay {
+    flex-wrap: wrap;
+    padding: 4px 14px;
+  }
+}

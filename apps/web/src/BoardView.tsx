@@ -85,28 +85,43 @@ export function BoardView({
   const frame = useRef<HTMLDivElement>(null);
   const drag = useRef<{ x: number; y: number; moved: boolean } | null>(null);
 
-  // the board fitted to the view
+  // whether the view was zoomed or dragged by hand: then a resize keeps it
+  const moved = useRef(false);
+
+  // the board fitted to the view, and again whenever the view changes size
   useLayoutEffect(() => {
     const element = frame.current;
     if (element === null) {
       return;
     }
-    const { width, height } = element.getBoundingClientRect();
-    // fitted, but never so small the text cannot be read: a long board starts at its left end
-    // (`?fit` in the address: the whole board, however small; for pictures)
-    const whole = new URLSearchParams(window.location.search).has('fit');
-    const scale = Math.min(
-      1.1,
-      height / board.height,
-      whole ? width / board.width : Math.max(0.8, width / board.width),
-    );
-    const x = board.width * scale <= width ? (width - board.width * scale) / 2 : 0;
-    setView({ scale, x, y: Math.max(0, (height - board.height * scale) / 2) });
+    moved.current = false;
+    const fit = (): void => {
+      const { width, height } = element.getBoundingClientRect();
+      if (moved.current || width === 0 || height === 0) {
+        return;
+      }
+      // fitted, but never so small the text cannot be read: a long board starts at its left end
+      // (`?fit` in the address: the whole board, however small; for pictures)
+      const whole = new URLSearchParams(window.location.search).has('fit');
+      const scale = Math.min(
+        1.1,
+        height / board.height,
+        whole ? width / board.width : Math.max(0.8, width / board.width),
+      );
+      const x = board.width * scale <= width ? (width - board.width * scale) / 2 : 0;
+      setView({ scale, x, y: Math.max(0, (height - board.height * scale) / 2) });
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(element);
+
+    return () => observer.disconnect();
   }, [board]);
 
   const onWheel = (event: WheelEvent): void => {
     const rect = event.currentTarget.getBoundingClientRect();
     const [px, py] = [event.clientX - rect.left, event.clientY - rect.top];
+    moved.current = true;
     setView((v) => {
       const scale = Math.min(2.5, Math.max(0.2, v.scale * Math.exp(-event.deltaY * 0.0015)));
 
@@ -131,6 +146,7 @@ export function BoardView({
       return;
     }
     drag.current = { x: event.clientX, y: event.clientY, moved: true };
+    moved.current = true;
     setView((v) => ({ ...v, x: v.x + dx, y: v.y + dy }));
   };
   const onPointerUp = (): void => {

@@ -23,6 +23,7 @@ export function Panel({
   trace,
   fresh,
   onReplay,
+  brokenShown,
 }: {
   board: Board;
   chip: Chip | null;
@@ -34,6 +35,8 @@ export function Panel({
   /** runs that came in while the viewer was open */
   fresh: Set<string>;
   onReplay: (id: string) => void;
+  /** BrokenPipe drawn: else the board leaves exceptions out, and so does the panel */
+  brokenShown: boolean;
 }) {
   if (chip === null) {
     return (
@@ -103,7 +106,7 @@ export function Panel({
           <>
             <dt>Exceptions</dt>
             <dd className="exceptions">
-              <Exceptions chip={chip} />
+              {brokenShown ? <Exceptions chip={chip} /> : <span className="none">not shown: ⚡ BrokenPipe is off</span>}
             </dd>
           </>
         )}
