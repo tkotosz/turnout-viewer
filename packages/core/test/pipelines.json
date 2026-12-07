@@ -79,7 +79,7 @@
                                             "string"
                                         ],
                                         "errors": [
-                                            "InvalidField"
+                                            "Problem"
                                         ],
                                         "throws": null,
                                         "broken": false,
@@ -94,10 +94,10 @@
                                                     "string"
                                                 ],
                                                 "errors": [
-                                                    "InvalidField"
+                                                    "Problem"
                                                 ],
                                                 "routes": {
-                                                    "InvalidField": "out"
+                                                    "Problem": "out"
                                                 },
                                                 "breaks": false
                                             }
@@ -110,7 +110,7 @@
                                             "string"
                                         ],
                                         "errors": [
-                                            "InvalidField"
+                                            "Problem"
                                         ],
                                         "throws": null,
                                         "broken": false,
@@ -125,10 +125,10 @@
                                                     "string"
                                                 ],
                                                 "errors": [
-                                                    "InvalidField"
+                                                    "Problem"
                                                 ],
                                                 "routes": {
-                                                    "InvalidField": "out"
+                                                    "Problem": "out"
                                                 },
                                                 "breaks": false
                                             }
@@ -141,7 +141,7 @@
                                             "string"
                                         ],
                                         "errors": [
-                                            "InvalidField"
+                                            "Problem"
                                         ],
                                         "throws": null,
                                         "broken": false,
@@ -156,10 +156,10 @@
                                                     "string"
                                                 ],
                                                 "errors": [
-                                                    "InvalidField"
+                                                    "Problem"
                                                 ],
                                                 "routes": {
-                                                    "InvalidField": "out"
+                                                    "Problem": "out"
                                                 },
                                                 "breaks": false
                                             }
@@ -172,7 +172,7 @@
                                             "string"
                                         ],
                                         "errors": [
-                                            "InvalidField"
+                                            "Problem"
                                         ],
                                         "throws": null,
                                         "broken": false,
@@ -187,10 +187,10 @@
                                                     "string"
                                                 ],
                                                 "errors": [
-                                                    "InvalidField"
+                                                    "Problem"
                                                 ],
                                                 "routes": {
-                                                    "InvalidField": "out"
+                                                    "Problem": "out"
                                                 },
                                                 "breaks": false
                                             }
@@ -203,7 +203,7 @@
                                             "bool"
                                         ],
                                         "errors": [
-                                            "InvalidField"
+                                            "Problem"
                                         ],
                                         "throws": null,
                                         "broken": false,
@@ -218,10 +218,10 @@
                                                     "bool"
                                                 ],
                                                 "errors": [
-                                                    "InvalidField"
+                                                    "Problem"
                                                 ],
                                                 "routes": {
-                                                    "InvalidField": "out"
+                                                    "Problem": "out"
                                                 },
                                                 "breaks": false
                                             }
@@ -351,7 +351,7 @@
                                 "kind": "handler",
                                 "title": "ReportInvalid",
                                 "detail": "Turnout\\Examples\\Users\\ReportInvalid",
-                                "inputType": "Invalid<InvalidField>",
+                                "inputType": "Invalid<Problem>",
                                 "value": [
                                     "Response"
                                 ],
@@ -411,7 +411,7 @@
                                 "kind": "validateEach",
                                 "title": "validate each Check a row",
                                 "detail": "validate each",
-                                "inputType": "list<Row>",
+                                "inputType": "iterable<Row>",
                                 "value": [
                                     "list<User>"
                                 ],
@@ -459,7 +459,7 @@
                                 "kind": "each",
                                 "title": "each Save a user",
                                 "detail": "each",
-                                "inputType": "list<User>",
+                                "inputType": "iterable<User>",
                                 "value": [
                                     "list<User>"
                                 ],
@@ -676,7 +676,7 @@
                                             "kind": "each",
                                             "title": "each Describe a user",
                                             "detail": "each",
-                                            "inputType": "list<User>",
+                                            "inputType": "iterable<User>",
                                             "value": [
                                                 "list<string>"
                                             ],
