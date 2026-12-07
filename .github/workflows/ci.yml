@@ -41,7 +41,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      # side by side, as on a developer's machine: viewer/ and the library in turnout/
+      # side by side, as on a developer's machine: viewer/, the library in turnout/, the demo in demo/
       - uses: actions/checkout@v7
         with:
           path: viewer
@@ -52,7 +52,13 @@ jobs:
           repository: ${{ github.repository_owner }}/turnout
           path: turnout
 
-      # and the packages the library takes from beside it (its types, the PHPStan extensions), until published
+      # the application it serves, and the packages it and the library take from beside them (the
+      # types, the PHPStan extensions), until published
+      - uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository_owner }}/demo
+          path: demo
+
       - uses: actions/checkout@v7
         with:
           repository: ${{ github.repository_owner }}/phpstan-extension
@@ -79,8 +85,8 @@ jobs:
           coverage: none
           tools: composer:v2
 
-      - name: Install the library's dependencies
-        working-directory: turnout
+      - name: Install the demo's dependencies
+        working-directory: demo
         run: composer install --no-interaction --no-progress
 
       - uses: actions/setup-node@v7

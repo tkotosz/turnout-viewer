@@ -1,8 +1,8 @@
-// The viewer in a real browser, served by the PHP side from its example application:
+// The viewer in a real browser, served by the demo application (../demo) as an application runs it:
 // the pipelines listed, the board drawn, constructs stepped into, every error wire ending at a
 // handler (or leaving the board), Esc going back.
 //   npm run ship && npm run e2e [-- <folder for screenshots>]
-//   npm run e2e -- --docs        the library's docs/images: the example application's pictures
+//   npm run e2e -- --docs        the library's docs/images: the demo application's pictures
 //                                (example-…), and every docs snippet marked `// Viewer:`
 import { execFileSync, spawn } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
@@ -13,12 +13,14 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
 const pipeline = fileURLToPath(new URL('../../../../turnout/', import.meta.url));
+// the application it serves, beside the library (its vendor/ links to ../turnout)
+const demo = fileURLToPath(new URL('../../../../demo/', import.meta.url));
 // a folder for screenshots; with --docs, the library's docs/images, named as the docs use them
 const docs = process.argv[2] === '--docs';
 const shots = docs
   ? (process.argv[3] ?? new URL('../../../../turnout/docs/images', import.meta.url).pathname)
   : process.argv[2];
-// the example application's pictures the docs show
+// the demo application's pictures the docs show
 const DOCS_NAMES = {
   '11-run': 'example-run',
   '2-choose': 'example-choose',
@@ -34,19 +36,15 @@ const freePort = () =>
     });
   });
 const port = await freePort();
-// runs to replay: the example's recording, in a folder of its own
+// runs to replay: the demo's recording, in a folder of its own
 const traces = mkdtempSync(join(tmpdir(), 'turnout-e2e-traces-'));
-execFileSync('php', ['examples/record.php', traces], { cwd: pipeline, stdio: 'ignore' });
-const server = spawn(
-  'php',
-  ['bin/turnout', 'view', '--port', String(port), '--pipelines', 'examples/pipelines.php', '--traces', traces],
-  {
-    cwd: pipeline,
-    stdio: 'ignore',
-    // its own process group: stopping it stops the PHP server it starts too
-    detached: true,
-  },
-);
+execFileSync('php', ['record.php', traces], { cwd: demo, stdio: 'ignore' });
+const server = spawn('php', ['vendor/bin/turnout', 'view', '--port', String(port), '--traces', traces], {
+  cwd: demo,
+  stdio: 'ignore',
+  // its own process group: stopping it stops the PHP server it starts too
+  detached: true,
+});
 
 const failures = [];
 const check = (ok, what) => {
@@ -289,7 +287,7 @@ try {
 
   // live: a run recorded while the viewer is open comes in by itself
   const before = await page.locator('.run').count();
-  execFileSync('php', ['examples/record.php', traces], { cwd: pipeline, stdio: 'ignore' });
+  execFileSync('php', ['record.php', traces], { cwd: demo, stdio: 'ignore' });
   await page.waitForFunction((count) => document.querySelectorAll('.run').length > count, before, { timeout: 10000 });
   check(true, 'runs recorded while the viewer is open come in by themselves');
 } finally {
