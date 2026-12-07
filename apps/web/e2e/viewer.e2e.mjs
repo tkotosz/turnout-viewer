@@ -225,7 +225,7 @@ try {
   await page.click('[data-chip="SaveUser"]');
   const address = new URL(page.url());
   check(
-    address.pathname === '/Users/choose/Create%20a%20user' && address.searchParams.get('chip') === 'SaveUser',
+    address.pathname === '/Users/choose/create-a-user' && address.searchParams.get('chip') === 'saveuser',
     'the address says where one is: the boards opened, the chip picked',
   );
   await page.reload();
