@@ -9,6 +9,7 @@ import {
   keysTo,
   type Pipeline,
   pipelineBoard,
+  slugOf,
   type Trace,
   withoutBroken,
 } from '../src/index.ts';
@@ -23,31 +24,34 @@ const run = (name: string): Trace =>
 const top = pipelineBoard(users);
 
 describe('where someone is, as an address keeps it', () => {
-  it('keys a chip by its title, a second one of the same title with ~2', () => {
-    const board = boardsAlong(top, ['choose', 'Compare two users', 'all']).boards.at(-1) as Board;
+  it('keys a chip by its title as a slug, a second one of the same slug with ~2', () => {
+    const board = boardsAlong(top, ['choose', 'compare-two-users', 'all']).boards.at(-1) as Board;
     // the two parts of the all are told apart by title; a board with twins numbers them
-    expect(board.chips.map((chip) => chipKey(board, chip))).toContain('the second');
+    expect(board.chips.map((chip) => chipKey(board, chip))).toContain('the-second');
     const twins: Board = {
       ...board,
       chips: [...board.chips, { ...(board.chips[1] as Board['chips'][0]), id: 'twin' }],
     };
     const twin = twins.chips.at(-1) as Board['chips'][0];
-    expect(chipKey(twins, twin)).toBe(`${twin.title}~2`);
-    expect(chipByKey(twins, `${twin.title}~2`)?.id).toBe('twin');
+    expect(chipKey(twins, twin)).toBe(`${slugOf(twin.title)}~2`);
+    expect(chipByKey(twins, `${slugOf(twin.title)}~2`)?.id).toBe('twin');
+    expect(slugOf('Create a user')).toBe('create-a-user');
+    expect(slugOf('each Describe a user')).toBe('each-describe-a-user');
+    expect(slugOf('⚡ Something broke!')).toBe('something-broke');
   });
 
   it('opens the boards along the keys', () => {
-    const { boards, keys } = boardsAlong(top, ['choose', 'Create a user', 'validate all']);
+    const { boards, keys } = boardsAlong(top, ['choose', 'create-a-user', 'validate-all']);
 
     expect(boards.map((board) => board.title)).toEqual(['Users', 'choose', 'Create a user', 'validate all']);
-    expect(keys).toEqual(['choose', 'Create a user', 'validate all']);
+    expect(keys).toEqual(['choose', 'create-a-user', 'validate-all']);
   });
 
   it('stops at a key that is no chip there, or a chip that does not open', () => {
-    expect(boardsAlong(top, ['choose', 'Renamed route', 'validate all']).keys).toEqual(['choose']);
-    expect(boardsAlong(top, ['choose', 'Create a user', 'SaveUser', 'deeper']).keys).toEqual([
+    expect(boardsAlong(top, ['choose', 'renamed-route', 'validate-all']).keys).toEqual(['choose']);
+    expect(boardsAlong(top, ['choose', 'create-a-user', 'saveuser', 'deeper']).keys).toEqual([
       'choose',
-      'Create a user',
+      'create-a-user',
     ]);
   });
 
@@ -55,7 +59,7 @@ describe('where someone is, as an address keeps it', () => {
     const conflict = run('conflict');
     const save = conflict.events.find((event) => event.event === 'out' && event.value.type === 'UserAlreadyExists');
 
-    expect(save && keysTo(top, save.stage)).toEqual(['choose', 'Create a user']);
+    expect(save && keysTo(top, save.stage)).toEqual(['choose', 'create-a-user']);
   });
 });
 
@@ -70,8 +74,8 @@ describe('a pipeline drawn without BrokenPipe', () => {
     expect(titles(plain)).toContain('No such page');
     // the pipelines inside too: nothing of BrokenPipe is left to draw, however deep
     expect(JSON.stringify(plain)).not.toContain('BrokenPipe');
-    const create = boardsAlong(plain, ['choose', 'Create a user']).boards.at(-1) as Board;
-    expect(errors(boardsAlong(top, ['choose', 'Create a user']).boards.at(-1) as Board)).toContain(BROKEN);
+    const create = boardsAlong(plain, ['choose', 'create-a-user']).boards.at(-1) as Board;
+    expect(errors(boardsAlong(top, ['choose', 'create-a-user']).boards.at(-1) as Board)).toContain(BROKEN);
     expect(errors(create)).not.toContain(BROKEN);
     expect(errors(create)).toContain('UserAlreadyExists');
   });
