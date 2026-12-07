@@ -828,12 +828,21 @@ function insideOf(stage: Stage): { inside?: Inside } {
   switch (stage.kind) {
     case 'pipeline':
       return stage.pipeline ? { inside: { pipeline: stage.pipeline } } : {};
+    case 'tee':
+      return stage.pipeline
+        ? {
+            inside: {
+              pipeline: stage.pipeline,
+              note: 'A tee: the value comes in as its value, and goes on unchanged outside. A domain error it ends with goes on the error rail.',
+            },
+          }
+        : {};
     case 'handler':
       return stage.pipeline
         ? {
             inside: {
               pipeline: stage.pipeline,
-              note: `An error handler: the ${stage.pipeline.inputType} it takes comes in as its value. What it gives goes back on the value rail outside.`,
+              note: `An error handler: the ${stage.pipeline.inputType} it takes comes in as its value. A value it ends with goes back on the value rail outside; a domain error (the one it took, kept) on the error rail.`,
             },
           }
         : {};
@@ -866,7 +875,9 @@ function subtitle(stage: Stage): string {
     case 'step':
       return 'step';
     case 'tee':
-      return 'tee: passes its value on';
+      return stage.pipeline
+        ? `tee: pipeline, ${count(stage.pipeline.stages.length, 'stage')}; passes its value on`
+        : 'tee: passes its value on';
     case 'handler':
       return stage.pipeline
         ? `error handler: pipeline, ${count(stage.pipeline.stages.length, 'stage')}`

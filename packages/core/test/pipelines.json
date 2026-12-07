@@ -233,7 +233,7 @@
                                 "id": "s10",
                                 "kind": "step",
                                 "title": "Make the user",
-                                "detail": "closure at App.php:39",
+                                "detail": "closure at App.php:38",
                                 "inputType": "array",
                                 "value": [
                                     "User"
@@ -803,7 +803,7 @@
                                 "id": "s43",
                                 "kind": "handler",
                                 "title": "UserNotFound → Response",
-                                "detail": "closure at App.php:52",
+                                "detail": "closure at App.php:51",
                                 "inputType": "UserNotFound",
                                 "value": [
                                     "Response"
@@ -944,7 +944,7 @@
                                 "id": "s50",
                                 "kind": "handler",
                                 "title": "UserNotFound → Response",
-                                "detail": "closure at App.php:84",
+                                "detail": "closure at App.php:83",
                                 "inputType": "UserNotFound",
                                 "value": [
                                     "Response"
@@ -964,7 +964,7 @@
                 "id": "s51",
                 "kind": "handler",
                 "title": "No such page",
-                "detail": "closure at App.php:92",
+                "detail": "closure at App.php:91",
                 "inputType": "NoneAccepted",
                 "value": [
                     "Response"
@@ -980,7 +980,7 @@
                 "id": "s52",
                 "kind": "handler",
                 "title": "Something broke",
-                "detail": "closure at App.php:95",
+                "detail": "closure at App.php:94",
                 "inputType": "BrokenPipe",
                 "value": [
                     "Response"

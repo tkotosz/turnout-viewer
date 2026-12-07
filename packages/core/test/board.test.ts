@@ -243,6 +243,63 @@ describe('stepping inside', () => {
       'AnswerWithoutLog |  | Output',
     ]);
     expect(handler.note).toMatch(/UserAlreadyExists it takes comes in as its value/);
+    expect(handler.note).toMatch(/a domain error \(the one it took, kept\) on the error rail/);
+  });
+
+  it('opens a tee given a pipeline', () => {
+    // written by the PHP side: a pipeline given to tee(), its value passed on, its error going on
+    const step = (id: string, title: string, inputType: string, errors: string[]): Pipeline['stages'][number] => ({
+      id,
+      kind: 'step',
+      title,
+      detail: `closure at Order.php:${id}`,
+      inputType,
+      value: ['string'],
+      errors,
+      routes: Object.fromEntries(errors.map((error) => [error, 'out'])),
+      breaks: false,
+    });
+    const notify: Pipeline = {
+      name: 'Notify',
+      inputType: 'Order',
+      value: ['string'],
+      errors: ['MailDown'],
+      throws: null,
+      broken: false,
+      stages: [step('s1', 'Write a mail', 'Order', []), step('s2', 'Send it', 'string', ['MailDown'])],
+    };
+    const order: Pipeline = {
+      name: 'Place an order',
+      inputType: 'Order',
+      value: ['string'],
+      errors: ['MailDown'],
+      throws: null,
+      broken: false,
+      stages: [
+        {
+          id: 's0',
+          kind: 'tee',
+          title: 'Notify',
+          detail: 'Notify',
+          inputType: 'Order',
+          value: ['Order'],
+          errors: ['MailDown'],
+          routes: { MailDown: 'out' },
+          breaks: false,
+          pipeline: notify,
+        },
+        step('s3', 'Confirm', 'Order', []),
+      ],
+    };
+    const board = pipelineBoard(order);
+    const tee = inside(board, 'Notify');
+
+    expect(chip(board, 'Notify').subtitle).toBe('tee: pipeline, 2 stages; passes its value on');
+    expect(tee.chips.map((c) => c.title)).toEqual(['Input', 'Write a mail', 'Send it', 'Output']);
+    expect(tee.note).toMatch(/goes on unchanged outside/);
+    // outside, the tee passes the Order on to Confirm, and its MailDown leaves on the error rail
+    expect(rail(board, 'value')).toContain('Notify | Order | Confirm');
+    expect(rail(board, 'error')).toContain('Confirm | MailDown | Output');
   });
 
   it('opens every board of the example', () => {
