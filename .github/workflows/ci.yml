@@ -52,6 +52,17 @@ jobs:
           repository: ${{ github.repository_owner }}/pipeline
           path: pipeline
 
+      # and the two PHPStan extensions the library requires from beside it, until they are published
+      - uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository_owner }}/phpstan-utility-types
+          path: phpstan-utility-types
+
+      - uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository_owner }}/phpstan-no-throw
+          path: phpstan-no-throw
+
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.5'
