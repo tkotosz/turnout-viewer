@@ -1,9 +1,11 @@
 {
-    "id": "20261207-140141-421109-48a4",
+    "format": "turnout.trace/1",
+    "id": "20261207-233958-406393-b2fb",
     "pipeline": "Users",
+    "version": "e9ddf7b1655d",
     "label": "GET /users",
-    "at": "2026-12-07T14:01:41+00:00",
-    "ms": 0.108,
+    "at": "2026-12-07T23:39:58+00:00",
+    "ms": 0.122,
     "outcome": "value",
     "failed": false,
     "input": {
@@ -28,7 +30,7 @@
     },
     "events": [
         {
-            "stage": "s1",
+            "stage": "0",
             "event": "in",
             "value": {
                 "type": "Request",
@@ -41,10 +43,10 @@
                     "rows": []
                 }
             },
-            "ms": 0.012
+            "ms": 0.019
         },
         {
-            "stage": "s2",
+            "stage": "0.0.0",
             "event": "in",
             "value": {
                 "type": "Request",
@@ -57,10 +59,10 @@
                     "rows": []
                 }
             },
-            "ms": 0.018
+            "ms": 0.026
         },
         {
-            "stage": "s2",
+            "stage": "0.0.0",
             "event": "out",
             "value": {
                 "type": "NotAccepted",
@@ -71,40 +73,10 @@
                     "reason": "not POST /users"
                 }
             },
-            "ms": 0.024
+            "ms": 0.032
         },
         {
-            "stage": "s18",
-            "event": "in",
-            "value": {
-                "type": "Request",
-                "text": "Request(method: \"GET\", path: \"/users\", body: list(0), …)",
-                "full": {
-                    "@": "Request",
-                    "method": "GET",
-                    "path": "/users",
-                    "body": [],
-                    "rows": []
-                }
-            },
-            "ms": 0.031
-        },
-        {
-            "stage": "s18",
-            "event": "out",
-            "value": {
-                "type": "NotAccepted",
-                "error": true,
-                "text": "NotAccepted(reason: \"not POST /users/import\")",
-                "full": {
-                    "@": "NotAccepted",
-                    "reason": "not POST /users/import"
-                }
-            },
-            "ms": 0.035
-        },
-        {
-            "stage": "s32",
+            "stage": "0.1.0",
             "event": "in",
             "value": {
                 "type": "Request",
@@ -120,23 +92,21 @@
             "ms": 0.04
         },
         {
-            "stage": "s32",
+            "stage": "0.1.0",
             "event": "out",
             "value": {
-                "type": "Request",
-                "text": "Request(method: \"GET\", path: \"/users\", body: list(0), …)",
+                "type": "NotAccepted",
+                "error": true,
+                "text": "NotAccepted(reason: \"not POST /users/import\")",
                 "full": {
-                    "@": "Request",
-                    "method": "GET",
-                    "path": "/users",
-                    "body": [],
-                    "rows": []
+                    "@": "NotAccepted",
+                    "reason": "not POST /users/import"
                 }
             },
             "ms": 0.044
         },
         {
-            "stage": "s33",
+            "stage": "0.2.0",
             "event": "in",
             "value": {
                 "type": "Request",
@@ -149,10 +119,26 @@
                     "rows": []
                 }
             },
-            "ms": 0.048
+            "ms": 0.051
         },
         {
-            "stage": "s34",
+            "stage": "0.2.0",
+            "event": "out",
+            "value": {
+                "type": "Request",
+                "text": "Request(method: \"GET\", path: \"/users\", body: list(0), …)",
+                "full": {
+                    "@": "Request",
+                    "method": "GET",
+                    "path": "/users",
+                    "body": [],
+                    "rows": []
+                }
+            },
+            "ms": 0.055
+        },
+        {
+            "stage": "0.2.1",
             "event": "in",
             "value": {
                 "type": "Request",
@@ -165,10 +151,26 @@
                     "rows": []
                 }
             },
-            "ms": 0.052
+            "ms": 0.06
         },
         {
-            "stage": "s34",
+            "stage": "0.2.1.0.0",
+            "event": "in",
+            "value": {
+                "type": "Request",
+                "text": "Request(method: \"GET\", path: \"/users\", body: list(0), …)",
+                "full": {
+                    "@": "Request",
+                    "method": "GET",
+                    "path": "/users",
+                    "body": [],
+                    "rows": []
+                }
+            },
+            "ms": 0.064
+        },
+        {
+            "stage": "0.2.1.0.0",
             "event": "out",
             "value": {
                 "type": "list(2)",
@@ -186,10 +188,10 @@
                     }
                 ]
             },
-            "ms": 0.058
+            "ms": 0.07
         },
         {
-            "stage": "s36",
+            "stage": "0.2.1.0.1",
             "event": "in",
             "value": {
                 "type": "list(2)",
@@ -207,10 +209,10 @@
                     }
                 ]
             },
-            "ms": 0.062
+            "ms": 0.076
         },
         {
-            "stage": "s37",
+            "stage": "0.2.1.0.1.0.0",
             "event": "in",
             "value": {
                 "type": "User",
@@ -221,20 +223,20 @@
                     "email": "ada@example.com"
                 }
             },
-            "ms": 0.066
+            "ms": 0.081
         },
         {
-            "stage": "s37",
+            "stage": "0.2.1.0.1.0.0",
             "event": "out",
             "value": {
                 "type": "string",
                 "text": "\"ada <ada@example.com>\"",
                 "full": "ada <ada@example.com>"
             },
-            "ms": 0.068
+            "ms": 0.083
         },
         {
-            "stage": "s37",
+            "stage": "0.2.1.0.1.0.0",
             "event": "in",
             "value": {
                 "type": "User",
@@ -245,20 +247,20 @@
                     "email": "alan@example.org"
                 }
             },
-            "ms": 0.072
+            "ms": 0.087
         },
         {
-            "stage": "s37",
+            "stage": "0.2.1.0.1.0.0",
             "event": "out",
             "value": {
                 "type": "string",
                 "text": "\"alan <alan@example.org>\"",
                 "full": "alan <alan@example.org>"
             },
-            "ms": 0.073
+            "ms": 0.088
         },
         {
-            "stage": "s36",
+            "stage": "0.2.1.0.1",
             "event": "out",
             "value": {
                 "type": "list(2)",
@@ -268,10 +270,10 @@
                     "alan <alan@example.org>"
                 ]
             },
-            "ms": 0.076
+            "ms": 0.091
         },
         {
-            "stage": "s33",
+            "stage": "0.2.1",
             "event": "out",
             "value": {
                 "type": "list(2)",
@@ -281,10 +283,10 @@
                     "alan <alan@example.org>"
                 ]
             },
-            "ms": 0.078
+            "ms": 0.093
         },
         {
-            "stage": "s38",
+            "stage": "0.2.2",
             "event": "in",
             "value": {
                 "type": "list(2)",
@@ -294,20 +296,20 @@
                     "alan <alan@example.org>"
                 ]
             },
-            "ms": 0.081
+            "ms": 0.096
         },
         {
-            "stage": "s38",
+            "stage": "0.2.2",
             "event": "out",
             "value": {
                 "type": "null",
                 "text": "null",
                 "full": null
             },
-            "ms": 0.083
+            "ms": 0.099
         },
         {
-            "stage": "s39",
+            "stage": "0.2.3",
             "event": "in",
             "value": {
                 "type": "list(2)",
@@ -317,10 +319,10 @@
                     "alan <alan@example.org>"
                 ]
             },
-            "ms": 0.085
+            "ms": 0.102
         },
         {
-            "stage": "s39",
+            "stage": "0.2.3",
             "event": "out",
             "value": {
                 "type": "Response",
@@ -331,10 +333,10 @@
                     "body": "ada <ada@example.com>\nalan <alan@example.org>"
                 }
             },
-            "ms": 0.091
+            "ms": 0.108
         },
         {
-            "stage": "s1",
+            "stage": "0",
             "event": "out",
             "value": {
                 "type": "Response",
@@ -345,7 +347,7 @@
                     "body": "ada <ada@example.com>\nalan <alan@example.org>"
                 }
             },
-            "ms": 0.095
+            "ms": 0.112
         }
     ]
 }

@@ -1,9 +1,10 @@
-// The viewer in a real browser, served by the demo application (../demo) as an application runs it:
-// the pipelines listed, the board drawn, constructs stepped into, every error wire ending at a
-// handler (or leaving the board), Esc going back.
-//   npm run ship && npm run e2e [-- <folder for screenshots>]
-//   npm run e2e -- --docs        the library's docs/images: the demo application's pictures
-//                                (example-…), and every docs snippet marked `// Viewer:`
+// The viewer in a real browser, its server started on the documents the demo application (../demo)
+// writes: the pipelines listed, the board drawn, constructs stepped into, every error wire ending at
+// a handler (or leaving the board), Esc going back, runs replayed, new runs coming in.
+//   npm run build && npm run e2e [-- <folder for screenshots>]
+//   npm run e2e -- --docs        the pictures of the docs: the demo application's (example-…, in
+//                                the library's docs/images and this repository's), and every
+//                                library docs snippet marked `// Viewer:` (../pipeline/docs/images)
 import { execFileSync, spawn } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -12,20 +13,21 @@ import { createServer } from 'node:net';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
-const pipeline = fileURLToPath(new URL('../../../../turnout/', import.meta.url));
-// the application it serves, beside the library (its vendor/ links to ../turnout)
+const viewer = fileURLToPath(new URL('../../../', import.meta.url));
+const server = join(viewer, 'apps/server/src/server.ts');
+// the library beside it (its docs' snippets), and the application writing the documents shown
+const pipeline = fileURLToPath(new URL('../../../../pipeline/', import.meta.url));
 const demo = fileURLToPath(new URL('../../../../demo/', import.meta.url));
-// a folder for screenshots; with --docs, the library's docs/images, named as the docs use them
+// a folder for screenshots; with --docs, the docs' pictures, named as the docs use them
 const docs = process.argv[2] === '--docs';
-const shots = docs
-  ? (process.argv[3] ?? new URL('../../../../turnout/docs/images', import.meta.url).pathname)
-  : process.argv[2];
-// the demo application's pictures the docs show
+const shots = docs ? (process.argv[3] ?? join(pipeline, 'docs/images')) : process.argv[2];
+const viewerImages = docs ? (process.argv[3] ?? join(viewer, 'docs/images')) : null;
+// the demo application's pictures the docs show: the library's one, and this repository's README's
 const DOCS_NAMES = {
-  '11-run': 'example-run',
-  '2-choose': 'example-choose',
-  '3-create': 'example-create-user',
-  '4-validate': 'example-validate-all',
+  '11-run': [viewerImages, 'example-run'],
+  '2-choose': [viewerImages, 'example-choose'],
+  '3-create': [shots, 'example-create-user'],
+  '4-validate': [viewerImages, 'example-validate-all'],
 };
 
 const freePort = () =>
@@ -36,13 +38,12 @@ const freePort = () =>
     });
   });
 const port = await freePort();
-// runs to replay: the demo's recording, in a folder of its own
-const traces = mkdtempSync(join(tmpdir(), 'turnout-e2e-traces-'));
-execFileSync('php', ['record.php', traces], { cwd: demo, stdio: 'ignore' });
-const server = spawn('php', ['vendor/bin/turnout', 'view', '--port', String(port), '--traces', traces], {
-  cwd: demo,
+// the demo's pipeline and runs, as documents in a folder of their own
+const documents = mkdtempSync(join(tmpdir(), 'turnout-e2e-documents-'));
+execFileSync('php', ['write.php', documents], { cwd: demo, stdio: 'ignore' });
+const served = spawn('node', [server, '--port', String(port), documents], {
   stdio: 'ignore',
-  // its own process group: stopping it stops the PHP server it starts too
+  // its own process group, stopped as one
   detached: true,
 });
 
@@ -67,7 +68,8 @@ try {
   }
   const shoot = async (name) => {
     if (!shots || (docs && !DOCS_NAMES[name])) return;
-    await page.screenshot({ path: docs ? `${shots}/${DOCS_NAMES[name]}.png` : `${shots}/viewer-${name}.png` });
+    const [folder, file] = docs ? DOCS_NAMES[name] : [shots, `viewer-${name}`];
+    await page.screenshot({ path: `${folder}/${file}.png` });
   };
   const carried = async (from, rail) =>
     page.locator(`.wire.rail-${rail}[data-from="${from}"]`).first().getAttribute('data-carries');
@@ -287,36 +289,32 @@ try {
 
   // live: a run recorded while the viewer is open comes in by itself
   const before = await page.locator('.run').count();
-  execFileSync('php', ['record.php', traces], { cwd: demo, stdio: 'ignore' });
+  execFileSync('php', ['write.php', documents], { cwd: demo, stdio: 'ignore' });
   await page.waitForFunction((count) => document.querySelectorAll('.run').length > count, before, { timeout: 10000 });
   check(true, 'runs recorded while the viewer is open come in by themselves');
 } finally {
   await browser.close();
-  process.kill(-server.pid);
-  rmSync(traces, { recursive: true, force: true });
+  process.kill(-served.pid);
+  rmSync(documents, { recursive: true, force: true });
 }
 if (docs) {
   await drawTheDocsSnippets();
 }
 
 /**
- * Every docs snippet marked `// Viewer: <image> $pipeline [› chip …]`: the docs test lists them
- * (var/docs/pipelines.php, var/docs/shots.json); each is served, the chips of its path opened,
- * and its board written to docs/images/<image>.png.
+ * Every library docs snippet marked `// Viewer: <image> $pipeline [› chip …]`: the docs test writes
+ * their pipelines as documents (var/docs/pipelines/, each named after its picture) and lists them
+ * (var/docs/shots.json); the viewer is started on them, the chips of each path opened, and its
+ * board written to docs/images/<image>.png.
  */
 async function drawTheDocsSnippets() {
   execFileSync('php', ['tests/docs-snippets.php'], { cwd: pipeline, stdio: 'inherit' });
   const list = JSON.parse(readFileSync(join(pipeline, 'var/docs/shots.json'), 'utf8'));
   const docsPort = await freePort();
-  const docsServer = spawn(
-    'php',
-    ['bin/turnout', 'view', '--port', String(docsPort), '--pipelines', 'var/docs/pipelines.php'],
-    {
-      cwd: pipeline,
-      stdio: 'ignore',
-      detached: true,
-    },
-  );
+  const docsServer = spawn('node', [server, '--port', String(docsPort), join(pipeline, 'var/docs/pipelines')], {
+    stdio: 'ignore',
+    detached: true,
+  });
   const docsBrowser = await chromium.launch();
   try {
     const page = await docsBrowser.newPage({ viewport: { width: 1700, height: 560 } });

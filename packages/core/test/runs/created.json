@@ -1,9 +1,11 @@
 {
-    "id": "20261207-140141-411657-fd2e",
+    "format": "turnout.trace/1",
+    "id": "20261207-233958-396523-4e5e",
     "pipeline": "Users",
+    "version": "e9ddf7b1655d",
     "label": "POST /users",
-    "at": "2026-12-07T14:01:41+00:00",
-    "ms": 0.555,
+    "at": "2026-12-07T23:39:58+00:00",
+    "ms": 0.573,
     "outcome": "value",
     "failed": false,
     "input": {
@@ -34,7 +36,7 @@
     },
     "events": [
         {
-            "stage": "s1",
+            "stage": "0",
             "event": "in",
             "value": {
                 "type": "Request",
@@ -53,10 +55,10 @@
                     "rows": []
                 }
             },
-            "ms": 0.3
+            "ms": 0.362
         },
         {
-            "stage": "s2",
+            "stage": "0.0.0",
             "event": "in",
             "value": {
                 "type": "Request",
@@ -75,10 +77,10 @@
                     "rows": []
                 }
             },
-            "ms": 0.314
+            "ms": 0.379
         },
         {
-            "stage": "s2",
+            "stage": "0.0.0",
             "event": "out",
             "value": {
                 "type": "Request",
@@ -97,10 +99,10 @@
                     "rows": []
                 }
             },
-            "ms": 0.355
+            "ms": 0.388
         },
         {
-            "stage": "s4",
+            "stage": "0.0.1",
             "event": "in",
             "value": {
                 "type": "Request",
@@ -119,10 +121,10 @@
                     "rows": []
                 }
             },
-            "ms": 0.364
+            "ms": 0.398
         },
         {
-            "stage": "s5",
+            "stage": "0.0.1.name.0",
             "event": "in",
             "value": {
                 "type": "Request",
@@ -141,20 +143,20 @@
                     "rows": []
                 }
             },
-            "ms": 0.417
+            "ms": 0.458
         },
         {
-            "stage": "s5",
+            "stage": "0.0.1.name.0",
             "event": "out",
             "value": {
                 "type": "string",
                 "text": "\"grace\"",
                 "full": "grace"
             },
-            "ms": 0.421
+            "ms": 0.462
         },
         {
-            "stage": "s6",
+            "stage": "0.0.1.email.0",
             "event": "in",
             "value": {
                 "type": "Request",
@@ -173,20 +175,20 @@
                     "rows": []
                 }
             },
-            "ms": 0.428
+            "ms": 0.469
         },
         {
-            "stage": "s6",
+            "stage": "0.0.1.email.0",
             "event": "out",
             "value": {
                 "type": "string",
                 "text": "\"grace@example.com\"",
                 "full": "grace@example.com"
             },
-            "ms": 0.43
+            "ms": 0.471
         },
         {
-            "stage": "s7",
+            "stage": "0.0.1.password.0",
             "event": "in",
             "value": {
                 "type": "Request",
@@ -205,20 +207,20 @@
                     "rows": []
                 }
             },
-            "ms": 0.435
+            "ms": 0.478
         },
         {
-            "stage": "s7",
+            "stage": "0.0.1.password.0",
             "event": "out",
             "value": {
                 "type": "string",
                 "text": "\"correct horse\"",
                 "full": "correct horse"
             },
-            "ms": 0.438
+            "ms": 0.48
         },
         {
-            "stage": "s8",
+            "stage": "0.0.1.confirm.0",
             "event": "in",
             "value": {
                 "type": "Request",
@@ -237,20 +239,20 @@
                     "rows": []
                 }
             },
-            "ms": 0.444
+            "ms": 0.486
         },
         {
-            "stage": "s8",
+            "stage": "0.0.1.confirm.0",
             "event": "out",
             "value": {
                 "type": "string",
                 "text": "\"correct horse\"",
                 "full": "correct horse"
             },
-            "ms": 0.446
+            "ms": 0.488
         },
         {
-            "stage": "s9",
+            "stage": "0.0.1.terms.0",
             "event": "in",
             "value": {
                 "type": "Request",
@@ -269,20 +271,20 @@
                     "rows": []
                 }
             },
-            "ms": 0.451
+            "ms": 0.494
         },
         {
-            "stage": "s9",
+            "stage": "0.0.1.terms.0",
             "event": "out",
             "value": {
                 "type": "bool",
                 "text": "true",
                 "full": true
             },
-            "ms": 0.453
+            "ms": 0.496
         },
         {
-            "stage": "s4",
+            "stage": "0.0.1",
             "event": "out",
             "value": {
                 "type": "array(5)",
@@ -295,10 +297,10 @@
                     "terms": true
                 }
             },
-            "ms": 0.456
+            "ms": 0.499
         },
         {
-            "stage": "s10",
+            "stage": "0.0.2",
             "event": "in",
             "value": {
                 "type": "array(5)",
@@ -311,10 +313,10 @@
                     "terms": true
                 }
             },
-            "ms": 0.46
+            "ms": 0.503
         },
         {
-            "stage": "s10",
+            "stage": "0.0.2",
             "event": "out",
             "value": {
                 "type": "User",
@@ -325,10 +327,10 @@
                     "email": "grace@example.com"
                 }
             },
-            "ms": 0.464
+            "ms": 0.509
         },
         {
-            "stage": "s11",
+            "stage": "0.0.3",
             "event": "in",
             "value": {
                 "type": "User",
@@ -339,10 +341,10 @@
                     "email": "grace@example.com"
                 }
             },
-            "ms": 0.468
+            "ms": 0.513
         },
         {
-            "stage": "s11",
+            "stage": "0.0.3",
             "event": "out",
             "value": {
                 "type": "User",
@@ -353,10 +355,10 @@
                     "email": "grace@example.com"
                 }
             },
-            "ms": 0.472
+            "ms": 0.518
         },
         {
-            "stage": "s12",
+            "stage": "0.0.4",
             "event": "in",
             "value": {
                 "type": "User",
@@ -367,10 +369,10 @@
                     "email": "grace@example.com"
                 }
             },
-            "ms": 0.475
+            "ms": 0.522
         },
         {
-            "stage": "s12",
+            "stage": "0.0.4",
             "event": "out",
             "value": {
                 "type": "Response",
@@ -381,10 +383,10 @@
                     "body": "created grace"
                 }
             },
-            "ms": 0.48
+            "ms": 0.528
         },
         {
-            "stage": "s1",
+            "stage": "0",
             "event": "out",
             "value": {
                 "type": "Response",
@@ -395,7 +397,7 @@
                     "body": "created grace"
                 }
             },
-            "ms": 0.483
+            "ms": 0.531
         }
     ]
 }

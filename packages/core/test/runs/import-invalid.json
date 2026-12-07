@@ -1,9 +1,11 @@
 {
-    "id": "20261207-140141-418068-903e",
+    "format": "turnout.trace/1",
+    "id": "20261207-233958-403189-a386",
     "pipeline": "Users",
+    "version": "e9ddf7b1655d",
     "label": "POST /users/import",
-    "at": "2026-12-07T14:01:41+00:00",
-    "ms": 0.155,
+    "at": "2026-12-07T23:39:58+00:00",
+    "ms": 0.135,
     "outcome": "value",
     "failed": false,
     "input": {
@@ -37,7 +39,7 @@
     },
     "events": [
         {
-            "stage": "s1",
+            "stage": "0",
             "event": "in",
             "value": {
                 "type": "Request",
@@ -59,49 +61,10 @@
                     ]
                 }
             },
-            "ms": 0.015
+            "ms": 0.028
         },
         {
-            "stage": "s2",
-            "event": "in",
-            "value": {
-                "type": "Request",
-                "text": "Request(method: \"POST\", path: \"/users/import\", body: list(0), …)",
-                "full": {
-                    "@": "Request",
-                    "method": "POST",
-                    "path": "/users/import",
-                    "body": [],
-                    "rows": [
-                        {
-                            "name": "linus",
-                            "email": "linus@example.com"
-                        },
-                        {
-                            "name": "y",
-                            "email": "nope"
-                        }
-                    ]
-                }
-            },
-            "ms": 0.022
-        },
-        {
-            "stage": "s2",
-            "event": "out",
-            "value": {
-                "type": "NotAccepted",
-                "error": true,
-                "text": "NotAccepted(reason: \"not POST /users\")",
-                "full": {
-                    "@": "NotAccepted",
-                    "reason": "not POST /users"
-                }
-            },
-            "ms": 0.029
-        },
-        {
-            "stage": "s18",
+            "stage": "0.0.0",
             "event": "in",
             "value": {
                 "type": "Request",
@@ -126,32 +89,21 @@
             "ms": 0.037
         },
         {
-            "stage": "s18",
+            "stage": "0.0.0",
             "event": "out",
             "value": {
-                "type": "Request",
-                "text": "Request(method: \"POST\", path: \"/users/import\", body: list(0), …)",
+                "type": "NotAccepted",
+                "error": true,
+                "text": "NotAccepted(reason: \"not POST /users\")",
                 "full": {
-                    "@": "Request",
-                    "method": "POST",
-                    "path": "/users/import",
-                    "body": [],
-                    "rows": [
-                        {
-                            "name": "linus",
-                            "email": "linus@example.com"
-                        },
-                        {
-                            "name": "y",
-                            "email": "nope"
-                        }
-                    ]
+                    "@": "NotAccepted",
+                    "reason": "not POST /users"
                 }
             },
-            "ms": 0.042
+            "ms": 0.045
         },
         {
-            "stage": "s19",
+            "stage": "0.1.0",
             "event": "in",
             "value": {
                 "type": "Request",
@@ -173,10 +125,60 @@
                     ]
                 }
             },
-            "ms": 0.047
+            "ms": 0.055
         },
         {
-            "stage": "s19",
+            "stage": "0.1.0",
+            "event": "out",
+            "value": {
+                "type": "Request",
+                "text": "Request(method: \"POST\", path: \"/users/import\", body: list(0), …)",
+                "full": {
+                    "@": "Request",
+                    "method": "POST",
+                    "path": "/users/import",
+                    "body": [],
+                    "rows": [
+                        {
+                            "name": "linus",
+                            "email": "linus@example.com"
+                        },
+                        {
+                            "name": "y",
+                            "email": "nope"
+                        }
+                    ]
+                }
+            },
+            "ms": 0.061
+        },
+        {
+            "stage": "0.1.1",
+            "event": "in",
+            "value": {
+                "type": "Request",
+                "text": "Request(method: \"POST\", path: \"/users/import\", body: list(0), …)",
+                "full": {
+                    "@": "Request",
+                    "method": "POST",
+                    "path": "/users/import",
+                    "body": [],
+                    "rows": [
+                        {
+                            "name": "linus",
+                            "email": "linus@example.com"
+                        },
+                        {
+                            "name": "y",
+                            "email": "nope"
+                        }
+                    ]
+                }
+            },
+            "ms": 0.067
+        },
+        {
+            "stage": "0.1.1",
             "event": "out",
             "value": {
                 "type": "list(2)",
@@ -194,10 +196,10 @@
                     }
                 ]
             },
-            "ms": 0.095
+            "ms": 0.072
         },
         {
-            "stage": "s21",
+            "stage": "0.1.2",
             "event": "in",
             "value": {
                 "type": "list(2)",
@@ -215,10 +217,10 @@
                     }
                 ]
             },
-            "ms": 0.101
+            "ms": 0.079
         },
         {
-            "stage": "s22",
+            "stage": "0.1.2.0.0",
             "event": "in",
             "value": {
                 "type": "Row",
@@ -229,10 +231,10 @@
                     "email": "linus@example.com"
                 }
             },
-            "ms": 0.108
+            "ms": 0.085
         },
         {
-            "stage": "s22",
+            "stage": "0.1.2.0.0",
             "event": "out",
             "value": {
                 "type": "User",
@@ -243,10 +245,10 @@
                     "email": "linus@example.com"
                 }
             },
-            "ms": 0.113
+            "ms": 0.09
         },
         {
-            "stage": "s22",
+            "stage": "0.1.2.0.0",
             "event": "in",
             "value": {
                 "type": "Row",
@@ -257,10 +259,10 @@
                     "email": "nope"
                 }
             },
-            "ms": 0.117
+            "ms": 0.095
         },
         {
-            "stage": "s22",
+            "stage": "0.1.2.0.0",
             "event": "out",
             "value": {
                 "type": "InvalidField",
@@ -272,10 +274,10 @@
                     "problem": "at least 2 characters"
                 }
             },
-            "ms": 0.121
+            "ms": 0.1
         },
         {
-            "stage": "s21",
+            "stage": "0.1.2",
             "event": "out",
             "value": {
                 "type": "Invalid",
@@ -292,10 +294,10 @@
                     }
                 }
             },
-            "ms": 0.127
+            "ms": 0.106
         },
         {
-            "stage": "s31",
+            "stage": "0.1.6",
             "event": "in",
             "value": {
                 "type": "Invalid",
@@ -312,10 +314,10 @@
                     }
                 }
             },
-            "ms": 0.133
+            "ms": 0.113
         },
         {
-            "stage": "s31",
+            "stage": "0.1.6",
             "event": "out",
             "value": {
                 "type": "Response",
@@ -326,10 +328,10 @@
                     "body": "row 2: name: at least 2 characters"
                 }
             },
-            "ms": 0.139
+            "ms": 0.119
         },
         {
-            "stage": "s1",
+            "stage": "0",
             "event": "out",
             "value": {
                 "type": "Response",
@@ -340,7 +342,7 @@
                     "body": "row 2: name: at least 2 characters"
                 }
             },
-            "ms": 0.142
+            "ms": 0.122
         }
     ]
 }

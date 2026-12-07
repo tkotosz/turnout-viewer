@@ -19,7 +19,7 @@ import {
   wiresOn,
 } from '../src/index.ts';
 
-// written by the PHP side from its example application: a run each, recorded by Trace\Traces with values
+// written from the demo application with the library (packages/core/test/write-fixtures.php): a run each, values kept
 const exported = JSON.parse(readFileSync(new URL('./pipelines.json', import.meta.url), 'utf8')) as Record<
   string,
   Pipeline

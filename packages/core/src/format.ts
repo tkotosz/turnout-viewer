@@ -7,7 +7,11 @@ export type StageKind =
   'step' | 'tee' | 'handler' | 'pipeline' | 'choose' | 'all' | 'each' | 'validateAll' | 'validateEach';
 
 export interface Pipeline {
+  /** `turnout.pipeline/1` (a document); nested pipelines have none */
+  format?: string;
   name: string;
+  /** a hash of the pipeline: the same for the same pipeline, another when it changes (a document) */
+  version?: string;
   /** the type it takes */
   inputType: string;
   /** the types it gives on the value track */

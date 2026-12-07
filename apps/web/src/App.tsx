@@ -9,6 +9,7 @@ import {
   pipelineBoard,
   type Run,
   runOn,
+  sameVersion,
   shown,
   type Trace,
   upTo,
@@ -212,15 +213,19 @@ export function App() {
       current = false;
     };
   }, [picked, place.run, runAddress]);
-  const trace = loadedRun !== null && loadedRun.of === runAddress ? loadedRun.trace : null;
+  const loadedTrace = loadedRun !== null && loadedRun.of === runAddress ? loadedRun.trace : null;
   // a link from someone else's machine, or a run pruned since
   const runMissing = loadedRun !== null && loadedRun.of === runAddress && loadedRun.trace === null;
+  const loaded = exported.name === picked ? exported : ({ state: 'loading' } as const);
+  const pipeline = loaded.state === 'ready' ? loaded.data : null;
+  // a run recorded on another version of the pipeline names stages that may no longer be where
+  // they were: it is not replayed on this one
+  const runOtherVersion = loadedTrace !== null && pipeline !== null && !sameVersion(loadedTrace, pipeline);
+  const trace = runOtherVersion ? null : loadedTrace;
 
   // the boards: the pipeline's, with or without BrokenPipe (always with it for a run where something broke)
   const runBroke = trace !== null && broke(trace);
   const withBroken = brokenShown || runBroke;
-  const loaded = exported.name === picked ? exported : ({ state: 'loading' } as const);
-  const pipeline = loaded.state === 'ready' ? loaded.data : null;
   const top = useMemo(
     () => (pipeline === null ? null : pipelineBoard(withBroken ? pipeline : withoutBroken(pipeline))),
     [pipeline, withBroken],
@@ -344,10 +349,12 @@ export function App() {
           {board.note !== undefined && <em className="note">{board.note}</em>}
         </nav>
       )}
-      {runMissing && (
+      {(runMissing || runOtherVersion) && (
         <nav className="replay missing" aria-label="The run replayed">
           <span className="cursor">
-            The run in this address is not kept here (it was recorded elsewhere, or pruned).
+            {runMissing
+              ? 'The run in this address is not kept here (it was recorded elsewhere, or pruned).'
+              : 'This run was recorded on another version of the pipeline: it is not replayed on this one.'}
           </span>
           <button className="close" onClick={stopReplay}>
             Stop replaying
@@ -413,6 +420,7 @@ export function App() {
             chip={selected}
             onOpen={stepInto}
             runs={runs}
+            version={pipeline?.version}
             trace={shownRun}
             fresh={fresh}
             onReplay={replay}

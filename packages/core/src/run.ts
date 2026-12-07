@@ -31,6 +31,8 @@ export interface TraceEvent {
 
 export interface Run {
   id: string;
+  /** the version of the pipeline it ran on */
+  version?: string | undefined;
   /** what the application calls this run (`GET /users/ada`), if it gave a label */
   label?: string | null;
   at: string;
@@ -41,6 +43,8 @@ export interface Run {
 }
 
 export interface Trace extends Run {
+  /** `turnout.trace/1` */
+  format?: string;
   pipeline: string;
   input: Value;
   events: TraceEvent[];

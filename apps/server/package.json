@@ -1,0 +1,11 @@
+{
+  "name": "@turnout-viewer/server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "serve": "node src/server.ts"
+  },
+  "dependencies": {
+    "@turnout-viewer/core": "*"
+  }
+}

@@ -8,6 +8,8 @@
   ],
   "scripts": {
     "dev": "npm run dev -w apps/web",
+    "start": "npm run build && node apps/server/src/server.ts",
+    "serve": "node apps/server/src/server.ts",
     "build": "npm run build -w apps/web",
     "ship": "npm run build && rm -rf ../turnout/dist/viewer && mkdir -p ../turnout/dist && cp -r apps/web/dist ../turnout/dist/viewer",
     "check": "tsc -b && eslint . && prettier --check . && vitest run",
