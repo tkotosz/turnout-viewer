@@ -183,8 +183,8 @@ export function pipelineBoard(pipeline: Pipeline, note?: string): Board {
     ...(stage.breaks ? [{ name: BROKEN, to: brokenTo(index) }] : []),
   ];
 
-  const specs: Spec[] = [inputSpec({ value: [pipeline.input], input: [], error: [] }, pipeline.input)];
-  let carried: Carried = { value: [pipeline.input], input: [], error: [] };
+  const specs: Spec[] = [inputSpec({ value: [pipeline.inputType], input: [], error: [] }, pipeline.inputType)];
+  let carried: Carried = { value: [pipeline.inputType], input: [], error: [] };
   // each error on the error rail: the stage that gave it
   let open: { from: string; error: string }[] = [];
   let broken = false;
@@ -236,7 +236,7 @@ export function pipelineBoard(pipeline: Pipeline, note?: string): Board {
         after: carried,
         notes: plus(stage.errors),
         facts: {
-          takes: [stage.input],
+          takes: [stage.inputType],
           gives: carried.value,
           errors: errorsOf(stage, index),
         },
@@ -272,8 +272,8 @@ export function boardInside(inside: Inside): Board {
  */
 function chooseBoard(stage: Stage): Board {
   const choices = stage.choices ?? [];
-  const start: Carried = { value: [stage.input], input: [], error: [] };
-  const specs: Spec[] = [inputSpec(start, stage.input)];
+  const start: Carried = { value: [stage.inputType], input: [], error: [] };
+  const specs: Spec[] = [inputSpec(start, stage.inputType)];
   let carried = start;
   let broken = false;
   choices.forEach((choice, index) => {
@@ -288,7 +288,7 @@ function chooseBoard(stage: Stage): Board {
     carried = {
       // the first choice's value replaces the input on the value rail; later ones join it
       value: index === 0 ? choice.value : unique([...before.value, ...choice.value]),
-      input: declines && !last ? [stage.input] : [],
+      input: declines && !last ? [stage.inputType] : [],
       error: [...unique([...before.error.filter((name) => name !== BROKEN), ...errors]), ...(broken ? [BROKEN] : [])],
     };
     specs.push({
@@ -308,7 +308,7 @@ function chooseBoard(stage: Stage): Board {
       // what it does not accept needs no note: the rail it drops to is labeled with it
       notes: plus(errors),
       facts: {
-        takes: [choice.input],
+        takes: [choice.inputType],
         gives: choice.value,
         errors: [
           ...(declines ? [{ name: 'NotAccepted', to: last ? 'leaves as NoneAccepted' : `the next choice` }] : []),
@@ -401,11 +401,11 @@ function allBoard(stage: Stage): Board {
     inside: { pipeline: part },
     hub: 'value',
     writes: part.errors.length > 0 ? ['error'] : [],
-    before: { value: [part.input], input: [], error: [] },
+    before: { value: [part.inputType], input: [], error: [] },
     after: { value: part.value, input: [], error: [...part.errors, ...(part.broken ? [BROKEN] : [])] },
     notes: plus(part.errors),
     facts: {
-      takes: [part.input],
+      takes: [part.inputType],
       gives: part.value,
       errors: [
         ...part.errors.map((name) => ({ name, to: validates ? 'collected into Invalid' : 'leaves the all' })),
@@ -428,8 +428,14 @@ function allBoard(stage: Stage): Board {
   const gap = Math.max(56, 30 + notes * G.line);
   const ys: Record<Rail, number> = { value: G.head + G.first, input: 0, error: G.head + G.first + gap };
   const errorLines = Math.max(1, ...partSpecs.map((spec) => spec.after.error.length));
-  const input = place(inputSpec({ value: [stage.input], input: [], error: [] }, stage.input), rails, ys, G.padding, 0);
-  const partsX = input.x + input.width + Math.max(G.minGap, stage.input.length * G.char + 40);
+  const input = place(
+    inputSpec({ value: [stage.inputType], input: [], error: [] }, stage.inputType),
+    rails,
+    ys,
+    G.padding,
+    0,
+  );
+  const partsX = input.x + input.width + Math.max(G.minGap, stage.inputType.length * G.char + 40);
   const placedParts: Chip[] = [];
   for (const spec of partSpecs) {
     const above = placedParts[placedParts.length - 1];
@@ -579,7 +585,7 @@ function allBoard(stage: Stage): Board {
     if (spec === undefined) {
       continue;
     }
-    wire('value', input, pinOf(input, 'out', 'value'), part, pinOf(part, 'in', 'value'), [stage.input]);
+    wire('value', input, pinOf(input, 'out', 'value'), part, pinOf(part, 'in', 'value'), [stage.inputType]);
     // straight: the gathering chip's pins are at the part's rails
     const valueFrom = { x: part.x + part.width, y: part.y + ys.value };
     wire(
@@ -827,7 +833,7 @@ function insideOf(stage: Stage): { inside?: Inside } {
         ? {
             inside: {
               pipeline: stage.pipeline,
-              note: `An error handler: the ${stage.pipeline.input} it takes comes in as its value. What it gives goes back on the value rail outside.`,
+              note: `An error handler: the ${stage.pipeline.inputType} it takes comes in as its value. What it gives goes back on the value rail outside.`,
             },
           }
         : {};

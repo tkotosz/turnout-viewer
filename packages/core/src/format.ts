@@ -9,7 +9,7 @@ export type StageKind =
 export interface Pipeline {
   name: string;
   /** the type it takes */
-  input: string;
+  inputType: string;
   /** the types it gives on the value track */
   value: string[];
   /** the domain errors that leave it (taken by none of its handlers) */
@@ -29,7 +29,8 @@ export interface Stage {
   title: string;
   /** a class, or a closure with its file and line */
   detail: string;
-  input: string;
+  /** the type it takes */
+  inputType: string;
   value: string[];
   errors: string[];
   /** each error → the id of the handler after the stage that takes it, or `out` */
