@@ -1,36 +1,136 @@
 # Turnout viewer
 
-A read-only viewer for typed two-track pipelines: each pipeline drawn as a railway of chips, the
-value rail and the error rail running through every one. Nothing on it can be edited.
+A read-only viewer for Turnout's typed two-track pipelines: each pipeline drawn as a railway of
+chips, the value rail and the error rail running through every one, and its recorded runs
+replayed on it. Nothing on it can be edited; the code is the source.
 
-- `packages/core`: the format the PHP side exports (`format.ts`), and a pipeline (or a construct
-  stepped into) turned into a board (`board.ts`): a railway, every chip a two-track function
-  (value rail on top, error rail below), each rail labeled with what it carries there, laid out
-  in fixed rows.
+It draws documents the library (`turnout/pipeline`) gives: a pipeline (`turnout.pipeline/1`,
+from `PipelineExport::of()`) and a run (`turnout.trace/1`, from the `Recorder`). Where they come
+from does not matter: each says what it is.
+
+## Starting it
+
+```sh
+npm install
+npm start -- <folder or file> …          # then open http://127.0.0.1:8070
+npm start -- --port 8071 var/pipelines var/traces
+```
+
+It reads every `.json` file under the folders given (every level), again on each request: documents
+written while it is open come in by themselves. Files that are not Turnout documents, or of a
+format it does not read, are skipped, and the terminal says which and why. A pipeline written in
+several versions is shown in its newest (the file changed last); a run recorded on another
+version is listed, and not replayed on this one (its stages may no longer be where they were).
+
+To try it, the demo application (`../demo`) writes its pipeline and a few runs:
+`(cd ../demo && php write.php /tmp/demo) && npm start -- /tmp/demo`.
+
+## Reading a board
+
+- **Two rails** run through every chip: the **value rail** on top (solid, colored by type) and
+  the **error rail** below (dashed, red).
+- **Labels on the rails** between two chips say what they carry there: the value's type above
+  the value rail, the errors so far below the error rail. Read along the error rail to see the
+  union grow at each step and shrink at each handler.
+- **A chip** is a step (blue), an error handler (red), a tee (teal), or something that opens
+  (purple: a nested pipeline, a construct). Its title is the name it was given
+  (`pipe($fn, 'Price the order')`), its class, or a closure's types.
+- **The hub** (the white dot) is where a chip switches rails: a step's domain errors curve down
+  to the error rail (`+ UserAlreadyExists`), a handler's recovered value curves up (`takes …`).
+- **`⚡ BrokenPipe`** on the error rail is what an exception becomes: it appears after every chip
+  not marked `#[NoThrow]`, and disappears at the handler that takes it. The **⚡ BrokenPipe**
+  switch at the top right hides it, and the handlers taking it alone, to read the domain flow by
+  itself; the board is laid out again without them. (Replaying a run where something broke draws
+  it anyway: the run's path goes along it.)
+- **Input and Output** chips are the board's ends. The Output says `never ✓` when no error is
+  left.
+- **Click a chip** to see what it is in the panel on the right: its class (or closure, with its
+  file and line), what it takes and gives, each error it can give and where that error goes, and
+  what an exception in it becomes.
+- **Drag** the board to move it, and use the mouse wheel to zoom.
+
+## Stepping inside
+
+Double-click a chip marked **⤵ opens**: a nested pipeline, a handler or a tee that is a pipeline,
+or a construct. The breadcrumb at the top leads back; Esc goes back one level, and so does the
+browser's back button. The address says where you are (the boards opened, by their titles as
+slugs, the chip picked, the run replayed and its step), so a reload lands in the same place and a
+link to it can be shared: `http://127.0.0.1:8070/Users/choose/create-a-user?chip=saveuser`.
+Inside:
+
+- **choose**: the choices in turn. The input comes on the value rail into the first choice;
+  what a choice does not accept goes on a middle rail to the next; the last one not accepting it
+  gives `NoneAccepted`.
+
+  ![Inside the demo's choose: its five routes](docs/images/example-choose.png)
+
+- **all, validateAll**: the parts in a column, each by its name, the input split to each, every
+  part's two rails going straight into the chip gathering their values by name. The errors leave
+  together: "the first error" (all) or "collected → Invalid" (validateAll).
+
+  ![Inside the demo's sign-up validation: five checks](docs/images/example-validate-all.png)
+
+- **each, validateEach**: the pipeline run for every item.
+- **A handler that is a pipeline**: the error it takes comes in as its value.
+- **A tee that is a pipeline**: the value comes in as its value, and goes on unchanged outside.
+
+## Replaying runs
+
+- **The runs** of the pipeline on the board are listed in the panel, newest first: time, label,
+  outcome, duration. Click one to replay it. Runs written while the viewer is open come in by
+  themselves (the list is asked for every 2 seconds while the tab is shown).
+- **The path** the run took is lit along the rails, the rest faded: read it left to right to see
+  where it switched to the error rail and where a handler switched it back. Each lit segment
+  carries what passed there (the value when it fits, its class otherwise; all of it on hover).
+- **Each chip's header** says how it went: `✓`, an error `✖ UserAlreadyExists`, an exception
+  `⚡ RuntimeException`, `×3` when it ran several times (the steps of an `each`), or `not run`.
+- **Step inside** a construct or a nested pipeline: the run stays, its boards lit the same way.
+- **Step by step**: ◀ and ▶ go through the run in order. The boards the step is on open by
+  themselves, the path is lit only up to the step, the chip of the step is outlined (`running`
+  while it runs, `not yet` for what is to come), and the bar says what happens: `step 12 of 24 ·
+SaveUser gives UserAlreadyExists(…)` (the breadcrumb above it says where). **Whole run** goes back.
+- **Click a chip** to see what it took and gave in this run; the Input and Output say what came in
+  and what went out. A value kept opens to all of it: every field, nested ones indented.
+- **Stop replaying** with its button, or Esc on the top board.
+- **A run in a link** is replayed when it is among the documents given here; otherwise the viewer
+  says so. A run recorded on another version of the pipeline is not replayed on this one.
+
+The demo's run for a page that does not exist, replayed: `choose` gave `NoneAccepted`, its
+handler answered, the last handler did not run.
+
+![The demo's run for GET /nowhere, replayed](docs/images/example-run.png)
+
+## Its parts
+
+- `packages/core`: the formats (`format.ts`, `run.ts`), the documents given sorted out
+  (`library.ts`: pipelines by name and version, runs, files skipped), and a pipeline (or a
+  construct stepped into) turned into a board (`board.ts`): every chip a two-track function, each
+  rail labeled with what it carries there, laid out in fixed rows.
 - `apps/web`: the React app: the pipelines listed, the board drawn, a panel for the chip selected,
-  stepping inside on a double click, a breadcrumb back (Esc).
-
-The library serves the built viewer and the pipelines with `vendor/bin/turnout view`; the viewer
-reads `api/pipelines` (their names) and `api/pipeline?name=…` (one, exported).
+  stepping inside on a double click, a breadcrumb back (Esc), runs replayed. It asks
+  `api/pipelines` (their names), `api/pipeline?name=…` (one), `api/runs?name=…` and
+  `api/run?name=…&id=…`.
+- `apps/server`: the small Node server answering those from the documents given, and serving the
+  app's build. Node runs it as it is (its types stripped); it needs no package of its own.
 
 ## Developing it
 
 ```sh
 npm install
 npm run check      # types, lint, formatting, unit tests
-npm run ship       # build, and copy the build into ../turnout/dist/viewer
-npm run e2e        # the shipped viewer in Chromium, served by the demo application in ../demo; a screenshot folder as argument
-npm run e2e -- --docs   # the same, writing the screenshots of the library's docs (../turnout/docs/images)
-npm run dev        # Vite; /api goes to `vendor/bin/turnout view` run in ../demo
+npm run build      # the app's build, in apps/web/dist
+npm run serve -- <folder> …   # the server alone, on the build as it is
+npm run dev        # Vite, with hot reload; /api goes to `npm run serve` on port 8070
+npm run e2e        # the built viewer in Chromium, started on documents the demo (../demo) writes; a screenshot folder as argument
+npm run e2e -- --docs   # the same, writing the docs' pictures: this README's (docs/images) and the library's (../pipeline/docs/images)
+npm run ship       # the build copied into ../turnout/dist/viewer, which `vendor/bin/turnout view` serves
 ```
 
 The unit tests read `packages/core/test/pipelines.json` and the runs in `packages/core/test/runs`,
-written by the PHP side from the demo application (`../demo`). After changing the export or the
-demo:
+written from the demo application with the library. After changing the formats or the demo:
 
 ```sh
-(cd ../demo && vendor/bin/turnout export) > packages/core/test/pipelines.json
-php packages/core/test/record-runs.php ../demo    # the runs they replay, in packages/core/test/runs
+php packages/core/test/write-fixtures.php ../demo
 ```
 
 ## License

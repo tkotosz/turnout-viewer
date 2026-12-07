@@ -1,9 +1,11 @@
 {
-    "id": "20261207-140141-424199-7ff3",
+    "format": "turnout.trace/1",
+    "id": "20261207-233958-409637-2b70",
     "pipeline": "Users",
+    "version": "e9ddf7b1655d",
     "label": "GET /compare/ada/bob",
-    "at": "2026-12-07T14:01:41+00:00",
-    "ms": 0.111,
+    "at": "2026-12-07T23:39:58+00:00",
+    "ms": 0.155,
     "outcome": "value",
     "failed": false,
     "input": {
@@ -28,7 +30,7 @@
     },
     "events": [
         {
-            "stage": "s1",
+            "stage": "0",
             "event": "in",
             "value": {
                 "type": "Request",
@@ -41,10 +43,10 @@
                     "rows": []
                 }
             },
-            "ms": 0.012
+            "ms": 0.029
         },
         {
-            "stage": "s2",
+            "stage": "0.0.0",
             "event": "in",
             "value": {
                 "type": "Request",
@@ -57,10 +59,10 @@
                     "rows": []
                 }
             },
-            "ms": 0.018
+            "ms": 0.037
         },
         {
-            "stage": "s2",
+            "stage": "0.0.0",
             "event": "out",
             "value": {
                 "type": "NotAccepted",
@@ -71,10 +73,10 @@
                     "reason": "not POST /users"
                 }
             },
-            "ms": 0.023
+            "ms": 0.046
         },
         {
-            "stage": "s18",
+            "stage": "0.1.0",
             "event": "in",
             "value": {
                 "type": "Request",
@@ -87,10 +89,10 @@
                     "rows": []
                 }
             },
-            "ms": 0.03
+            "ms": 0.055
         },
         {
-            "stage": "s18",
+            "stage": "0.1.0",
             "event": "out",
             "value": {
                 "type": "NotAccepted",
@@ -101,10 +103,10 @@
                     "reason": "not POST /users/import"
                 }
             },
-            "ms": 0.035
+            "ms": 0.061
         },
         {
-            "stage": "s32",
+            "stage": "0.2.0",
             "event": "in",
             "value": {
                 "type": "Request",
@@ -117,10 +119,10 @@
                     "rows": []
                 }
             },
-            "ms": 0.04
+            "ms": 0.068
         },
         {
-            "stage": "s32",
+            "stage": "0.2.0",
             "event": "out",
             "value": {
                 "type": "NotAccepted",
@@ -131,10 +133,10 @@
                     "reason": "not GET /users"
                 }
             },
-            "ms": 0.044
+            "ms": 0.072
         },
         {
-            "stage": "s40",
+            "stage": "0.3.0",
             "event": "in",
             "value": {
                 "type": "Request",
@@ -147,10 +149,10 @@
                     "rows": []
                 }
             },
-            "ms": 0.048
+            "ms": 0.078
         },
         {
-            "stage": "s40",
+            "stage": "0.3.0",
             "event": "out",
             "value": {
                 "type": "NotAccepted",
@@ -161,10 +163,10 @@
                     "reason": "not GET /users/*"
                 }
             },
-            "ms": 0.053
+            "ms": 0.083
         },
         {
-            "stage": "s44",
+            "stage": "0.4.0",
             "event": "in",
             "value": {
                 "type": "Request",
@@ -177,10 +179,10 @@
                     "rows": []
                 }
             },
-            "ms": 0.057
+            "ms": 0.09
         },
         {
-            "stage": "s44",
+            "stage": "0.4.0",
             "event": "out",
             "value": {
                 "type": "Request",
@@ -193,10 +195,10 @@
                     "rows": []
                 }
             },
-            "ms": 0.061
+            "ms": 0.094
         },
         {
-            "stage": "s46",
+            "stage": "0.4.1",
             "event": "in",
             "value": {
                 "type": "Request",
@@ -209,10 +211,10 @@
                     "rows": []
                 }
             },
-            "ms": 0.067
+            "ms": 0.102
         },
         {
-            "stage": "s47",
+            "stage": "0.4.1.first.0",
             "event": "in",
             "value": {
                 "type": "Request",
@@ -225,10 +227,10 @@
                     "rows": []
                 }
             },
-            "ms": 0.07
+            "ms": 0.107
         },
         {
-            "stage": "s47",
+            "stage": "0.4.1.first.0",
             "event": "out",
             "value": {
                 "type": "User",
@@ -239,10 +241,10 @@
                     "email": "ada@example.com"
                 }
             },
-            "ms": 0.076
+            "ms": 0.114
         },
         {
-            "stage": "s48",
+            "stage": "0.4.1.second.0",
             "event": "in",
             "value": {
                 "type": "Request",
@@ -255,10 +257,10 @@
                     "rows": []
                 }
             },
-            "ms": 0.08
+            "ms": 0.119
         },
         {
-            "stage": "s48",
+            "stage": "0.4.1.second.0",
             "event": "out",
             "value": {
                 "type": "UserNotFound",
@@ -269,10 +271,10 @@
                     "name": "bob"
                 }
             },
-            "ms": 0.084
+            "ms": 0.123
         },
         {
-            "stage": "s46",
+            "stage": "0.4.1",
             "event": "out",
             "value": {
                 "type": "UserNotFound",
@@ -283,10 +285,10 @@
                     "name": "bob"
                 }
             },
-            "ms": 0.087
+            "ms": 0.126
         },
         {
-            "stage": "s50",
+            "stage": "0.4.3",
             "event": "in",
             "value": {
                 "type": "UserNotFound",
@@ -297,10 +299,10 @@
                     "name": "bob"
                 }
             },
-            "ms": 0.091
+            "ms": 0.131
         },
         {
-            "stage": "s50",
+            "stage": "0.4.3",
             "event": "out",
             "value": {
                 "type": "Response",
@@ -311,10 +313,10 @@
                     "body": "no user bob"
                 }
             },
-            "ms": 0.095
+            "ms": 0.136
         },
         {
-            "stage": "s1",
+            "stage": "0",
             "event": "out",
             "value": {
                 "type": "Response",
@@ -325,7 +327,7 @@
                     "body": "no user bob"
                 }
             },
-            "ms": 0.098
+            "ms": 0.139
         }
     ]
 }

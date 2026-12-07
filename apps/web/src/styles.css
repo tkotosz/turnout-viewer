@@ -572,6 +572,11 @@ code {
   color: var(--bad);
 }
 
+/* recorded on another version of the pipeline: listed, not replayed on this one */
+.run.other-version {
+  opacity: 0.55;
+}
+
 .run-when,
 .run-ms,
 .event-ms {

@@ -5,6 +5,7 @@ import {
   endOn,
   pretty,
   type Run,
+  sameVersion,
   shown,
   stagesOf,
   startOn,
@@ -20,6 +21,7 @@ export function Panel({
   chip,
   onOpen,
   runs,
+  version,
   trace,
   fresh,
   onReplay,
@@ -30,6 +32,8 @@ export function Panel({
   onOpen: (chip: Chip) => void;
   /** the runs kept of the pipeline, newest first */
   runs: Run[];
+  /** the version of the pipeline shown: a run recorded on another one is marked */
+  version: string | undefined;
   /** the run replayed */
   trace: Trace | null;
   /** runs that came in while the viewer was open */
@@ -47,7 +51,7 @@ export function Panel({
           Click a chip to see what it is. Double-click a chip marked <em>⤵ opens</em> to step inside; Esc goes back.
         </p>
         <Legend />
-        <Runs runs={runs} trace={trace} fresh={fresh} onReplay={onReplay} />
+        <Runs runs={runs} version={version} trace={trace} fresh={fresh} onReplay={onReplay} />
       </aside>
     );
   }
@@ -167,11 +171,13 @@ function Exceptions({ chip }: { chip: Chip }) {
  */
 function Runs({
   runs,
+  version,
   trace,
   fresh,
   onReplay,
 }: {
   runs: Run[];
+  version: string | undefined;
   trace: Trace | null;
   fresh: Set<string>;
   onReplay: (id: string) => void;
@@ -179,8 +185,8 @@ function Runs({
   if (runs.length === 0) {
     return (
       <p className="hint runs-none">
-        No runs kept. Record them with <code>Turnout\Trace\Traces</code> and start the viewer with <code>--traces</code>{' '}
-        to replay them here.
+        No runs of this pipeline. Its traces (written with the library's <code>Recorder</code>) are replayed here: start
+        the viewer on their folder too.
       </p>
     );
   }
@@ -192,7 +198,12 @@ function Runs({
         {runs.map((run) => (
           <li key={run.id} className={fresh.has(run.id) ? 'fresh' : ''}>
             <button
-              className={`run ${run.id === trace?.id ? 'picked' : ''} ${run.failed ? 'failed' : ''}`}
+              className={`run ${run.id === trace?.id ? 'picked' : ''} ${run.failed ? 'failed' : ''} ${sameVersion(run, { version }) ? '' : 'other-version'}`}
+              title={
+                sameVersion(run, { version })
+                  ? undefined
+                  : 'Recorded on another version of the pipeline: not replayed on this one'
+              }
               onClick={() => onReplay(run.id)}
             >
               <span className="run-when">{when(run.at)}</span>
@@ -202,7 +213,7 @@ function Runs({
               <span className="run-result" title={shown(run.result)}>
                 {run.label ?? <code>{run.result.type}</code>}
               </span>
-              <span className="run-ms">{run.ms} ms</span>
+              <span className="run-ms">{sameVersion(run, { version }) ? `${run.ms} ms` : 'other version'}</span>
             </button>
           </li>
         ))}

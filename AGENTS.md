@@ -1,11 +1,13 @@
 # Turnout viewer
 
-See `README.md` for what it is and how to build and test it.
+See `README.md` for what it is, how to start it, and how to build and test it.
 
-- The viewer draws what the PHP side exports and does no type reasoning; a change to what is
-  shown that needs knowledge of types belongs in the export (`Viewer\Export` in the library).
-- Before finishing a change: `npm run check`, then `npm run ship` and `npm run e2e`. The shipped
-  build in the library's `dist/viewer` is committed there. A change to how boards look also
-  refreshes the library's docs pictures: `npm run e2e -- --docs` (the demo application's, and
-  every docs snippet marked `// Viewer:`).
+- The viewer draws the documents the library gives (`turnout.pipeline/1`, `turnout.trace/1`) and
+  does no type reasoning; a change to what is shown that needs knowledge of types belongs in the
+  library's export (`Export\PipelineExport` in `turnout/pipeline`). Where the documents come from
+  is not its concern: its server reads the folders it is started on.
+- Before finishing a change: `npm run check`, then `npm run build` and `npm run e2e`. A change to
+  how boards look also refreshes the docs pictures: `npm run e2e -- --docs` (this README's, the
+  library's demo picture, and every library docs snippet marked `// Viewer:`). `npm run ship`
+  copies the build into `../turnout/dist/viewer`, committed there, for `vendor/bin/turnout view`.
 - TypeScript is pinned to 6.0 (`typescript-eslint` supports up to it).
