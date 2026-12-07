@@ -145,46 +145,6 @@ export function tag(run: ChipRun): string {
   return value.error ? `✖ ${value.type}${times}` : `✓${times}`;
 }
 
-/**
- * A chip in two runs compared: what each did there, and how they differ: `way`, the runs went
- * another way here (one ran it and the other not, or one ended well and the other with an error
- * or an exception); `value`, the same way with another value; or not at all.
- */
-export interface Compared {
-  a?: ChipRun;
-  b?: ChipRun;
-  differs: 'way' | 'value' | null;
-}
-
-/** Two runs on a board: for every chip but the board's ends, what each run did there, and how they differ. */
-export function compareOn(board: Board, a: Trace, b: Trace): Map<string, Compared> {
-  const ranA = runOn(board, a);
-  const ranB = runOn(board, b);
-  const compared = new Map<string, Compared>();
-  for (const chip of board.chips) {
-    if (chip.kind === 'input' || chip.kind === 'output') {
-      continue;
-    }
-    const inA = ranA.get(chip.id);
-    const inB = ranB.get(chip.id);
-    if (inA === undefined && inB === undefined) {
-      continue;
-    }
-    // the way: ran or not, and how it ended (✓, which error, which exception), not how many times
-    const way = (run: ChipRun | undefined): string => (run === undefined ? 'not run' : tag(run).replace(/ ×\d+$/, ''));
-    // the whole value when the runs kept it, else its short form
-    const value = (run: ChipRun | undefined): string =>
-      run?.last === undefined ? '' : JSON.stringify(run.last.value.full ?? shown(run.last.value));
-    compared.set(chip.id, {
-      ...(inA !== undefined ? { a: inA } : {}),
-      ...(inB !== undefined ? { b: inB } : {}),
-      differs: way(inA) !== way(inB) ? 'way' : value(inA) !== value(inB) ? 'value' : null,
-    });
-  }
-
-  return compared;
-}
-
 /** A value as people read it, short: the value itself when the run kept it, else its type. */
 export function shown(value: Value): string {
   return value.text ?? value.type;
