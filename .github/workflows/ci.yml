@@ -52,7 +52,7 @@ jobs:
           repository: ${{ github.repository_owner }}/turnout
           path: turnout
 
-      # and the PHPStan extensions the library takes from beside it for development, until published
+      # and the packages the library takes from beside it (its types, the PHPStan extensions), until published
       - uses: actions/checkout@v7
         with:
           repository: ${{ github.repository_owner }}/phpstan-extension
@@ -67,6 +67,11 @@ jobs:
         with:
           repository: ${{ github.repository_owner }}/phpstan-no-throw
           path: phpstan-no-throw
+
+      - uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository_owner }}/types
+          path: types
 
       - uses: shivammathur/setup-php@v2
         with:
