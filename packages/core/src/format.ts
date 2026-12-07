@@ -59,3 +59,36 @@ export interface Combine {
 
 /** Where an error goes when no handler after its stage takes it. */
 export const OUT = 'out';
+
+const BROKEN_PIPE = 'BrokenPipe';
+
+/**
+ * A pipeline drawn without exceptions: no stage breaks, no BrokenPipe on any rail, and the
+ * handlers taking BrokenPipe alone left out (one taking other errors too keeps those). For reading
+ * the domain flow by itself; what it leaves out is still there.
+ */
+export function withoutBroken(pipeline: Pipeline): Pipeline {
+  return {
+    ...pipeline,
+    errors: pipeline.errors.filter((error) => error !== BROKEN_PIPE),
+    throws: null,
+    broken: false,
+    stages: pipeline.stages
+      .filter((stage) => !(stage.kind === 'handler' && stage.takes?.length === 1 && stage.takes[0] === BROKEN_PIPE))
+      .map(stageWithoutBroken),
+  };
+}
+
+function stageWithoutBroken(stage: Stage): Stage {
+  return {
+    ...stage,
+    errors: stage.errors.filter((error) => error !== BROKEN_PIPE),
+    routes: Object.fromEntries(Object.entries(stage.routes).filter(([error]) => error !== BROKEN_PIPE)),
+    breaks: false,
+    ...(stage.takes !== undefined ? { takes: stage.takes.filter((error) => error !== BROKEN_PIPE) } : {}),
+    ...(stage.pipeline !== undefined ? { pipeline: withoutBroken(stage.pipeline) } : {}),
+    ...(stage.choices !== undefined ? { choices: stage.choices.map(withoutBroken) } : {}),
+    ...(stage.parts !== undefined ? { parts: stage.parts.map(withoutBroken) } : {}),
+    ...(stage.combine !== undefined ? { combine: { ...stage.combine, breaks: false } } : {}),
+  };
+}

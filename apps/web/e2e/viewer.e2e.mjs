@@ -216,7 +216,71 @@ try {
   await page.keyboard.press('Escape');
   await page.keyboard.press('Escape');
   await page.waitForSelector('.replay', { state: 'detached' });
-  check(true, 'Esc closes the run');
+  check(true, 'Esc on the top board stops replaying');
+
+  // where one is lives in the address: a reload lands in the same place, back goes back
+  await page.dblclick('[data-chip="choose"]');
+  await page.dblclick('[data-chip="Create a user"]');
+  await page.waitForSelector('[data-chip="SaveUser"]');
+  await page.click('[data-chip="SaveUser"]');
+  const address = new URL(page.url());
+  check(
+    address.pathname === '/Users/choose/Create%20a%20user' && address.searchParams.get('chip') === 'SaveUser',
+    'the address says where one is: the boards opened, the chip picked',
+  );
+  await page.reload();
+  await page.waitForSelector('[data-chip="SaveUser"]');
+  check(
+    (await page.locator('.crumbs').textContent()).includes('Create a user') &&
+      (await page.locator('.panel h2').textContent()) === 'SaveUser',
+    'a reload lands in the same place',
+  );
+  await page.goBack();
+  await page.waitForSelector('[data-chip="Create a user"]');
+  check(new URL(page.url()).pathname === '/Users/choose', 'the browser goes back a board');
+  await page.locator('.crumbs button').first().click();
+  await page.locator('.run', { hasText: 'GET /nowhere' }).click();
+  await page.waitForSelector('.replay');
+  await page.click('[aria-label="Next step"]');
+  await page.click('[aria-label="Next step"]');
+  await page.waitForSelector('.crumbs button');
+  await page.reload();
+  await page.waitForSelector('.replay .replaying');
+  check(
+    (await page.locator('.cursor').textContent()).includes('step 2 of') &&
+      (await page.locator('.crumbs').textContent()).includes('Create a user'),
+    'the run replayed and its step are in the address too',
+  );
+  await page.goto(`http://127.0.0.1:${port}/Users?run=20000101-000000-000000-0000`);
+  await page.waitForSelector('.replay.missing');
+  check(true, 'a run in the address that is not kept here is said so');
+  await page.click('.replay .close');
+
+  // BrokenPipe drawn or not
+  await page.waitForSelector('[data-chip="Something broke"]');
+  await page.click('.toggle input');
+  await page.waitForSelector('[data-chip="Something broke"]', { state: 'detached' });
+  check(
+    (await page.locator('.chip').count()) === 4 && new URL(page.url()).searchParams.get('broken') === 'hidden',
+    'BrokenPipe hidden: its handler left out, and the address says so',
+  );
+  await page.locator('.run', { hasText: 'store down' }).click();
+  await page.waitForSelector('[data-chip="Something broke"]');
+  check(
+    (await page.locator('.toggle input').isDisabled()) && (await page.locator('.toggle input').isChecked()),
+    'a run where something broke draws BrokenPipe anyway',
+  );
+  await page.click('.replay .close');
+  await page.waitForSelector('[data-chip="Something broke"]', { state: 'detached' });
+  await page.click('.toggle input');
+  await page.waitForSelector('[data-chip="Something broke"]');
+
+  // a window resized: the board is fitted again
+  const fitted = await page.locator('.layer').getAttribute('style');
+  await page.setViewportSize({ width: 1000, height: 700 });
+  await page.waitForFunction((style) => document.querySelector('.layer')?.getAttribute('style') !== style, fitted);
+  check(true, 'the board is fitted again when the window changes size');
+  await page.setViewportSize({ width: 1500, height: 860 });
 
   // live: a run recorded while the viewer is open comes in by itself
   const before = await page.locator('.run').count();

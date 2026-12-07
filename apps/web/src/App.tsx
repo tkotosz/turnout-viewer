@@ -1,9 +1,10 @@
 import {
-  type Board,
-  boardInside,
   type Chip,
   chipOf,
-  pathTo,
+  boardsAlong,
+  chipByKey,
+  chipKey,
+  keysTo,
   type Pipeline,
   pipelineBoard,
   type Run,
@@ -12,6 +13,7 @@ import {
   type Trace,
   upTo,
   wiresOn,
+  withoutBroken,
 } from '@pipeline-viewer/core';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { BoardView } from './BoardView.tsx';
@@ -33,40 +35,130 @@ async function fetchJson<T>(url: string): Promise<T> {
 }
 
 /**
+ * Where someone is, as the address keeps it (reloading or sharing it lands in the same place):
+ * `/<pipeline>/<chip key>/<chip key>?chip=<key>&run=<id>&step=<n>&broken=hidden`.
+ */
+interface Place {
+  pipeline: string | null;
+  /** the chips opened from the top board, by key (see chipKey) */
+  path: string[];
+  /** the chip selected on the board shown */
+  chip: string | null;
+  /** the run replayed */
+  run: string | null;
+  /** the step of the run looked at (0 for the first), or null for the whole run */
+  step: number | null;
+}
+
+function placeOf(location: Location): Place {
+  const [pipeline = null, ...path] = location.pathname.split('/').filter(Boolean).map(decodeURIComponent);
+  const query = new URLSearchParams(location.search);
+  const step = Number(query.get('step'));
+
+  return {
+    pipeline,
+    path,
+    chip: query.get('chip'),
+    run: query.get('run'),
+    step: Number.isInteger(step) && step > 0 ? step - 1 : null,
+  };
+}
+
+function addressOf(place: Place, brokenShown: boolean): string {
+  const path = place.pipeline === null ? [] : [place.pipeline, ...place.path];
+  // what else the address says (`fit`, say) stays
+  const query = new URLSearchParams(window.location.search);
+  const set = (name: string, value: string | null): void =>
+    value === null ? query.delete(name) : query.set(name, value);
+  set('chip', place.chip);
+  set('run', place.run);
+  set('step', place.step === null ? null : String(place.step + 1));
+  set('broken', brokenShown ? null : 'hidden');
+  const search = query.toString().replace(/=(&|$)/g, '$1');
+
+  return `/${path.map(encodeURIComponent).join('/')}${search === '' ? '' : `?${search}`}`;
+}
+
+/** BrokenPipe drawn or not: the address says, else what was picked last in this browser (shown at first). */
+function brokenShownAtFirst(): boolean {
+  const said = new URLSearchParams(window.location.search).get('broken');
+  if (said !== null) {
+    return said !== 'hidden';
+  }
+
+  return window.localStorage.getItem('pipeline-viewer.broken') !== 'hidden';
+}
+
+/** Whether something broke in a run: an exception, which travels the BrokenPipe rail. */
+function broke(trace: Trace): boolean {
+  return trace.events.some((event) => event.event === 'failed' || event.value.broken === true);
+}
+
+/**
  * The viewer: the application's pipelines, the one picked drawn as a board, and the boards
  * stepped into on top of it (a breadcrumb back; Esc goes back one). The runs kept of the pipeline
- * can be replayed on its boards.
+ * can be replayed on its boards. Where one is lives in the address.
  */
 export function App() {
   const [names, setNames] = useState<Loaded<string[]>>({ state: 'loading' });
-  const [picked, setPicked] = useState<string | null>(null);
-  const [boards, setBoards] = useState<Loaded<Board[]>>({ state: 'loading' });
-  const [selected, setSelected] = useState<Chip | null>(null);
+  const [place, setPlace] = useState<Place>(() => placeOf(window.location));
+  const [brokenShown, setBrokenShown] = useState<boolean>(brokenShownAtFirst);
+  /** the pipeline picked, as exported, with the name it was loaded for */
+  const [exported, setExported] = useState<Loaded<Pipeline> & { name?: string }>({ state: 'loading' });
   const [runs, setRuns] = useState<Run[]>([]);
-  const [trace, setTrace] = useState<Trace | null>(null);
+  /** the run in the address, loaded (null: it is not kept here), with the address it was loaded for */
+  const [loadedRun, setLoadedRun] = useState<{ of: string; trace: Trace | null } | null>(null);
   /** runs that came in while the viewer was open, shown as new for a moment */
   const [fresh, setFresh] = useState<Set<string>>(new Set());
-  /** the event of the run being looked at, step by step */
-  const [cursor, setCursor] = useState<number | null>(null);
+
+  /** Goes somewhere: a new entry in the history, or (for a chip picked, a step) the same one. */
+  const go = useCallback(
+    (next: Place, how: 'push' | 'replace' = 'push'): void => {
+      const address = addressOf(next, brokenShown);
+      if (address !== window.location.pathname + window.location.search) {
+        window.history[how === 'push' ? 'pushState' : 'replaceState'](null, '', address);
+      }
+      setPlace(next);
+    },
+    [brokenShown],
+  );
 
   useEffect(() => {
-    fetchJson<string[]>('api/pipelines').then(
+    const onPop = (): void => {
+      setPlace(placeOf(window.location));
+      setBrokenShown(brokenShownAtFirst());
+    };
+    window.addEventListener('popstate', onPop);
+
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+
+  useEffect(() => {
+    fetchJson<string[]>('/api/pipelines').then(
       (list) => {
         setNames({ state: 'ready', data: list });
-        setPicked((current) => current ?? list[0] ?? null);
+        // no pipeline in the address, or one that is not there: the first one
+        const now = placeOf(window.location);
+        if (list.length > 0 && (now.pipeline === null || !list.includes(now.pipeline))) {
+          const first: Place = { pipeline: list[0] ?? null, path: [], chip: null, run: null, step: null };
+          window.history.replaceState(null, '', addressOf(first, brokenShownAtFirst()));
+          setPlace(first);
+        }
       },
       (error: unknown) => setNames({ state: 'failed', error: String(error) }),
     );
   }, []);
 
+  const known = names.state === 'ready' ? names.data : null;
+  const picked = known !== null && place.pipeline !== null && known.includes(place.pipeline) ? place.pipeline : null;
   useEffect(() => {
     if (picked === null) {
       return;
     }
     let current = true;
-    fetchJson<Pipeline>(`api/pipeline?name=${encodeURIComponent(picked)}`).then(
-      (pipeline) => current && setBoards({ state: 'ready', data: [pipelineBoard(pipeline)] }),
-      (error: unknown) => current && setBoards({ state: 'failed', error: String(error) }),
+    fetchJson<Pipeline>(`/api/pipeline?name=${encodeURIComponent(picked)}`).then(
+      (pipeline) => current && setExported({ state: 'ready', data: pipeline, name: picked }),
+      (error: unknown) => current && setExported({ state: 'failed', error: String(error), name: picked }),
     );
     // the runs, and new ones as the application records them: asked for every 2 seconds while
     // the tab is shown (PHP's built-in server answers one request at a time: no held connection)
@@ -75,7 +167,7 @@ export function App() {
       if (document.visibilityState === 'hidden') {
         return;
       }
-      fetchJson<Run[]>(`api/runs?name=${encodeURIComponent(picked)}`).then(
+      fetchJson<Run[]>(`/api/runs?name=${encodeURIComponent(picked)}`).then(
         (list) => {
           if (!current) {
             return;
@@ -104,66 +196,92 @@ export function App() {
     };
   }, [picked]);
 
-  const pick = (name: string): void => {
-    if (name === picked) {
-      // the pipeline shown: back to its top board
-      setSelected(null);
-      setBoards((loaded) => (loaded.state === 'ready' ? { state: 'ready', data: loaded.data.slice(0, 1) } : loaded));
-
+  // the run in the address
+  const runAddress = picked === null || place.run === null ? null : `${picked}/${place.run}`;
+  useEffect(() => {
+    if (picked === null || place.run === null || runAddress === null) {
       return;
     }
-    setBoards({ state: 'loading' });
-    setSelected(null);
-    setTrace(null);
-    setCursor(null);
-    setFresh(new Set());
-    setPicked(name);
+    let current = true;
+    fetchJson<Trace>(`/api/run?name=${encodeURIComponent(picked)}&id=${encodeURIComponent(place.run)}`).then(
+      (loaded) => current && setLoadedRun({ of: runAddress, trace: loaded }),
+      () => current && setLoadedRun({ of: runAddress, trace: null }),
+    );
+
+    return () => {
+      current = false;
+    };
+  }, [picked, place.run, runAddress]);
+  const trace = loadedRun !== null && loadedRun.of === runAddress ? loadedRun.trace : null;
+  // a link from someone else's machine, or a run pruned since
+  const runMissing = loadedRun !== null && loadedRun.of === runAddress && loadedRun.trace === null;
+
+  // the boards: the pipeline's, with or without BrokenPipe (always with it for a run where something broke)
+  const runBroke = trace !== null && broke(trace);
+  const withBroken = brokenShown || runBroke;
+  const loaded = exported.name === picked ? exported : ({ state: 'loading' } as const);
+  const pipeline = loaded.state === 'ready' ? loaded.data : null;
+  const top = useMemo(
+    () => (pipeline === null ? null : pipelineBoard(withBroken ? pipeline : withoutBroken(pipeline))),
+    [pipeline, withBroken],
+  );
+  const along = useMemo(() => (top === null ? null : boardsAlong(top, place.path)), [top, place.path]);
+  const boards = along?.boards ?? [];
+  const board = boards[boards.length - 1];
+  const selected = board !== undefined && place.chip !== null ? (chipByKey(board, place.chip) ?? null) : null;
+  const cursor = trace !== null && place.step !== null ? Math.min(place.step, trace.events.length - 1) : null;
+
+  const toggleBroken = (): void => {
+    const shown = !brokenShown;
+    window.localStorage.setItem('pipeline-viewer.broken', shown ? 'shown' : 'hidden');
+    window.history.replaceState(null, '', addressOf(place, shown));
+    setBrokenShown(shown);
   };
 
-  const replay = useCallback(
-    (id: string): void => {
-      if (picked === null) {
-        return;
-      }
-      fetchJson<Trace>(`api/run?name=${encodeURIComponent(picked)}&id=${encodeURIComponent(id)}`).then(
-        (loaded) => {
-          setTrace(loaded);
-          setCursor(null);
-        },
-        () => setTrace(null),
-      );
-    },
-    [picked],
-  );
-  const stopReplay = useCallback((): void => {
-    setTrace(null);
-    setCursor(null);
-  }, []);
+  const pick = (name: string): void => {
+    // the pipeline shown: back to its top board, the run kept
+    go(
+      name === picked
+        ? { ...place, path: [], chip: null, step: null }
+        : { pipeline: name, path: [], chip: null, run: null, step: null },
+    );
+  };
+  const select = (chip: Chip | null): void => {
+    if (board !== undefined) {
+      go({ ...place, chip: chip === null ? null : chipKey(board, chip) }, 'replace');
+    }
+  };
+  const stepInto = (chip: Chip): void => {
+    if (chip.inside !== undefined && board !== undefined && along !== null) {
+      go({ ...place, path: [...along.keys, chipKey(board, chip)], chip: null });
+    }
+  };
+  const back = (to: number): void => {
+    go({ ...place, path: (along?.keys ?? []).slice(0, to), chip: null });
+  };
+  const replay = (id: string): void => go({ ...place, run: id, step: null }, 'replace');
+  const stopReplay = (): void => go({ ...place, run: null, step: null }, 'replace');
+  const wholeRun = (): void => go({ ...place, step: null }, 'replace');
 
-  const stepInto = useCallback((chip: Chip): void => {
-    const inside = chip.inside;
-    if (inside === undefined) {
+  // stepping opens the boards the step is on: the breadcrumb follows the run
+  const step = (to: number): void => {
+    if (trace === null || top === null) {
       return;
     }
-    setSelected(null);
-    setBoards((loaded) =>
-      loaded.state === 'ready' ? { state: 'ready', data: [...loaded.data, boardInside(inside)] } : loaded,
-    );
-  }, []);
+    const at = Math.max(0, Math.min(trace.events.length - 1, to));
+    const target = trace.events[at];
+    const keys = target === undefined ? null : keysTo(top, target.stage);
+    go({ ...place, path: keys ?? along?.keys ?? [], chip: null, step: at }, 'replace');
+  };
 
-  const back = useCallback((to: number): void => {
-    setSelected(null);
-    setBoards((loaded) => (loaded.state === 'ready' ? { state: 'ready', data: loaded.data.slice(0, to + 1) } : loaded));
-  }, []);
-
-  const depth = boards.state === 'ready' ? boards.data.length : 0;
+  const depth = boards.length;
   useEffect(() => {
     const onKey = (event: KeyboardEvent): void => {
       if (event.key !== 'Escape') {
         return;
       }
       if (selected !== null) {
-        setSelected(null);
+        select(null);
       } else if (depth > 1) {
         back(depth - 2);
       } else if (trace !== null) {
@@ -173,9 +291,8 @@ export function App() {
     window.addEventListener('keydown', onKey);
 
     return () => window.removeEventListener('keydown', onKey);
-  }, [selected, depth, back, trace, stopReplay]);
+  });
 
-  const board = boards.state === 'ready' ? boards.data[boards.data.length - 1] : undefined;
   // the run as far as it is looked at: all of it, or up to the step
   const shownRun = useMemo(
     () => (trace === null ? null : cursor === null ? trace : upTo(trace, cursor)),
@@ -192,29 +309,6 @@ export function App() {
   const event = trace !== null && cursor !== null ? trace.events[cursor] : undefined;
   const current = board !== undefined && event !== undefined ? chipOf(board, event) : undefined;
 
-  // stepping opens the boards the step is on: the breadcrumb follows the run
-  const step = useCallback(
-    (to: number): void => {
-      if (trace === null) {
-        return;
-      }
-      const at = Math.max(0, Math.min(trace.events.length - 1, to));
-      const target = trace.events[at];
-      setCursor(at);
-      setSelected(null);
-      setBoards((loaded) => {
-        if (loaded.state !== 'ready' || target === undefined) {
-          return loaded;
-        }
-        const top = loaded.data[0];
-        const path = top === undefined ? null : pathTo(top, target.stage);
-
-        return path === null ? loaded : { state: 'ready', data: path };
-      });
-    },
-    [trace],
-  );
-
   return (
     <div className="app">
       <header className="bar">
@@ -228,26 +322,43 @@ export function App() {
             ))}
           {names.state === 'failed' && <span className="problem">{names.error}</span>}
         </nav>
+        <label
+          className={`toggle ${runBroke ? 'forced' : ''}`}
+          title={
+            runBroke
+              ? 'Something broke in the run replayed: its path goes along the BrokenPipe rail, so it is drawn'
+              : 'Draw where exceptions go: the ⚡ BrokenPipe rail and its handlers'
+          }
+        >
+          <input type="checkbox" checked={withBroken} disabled={runBroke} onChange={toggleBroken} />⚡ BrokenPipe
+        </label>
       </header>
-      {boards.state === 'ready' && (
+      {board !== undefined && (
         <nav className="crumbs" aria-label="Where you are">
-          {boards.data.map((b, index) => (
+          {boards.map((b, index) => (
             <span key={index}>
               {index > 0 && <i>›</i>}
-              {index < boards.data.length - 1 ? (
-                <button onClick={() => back(index)}>{b.title}</button>
-              ) : (
-                <b>{b.title}</b>
-              )}
+              {index < boards.length - 1 ? <button onClick={() => back(index)}>{b.title}</button> : <b>{b.title}</b>}
             </span>
           ))}
-          {board?.note !== undefined && <em className="note">{board.note}</em>}
+          {board.note !== undefined && <em className="note">{board.note}</em>}
+        </nav>
+      )}
+      {runMissing && (
+        <nav className="replay missing" aria-label="The run replayed">
+          <span className="cursor">
+            The run in this address is not kept here (it was recorded elsewhere, or pruned).
+          </span>
+          <button className="close" onClick={stopReplay}>
+            Stop replaying
+          </button>
         </nav>
       )}
       {trace !== null && (
         <nav className="replay" aria-label="The run replayed">
           <b>
-            {trace.label ?? 'Run'} · {when(trace.at)} · {trace.failed ? 'failed' : trace.outcome} · {trace.ms} ms
+            <span className="replaying">Replaying</span> {trace.label ?? 'a run'} · {when(trace.at)} ·{' '}
+            {trace.failed ? 'failed' : trace.outcome} · {trace.ms} ms
           </b>
           <button onClick={() => step(cursor === null ? 0 : cursor - 1)} aria-label="Previous step">
             ◀
@@ -255,12 +366,12 @@ export function App() {
           <button onClick={() => step(cursor === null ? 0 : cursor + 1)} aria-label="Next step">
             ▶
           </button>
-          <button onClick={() => setCursor(null)} disabled={cursor === null} title="Show the whole run again">
+          <button onClick={wholeRun} disabled={cursor === null} title="Show the whole run again">
             Whole run
           </button>
           <span className="cursor">
             {cursor === null ? (
-              `the whole run: ${trace.events.length} steps; ▶ to go through them`
+              `the whole run: ${trace.events.length} steps; ▶ to go through them, or pick another run`
             ) : (
               <>
                 step {cursor + 1} of {trace.events.length} · <b>{current?.title ?? '?'}</b>{' '}
@@ -269,21 +380,25 @@ export function App() {
               </>
             )}
           </span>
-          <button className="close" onClick={stopReplay}>
-            Close the run
+          <button
+            className="close"
+            onClick={stopReplay}
+            title="Back to the pipeline without a run (Esc on the top board)"
+          >
+            Stop replaying
           </button>
         </nav>
       )}
       <main className="work">
         <div className="stage">
-          {boards.state === 'loading' && <p className="empty">Loading…</p>}
-          {boards.state === 'failed' && <p className="empty problem">{boards.error}</p>}
+          {loaded.state === 'failed' && <p className="empty problem">{loaded.error}</p>}
+          {loaded.state === 'loading' && <p className="empty">Loading…</p>}
           {board !== undefined && (
             <BoardView
               key={depth + board.title}
               board={board}
               selected={selected}
-              onSelect={setSelected}
+              onSelect={select}
               onOpen={stepInto}
               ran={ran}
               carried={carried}
@@ -301,6 +416,7 @@ export function App() {
             trace={shownRun}
             fresh={fresh}
             onReplay={replay}
+            brokenShown={withBroken}
           />
         )}
       </main>
