@@ -128,11 +128,12 @@ try {
   await page.keyboard.press('Escape');
   await page.waitForSelector('[data-chip="SaveUser"]');
   await page.dblclick('[data-chip="validate all"]');
-  await page.waitForSelector('[data-chip="Make the user"]');
+  await page.waitForSelector('[data-chip="by name"]');
   check(
-    (await page.locator('.wire.rail-value[data-to="Make the user"]').count()) === 5 &&
-      (await page.locator('.wire.rail-error[data-to="Make the user"]').count()) === 5,
-    'all five checks go into the combining function, each with its value and its error',
+    (await page.locator('.wire.rail-value[data-to="by name"]').count()) === 5 &&
+      (await page.locator('.wire.rail-error[data-to="by name"]').count()) === 5 &&
+      (await page.locator('[data-chip="email"]').count()) === 1,
+    'all five checks, each by its name, go into the chip gathering their values, each with its value and its error',
   );
   await shoot('4-validate');
 
@@ -161,8 +162,12 @@ try {
   await page.locator('.crumbs button', { hasText: 'choose' }).click();
   await page.dblclick('[data-chip="Compare two users"]');
   await page.dblclick('[data-chip="all"]');
-  await page.waitForSelector('[data-chip="Compare"]');
-  check((await page.locator('.wire.rail-value[data-to="Compare"]').count()) === 2, 'an all combines its two parts');
+  await page.waitForSelector('[data-chip="by name"]');
+  check(
+    (await page.locator('.wire.rail-value[data-to="by name"]').count()) === 2 &&
+      (await page.locator('[data-chip="first"]').count()) === 1,
+    'an all gathers its two parts, each by its name',
+  );
   await shoot('9-all');
 
   // a run replayed: the newest kept, a request for no page

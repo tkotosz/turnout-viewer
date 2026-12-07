@@ -24,11 +24,12 @@ npm run e2e -- --docs   # the same, writing the screenshots of the library's doc
 npm run dev        # Vite; /api goes to `php bin/pipeline view --pipelines examples/pipelines.php` in ../pipeline
 ```
 
-The unit tests read `packages/core/test/pipelines.json`, written by the PHP side from its example
-application. After changing the export:
+The unit tests read `packages/core/test/pipelines.json` and the runs in `packages/core/test/runs`,
+written by the PHP side from its example application. After changing the export or the example:
 
 ```sh
 (cd ../pipeline && php bin/pipeline export --pipelines examples/pipelines.php) > packages/core/test/pipelines.json
+php packages/core/test/record-runs.php ../pipeline    # the runs they replay, in packages/core/test/runs
 ```
 
 ## License

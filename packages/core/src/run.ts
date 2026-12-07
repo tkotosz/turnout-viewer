@@ -58,7 +58,7 @@ export interface ChipRun {
 
 /** The stage ids a chip stands for: its own, or (a choice, a part) every stage of its pipeline. */
 export function stagesOf(chip: Chip, board: Board): string[] {
-  if (chip.kind === 'combine') {
+  if (chip.kind === 'gather') {
     return board.stage !== undefined ? [board.stage] : [];
   }
   if ((chip.kind === 'choice' || chip.kind === 'part') && chip.inside && 'pipeline' in chip.inside) {
@@ -230,8 +230,8 @@ export function wiresOn(board: Board, trace: Trace): Map<string, Value> {
     const result = resultOf(chip, board, trace);
     if (result === undefined) {
       // not run: what came passes it by, on the rail it came on; the parts of an all and its
-      // combining chip do not stand in a row: nothing passes them by
-      if (chip.kind !== 'part' && chip.kind !== 'combine') {
+      // gathering chip do not stand in a row: nothing passes them by
+      if (chip.kind !== 'part' && chip.kind !== 'gather') {
         leaving.set(chip.id, current);
       }
       continue;

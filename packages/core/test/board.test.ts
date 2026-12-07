@@ -44,7 +44,8 @@ describe('a pipeline on two rails', () => {
     expect(rail(create, 'value')).toEqual([
       'Input | Request | Route',
       'Route | Request | validate all',
-      'validate all | User | SaveUser',
+      'validate all | array{name: string, email: string, password: string, confirm: string, terms: bool} | Make the user',
+      'Make the user | User | SaveUser',
       'SaveUser | User | Created',
       'Created | Response | Answer a conflict',
       'Answer a conflict | Response | ReportInvalid',
@@ -53,11 +54,12 @@ describe('a pipeline on two rails', () => {
   });
 
   it('carries the errors so far: each added by a step, taken by its handler', () => {
-    // Route and validate all are marked NoThrow: no BrokenPipe after them; SaveUser is not
+    // Route, the checks and Make the user are marked NoThrow: no BrokenPipe after them; SaveUser is not
     expect(rail(create, 'error')).toEqual([
       'Input |  | Route',
       'Route | NotAccepted | validate all',
-      'validate all | NotAccepted, Invalid | SaveUser',
+      'validate all | NotAccepted, Invalid | Make the user',
+      'Make the user | NotAccepted, Invalid | SaveUser',
       `SaveUser | NotAccepted, Invalid, UserAlreadyExists, ${BROKEN} | Created`,
       `Created | NotAccepted, Invalid, UserAlreadyExists, ${BROKEN} | Answer a conflict`,
       `Answer a conflict | NotAccepted, Invalid, ${BROKEN} | ReportInvalid`,
@@ -172,22 +174,22 @@ describe('stepping inside', () => {
     expect(chip(choose, 'Compare two users').labels[0]?.lines).toEqual(['+ NoneAccepted']);
   });
 
-  it('shows the parts of a validation in a column, each going straight into the combining chip', () => {
+  it('shows the parts of a validation in a column, each by its name, going straight into the chip gathering them', () => {
     const validate = inside(create, 'validate all');
-    const combine = chip(validate, 'Make the user');
+    const gather = chip(validate, 'by name');
     const fields = ['name', 'email', 'password', 'confirm', 'terms'];
     const title = (id: string): string => validate.chips.find((c) => c.id === id)?.title ?? id;
 
     expect(validate.wires.map((w) => `${title(w.from.chip)} -${w.rail}-> ${title(w.to.chip)}`)).toEqual([
       ...fields.flatMap((field) => [
         `Input -value-> ${field}`,
-        `${field} -value-> Make the user`,
-        `${field} -error-> Make the user`,
+        `${field} -value-> by name`,
+        `${field} -error-> by name`,
       ]),
-      'Make the user -value-> Output',
-      'Make the user -error-> Output',
+      'by name -value-> Output',
+      'by name -error-> Output',
     ]);
-    expect(combine.facts.takes).toEqual([
+    expect(gather.facts.takes).toEqual([
       'name: string',
       'email: string',
       'password: string',
@@ -203,8 +205,8 @@ describe('stepping inside', () => {
       expect(above.y + above.height).toBeLessThan(part.y);
     });
     // the errors gathered: collected into one Invalid
-    expect(combine.labels.find((label) => label.rail === 'error')?.lines).toEqual(['collected → Invalid']);
-    // the parts and the combining function are marked NoThrow: only the collected Invalid leaves
+    expect(gather.labels.find((label) => label.rail === 'error')?.lines).toEqual(['collected → Invalid']);
+    // the parts are marked NoThrow, and gathering runs no code of its own: only the collected Invalid leaves
     expect(validate.wires.at(-1)?.carries).toEqual(['Invalid']);
   });
 
@@ -272,16 +274,17 @@ describe('stepping inside', () => {
       'Get a user',
       'Compare two users',
       'all',
-      'the first',
-      'the second',
+      'first',
+      'second',
     ]);
   });
 
-  it('shows an all: its parts side by side, the first error stopping it, combined', () => {
+  it('shows an all: its parts side by side, the first error stopping it, their values by name', () => {
     const all = inside(inside(choose, 'Compare two users'), 'all');
 
-    expect(all.note).toMatch(/stopping at the first error/);
-    expect(chip(all, 'Compare').facts.takes).toEqual(['the first: User', 'the second: User']);
+    expect(all.note).toMatch(/stopping at the first error; it gives their values by name/);
+    expect(chip(all, 'by name').facts.takes).toEqual(['first: User', 'second: User']);
+    expect(chip(all, 'by name').facts.gives).toEqual(['array{first: User, second: User}']);
     expect(all.wires.at(-1)?.carries).toEqual(['UserNotFound', BROKEN]);
   });
 

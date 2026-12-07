@@ -1,4 +1,4 @@
-import { type Combine, OUT, type Pipeline, type Stage } from './format.ts';
+import { OUT, type Pipeline, type Stage } from './format.ts';
 
 /**
  * A board: one level of a pipeline drawn as a railway. Every chip is a two-track function: the
@@ -9,7 +9,8 @@ import { type Combine, OUT, type Pipeline, type Stage } from './format.ts';
  * the value's type, and the errors so far.
  *
  * Inside a choose a third rail runs between them: the input a choice did not accept, going on to
- * the next one. Inside an all (or validateAll) the parts run side by side into the combining chip.
+ * the next one. Inside an all (or validateAll) the parts run side by side into the chip gathering
+ * their values by name.
  *
  * Everything here is geometry the web app draws as it is: positions in board units.
  */
@@ -27,8 +28,8 @@ export type ChipKind =
   | 'choice'
   /** a pipeline an all runs */
   | 'part'
-  /** the function combining the parts of an all */
-  | 'combine';
+  /** where the parts of an all meet: their values by name */
+  | 'gather';
 
 export interface Point {
   x: number;
@@ -112,7 +113,7 @@ export interface Board {
   height: number;
   chips: Chip[];
   wires: Wire[];
-  /** a construct's board: the construct's stage (its combining chip is that stage) */
+  /** a construct's board: the construct's stage (its gathering chip is that stage) */
   stage?: string;
 }
 
@@ -123,7 +124,7 @@ export const GEOMETRY = {
   first: 24,
   /** from the last rail to the chip's bottom */
   bottom: 18,
-  /** between two value pins of the combining chip */
+  /** between two value pins of the gathering chip */
   row: 26,
   /** a line of text */
   line: 13,
@@ -383,18 +384,12 @@ function railway(title: string, note: string | undefined, rails: Rail[], specs: 
 }
 
 /**
- * An all (or validateAll): the parts in a column, the input split to each, every part's two rails
- * going straight into the combining chip.
+ * An all (or validateAll): the parts in a column, each by its name, the input split to each,
+ * every part's two rails going straight into the chip gathering their values by name. It runs no
+ * code of its own: it has no errors of its own.
  */
 function allBoard(stage: Stage): Board {
   const parts = stage.parts ?? [];
-  const combine: Combine = stage.combine ?? {
-    title: 'combine',
-    detail: '',
-    value: stage.value,
-    errors: [],
-    breaks: true,
-  };
   const validates = stage.kind === 'validateAll';
   const rails: Rail[] = ['value', 'error'];
 
@@ -423,13 +418,13 @@ function allBoard(stage: Stage): Board {
   const fromParts = unique(parts.flatMap((part) => part.errors));
   const collected = validates ? (fromParts.length > 0 ? ['Invalid'] : []) : fromParts;
   const after: Carried = {
-    value: combine.value,
+    value: stage.value,
     input: [],
-    error: [...unique([...collected, ...combine.errors]), ...(partsBreak || combine.breaks ? [BROKEN] : [])],
+    error: [...collected, ...(partsBreak ? [BROKEN] : [])],
   };
 
   // the parts in a column, the room under each for the labels of its error wire
-  const notes = Math.max(0, ...partSpecs.map((spec) => spec.notes.length), combine.errors.length);
+  const notes = Math.max(0, ...partSpecs.map((spec) => spec.notes.length));
   const gap = Math.max(56, 30 + notes * G.line);
   const ys: Record<Rail, number> = { value: G.head + G.first, input: 0, error: G.head + G.first + gap };
   const errorLines = Math.max(1, ...partSpecs.map((spec) => spec.after.error.length));
@@ -453,47 +448,46 @@ function allBoard(stage: Stage): Board {
   const bottom = Math.max(...placedParts.map((chip) => chip.y + chip.height));
   input.y = Math.round((top + bottom) / 2 - input.height / 2);
 
-  // the combining chip, as tall as the parts: a value pin and an error pin at each part's rails,
+  // the gathering chip, as tall as the parts: a value pin and an error pin at each part's rails,
   // so every wire into it is straight. Inside, the values run into a bus up to the hub (where
-  // the function combines them), the errors into a bus down to where they leave together.
-  const combineY = top;
-  const valueYs = placedParts.map((part) => part.y - combineY + ys.value);
-  const errorYs = placedParts.map((part) => part.y - combineY + ys.error);
+  // they come together by name), the errors into a bus down to where they leave together.
+  const gatherY = top;
+  const valueYs = placedParts.map((part) => part.y - gatherY + ys.value);
+  const errorYs = placedParts.map((part) => part.y - gatherY + ys.error);
   const valueOut = valueYs[0] ?? ys.value;
   const errorOut = errorYs[errorYs.length - 1] ?? ys.error;
   const gathered = validates ? 'collected → Invalid' : 'the first error';
   const valueBus = Math.round(Math.max(40, ...parts.map((part) => part.name.length * G.char + 20)));
   const errorBus = valueBus + 26;
-  const combineNotes = plus(combine.errors);
-  const combineWidth = Math.round(
+  const title = 'by name';
+  const subtitle = 'the values together';
+  const gatherWidth = Math.round(
     Math.max(
       G.minWidth,
-      combine.title.length * G.titleChar + 28,
-      'combines the values'.length * G.subtitleChar + 24,
+      title.length * G.titleChar + 28,
+      subtitle.length * G.subtitleChar + 24,
       errorBus + 14 + gathered.length * G.char + 16,
-      valueBus + 14 + Math.max(0, ...combineNotes.map((n) => n.length * G.char)) + 16,
     ),
   );
-  const combineHeight = errorOut + G.bottom;
+  const gatherHeight = errorOut + G.bottom;
   const labelWidth = Math.max(
     0,
     ...partSpecs
       .flatMap((spec) => [types(spec.after.value).length, ...spec.after.error.map((e) => e.length)])
       .map((n) => n * G.char),
   );
-  const combineX = partsX + partsWidth + Math.max(G.minGap, labelWidth + 40);
+  const gatherX = partsX + partsWidth + Math.max(G.minGap, labelWidth + 40);
   const hub = { x: valueBus, y: valueOut };
   const collector = { x: errorBus, y: errorOut };
-  const combineChip: Chip = {
-    id: 'combine',
-    kind: 'combine',
-    title: combine.title,
-    subtitle: 'combines the values',
-    detail: combine.detail,
-    x: combineX,
-    y: combineY,
-    width: combineWidth,
-    height: combineHeight,
+  const gatherChip: Chip = {
+    id: 'gather',
+    kind: 'gather',
+    title,
+    subtitle,
+    x: gatherX,
+    y: gatherY,
+    width: gatherWidth,
+    height: gatherHeight,
     pins: [
       ...parts.map((part, index) => ({
         side: 'in' as const,
@@ -507,11 +501,11 @@ function allBoard(stage: Stage): Board {
         at: { x: 0, y: errorYs[index] ?? 0 },
         carries: spec.after.error,
       })),
-      { side: 'out', rail: 'value', at: { x: combineWidth, y: valueOut }, carries: after.value },
-      { side: 'out', rail: 'error', at: { x: combineWidth, y: errorOut }, carries: after.error },
+      { side: 'out', rail: 'value', at: { x: gatherWidth, y: valueOut }, carries: after.value },
+      { side: 'out', rail: 'error', at: { x: gatherWidth, y: errorOut }, carries: after.error },
     ],
     lines: [
-      // each value to the value bus, the bus up to the hub, the combined value out
+      // each value to the value bus, the bus up to the hub, the values out together
       ...parts.map((part, index) => ({
         from: { x: 0, y: valueYs[index] ?? 0 },
         to: { x: valueBus, y: valueYs[index] ?? 0 },
@@ -519,7 +513,7 @@ function allBoard(stage: Stage): Board {
         carries: part.value.length > 0,
       })),
       { from: { x: valueBus, y: valueYs[valueYs.length - 1] ?? valueOut }, to: hub, rail: 'value', carries: true },
-      { from: hub, to: { x: combineWidth, y: valueOut }, rail: 'value', carries: after.value.length > 0 },
+      { from: hub, to: { x: gatherWidth, y: valueOut }, rail: 'value', carries: after.value.length > 0 },
       // each error to the error bus, the bus down to where they leave together
       ...partSpecs.map((spec, index) => ({
         from: { x: 0, y: errorYs[index] ?? 0 },
@@ -528,9 +522,7 @@ function allBoard(stage: Stage): Board {
         carries: spec.after.error.length > 0,
       })),
       { from: { x: errorBus, y: errorYs[0] ?? errorOut }, to: collector, rail: 'error', carries: true },
-      { from: collector, to: { x: combineWidth, y: errorOut }, rail: 'error', carries: after.error.length > 0 },
-      // the combining function's own errors
-      ...(combine.errors.length > 0 ? [{ from: hub, to: collector, rail: 'error' as const, carries: true }] : []),
+      { from: collector, to: { x: gatherWidth, y: errorOut }, rail: 'error', carries: after.error.length > 0 },
     ],
     hub,
     labels: [
@@ -541,24 +533,11 @@ function allBoard(stage: Stage): Board {
         anchor: 'start' as const,
       })),
       { at: { x: errorBus + 10, y: errorOut - 8 }, lines: [gathered], rail: 'error', anchor: 'start' },
-      ...(combineNotes.length > 0
-        ? [
-            {
-              at: { x: valueBus + 10, y: valueOut + 17 },
-              lines: combineNotes,
-              rail: 'error' as const,
-              anchor: 'start' as const,
-            },
-          ]
-        : []),
     ],
     facts: {
       takes: parts.map((part) => `${part.name}: ${types(part.value)}`),
-      gives: combine.value,
-      errors: [
-        ...combine.errors.map((name) => ({ name, to: 'leaves the all' })),
-        ...(combine.breaks ? [{ name: BROKEN, to: 'leaves the all' }] : []),
-      ],
+      gives: stage.value,
+      errors: [],
     },
   };
 
@@ -567,10 +546,10 @@ function allBoard(stage: Stage): Board {
     outputSpec(after),
     rails,
     outputYs,
-    combineX +
-      combineWidth +
+    gatherX +
+      gatherWidth +
       Math.max(G.minGap, Math.max(...after.error.map((e) => e.length), types(after.value).length) * G.char + 28),
-    combineY,
+    gatherY,
   );
 
   const wires: Wire[] = [];
@@ -601,34 +580,34 @@ function allBoard(stage: Stage): Board {
       continue;
     }
     wire('value', input, pinOf(input, 'out', 'value'), part, pinOf(part, 'in', 'value'), [stage.input]);
-    // straight: the combining chip's pins are at the part's rails
+    // straight: the gathering chip's pins are at the part's rails
     const valueFrom = { x: part.x + part.width, y: part.y + ys.value };
     wire(
       'value',
       part,
       pinOf(part, 'out', 'value'),
-      combineChip,
-      pinOf(combineChip, 'in', 'value', index),
+      gatherChip,
+      pinOf(gatherChip, 'in', 'value', index),
       spec.after.value,
-      railLabel('value', spec.after.value, { x: (valueFrom.x + combineX) / 2, y: valueFrom.y }),
+      railLabel('value', spec.after.value, { x: (valueFrom.x + gatherX) / 2, y: valueFrom.y }),
     );
     const errorFrom = { x: part.x + part.width, y: part.y + ys.error };
     wire(
       'error',
       part,
       pinOf(part, 'out', 'error'),
-      combineChip,
-      pinOf(combineChip, 'in', 'error', index),
+      gatherChip,
+      pinOf(gatherChip, 'in', 'error', index),
       spec.after.error,
-      railLabel('error', spec.after.error, { x: (errorFrom.x + combineX) / 2, y: errorFrom.y }),
+      railLabel('error', spec.after.error, { x: (errorFrom.x + gatherX) / 2, y: errorFrom.y }),
     );
   }
-  const valueFrom = { x: combineChip.x + combineChip.width, y: combineChip.y + valueOut };
-  const errorFrom = { x: combineChip.x + combineChip.width, y: combineChip.y + errorOut };
+  const valueFrom = { x: gatherChip.x + gatherChip.width, y: gatherChip.y + valueOut };
+  const errorFrom = { x: gatherChip.x + gatherChip.width, y: gatherChip.y + errorOut };
   wire(
     'value',
-    combineChip,
-    pinOf(combineChip, 'out', 'value'),
+    gatherChip,
+    pinOf(gatherChip, 'out', 'value'),
     output,
     pinOf(output, 'in', 'value'),
     after.value,
@@ -636,15 +615,15 @@ function allBoard(stage: Stage): Board {
   );
   wire(
     'error',
-    combineChip,
-    pinOf(combineChip, 'out', 'error'),
+    gatherChip,
+    pinOf(gatherChip, 'out', 'error'),
     output,
     pinOf(output, 'in', 'error'),
     after.error,
     railLabel('error', after.error, { x: (errorFrom.x + output.x) / 2, y: errorFrom.y }),
   );
 
-  const chips = [input, ...placedParts, combineChip, output];
+  const chips = [input, ...placedParts, gatherChip, output];
   const lowest = Math.max(
     ...chips.map((chip) => chip.y + chip.height),
     ...wires.map((w) => (w.label ? w.label.at.y + w.label.lines.length * G.line : 0)),
@@ -653,8 +632,8 @@ function allBoard(stage: Stage): Board {
   return {
     title: stage.title,
     note: validates
-      ? 'Runs every part; when any fails, their errors are collected into one Invalid. When all succeed, the values are combined.'
-      : 'Runs the parts in order, stopping at the first error; their values are combined.',
+      ? "Runs every part; when any fails, their errors are collected into one Invalid, by the part's name. When all succeed, it gives their values by name."
+      : 'Runs the parts in order, stopping at the first error; it gives their values by name.',
     rails,
     width: output.x + output.width + G.padding,
     height: lowest + G.padding,
@@ -891,7 +870,7 @@ function subtitle(stage: Stage): string {
     case 'choose':
       return `the first of ${count(stage.choices?.length ?? 0, 'choice')} accepting it`;
     case 'all':
-      return `${count(stage.parts?.length ?? 0, 'part')}, combined`;
+      return `${count(stage.parts?.length ?? 0, 'part')}, by name`;
     case 'validateAll':
       return `${count(stage.parts?.length ?? 0, 'part')}, errors collected`;
     case 'each':
