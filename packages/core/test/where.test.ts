@@ -27,7 +27,7 @@ describe('where someone is, as an address keeps it', () => {
   it('keys a chip by its title as a slug, a second one of the same slug with ~2', () => {
     const board = boardsAlong(top, ['choose', 'compare-two-users', 'all']).boards.at(-1) as Board;
     // the two parts of the all are told apart by title; a board with twins numbers them
-    expect(board.chips.map((chip) => chipKey(board, chip))).toContain('the-second');
+    expect(board.chips.map((chip) => chipKey(board, chip))).toContain('second');
     const twins: Board = {
       ...board,
       chips: [...board.chips, { ...(board.chips[1] as Board['chips'][0]), id: 'twin' }],

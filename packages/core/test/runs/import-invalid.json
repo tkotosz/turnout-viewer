@@ -1,9 +1,9 @@
 {
-    "id": "20261206-222459-707234-34dd",
+    "id": "20261207-140141-418068-903e",
     "pipeline": "Users",
     "label": "POST /users/import",
-    "at": "2026-12-06T22:24:59+00:00",
-    "ms": 0.137,
+    "at": "2026-12-07T14:01:41+00:00",
+    "ms": 0.155,
     "outcome": "value",
     "failed": false,
     "input": {
@@ -59,7 +59,7 @@
                     ]
                 }
             },
-            "ms": 0.013
+            "ms": 0.015
         },
         {
             "stage": "s2",
@@ -84,7 +84,7 @@
                     ]
                 }
             },
-            "ms": 0.02
+            "ms": 0.022
         },
         {
             "stage": "s2",
@@ -98,36 +98,11 @@
                     "reason": "not POST /users"
                 }
             },
-            "ms": 0.025
+            "ms": 0.029
         },
         {
-            "stage": "s17",
+            "stage": "s18",
             "event": "in",
-            "value": {
-                "type": "Request",
-                "text": "Request(method: \"POST\", path: \"/users/import\", body: list(0), …)",
-                "full": {
-                    "@": "Request",
-                    "method": "POST",
-                    "path": "/users/import",
-                    "body": [],
-                    "rows": [
-                        {
-                            "name": "linus",
-                            "email": "linus@example.com"
-                        },
-                        {
-                            "name": "y",
-                            "email": "nope"
-                        }
-                    ]
-                }
-            },
-            "ms": 0.032
-        },
-        {
-            "stage": "s17",
-            "event": "out",
             "value": {
                 "type": "Request",
                 "text": "Request(method: \"POST\", path: \"/users/import\", body: list(0), …)",
@@ -152,7 +127,7 @@
         },
         {
             "stage": "s18",
-            "event": "in",
+            "event": "out",
             "value": {
                 "type": "Request",
                 "text": "Request(method: \"POST\", path: \"/users/import\", body: list(0), …)",
@@ -176,7 +151,32 @@
             "ms": 0.042
         },
         {
-            "stage": "s18",
+            "stage": "s19",
+            "event": "in",
+            "value": {
+                "type": "Request",
+                "text": "Request(method: \"POST\", path: \"/users/import\", body: list(0), …)",
+                "full": {
+                    "@": "Request",
+                    "method": "POST",
+                    "path": "/users/import",
+                    "body": [],
+                    "rows": [
+                        {
+                            "name": "linus",
+                            "email": "linus@example.com"
+                        },
+                        {
+                            "name": "y",
+                            "email": "nope"
+                        }
+                    ]
+                }
+            },
+            "ms": 0.047
+        },
+        {
+            "stage": "s19",
             "event": "out",
             "value": {
                 "type": "list(2)",
@@ -194,10 +194,10 @@
                     }
                 ]
             },
-            "ms": 0.084
+            "ms": 0.095
         },
         {
-            "stage": "s20",
+            "stage": "s21",
             "event": "in",
             "value": {
                 "type": "list(2)",
@@ -215,10 +215,10 @@
                     }
                 ]
             },
-            "ms": 0.09
+            "ms": 0.101
         },
         {
-            "stage": "s21",
+            "stage": "s22",
             "event": "in",
             "value": {
                 "type": "Row",
@@ -229,10 +229,10 @@
                     "email": "linus@example.com"
                 }
             },
-            "ms": 0.095
+            "ms": 0.108
         },
         {
-            "stage": "s21",
+            "stage": "s22",
             "event": "out",
             "value": {
                 "type": "User",
@@ -243,10 +243,10 @@
                     "email": "linus@example.com"
                 }
             },
-            "ms": 0.1
+            "ms": 0.113
         },
         {
-            "stage": "s21",
+            "stage": "s22",
             "event": "in",
             "value": {
                 "type": "Row",
@@ -257,10 +257,10 @@
                     "email": "nope"
                 }
             },
-            "ms": 0.104
+            "ms": 0.117
         },
         {
-            "stage": "s21",
+            "stage": "s22",
             "event": "out",
             "value": {
                 "type": "InvalidField",
@@ -272,10 +272,10 @@
                     "problem": "at least 2 characters"
                 }
             },
-            "ms": 0.108
+            "ms": 0.121
         },
         {
-            "stage": "s20",
+            "stage": "s21",
             "event": "out",
             "value": {
                 "type": "Invalid",
@@ -292,10 +292,10 @@
                     }
                 }
             },
-            "ms": 0.113
+            "ms": 0.127
         },
         {
-            "stage": "s30",
+            "stage": "s31",
             "event": "in",
             "value": {
                 "type": "Invalid",
@@ -312,10 +312,10 @@
                     }
                 }
             },
-            "ms": 0.118
+            "ms": 0.133
         },
         {
-            "stage": "s30",
+            "stage": "s31",
             "event": "out",
             "value": {
                 "type": "Response",
@@ -326,7 +326,7 @@
                     "body": "row 2: name: at least 2 characters"
                 }
             },
-            "ms": 0.123
+            "ms": 0.139
         },
         {
             "stage": "s1",
@@ -340,7 +340,7 @@
                     "body": "row 2: name: at least 2 characters"
                 }
             },
-            "ms": 0.126
+            "ms": 0.142
         }
     ]
 }

@@ -42,19 +42,8 @@ export interface Stage {
   pipeline?: Pipeline;
   /** `choose`: the pipelines it tries, in order */
   choices?: Pipeline[];
-  /** `all`, `validateAll`: the pipelines it runs, in order */
+  /** `all`, `validateAll`: the pipelines it runs, in order, each under its name (`name`); its value is theirs by name */
   parts?: Pipeline[];
-  /** `all`, `validateAll`: the function combining the parts' values */
-  combine?: Combine;
-}
-
-export interface Combine {
-  title: string;
-  detail: string;
-  value: string[];
-  errors: string[];
-  /** its exception becomes a BrokenPipe (not marked NoThrow) */
-  breaks: boolean;
 }
 
 /** Where an error goes when no handler after its stage takes it. */
@@ -89,6 +78,5 @@ function stageWithoutBroken(stage: Stage): Stage {
     ...(stage.pipeline !== undefined ? { pipeline: withoutBroken(stage.pipeline) } : {}),
     ...(stage.choices !== undefined ? { choices: stage.choices.map(withoutBroken) } : {}),
     ...(stage.parts !== undefined ? { parts: stage.parts.map(withoutBroken) } : {}),
-    ...(stage.combine !== undefined ? { combine: { ...stage.combine, breaks: false } } : {}),
   };
 }

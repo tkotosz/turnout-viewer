@@ -68,7 +68,8 @@ describe('a run on a board', () => {
     expect(path(create, run('conflict'))).toEqual([
       'Input -value-> Route: Request(method: "POST", path: "/users", body: array(5), …)',
       'Route -value-> validate all: Request(method: "POST", path: "/users", body: array(5), …)',
-      'validate all -value-> SaveUser: User(name: "ada2", email: "ada@example.com")',
+      'validate all -value-> Make the user: array(5)',
+      'Make the user -value-> SaveUser: User(name: "ada2", email: "ada@example.com")',
       'SaveUser -error-> Created: UserAlreadyExists(email: "ada@example.com")',
       'Created -error-> Answer a conflict: UserAlreadyExists(email: "ada@example.com")',
       'Answer a conflict -value-> ReportInvalid: Response(status: 409, body: "ada@example.com is taken")',
@@ -80,6 +81,7 @@ describe('a run on a board', () => {
     expect(tags(create, run('conflict'))).toEqual([
       'Route: ✓',
       'validate all: ✓',
+      'Make the user: ✓',
       'SaveUser: ✖ UserAlreadyExists',
       'Answer a conflict: ✓',
     ]);
@@ -113,11 +115,11 @@ describe('a run on a board', () => {
     const all = inside(inside(choose, 'Compare two users'), 'all');
 
     expect(path(all, run('compare-missing'))).toEqual([
-      'Input -value-> the first: Request(method: "GET", path: "/compare/ada/bob", body: list(0), …)',
-      'the first -value-> Compare: User(name: "ada", email: "ada@example.com")',
-      'Input -value-> the second: Request(method: "GET", path: "/compare/ada/bob", body: list(0), …)',
-      'the second -error-> Compare: UserNotFound(name: "bob")',
-      'Compare -error-> Output: UserNotFound(name: "bob")',
+      'Input -value-> first: Request(method: "GET", path: "/compare/ada/bob", body: list(0), …)',
+      'first -value-> by name: User(name: "ada", email: "ada@example.com")',
+      'Input -value-> second: Request(method: "GET", path: "/compare/ada/bob", body: list(0), …)',
+      'second -error-> by name: UserNotFound(name: "bob")',
+      'by name -error-> Output: UserNotFound(name: "bob")',
     ]);
   });
 
@@ -164,9 +166,9 @@ describe('stepping through a run', () => {
 
     expect(path(validate, upTo(conflict, email))).toEqual([
       'Input -value-> name: Request(method: "POST", path: "/users", body: array(5), …)',
-      'name -value-> Make the user: "ada2"',
+      'name -value-> by name: "ada2"',
       'Input -value-> email: Request(method: "POST", path: "/users", body: array(5), …)',
-      'email -value-> Make the user: "ada@example.com"',
+      'email -value-> by name: "ada@example.com"',
     ]);
   });
 
