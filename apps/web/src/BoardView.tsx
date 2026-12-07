@@ -29,7 +29,8 @@ export function railColor(rail: Rail, carries: string[]): string {
   if (rail === 'input') {
     return 'var(--muted)';
   }
-  const only = carries.length === 1 ? (carries[0] ?? '').replace(/^list<(.*)>$/, '$1') : '';
+  // a list or an iterable of a scalar gets the scalar's color
+  const only = carries.length === 1 ? (carries[0] ?? '').replace(/^(?:list|iterable)<(.*)>$/, '$1') : '';
   switch (only) {
     case 'string':
       return 'var(--t-string)';
