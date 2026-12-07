@@ -1,7 +1,7 @@
 {
     "Users": {
         "name": "Users",
-        "input": "Request",
+        "inputType": "Request",
         "value": [
             "Response"
         ],
@@ -14,7 +14,7 @@
                 "kind": "choose",
                 "title": "choose",
                 "detail": "choose",
-                "input": "Request",
+                "inputType": "Request",
                 "value": [
                     "Response"
                 ],
@@ -28,7 +28,7 @@
                 "choices": [
                     {
                         "name": "Create a user",
-                        "input": "Request",
+                        "inputType": "Request",
                         "value": [
                             "Response"
                         ],
@@ -43,7 +43,7 @@
                                 "kind": "step",
                                 "title": "Route",
                                 "detail": "Turnout\\Examples\\Users\\Route",
-                                "input": "Request",
+                                "inputType": "Request",
                                 "value": [
                                     "Request"
                                 ],
@@ -60,7 +60,7 @@
                                 "kind": "validateAll",
                                 "title": "validate all",
                                 "detail": "validate all",
-                                "input": "Request",
+                                "inputType": "Request",
                                 "value": [
                                     "array{name: string, email: string, password: string, confirm: string, terms: bool}"
                                 ],
@@ -74,7 +74,7 @@
                                 "parts": [
                                     {
                                         "name": "name",
-                                        "input": "Request",
+                                        "inputType": "Request",
                                         "value": [
                                             "string"
                                         ],
@@ -89,7 +89,7 @@
                                                 "kind": "step",
                                                 "title": "CheckName",
                                                 "detail": "Turnout\\Examples\\Users\\CheckName",
-                                                "input": "Request",
+                                                "inputType": "Request",
                                                 "value": [
                                                     "string"
                                                 ],
@@ -105,7 +105,7 @@
                                     },
                                     {
                                         "name": "email",
-                                        "input": "Request",
+                                        "inputType": "Request",
                                         "value": [
                                             "string"
                                         ],
@@ -120,7 +120,7 @@
                                                 "kind": "step",
                                                 "title": "CheckEmail",
                                                 "detail": "Turnout\\Examples\\Users\\CheckEmail",
-                                                "input": "Request",
+                                                "inputType": "Request",
                                                 "value": [
                                                     "string"
                                                 ],
@@ -136,7 +136,7 @@
                                     },
                                     {
                                         "name": "password",
-                                        "input": "Request",
+                                        "inputType": "Request",
                                         "value": [
                                             "string"
                                         ],
@@ -151,7 +151,7 @@
                                                 "kind": "step",
                                                 "title": "CheckPassword",
                                                 "detail": "Turnout\\Examples\\Users\\CheckPassword",
-                                                "input": "Request",
+                                                "inputType": "Request",
                                                 "value": [
                                                     "string"
                                                 ],
@@ -167,7 +167,7 @@
                                     },
                                     {
                                         "name": "confirm",
-                                        "input": "Request",
+                                        "inputType": "Request",
                                         "value": [
                                             "string"
                                         ],
@@ -182,7 +182,7 @@
                                                 "kind": "step",
                                                 "title": "CheckConfirmation",
                                                 "detail": "Turnout\\Examples\\Users\\CheckConfirmation",
-                                                "input": "Request",
+                                                "inputType": "Request",
                                                 "value": [
                                                     "string"
                                                 ],
@@ -198,7 +198,7 @@
                                     },
                                     {
                                         "name": "terms",
-                                        "input": "Request",
+                                        "inputType": "Request",
                                         "value": [
                                             "bool"
                                         ],
@@ -213,7 +213,7 @@
                                                 "kind": "step",
                                                 "title": "CheckTerms",
                                                 "detail": "Turnout\\Examples\\Users\\CheckTerms",
-                                                "input": "Request",
+                                                "inputType": "Request",
                                                 "value": [
                                                     "bool"
                                                 ],
@@ -234,7 +234,7 @@
                                 "kind": "step",
                                 "title": "Make the user",
                                 "detail": "closure at App.php:39",
-                                "input": "array",
+                                "inputType": "array",
                                 "value": [
                                     "User"
                                 ],
@@ -247,7 +247,7 @@
                                 "kind": "step",
                                 "title": "SaveUser",
                                 "detail": "Turnout\\Examples\\Users\\SaveUser",
-                                "input": "User",
+                                "inputType": "User",
                                 "value": [
                                     "User"
                                 ],
@@ -264,7 +264,7 @@
                                 "kind": "step",
                                 "title": "Created",
                                 "detail": "Turnout\\Examples\\Users\\Created",
-                                "input": "User",
+                                "inputType": "User",
                                 "value": [
                                     "Response"
                                 ],
@@ -277,7 +277,7 @@
                                 "kind": "handler",
                                 "title": "Answer a conflict",
                                 "detail": "Answer a conflict",
-                                "input": "UserAlreadyExists",
+                                "inputType": "UserAlreadyExists",
                                 "value": [
                                     "Response"
                                 ],
@@ -286,7 +286,7 @@
                                 "breaks": false,
                                 "pipeline": {
                                     "name": "Answer a conflict",
-                                    "input": "UserAlreadyExists",
+                                    "inputType": "UserAlreadyExists",
                                     "value": [
                                         "Response"
                                     ],
@@ -299,7 +299,7 @@
                                             "kind": "tee",
                                             "title": "LogConflict",
                                             "detail": "Turnout\\Examples\\Users\\LogConflict",
-                                            "input": "UserAlreadyExists",
+                                            "inputType": "UserAlreadyExists",
                                             "value": [
                                                 "UserAlreadyExists"
                                             ],
@@ -316,7 +316,7 @@
                                             "kind": "step",
                                             "title": "Conflict",
                                             "detail": "Turnout\\Examples\\Users\\Conflict",
-                                            "input": "UserAlreadyExists",
+                                            "inputType": "UserAlreadyExists",
                                             "value": [
                                                 "Response"
                                             ],
@@ -329,7 +329,7 @@
                                             "kind": "handler",
                                             "title": "AnswerWithoutLog",
                                             "detail": "Turnout\\Examples\\Users\\AnswerWithoutLog",
-                                            "input": "LogUnavailable",
+                                            "inputType": "LogUnavailable",
                                             "value": [
                                                 "Response"
                                             ],
@@ -351,7 +351,7 @@
                                 "kind": "handler",
                                 "title": "ReportInvalid",
                                 "detail": "Turnout\\Examples\\Users\\ReportInvalid",
-                                "input": "Invalid<InvalidField>",
+                                "inputType": "Invalid<InvalidField>",
                                 "value": [
                                     "Response"
                                 ],
@@ -366,7 +366,7 @@
                     },
                     {
                         "name": "Import users",
-                        "input": "Request",
+                        "inputType": "Request",
                         "value": [
                             "Response"
                         ],
@@ -381,7 +381,7 @@
                                 "kind": "step",
                                 "title": "Route",
                                 "detail": "Turnout\\Examples\\Users\\Route",
-                                "input": "Request",
+                                "inputType": "Request",
                                 "value": [
                                     "Request"
                                 ],
@@ -398,7 +398,7 @@
                                 "kind": "step",
                                 "title": "ReadRows",
                                 "detail": "Turnout\\Examples\\Users\\ReadRows",
-                                "input": "Request",
+                                "inputType": "Request",
                                 "value": [
                                     "list<Row>"
                                 ],
@@ -411,7 +411,7 @@
                                 "kind": "validateEach",
                                 "title": "validate each Check a row",
                                 "detail": "validate each",
-                                "input": "list<Row>",
+                                "inputType": "list<Row>",
                                 "value": [
                                     "list<User>"
                                 ],
@@ -424,7 +424,7 @@
                                 "breaks": false,
                                 "pipeline": {
                                     "name": "Check a row",
-                                    "input": "Row",
+                                    "inputType": "Row",
                                     "value": [
                                         "User"
                                     ],
@@ -439,7 +439,7 @@
                                             "kind": "step",
                                             "title": "CheckRow",
                                             "detail": "Turnout\\Examples\\Users\\CheckRow",
-                                            "input": "Row",
+                                            "inputType": "Row",
                                             "value": [
                                                 "User"
                                             ],
@@ -459,7 +459,7 @@
                                 "kind": "each",
                                 "title": "each Save a user",
                                 "detail": "each",
-                                "input": "list<User>",
+                                "inputType": "list<User>",
                                 "value": [
                                     "list<User>"
                                 ],
@@ -472,7 +472,7 @@
                                 "breaks": true,
                                 "pipeline": {
                                     "name": "Save a user",
-                                    "input": "User",
+                                    "inputType": "User",
                                     "value": [
                                         "User"
                                     ],
@@ -487,7 +487,7 @@
                                             "kind": "step",
                                             "title": "SaveUser",
                                             "detail": "Turnout\\Examples\\Users\\SaveUser",
-                                            "input": "User",
+                                            "inputType": "User",
                                             "value": [
                                                 "User"
                                             ],
@@ -507,7 +507,7 @@
                                 "kind": "step",
                                 "title": "Imported",
                                 "detail": "Turnout\\Examples\\Users\\Imported",
-                                "input": "list<User>",
+                                "inputType": "list<User>",
                                 "value": [
                                     "Response"
                                 ],
@@ -520,7 +520,7 @@
                                 "kind": "handler",
                                 "title": "Answer a conflict",
                                 "detail": "Answer a conflict",
-                                "input": "UserAlreadyExists",
+                                "inputType": "UserAlreadyExists",
                                 "value": [
                                     "Response"
                                 ],
@@ -529,7 +529,7 @@
                                 "breaks": false,
                                 "pipeline": {
                                     "name": "Answer a conflict",
-                                    "input": "UserAlreadyExists",
+                                    "inputType": "UserAlreadyExists",
                                     "value": [
                                         "Response"
                                     ],
@@ -542,7 +542,7 @@
                                             "kind": "tee",
                                             "title": "LogConflict",
                                             "detail": "Turnout\\Examples\\Users\\LogConflict",
-                                            "input": "UserAlreadyExists",
+                                            "inputType": "UserAlreadyExists",
                                             "value": [
                                                 "UserAlreadyExists"
                                             ],
@@ -559,7 +559,7 @@
                                             "kind": "step",
                                             "title": "Conflict",
                                             "detail": "Turnout\\Examples\\Users\\Conflict",
-                                            "input": "UserAlreadyExists",
+                                            "inputType": "UserAlreadyExists",
                                             "value": [
                                                 "Response"
                                             ],
@@ -572,7 +572,7 @@
                                             "kind": "handler",
                                             "title": "AnswerWithoutLog",
                                             "detail": "Turnout\\Examples\\Users\\AnswerWithoutLog",
-                                            "input": "LogUnavailable",
+                                            "inputType": "LogUnavailable",
                                             "value": [
                                                 "Response"
                                             ],
@@ -594,7 +594,7 @@
                                 "kind": "handler",
                                 "title": "ReportInvalidRows",
                                 "detail": "Turnout\\Examples\\Users\\ReportInvalidRows",
-                                "input": "Invalid<InvalidField>",
+                                "inputType": "Invalid<InvalidField>",
                                 "value": [
                                     "Response"
                                 ],
@@ -609,7 +609,7 @@
                     },
                     {
                         "name": "List users",
-                        "input": "Request",
+                        "inputType": "Request",
                         "value": [
                             "Response"
                         ],
@@ -624,7 +624,7 @@
                                 "kind": "step",
                                 "title": "Route",
                                 "detail": "Turnout\\Examples\\Users\\Route",
-                                "input": "Request",
+                                "inputType": "Request",
                                 "value": [
                                     "Request"
                                 ],
@@ -641,7 +641,7 @@
                                 "kind": "pipeline",
                                 "title": "Describe every user",
                                 "detail": "Describe every user",
-                                "input": "Request",
+                                "inputType": "Request",
                                 "value": [
                                     "list<string>"
                                 ],
@@ -650,7 +650,7 @@
                                 "breaks": true,
                                 "pipeline": {
                                     "name": "Describe every user",
-                                    "input": "Request",
+                                    "inputType": "Request",
                                     "value": [
                                         "list<string>"
                                     ],
@@ -663,7 +663,7 @@
                                             "kind": "step",
                                             "title": "ListUsers",
                                             "detail": "Turnout\\Examples\\Users\\ListUsers",
-                                            "input": "Request",
+                                            "inputType": "Request",
                                             "value": [
                                                 "list<User>"
                                             ],
@@ -676,7 +676,7 @@
                                             "kind": "each",
                                             "title": "each Describe a user",
                                             "detail": "each",
-                                            "input": "list<User>",
+                                            "inputType": "list<User>",
                                             "value": [
                                                 "list<string>"
                                             ],
@@ -685,7 +685,7 @@
                                             "breaks": false,
                                             "pipeline": {
                                                 "name": "Describe a user",
-                                                "input": "User",
+                                                "inputType": "User",
                                                 "value": [
                                                     "string"
                                                 ],
@@ -698,7 +698,7 @@
                                                         "kind": "step",
                                                         "title": "Describe",
                                                         "detail": "Turnout\\Examples\\Users\\Describe",
-                                                        "input": "User",
+                                                        "inputType": "User",
                                                         "value": [
                                                             "string"
                                                         ],
@@ -717,7 +717,7 @@
                                 "kind": "tee",
                                 "title": "Audit",
                                 "detail": "Turnout\\Examples\\Users\\Audit",
-                                "input": "list<string>",
+                                "inputType": "list<string>",
                                 "value": [
                                     "list<string>"
                                 ],
@@ -730,7 +730,7 @@
                                 "kind": "step",
                                 "title": "Listed",
                                 "detail": "Turnout\\Examples\\Users\\Listed",
-                                "input": "list<string>",
+                                "inputType": "list<string>",
                                 "value": [
                                     "Response"
                                 ],
@@ -742,7 +742,7 @@
                     },
                     {
                         "name": "Get a user",
-                        "input": "Request",
+                        "inputType": "Request",
                         "value": [
                             "Response"
                         ],
@@ -757,7 +757,7 @@
                                 "kind": "step",
                                 "title": "Route",
                                 "detail": "Turnout\\Examples\\Users\\Route",
-                                "input": "Request",
+                                "inputType": "Request",
                                 "value": [
                                     "Request"
                                 ],
@@ -774,7 +774,7 @@
                                 "kind": "step",
                                 "title": "FindUser",
                                 "detail": "Turnout\\Examples\\Users\\FindUser",
-                                "input": "Request",
+                                "inputType": "Request",
                                 "value": [
                                     "User"
                                 ],
@@ -791,7 +791,7 @@
                                 "kind": "step",
                                 "title": "Found",
                                 "detail": "Turnout\\Examples\\Users\\Found",
-                                "input": "User",
+                                "inputType": "User",
                                 "value": [
                                     "Response"
                                 ],
@@ -804,7 +804,7 @@
                                 "kind": "handler",
                                 "title": "UserNotFound → Response",
                                 "detail": "closure at App.php:52",
-                                "input": "UserNotFound",
+                                "inputType": "UserNotFound",
                                 "value": [
                                     "Response"
                                 ],
@@ -819,7 +819,7 @@
                     },
                     {
                         "name": "Compare two users",
-                        "input": "Request",
+                        "inputType": "Request",
                         "value": [
                             "Response"
                         ],
@@ -834,7 +834,7 @@
                                 "kind": "step",
                                 "title": "Route",
                                 "detail": "Turnout\\Examples\\Users\\Route",
-                                "input": "Request",
+                                "inputType": "Request",
                                 "value": [
                                     "Request"
                                 ],
@@ -851,7 +851,7 @@
                                 "kind": "all",
                                 "title": "all",
                                 "detail": "all",
-                                "input": "Request",
+                                "inputType": "Request",
                                 "value": [
                                     "array{first: User, second: User}"
                                 ],
@@ -865,7 +865,7 @@
                                 "parts": [
                                     {
                                         "name": "first",
-                                        "input": "Request",
+                                        "inputType": "Request",
                                         "value": [
                                             "User"
                                         ],
@@ -880,7 +880,7 @@
                                                 "kind": "step",
                                                 "title": "FindCompared",
                                                 "detail": "Turnout\\Examples\\Users\\FindCompared",
-                                                "input": "Request",
+                                                "inputType": "Request",
                                                 "value": [
                                                     "User"
                                                 ],
@@ -896,7 +896,7 @@
                                     },
                                     {
                                         "name": "second",
-                                        "input": "Request",
+                                        "inputType": "Request",
                                         "value": [
                                             "User"
                                         ],
@@ -911,7 +911,7 @@
                                                 "kind": "step",
                                                 "title": "FindCompared",
                                                 "detail": "Turnout\\Examples\\Users\\FindCompared",
-                                                "input": "Request",
+                                                "inputType": "Request",
                                                 "value": [
                                                     "User"
                                                 ],
@@ -932,7 +932,7 @@
                                 "kind": "step",
                                 "title": "Compare",
                                 "detail": "Turnout\\Examples\\Users\\Compare",
-                                "input": "array{first: User, second: User}",
+                                "inputType": "array{first: User, second: User}",
                                 "value": [
                                     "Response"
                                 ],
@@ -945,7 +945,7 @@
                                 "kind": "handler",
                                 "title": "UserNotFound → Response",
                                 "detail": "closure at App.php:84",
-                                "input": "UserNotFound",
+                                "inputType": "UserNotFound",
                                 "value": [
                                     "Response"
                                 ],
@@ -965,7 +965,7 @@
                 "kind": "handler",
                 "title": "No such page",
                 "detail": "closure at App.php:92",
-                "input": "NoneAccepted",
+                "inputType": "NoneAccepted",
                 "value": [
                     "Response"
                 ],
@@ -981,7 +981,7 @@
                 "kind": "handler",
                 "title": "Something broke",
                 "detail": "closure at App.php:95",
-                "input": "BrokenPipe",
+                "inputType": "BrokenPipe",
                 "value": [
                     "Response"
                 ],
