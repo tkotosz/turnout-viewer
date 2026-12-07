@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 // The runs the unit tests replay, recorded by the library from its example application, values
 // kept (the example's data is made up):
-//   php packages/core/test/record-runs.php ../pipeline
+//   php packages/core/test/record-runs.php ../turnout
 
 use Turnout\Examples\Users\App;
 use Turnout\Examples\Users\Request;
@@ -13,7 +13,7 @@ use Turnout\Examples\Users\Users;
 use Turnout\Trace\Keep;
 use Turnout\Trace\Traces;
 
-require ($argv[1] ?? '../pipeline') . '/vendor/autoload.php';
+require ($argv[1] ?? '../turnout') . '/vendor/autoload.php';
 
 $folder = sys_get_temp_dir() . '/viewer-fixture-runs-' . getmypid();
 $traces = new Traces($folder, Keep::Every, values: true);

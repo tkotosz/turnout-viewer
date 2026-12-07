@@ -41,7 +41,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      # side by side, as on a developer's machine: viewer/ and the library in pipeline/
+      # side by side, as on a developer's machine: viewer/ and the library in turnout/
       - uses: actions/checkout@v7
         with:
           path: viewer
@@ -50,7 +50,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: ${{ github.repository_owner }}/turnout
-          path: pipeline
+          path: turnout
 
       # and the PHPStan extensions the library takes from beside it for development, until published
       - uses: actions/checkout@v7
@@ -75,7 +75,7 @@ jobs:
           tools: composer:v2
 
       - name: Install the library's dependencies
-        working-directory: pipeline
+        working-directory: turnout
         run: composer install --no-interaction --no-progress
 
       - uses: actions/setup-node@v7

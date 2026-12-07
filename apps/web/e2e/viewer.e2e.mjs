@@ -12,11 +12,11 @@ import { createServer } from 'node:net';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
-const pipeline = fileURLToPath(new URL('../../../../pipeline/', import.meta.url));
+const pipeline = fileURLToPath(new URL('../../../../turnout/', import.meta.url));
 // a folder for screenshots; with --docs, the library's docs/images, named as the docs use them
 const docs = process.argv[2] === '--docs';
 const shots = docs
-  ? (process.argv[3] ?? new URL('../../../../pipeline/docs/images', import.meta.url).pathname)
+  ? (process.argv[3] ?? new URL('../../../../turnout/docs/images', import.meta.url).pathname)
   : process.argv[2];
 // the example application's pictures the docs show
 const DOCS_NAMES = {

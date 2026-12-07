@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "npm run dev -w apps/web",
     "build": "npm run build -w apps/web",
-    "ship": "npm run build && rm -rf ../pipeline/dist/viewer && mkdir -p ../pipeline/dist && cp -r apps/web/dist ../pipeline/dist/viewer",
+    "ship": "npm run build && rm -rf ../turnout/dist/viewer && mkdir -p ../turnout/dist && cp -r apps/web/dist ../turnout/dist/viewer",
     "check": "tsc -b && eslint . && prettier --check . && vitest run",
     "e2e": "node apps/web/e2e/viewer.e2e.mjs"
   },
