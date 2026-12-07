@@ -1,5 +1,5 @@
 {
-  "name": "@pipeline-viewer/core",
+  "name": "@turnout-viewer/core",
   "private": true,
   "type": "module",
   "exports": {

@@ -1,5 +1,5 @@
 {
-  "name": "pipeline-viewer",
+  "name": "turnout-viewer",
   "private": true,
   "type": "module",
   "workspaces": [

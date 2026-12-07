@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { type Board, boardInside, BROKEN, type Chip, type Pipeline, pipelineBoard, type Rail } from '../src/index.ts';
 
-// written by the PHP side from its example application: `pipeline export --pipelines examples/pipelines.php`
+// written by the PHP side from its example application: `turnout export --pipelines examples/pipelines.php`
 const exported = JSON.parse(readFileSync(new URL('./pipelines.json', import.meta.url), 'utf8')) as Record<
   string,
   Pipeline

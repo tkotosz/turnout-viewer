@@ -11,7 +11,7 @@ import {
   type Trace,
   types,
   type Value,
-} from '@pipeline-viewer/core';
+} from '@turnout-viewer/core';
 import { when } from './time.ts';
 
 /** What the chip selected is, its types, and where each of its errors goes. */
@@ -179,8 +179,8 @@ function Runs({
   if (runs.length === 0) {
     return (
       <p className="hint runs-none">
-        No runs kept. Record them with <code>Pipeline\Trace\Traces</code> and start the viewer with{' '}
-        <code>--traces</code> to replay them here.
+        No runs kept. Record them with <code>Turnout\Trace\Traces</code> and start the viewer with <code>--traces</code>{' '}
+        to replay them here.
       </p>
     );
   }

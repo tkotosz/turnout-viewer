@@ -6,12 +6,12 @@ declare(strict_types=1);
 // kept (the example's data is made up):
 //   php packages/core/test/record-runs.php ../pipeline
 
-use Pipeline\Examples\Users\App;
-use Pipeline\Examples\Users\Request;
-use Pipeline\Examples\Users\User;
-use Pipeline\Examples\Users\Users;
-use Pipeline\Trace\Keep;
-use Pipeline\Trace\Traces;
+use Turnout\Examples\Users\App;
+use Turnout\Examples\Users\Request;
+use Turnout\Examples\Users\User;
+use Turnout\Examples\Users\Users;
+use Turnout\Trace\Keep;
+use Turnout\Trace\Traces;
 
 require ($argv[1] ?? '../pipeline') . '/vendor/autoload.php';
 

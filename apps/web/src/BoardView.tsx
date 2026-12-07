@@ -12,7 +12,7 @@ import {
   tag,
   type Value,
   type Wire,
-} from '@pipeline-viewer/core';
+} from '@turnout-viewer/core';
 import { type PointerEvent, useLayoutEffect, useRef, useState, type WheelEvent } from 'react';
 
 interface View {

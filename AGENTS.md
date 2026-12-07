@@ -1,4 +1,4 @@
-# Pipeline viewer
+# Turnout viewer
 
 See `README.md` for what it is and how to build and test it.
 

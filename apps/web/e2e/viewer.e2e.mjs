@@ -35,11 +35,11 @@ const freePort = () =>
   });
 const port = await freePort();
 // runs to replay: the example's recording, in a folder of its own
-const traces = mkdtempSync(join(tmpdir(), 'pipeline-e2e-traces-'));
+const traces = mkdtempSync(join(tmpdir(), 'turnout-e2e-traces-'));
 execFileSync('php', ['examples/record.php', traces], { cwd: pipeline, stdio: 'ignore' });
 const server = spawn(
   'php',
-  ['bin/pipeline', 'view', '--port', String(port), '--pipelines', 'examples/pipelines.php', '--traces', traces],
+  ['bin/turnout', 'view', '--port', String(port), '--pipelines', 'examples/pipelines.php', '--traces', traces],
   {
     cwd: pipeline,
     stdio: 'ignore',
@@ -312,7 +312,7 @@ async function drawTheDocsSnippets() {
   const docsPort = await freePort();
   const docsServer = spawn(
     'php',
-    ['bin/pipeline', 'view', '--port', String(docsPort), '--pipelines', 'var/docs/pipelines.php'],
+    ['bin/turnout', 'view', '--port', String(docsPort), '--pipelines', 'var/docs/pipelines.php'],
     {
       cwd: pipeline,
       stdio: 'ignore',

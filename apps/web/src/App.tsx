@@ -14,7 +14,7 @@ import {
   upTo,
   wiresOn,
   withoutBroken,
-} from '@pipeline-viewer/core';
+} from '@turnout-viewer/core';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { BoardView } from './BoardView.tsx';
 import { Panel } from './Panel.tsx';
@@ -86,7 +86,7 @@ function brokenShownAtFirst(): boolean {
     return said !== 'hidden';
   }
 
-  return window.localStorage.getItem('pipeline-viewer.broken') !== 'hidden';
+  return window.localStorage.getItem('turnout-viewer.broken') !== 'hidden';
 }
 
 /** Whether something broke in a run: an exception, which travels the BrokenPipe rail. */
@@ -233,7 +233,7 @@ export function App() {
 
   const toggleBroken = (): void => {
     const shown = !brokenShown;
-    window.localStorage.setItem('pipeline-viewer.broken', shown ? 'shown' : 'hidden');
+    window.localStorage.setItem('turnout-viewer.broken', shown ? 'shown' : 'hidden');
     window.history.replaceState(null, '', addressOf(place, shown));
     setBrokenShown(shown);
   };
@@ -312,7 +312,7 @@ export function App() {
   return (
     <div className="app">
       <header className="bar">
-        <b className="brand">Pipelines</b>
+        <b className="brand">Turnout</b>
         <nav className="pipelines">
           {names.state === 'ready' &&
             names.data.map((name) => (

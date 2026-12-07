@@ -46,10 +46,10 @@ jobs:
         with:
           path: viewer
 
-      # the library's repository (renamed with the project); a private one needs a token with read access
+      # the library's repository; a private one needs a token with read access
       - uses: actions/checkout@v7
         with:
-          repository: ${{ github.repository_owner }}/pipeline
+          repository: ${{ github.repository_owner }}/turnout
           path: pipeline
 
       # and the PHPStan extensions the library takes from beside it for development, until published
