@@ -75,7 +75,7 @@ try {
     page.locator(`.wire.rail-${rail}[data-from="${from}"]`).first().getAttribute('data-carries');
 
   await page.waitForSelector('.chip');
-  check((await page.locator('.pipelines button').allTextContents()).join() === 'Users', 'the pipelines are listed');
+  check((await page.locator('.pipelines button').allTextContents()).join() === 'Users,Web', 'the pipelines are listed');
   check(
     (await page.locator('.chip').count()) === 5,
     'the board of Users is drawn: input, choose, two handlers, output',
