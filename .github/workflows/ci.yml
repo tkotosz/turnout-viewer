@@ -52,7 +52,12 @@ jobs:
           repository: ${{ github.repository_owner }}/pipeline
           path: pipeline
 
-      # and the two PHPStan extensions the library requires from beside it, until they are published
+      # and the PHPStan extensions the library takes from beside it for development, until published
+      - uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository_owner }}/phpstan-extension
+          path: phpstan-extension
+
       - uses: actions/checkout@v7
         with:
           repository: ${{ github.repository_owner }}/phpstan-utility-types
