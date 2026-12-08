@@ -233,7 +233,8 @@ export function App() {
     fetchJson<Pipeline>(
       `/api/pipeline?name=${encodeURIComponent(picked)}&version=${encodeURIComponent(otherVersion)}`,
     ).then(
-      (its) => current && setRunBoard({ of: runAddress, pipeline: its }),
+      // a server that does not know versions gives the newest: not the run's board
+      (its) => current && setRunBoard({ of: runAddress, pipeline: its.version === otherVersion ? its : null }),
       () => current && setRunBoard({ of: runAddress, pipeline: null }),
     );
 
