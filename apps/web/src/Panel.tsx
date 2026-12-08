@@ -195,28 +195,35 @@ function Runs({
     <section className="runs">
       <h3>Runs</h3>
       <ul>
-        {runs.map((run) => (
-          <li key={run.id} className={fresh.has(run.id) ? 'fresh' : ''}>
-            <button
-              className={`run ${run.id === trace?.id ? 'picked' : ''} ${run.failed ? 'failed' : ''} ${sameVersion(run, { version }) ? '' : 'other-version'}`}
-              title={
-                sameVersion(run, { version })
-                  ? undefined
-                  : 'Recorded on another version of the pipeline: not replayed on this one'
-              }
-              onClick={() => onReplay(run.id)}
-            >
-              <span className="run-when">{when(run.at)}</span>
-              <span className="run-outcome">
-                {run.failed ? '✖ failed' : run.outcome === 'value' ? '✓' : run.outcome}
-              </span>
-              <span className="run-result" title={shown(run.result)}>
-                {run.label ?? <code>{run.result.type}</code>}
-              </span>
-              <span className="run-ms">{sameVersion(run, { version }) ? `${run.ms} ms` : 'other version'}</span>
-            </button>
-          </li>
-        ))}
+        {runs.map((run) => {
+          const same = sameVersion(run, { version });
+          const replayable = same || run.versionKept === true;
+
+          return (
+            <li key={run.id} className={fresh.has(run.id) ? 'fresh' : ''}>
+              <button
+                className={`run ${run.id === trace?.id ? 'picked' : ''} ${run.failed ? 'failed' : ''} ${same ? '' : 'other-version'} ${replayable ? '' : 'not-replayable'}`}
+                title={
+                  same
+                    ? undefined
+                    : replayable
+                      ? "Recorded on another version of the pipeline: replayed on that version's board"
+                      : 'Recorded on another version of the pipeline, whose document is not among the files: not replayed'
+                }
+                onClick={() => onReplay(run.id)}
+              >
+                <span className="run-when">{when(run.at)}</span>
+                <span className="run-outcome">
+                  {run.failed ? '✖ failed' : run.outcome === 'value' ? '✓' : run.outcome}
+                </span>
+                <span className="run-result" title={shown(run.result)}>
+                  {run.label ?? <code>{run.result.type}</code>}
+                </span>
+                <span className="run-ms">{replayable ? `${run.ms} ms` : 'other version'}</span>
+              </button>
+            </li>
+          );
+        })}
       </ul>
     </section>
   );

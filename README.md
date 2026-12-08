@@ -22,7 +22,8 @@ format it does not read, are skipped, and the terminal says which and why; so is
 format's JSON Schema (`@turnout/schemas`, beside the viewer until published) does not accept,
 with the first things wrong with it. A pipeline written in
 several versions is shown in its newest (the file changed last); a run recorded on another
-version is listed, and not replayed on this one (its stages may no longer be where they were).
+version is replayed on the board of the version it ran on, when that version's document is among
+the files (its stages may no longer be where they are in the newest), and only listed otherwise.
 
 To try it, the demo application (`../demo`) writes its pipeline and a few runs:
 `(cd ../demo && php write.php /tmp/demo) && npm start -- /tmp/demo`.
