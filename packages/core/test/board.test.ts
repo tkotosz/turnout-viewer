@@ -223,8 +223,8 @@ describe('stepping inside', () => {
 
     expect(rail(list, 'value')).toEqual([
       'Input | ServerRequestInterface | GET /users',
-      'GET /users | Matched<TParams> | ListUsers',
-      'ListUsers | list<User> | each Describe a user',
+      'GET /users | Matched<TParams> | AllUsers',
+      'AllUsers | list<User> | each Describe a user',
       'each Describe a user | list<array{name: string, url: string}> | Audit',
       'Audit | list<array{name: string, url: string}> | Listed',
       'Listed | ResponseInterface | Output',

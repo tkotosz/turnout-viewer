@@ -1,11 +1,11 @@
 {
     "format": "turnout.trace/1",
-    "id": "20261208-190632-200009-9465",
+    "id": "20261208-192926-211731-bc31",
     "pipeline": "Users API",
-    "version": "1573eaa45b78",
+    "version": "7cdca221b7aa",
     "label": "GET /nowhere",
-    "at": "2026-12-08T19:06:32+00:00",
-    "ms": 0.133,
+    "at": "2026-12-08T19:29:26+00:00",
+    "ms": 0.136,
     "outcome": "value",
     "failed": false,
     "input": {
@@ -33,7 +33,7 @@
                     "@": "ServerRequest"
                 }
             },
-            "ms": 0.026
+            "ms": 0.024
         },
         {
             "stage": "0.0.0",
@@ -45,7 +45,7 @@
                     "@": "ServerRequest"
                 }
             },
-            "ms": 0.033
+            "ms": 0.031
         },
         {
             "stage": "0.0.0",
@@ -59,7 +59,7 @@
                     "reason": "not POST /users"
                 }
             },
-            "ms": 0.042
+            "ms": 0.039
         },
         {
             "stage": "0.1.0",
@@ -71,7 +71,7 @@
                     "@": "ServerRequest"
                 }
             },
-            "ms": 0.051
+            "ms": 0.048
         },
         {
             "stage": "0.1.0",
@@ -85,7 +85,7 @@
                     "reason": "not POST /users/import"
                 }
             },
-            "ms": 0.055
+            "ms": 0.053
         },
         {
             "stage": "0.2.0",
@@ -97,7 +97,7 @@
                     "@": "ServerRequest"
                 }
             },
-            "ms": 0.061
+            "ms": 0.06
         },
         {
             "stage": "0.2.0",
@@ -111,7 +111,7 @@
                     "reason": "not GET /users"
                 }
             },
-            "ms": 0.068
+            "ms": 0.067
         },
         {
             "stage": "0.3.0",
@@ -149,7 +149,7 @@
                     "@": "ServerRequest"
                 }
             },
-            "ms": 0.084
+            "ms": 0.083
         },
         {
             "stage": "0.4.0",
@@ -163,7 +163,7 @@
                     "reason": "not GET /compare/{first}/{second}"
                 }
             },
-            "ms": 0.088
+            "ms": 0.087
         },
         {
             "stage": "0",
@@ -176,7 +176,7 @@
                     "@": "NoneAccepted"
                 }
             },
-            "ms": 0.091
+            "ms": 0.09
         },
         {
             "stage": "3",
@@ -201,7 +201,7 @@
                     "@": "Response"
                 }
             },
-            "ms": 0.117
+            "ms": 0.121
         }
     ]
 }

@@ -12,7 +12,6 @@ use Psr\Http\Message\ServerRequestInterface;
 use Turnout\Demo\Api;
 use Turnout\Demo\Users\User;
 use Turnout\Demo\Users\Users;
-use Turnout\Http\Respond;
 use Turnout\Pipeline\Export\PipelineExport;
 use Turnout\Pipeline\Trace\Recorder;
 
@@ -21,7 +20,7 @@ require ($argv[1] ?? '../demo') . '/vendor/autoload.php';
 $json = static fn (mixed $document): string => json_encode($document, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . "\n";
 $factory = new Psr17Factory();
 // each run on the same two users, the log working
-$app = static fn () => Api::pipeline(new Users(['ada' => new User('ada', 'ada@example.com'), 'alan' => new User('alan', 'alan@example.org')]), new Respond($factory, $factory));
+$app = static fn () => Api::pipeline(new Users([new User('ada', 'ada@example.com'), new User('alan', 'alan@example.org')]));
 
 file_put_contents(__DIR__ . '/pipelines.json', $json(['Users API' => PipelineExport::of($app()->describe())]));
 echo "pipelines.json\n";
