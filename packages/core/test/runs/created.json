@@ -1,11 +1,11 @@
 {
     "format": "turnout.trace/1",
-    "id": "20261208-190632-182358-9bf6",
+    "id": "20261208-192926-193659-5749",
     "pipeline": "Users API",
-    "version": "1573eaa45b78",
+    "version": "7cdca221b7aa",
     "label": "POST /users",
-    "at": "2026-12-08T19:06:32+00:00",
-    "ms": 0.608,
+    "at": "2026-12-08T19:29:26+00:00",
+    "ms": 0.632,
     "outcome": "value",
     "failed": false,
     "input": {
@@ -33,7 +33,7 @@
                     "@": "ServerRequest"
                 }
             },
-            "ms": 0.338
+            "ms": 0.35
         },
         {
             "stage": "0.0.0",
@@ -45,7 +45,7 @@
                     "@": "ServerRequest"
                 }
             },
-            "ms": 0.352
+            "ms": 0.364
         },
         {
             "stage": "0.0.0",
@@ -62,7 +62,7 @@
                     "params": []
                 }
             },
-            "ms": 0.371
+            "ms": 0.385
         },
         {
             "stage": "0.0.1",
@@ -79,7 +79,7 @@
                     "params": []
                 }
             },
-            "ms": 0.381
+            "ms": 0.395
         },
         {
             "stage": "0.0.1",
@@ -96,7 +96,7 @@
                     "terms": "yes"
                 }
             },
-            "ms": 0.436
+            "ms": 0.451
         },
         {
             "stage": "0.0.2",
@@ -113,7 +113,7 @@
                     "terms": "yes"
                 }
             },
-            "ms": 0.447
+            "ms": 0.462
         },
         {
             "stage": "0.0.2.name.0",
@@ -130,7 +130,7 @@
                     "terms": "yes"
                 }
             },
-            "ms": 0.503
+            "ms": 0.518
         },
         {
             "stage": "0.0.2.name.0",
@@ -140,7 +140,7 @@
                 "text": "\"grace\"",
                 "full": "grace"
             },
-            "ms": 0.506
+            "ms": 0.522
         },
         {
             "stage": "0.0.2.email.0",
@@ -157,7 +157,7 @@
                     "terms": "yes"
                 }
             },
-            "ms": 0.513
+            "ms": 0.528
         },
         {
             "stage": "0.0.2.email.0",
@@ -167,7 +167,7 @@
                 "text": "\"grace@example.com\"",
                 "full": "grace@example.com"
             },
-            "ms": 0.515
+            "ms": 0.531
         },
         {
             "stage": "0.0.2.password.0",
@@ -184,7 +184,7 @@
                     "terms": "yes"
                 }
             },
-            "ms": 0.52
+            "ms": 0.537
         },
         {
             "stage": "0.0.2.password.0",
@@ -194,7 +194,7 @@
                 "text": "\"correct horse\"",
                 "full": "correct horse"
             },
-            "ms": 0.522
+            "ms": 0.539
         },
         {
             "stage": "0.0.2.confirm.0",
@@ -211,7 +211,7 @@
                     "terms": "yes"
                 }
             },
-            "ms": 0.527
+            "ms": 0.544
         },
         {
             "stage": "0.0.2.confirm.0",
@@ -221,7 +221,7 @@
                 "text": "\"correct horse\"",
                 "full": "correct horse"
             },
-            "ms": 0.529
+            "ms": 0.546
         },
         {
             "stage": "0.0.2.terms.0",
@@ -238,7 +238,7 @@
                     "terms": "yes"
                 }
             },
-            "ms": 0.534
+            "ms": 0.55
         },
         {
             "stage": "0.0.2.terms.0",
@@ -248,7 +248,7 @@
                 "text": "true",
                 "full": true
             },
-            "ms": 0.536
+            "ms": 0.553
         },
         {
             "stage": "0.0.2",
@@ -264,7 +264,7 @@
                     "terms": true
                 }
             },
-            "ms": 0.54
+            "ms": 0.556
         },
         {
             "stage": "0.0.3",
@@ -280,7 +280,7 @@
                     "terms": true
                 }
             },
-            "ms": 0.544
+            "ms": 0.56
         },
         {
             "stage": "0.0.3",
@@ -294,7 +294,7 @@
                     "email": "grace@example.com"
                 }
             },
-            "ms": 0.549
+            "ms": 0.565
         },
         {
             "stage": "0.0.4",
@@ -308,7 +308,7 @@
                     "email": "grace@example.com"
                 }
             },
-            "ms": 0.553
+            "ms": 0.569
         },
         {
             "stage": "0.0.4",
@@ -322,7 +322,7 @@
                     "email": "grace@example.com"
                 }
             },
-            "ms": 0.558
+            "ms": 0.574
         },
         {
             "stage": "0.0.5",
@@ -336,7 +336,7 @@
                     "email": "grace@example.com"
                 }
             },
-            "ms": 0.561
+            "ms": 0.577
         },
         {
             "stage": "0.0.5",
@@ -348,7 +348,7 @@
                     "@": "Response"
                 }
             },
-            "ms": 0.576
+            "ms": 0.6
         },
         {
             "stage": "0",
@@ -360,7 +360,7 @@
                     "@": "Response"
                 }
             },
-            "ms": 0.58
+            "ms": 0.604
         }
     ]
 }

@@ -2,7 +2,7 @@
     "Users API": {
         "format": "turnout.pipeline/1",
         "name": "Users API",
-        "version": "1573eaa45b78",
+        "version": "7cdca221b7aa",
         "inputType": "ServerRequestInterface",
         "value": [
             "ResponseInterface"
@@ -668,8 +668,8 @@
                             {
                                 "id": "0.2.1",
                                 "kind": "step",
-                                "title": "ListUsers",
-                                "detail": "Turnout\\Demo\\Lookup\\ListUsers",
+                                "title": "AllUsers",
+                                "detail": "Turnout\\Demo\\Lookup\\AllUsers",
                                 "inputType": "Matched<array{}>",
                                 "value": [
                                     "list<User>"
@@ -951,7 +951,7 @@
                 "id": "1",
                 "kind": "handler",
                 "title": "No such user",
-                "detail": "closure at Api.php:122",
+                "detail": "Turnout\\Demo\\Answers\\NoSuchUser",
                 "inputType": "UserNotFound",
                 "value": [
                     "ResponseInterface"
@@ -967,7 +967,7 @@
                 "id": "2",
                 "kind": "handler",
                 "title": "Unreadable request",
-                "detail": "closure at Api.php:123",
+                "detail": "Turnout\\Demo\\Answers\\UnreadableRequest",
                 "inputType": "Unreadable",
                 "value": [
                     "ResponseInterface"
@@ -983,7 +983,7 @@
                 "id": "3",
                 "kind": "handler",
                 "title": "No such route",
-                "detail": "closure at Api.php:124",
+                "detail": "Turnout\\Demo\\Answers\\NoSuchRoute",
                 "inputType": "NoneAccepted",
                 "value": [
                     "ResponseInterface"
@@ -999,7 +999,7 @@
                 "id": "4",
                 "kind": "handler",
                 "title": "Something broke",
-                "detail": "Turnout\\Http\\ServerError",
+                "detail": "Turnout\\Demo\\Answers\\SomethingBroke",
                 "inputType": "BrokenPipe",
                 "value": [
                     "ResponseInterface"
