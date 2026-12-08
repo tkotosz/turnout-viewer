@@ -6,6 +6,9 @@
     "serve": "node src/server.ts"
   },
   "dependencies": {
-    "@turnout-viewer/core": "*"
+    "@turnout-viewer/core": "*",
+    "@turnout/schemas": "file:../../../schemas",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1"
   }
 }

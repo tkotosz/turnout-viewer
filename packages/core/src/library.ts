@@ -25,13 +25,26 @@ export interface Library {
   skipped: { file: string; reason: string }[];
 }
 
-/** Sorts the files read into pipelines, traces, and the ones skipped. */
-export function libraryOf(files: Read[]): Library {
+/**
+ * What is wrong with a document of a format the viewer reads, or `undefined` when nothing is. The
+ * server checks a document against its format's JSON Schema; by default only its shape is looked
+ * at (a name and stages; an id, a pipeline and events).
+ */
+export type Check = (format: typeof PIPELINE_FORMAT | typeof TRACE_FORMAT, document: object) => string | undefined;
+
+/** Sorts the files read into pipelines, traces, and the ones skipped (with the reason). */
+export function libraryOf(files: Read[], check: Check = shapeProblem): Library {
   const library: Library = { pipelines: new Map(), traces: [], skipped: [] };
   for (const { file, modified, data } of files) {
     const document = typeof data === 'object' && data !== null ? data : null;
     const format = document !== null && 'format' in document ? document.format : undefined;
-    if (document !== null && format === PIPELINE_FORMAT && isPipeline(document)) {
+    const problem =
+      document !== null && (format === PIPELINE_FORMAT || format === TRACE_FORMAT)
+        ? check(format, document)
+        : undefined;
+    if (problem !== undefined) {
+      library.skipped.push({ file, reason: `not a valid ${String(format)} document: ${problem}` });
+    } else if (document !== null && format === PIPELINE_FORMAT && isPipeline(document)) {
       const data = document;
       const versions = library.pipelines.get(data.name) ?? [];
       if (!versions.some((known) => known.version === data.version)) {
@@ -104,6 +117,18 @@ function reasonFor(format: unknown): string {
   }
 
   return `format ${format}: not a Turnout document`;
+}
+
+/** The default check: the shape the viewer needs, without a schema. */
+export function shapeProblem(
+  format: typeof PIPELINE_FORMAT | typeof TRACE_FORMAT,
+  document: object,
+): string | undefined {
+  if (format === PIPELINE_FORMAT) {
+    return isPipeline(document) ? undefined : 'a pipeline has a name and stages';
+  }
+
+  return isTrace(document) ? undefined : 'a run has an id, its pipeline and its events';
 }
 
 function isPipeline(data: object): data is Pipeline {

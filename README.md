@@ -18,7 +18,9 @@ npm start -- --port 8071 var/pipelines var/traces
 
 It reads every `.json` file under the folders given (every level), again on each request: documents
 written while it is open come in by themselves. Files that are not Turnout documents, or of a
-format it does not read, are skipped, and the terminal says which and why. A pipeline written in
+format it does not read, are skipped, and the terminal says which and why; so is a document its
+format's JSON Schema (`@turnout/schemas`, beside the viewer until published) does not accept,
+with the first things wrong with it. A pipeline written in
 several versions is shown in its newest (the file changed last); a run recorded on another
 version is listed, and not replayed on this one (its stages may no longer be where they were).
 
@@ -103,15 +105,17 @@ handler answered, the last handler did not run.
 ## Its parts
 
 - `packages/core`: the formats (`format.ts`, `run.ts`), the documents given sorted out
-  (`library.ts`: pipelines by name and version, runs, files skipped), and a pipeline (or a
+  (`library.ts`: pipelines by name and version, runs, files skipped), checked against the
+  generated schema types (`test/schema-types.ts`, by `tsc`), and a pipeline (or a
   construct stepped into) turned into a board (`board.ts`): every chip a two-track function, each
   rail labeled with what it carries there, laid out in fixed rows.
 - `apps/web`: the React app: the pipelines listed, the board drawn, a panel for the chip selected,
   stepping inside on a double click, a breadcrumb back (Esc), runs replayed. It asks
   `api/pipelines` (their names), `api/pipeline?name=…` (one), `api/runs?name=…` and
   `api/run?name=…&id=…`.
-- `apps/server`: the small Node server answering those from the documents given, and serving the
-  app's build. Node runs it as it is (its types stripped); it needs no package of its own.
+- `apps/server`: the small Node server answering those from the documents given (each checked
+  against its schema with ajv, `schemas.ts`), and serving the app's build. Node runs it as it is
+  (its types stripped).
 
 ## Developing it
 
