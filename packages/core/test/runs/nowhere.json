@@ -1,11 +1,11 @@
 {
     "format": "turnout.trace/1",
-    "id": "20261208-192926-211731-bc31",
+    "id": "20261208-200020-694142-2a7d",
     "pipeline": "Users API",
-    "version": "7cdca221b7aa",
+    "version": "972202d81ea6",
     "label": "GET /nowhere",
-    "at": "2026-12-08T19:29:26+00:00",
-    "ms": 0.136,
+    "at": "2026-12-08T20:00:20+00:00",
+    "ms": 0.134,
     "outcome": "value",
     "failed": false,
     "input": {
@@ -33,7 +33,7 @@
                     "@": "ServerRequest"
                 }
             },
-            "ms": 0.024
+            "ms": 0.025
         },
         {
             "stage": "0.0.0",
@@ -45,7 +45,7 @@
                     "@": "ServerRequest"
                 }
             },
-            "ms": 0.031
+            "ms": 0.032
         },
         {
             "stage": "0.0.0",
@@ -59,7 +59,7 @@
                     "reason": "not POST /users"
                 }
             },
-            "ms": 0.039
+            "ms": 0.04
         },
         {
             "stage": "0.1.0",
@@ -71,7 +71,7 @@
                     "@": "ServerRequest"
                 }
             },
-            "ms": 0.048
+            "ms": 0.049
         },
         {
             "stage": "0.1.0",
@@ -85,7 +85,7 @@
                     "reason": "not POST /users/import"
                 }
             },
-            "ms": 0.053
+            "ms": 0.054
         },
         {
             "stage": "0.2.0",
@@ -97,7 +97,7 @@
                     "@": "ServerRequest"
                 }
             },
-            "ms": 0.06
+            "ms": 0.061
         },
         {
             "stage": "0.2.0",
@@ -111,7 +111,7 @@
                     "reason": "not GET /users"
                 }
             },
-            "ms": 0.067
+            "ms": 0.068
         },
         {
             "stage": "0.3.0",
