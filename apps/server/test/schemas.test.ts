@@ -18,7 +18,7 @@ describe('documents checked against their schemas', () => {
   });
 
   it('skips a document of a known format that does not match, saying what is wrong', () => {
-    const users = (json('pipelines.json') as Record<string, Record<string, unknown>>)['Users'] ?? {};
+    const users = (json('pipelines.json') as Record<string, Record<string, unknown>>)['Users API'] ?? {};
     const library = libraryOf(
       [
         { file: 'pipeline.json', modified: 1, data: { ...users, version: 'v1' } },

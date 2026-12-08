@@ -1,40 +1,25 @@
 {
     "format": "turnout.trace/1",
-    "id": "20261207-233958-403189-a386",
-    "pipeline": "Users",
-    "version": "e9ddf7b1655d",
+    "id": "20261208-190632-189370-55ad",
+    "pipeline": "Users API",
+    "version": "1573eaa45b78",
     "label": "POST /users/import",
-    "at": "2026-12-07T23:39:58+00:00",
-    "ms": 0.135,
+    "at": "2026-12-08T19:06:32+00:00",
+    "ms": 0.17,
     "outcome": "value",
     "failed": false,
     "input": {
-        "type": "Request",
-        "text": "Request(method: \"POST\", path: \"/users/import\", body: list(0), …)",
+        "type": "ServerRequest",
+        "text": "ServerRequest",
         "full": {
-            "@": "Request",
-            "method": "POST",
-            "path": "/users/import",
-            "body": [],
-            "rows": [
-                {
-                    "name": "linus",
-                    "email": "linus@example.com"
-                },
-                {
-                    "name": "y",
-                    "email": "nope"
-                }
-            ]
+            "@": "ServerRequest"
         }
     },
     "result": {
         "type": "Response",
-        "text": "Response(status: 422, body: \"row 2: name: at least 2 characters\")",
+        "text": "Response",
         "full": {
-            "@": "Response",
-            "status": 422,
-            "body": "row 2: name: at least 2 characters"
+            "@": "Response"
         }
     },
     "events": [
@@ -42,51 +27,25 @@
             "stage": "0",
             "event": "in",
             "value": {
-                "type": "Request",
-                "text": "Request(method: \"POST\", path: \"/users/import\", body: list(0), …)",
+                "type": "ServerRequest",
+                "text": "ServerRequest",
                 "full": {
-                    "@": "Request",
-                    "method": "POST",
-                    "path": "/users/import",
-                    "body": [],
-                    "rows": [
-                        {
-                            "name": "linus",
-                            "email": "linus@example.com"
-                        },
-                        {
-                            "name": "y",
-                            "email": "nope"
-                        }
-                    ]
+                    "@": "ServerRequest"
                 }
             },
-            "ms": 0.028
+            "ms": 0.023
         },
         {
             "stage": "0.0.0",
             "event": "in",
             "value": {
-                "type": "Request",
-                "text": "Request(method: \"POST\", path: \"/users/import\", body: list(0), …)",
+                "type": "ServerRequest",
+                "text": "ServerRequest",
                 "full": {
-                    "@": "Request",
-                    "method": "POST",
-                    "path": "/users/import",
-                    "body": [],
-                    "rows": [
-                        {
-                            "name": "linus",
-                            "email": "linus@example.com"
-                        },
-                        {
-                            "name": "y",
-                            "email": "nope"
-                        }
-                    ]
+                    "@": "ServerRequest"
                 }
             },
-            "ms": 0.037
+            "ms": 0.03
         },
         {
             "stage": "0.0.0",
@@ -100,82 +59,53 @@
                     "reason": "not POST /users"
                 }
             },
-            "ms": 0.045
+            "ms": 0.041
         },
         {
             "stage": "0.1.0",
             "event": "in",
             "value": {
-                "type": "Request",
-                "text": "Request(method: \"POST\", path: \"/users/import\", body: list(0), …)",
+                "type": "ServerRequest",
+                "text": "ServerRequest",
                 "full": {
-                    "@": "Request",
-                    "method": "POST",
-                    "path": "/users/import",
-                    "body": [],
-                    "rows": [
-                        {
-                            "name": "linus",
-                            "email": "linus@example.com"
-                        },
-                        {
-                            "name": "y",
-                            "email": "nope"
-                        }
-                    ]
+                    "@": "ServerRequest"
                 }
             },
-            "ms": 0.055
+            "ms": 0.05
         },
         {
             "stage": "0.1.0",
             "event": "out",
             "value": {
-                "type": "Request",
-                "text": "Request(method: \"POST\", path: \"/users/import\", body: list(0), …)",
+                "type": "Matched",
+                "text": "Matched(request: ServerRequest, route: \"POST /users/import\", params: list(0))",
                 "full": {
-                    "@": "Request",
-                    "method": "POST",
-                    "path": "/users/import",
-                    "body": [],
-                    "rows": [
-                        {
-                            "name": "linus",
-                            "email": "linus@example.com"
-                        },
-                        {
-                            "name": "y",
-                            "email": "nope"
-                        }
-                    ]
+                    "@": "Matched",
+                    "request": {
+                        "@": "ServerRequest"
+                    },
+                    "route": "POST /users/import",
+                    "params": []
                 }
             },
-            "ms": 0.061
+            "ms": 0.062
         },
         {
             "stage": "0.1.1",
             "event": "in",
             "value": {
-                "type": "Request",
-                "text": "Request(method: \"POST\", path: \"/users/import\", body: list(0), …)",
+                "type": "Matched",
+                "text": "Matched(request: ServerRequest, route: \"POST /users/import\", params: list(0))",
                 "full": {
-                    "@": "Request",
-                    "method": "POST",
-                    "path": "/users/import",
-                    "body": [],
-                    "rows": [
-                        {
-                            "name": "linus",
-                            "email": "linus@example.com"
-                        },
-                        {
-                            "name": "y",
-                            "email": "nope"
-                        }
-                    ]
+                    "@": "Matched",
+                    "request": {
+                        "@": "ServerRequest"
+                    },
+                    "route": "POST /users/import",
+                    "params": []
                 }
             },
-            "ms": 0.067
+            "ms": 0.07
         },
         {
             "stage": "0.1.1",
@@ -196,7 +126,7 @@
                     }
                 ]
             },
-            "ms": 0.072
+            "ms": 0.091
         },
         {
             "stage": "0.1.2",
@@ -217,7 +147,7 @@
                     }
                 ]
             },
-            "ms": 0.079
+            "ms": 0.099
         },
         {
             "stage": "0.1.2.0.0",
@@ -231,7 +161,7 @@
                     "email": "linus@example.com"
                 }
             },
-            "ms": 0.085
+            "ms": 0.105
         },
         {
             "stage": "0.1.2.0.0",
@@ -245,7 +175,7 @@
                     "email": "linus@example.com"
                 }
             },
-            "ms": 0.09
+            "ms": 0.11
         },
         {
             "stage": "0.1.2.0.0",
@@ -259,7 +189,7 @@
                     "email": "nope"
                 }
             },
-            "ms": 0.095
+            "ms": 0.115
         },
         {
             "stage": "0.1.2.0.0",
@@ -274,7 +204,7 @@
                     "problem": "at least 2 characters"
                 }
             },
-            "ms": 0.1
+            "ms": 0.12
         },
         {
             "stage": "0.1.2",
@@ -294,7 +224,7 @@
                     }
                 }
             },
-            "ms": 0.106
+            "ms": 0.126
         },
         {
             "stage": "0.1.6",
@@ -314,35 +244,31 @@
                     }
                 }
             },
-            "ms": 0.113
+            "ms": 0.133
         },
         {
             "stage": "0.1.6",
             "event": "out",
             "value": {
                 "type": "Response",
-                "text": "Response(status: 422, body: \"row 2: name: at least 2 characters\")",
+                "text": "Response",
                 "full": {
-                    "@": "Response",
-                    "status": 422,
-                    "body": "row 2: name: at least 2 characters"
+                    "@": "Response"
                 }
             },
-            "ms": 0.119
+            "ms": 0.153
         },
         {
             "stage": "0",
             "event": "out",
             "value": {
                 "type": "Response",
-                "text": "Response(status: 422, body: \"row 2: name: at least 2 characters\")",
+                "text": "Response",
                 "full": {
-                    "@": "Response",
-                    "status": 422,
-                    "body": "row 2: name: at least 2 characters"
+                    "@": "Response"
                 }
             },
-            "ms": 0.122
+            "ms": 0.156
         }
     ]
 }

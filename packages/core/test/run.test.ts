@@ -24,7 +24,7 @@ const exported = JSON.parse(readFileSync(new URL('./pipelines.json', import.meta
   string,
   Pipeline
 >;
-const users = exported['Users'] as Pipeline;
+const users = exported['Users API'] as Pipeline;
 const run = (name: string): Trace =>
   JSON.parse(readFileSync(new URL(`./runs/${name}.json`, import.meta.url), 'utf8')) as Trace;
 
@@ -65,49 +65,50 @@ const create = inside(choose, 'Create a user');
 
 describe('a run on a board', () => {
   it('lights the path: the value rail, switched to the error rail, and back by a handler', () => {
+    // a PSR-7 message has no public properties: it shows as its class
     expect(path(create, run('conflict'))).toEqual([
-      'Input -value-> Route: Request(method: "POST", path: "/users", body: array(5), …)',
-      'Route -value-> validate all: Request(method: "POST", path: "/users", body: array(5), …)',
-      'validate all -value-> Make the user: array(5)',
-      'Make the user -value-> SaveUser: User(name: "ada2", email: "ada@example.com")',
+      'Input -value-> POST /users: ServerRequest',
+      'POST /users -value-> ReadSignUp: Matched(request: ServerRequest, route: "POST /users", params: list(0))',
+      'ReadSignUp -value-> validate all: SignUp(name: "ada2", email: "ada@example.com", password: "correct horse", …)',
+      'validate all -value-> NewUser: array(5)',
+      'NewUser -value-> SaveUser: User(name: "ada2", email: "ada@example.com")',
       'SaveUser -error-> Created: UserAlreadyExists(email: "ada@example.com")',
       'Created -error-> Answer a conflict: UserAlreadyExists(email: "ada@example.com")',
-      'Answer a conflict -value-> ReportInvalid: Response(status: 409, body: "ada@example.com is taken")',
-      'ReportInvalid -value-> Output: Response(status: 409, body: "ada@example.com is taken")',
+      'Answer a conflict -value-> ReportInvalid: Response',
+      'ReportInvalid -value-> Output: Response',
     ]);
   });
 
   it('tags every chip that ran with how it went', () => {
     expect(tags(create, run('conflict'))).toEqual([
-      'Route: ✓',
+      'POST /users: ✓',
+      'ReadSignUp: ✓',
       'validate all: ✓',
-      'Make the user: ✓',
+      'NewUser: ✓',
       'SaveUser: ✖ UserAlreadyExists',
       'Answer a conflict: ✓',
     ]);
-    expect(
-      tags(inside(inside(inside(choose, 'List users'), 'Describe every user'), 'each Describe a user'), run('list')),
-    ).toEqual(['Describe: ✓ ×2']);
+    expect(tags(inside(inside(choose, 'List users'), 'each Describe a user'), run('list'))).toEqual(['Describe: ✓ ×2']);
   });
 
   it("gives what came in and what went out, for the board's Input and Output", () => {
     const conflict = run('conflict');
 
-    expect(shown(startOn(create, conflict) ?? { type: '' })).toMatch(/^Request\(method: "POST"/);
-    expect(shown(endOn(create, conflict) ?? { type: '' })).toBe(
-      'Response(status: 409, body: "ada@example.com is taken")',
-    );
-    expect(shown(endOn(top, conflict) ?? { type: '' })).toBe('Response(status: 409, body: "ada@example.com is taken")');
+    expect(shown(startOn(create, conflict) ?? { type: '' })).toBe('ServerRequest');
+    expect(shown(endOn(create, conflict) ?? { type: '' })).toBe('Response');
+    expect(shown(endOn(top, conflict) ?? { type: '' })).toBe('Response');
+    const validate = inside(create, 'validate all');
+    expect(shown(startOn(validate, conflict) ?? { type: '' })).toMatch(/^SignUp\(name: "ada2"/);
   });
 
-  it('shows the input going from choice to choice until one accepts it', () => {
+  it('shows the input going from choice to choice until one accepts it, and the error it gives leaving', () => {
     expect(path(choose, run('compare-missing'))).toEqual([
-      'Input -value-> Create a user: Request(method: "GET", path: "/compare/ada/bob", body: list(0), …)',
-      'Create a user -input-> Import users: Request(method: "GET", path: "/compare/ada/bob", body: list(0), …)',
-      'Import users -input-> List users: Request(method: "GET", path: "/compare/ada/bob", body: list(0), …)',
-      'List users -input-> Get a user: Request(method: "GET", path: "/compare/ada/bob", body: list(0), …)',
-      'Get a user -input-> Compare two users: Request(method: "GET", path: "/compare/ada/bob", body: list(0), …)',
-      'Compare two users -value-> Output: Response(status: 404, body: "no user bob")',
+      'Input -value-> Create a user: ServerRequest',
+      'Create a user -input-> Import users: ServerRequest',
+      'Import users -input-> List users: ServerRequest',
+      'List users -input-> Get a user: ServerRequest',
+      'Get a user -input-> Compare two users: ServerRequest',
+      'Compare two users -error-> Output: UserNotFound(name: "bob")',
     ]);
   });
 
@@ -115,9 +116,9 @@ describe('a run on a board', () => {
     const all = inside(inside(choose, 'Compare two users'), 'all');
 
     expect(path(all, run('compare-missing'))).toEqual([
-      'Input -value-> first: Request(method: "GET", path: "/compare/ada/bob", body: list(0), …)',
+      'Input -value-> first: Compared(first: "ada", second: "bob")',
       'first -value-> by name: User(name: "ada", email: "ada@example.com")',
-      'Input -value-> second: Request(method: "GET", path: "/compare/ada/bob", body: list(0), …)',
+      'Input -value-> second: Compared(first: "ada", second: "bob")',
       'second -error-> by name: UserNotFound(name: "bob")',
       'by name -error-> Output: UserNotFound(name: "bob")',
     ]);
@@ -128,7 +129,7 @@ describe('a run on a board', () => {
   });
 
   it('leaves dark what a run did not reach', () => {
-    expect(tags(inside(choose, 'Import users'), run('nowhere'))).toEqual(['Route: ✖ NotAccepted']);
+    expect(tags(inside(choose, 'Import users'), run('nowhere'))).toEqual(['POST /users/import: ✖ NotAccepted']);
     expect(path(inside(inside(choose, 'Compare two users'), 'all'), run('nowhere'))).toEqual([]);
   });
 });
@@ -143,10 +144,10 @@ describe('stepping through a run', () => {
       return `${boards?.map((b) => b.title).join(' › ')} | ${last && chipOf(last, event)?.title}`;
     });
 
-    expect(steps[0]).toBe('Users | choose');
-    expect(steps).toContain('Users › choose › Create a user | SaveUser');
-    expect(steps).toContain('Users › choose › Create a user › validate all | name');
-    expect(steps).toContain('Users › choose › Create a user › Answer a conflict | Conflict');
+    expect(steps[0]).toBe('Users API | choose');
+    expect(steps).toContain('Users API › choose › Create a user | SaveUser');
+    expect(steps).toContain('Users API › choose › Create a user › validate all | name');
+    expect(steps).toContain('Users API › choose › Create a user › Answer a conflict | Conflict');
   });
 
   it('does not open a pipeline of one plain step: the step shows on its chip', () => {
@@ -155,7 +156,7 @@ describe('stepping through a run', () => {
     const boards = email === undefined ? null : pathTo(top, email.stage);
     const last = boards?.[boards.length - 1];
 
-    expect(boards?.map((b) => b.title)).toEqual(['Users', 'choose', 'Create a user', 'validate all']);
+    expect(boards?.map((b) => b.title)).toEqual(['Users API', 'choose', 'Create a user', 'validate all']);
     expect(last && email && chipOf(last, email)?.title).toBe('email');
   });
 
@@ -165,9 +166,9 @@ describe('stepping through a run', () => {
     const validate = inside(create, 'validate all');
 
     expect(path(validate, upTo(conflict, email))).toEqual([
-      'Input -value-> name: Request(method: "POST", path: "/users", body: array(5), …)',
+      'Input -value-> name: SignUp(name: "ada2", email: "ada@example.com", password: "correct horse", …)',
       'name -value-> by name: "ada2"',
-      'Input -value-> email: Request(method: "POST", path: "/users", body: array(5), …)',
+      'Input -value-> email: SignUp(name: "ada2", email: "ada@example.com", password: "correct horse", …)',
       'email -value-> by name: "ada@example.com"',
     ]);
   });
@@ -186,21 +187,17 @@ describe('stepping through a run', () => {
 
 describe('a value kept whole', () => {
   it('is laid out to read, nested values indented', () => {
-    const request = run('conflict').events[0]?.value.full;
+    const invalid = run('import-invalid').events.find((event) => event.value.type === 'Invalid')?.value.full;
 
-    expect(pretty(request)).toBe(
+    expect(pretty(invalid)).toBe(
       [
-        'Request {',
-        '  method: "POST",',
-        '  path: "/users",',
-        '  body: {',
-        '    name: "ada2",',
-        '    email: "ada@example.com",',
-        '    password: "correct horse",',
-        '    confirm: "correct horse",',
-        '    terms: "yes"',
-        '  },',
-        '  rows: []',
+        'Invalid {',
+        '  errors: {',
+        '    1: InvalidField {',
+        '      field: "name",',
+        '      problem: "at least 2 characters"',
+        '    }',
+        '  }',
         '}',
       ].join('\n'),
     );
