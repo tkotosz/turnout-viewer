@@ -2,7 +2,7 @@
     "Users API": {
         "format": "turnout.pipeline/1",
         "name": "Users API",
-        "version": "7cdca221b7aa",
+        "version": "972202d81ea6",
         "inputType": "ServerRequestInterface",
         "value": [
             "ResponseInterface"
@@ -983,7 +983,7 @@
                 "id": "3",
                 "kind": "handler",
                 "title": "No such route",
-                "detail": "Turnout\\Demo\\Answers\\NoSuchRoute",
+                "detail": "Turnout\\Http\\NoSuchRoute",
                 "inputType": "NoneAccepted",
                 "value": [
                     "ResponseInterface"
@@ -999,7 +999,7 @@
                 "id": "4",
                 "kind": "handler",
                 "title": "Something broke",
-                "detail": "Turnout\\Demo\\Answers\\SomethingBroke",
+                "detail": "Turnout\\Http\\ServerError",
                 "inputType": "BrokenPipe",
                 "value": [
                     "ResponseInterface"

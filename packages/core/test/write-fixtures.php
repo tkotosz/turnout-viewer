@@ -9,18 +9,19 @@ declare(strict_types=1);
 
 use Nyholm\Psr7\Factory\Psr17Factory;
 use Psr\Http\Message\ServerRequestInterface;
-use Turnout\Demo\Api;
-use Turnout\Demo\Users\User;
-use Turnout\Demo\Users\Users;
+use Turnout\Kernel;
 use Turnout\Pipeline\Export\PipelineExport;
 use Turnout\Pipeline\Trace\Recorder;
+use Turnout\Trace\Traces;
 
-require ($argv[1] ?? '../demo') . '/vendor/autoload.php';
+$demo = $argv[1] ?? '../demo';
+require "$demo/vendor/autoload.php";
 
 $json = static fn (mixed $document): string => json_encode($document, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . "\n";
 $factory = new Psr17Factory();
-// each run on the same two users, the log working
-$app = static fn () => Api::pipeline(new Users([new User('ada', 'ada@example.com'), new User('alan', 'alan@example.org')]));
+// each run on the project booted afresh, as its services have it (ada and alan known, the log
+// working), keeping no runs of its own: the recorder here records them
+$app = static fn () => Kernel::boot($demo, [Traces::class => null])->app();
 
 file_put_contents(__DIR__ . '/pipelines.json', $json(['Users API' => PipelineExport::of($app()->describe())]));
 echo "pipelines.json\n";
@@ -39,9 +40,9 @@ $runs = [
     'nowhere' => $factory->createServerRequest('GET', '/nowhere'),
 ];
 foreach ($runs as $file => $request) {
-    $users = $app();
-    $recorder = new Recorder($users, values: true);
-    $trace = $recorder->trace($request, $users->run($request, $recorder), $request->getMethod() . ' ' . $request->getUri()->getPath());
+    $pipeline = $app();
+    $recorder = new Recorder($pipeline, values: true);
+    $trace = $recorder->trace($request, $pipeline->run($request, $recorder), $request->getMethod() . ' ' . $request->getUri()->getPath());
     file_put_contents(__DIR__ . "/runs/$file.json", $json($trace));
     echo "runs/$file.json\n";
 }
