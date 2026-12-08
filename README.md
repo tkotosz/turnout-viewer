@@ -58,7 +58,7 @@ Double-click a chip marked **⤵ opens**: a nested pipeline, a handler or a tee 
 or a construct. The breadcrumb at the top leads back; Esc goes back one level, and so does the
 browser's back button. The address says where you are (the boards opened, by their titles as
 slugs, the chip picked, the run replayed and its step), so a reload lands in the same place and a
-link to it can be shared: `http://127.0.0.1:8070/Users/choose/create-a-user?chip=saveuser`.
+link to it can be shared: `http://127.0.0.1:8070/Users%20API/choose/create-a-user?chip=saveuser`.
 Inside:
 
 - **choose**: the choices in turn. The input comes on the value rail into the first choice;
@@ -98,10 +98,10 @@ SaveUser gives UserAlreadyExists(…)` (the breadcrumb above it says where). **W
 - **A run in a link** is replayed when it is among the documents given here; otherwise the viewer
   says so. A run recorded on another version of the pipeline is not replayed on this one.
 
-The demo's run for a page that does not exist, replayed: `choose` gave `NoneAccepted`, its
-handler answered, the last handler did not run.
+The demo's run for a path no route takes, replayed: `choose` gave `NoneAccepted`, its handler
+answered, the handlers before and after it did not run.
 
-![The demo's run for GET /nowhere, replayed](docs/images/example-run.png)
+![The demo's run for a path no route takes, replayed](docs/images/example-run.png)
 
 ## Its parts
 

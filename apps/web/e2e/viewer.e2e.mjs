@@ -75,14 +75,14 @@ try {
     page.locator(`.wire.rail-${rail}[data-from="${from}"]`).first().getAttribute('data-carries');
 
   await page.waitForSelector('.chip');
-  check((await page.locator('.pipelines button').allTextContents()).join() === 'Users,Web', 'the pipelines are listed');
+  check((await page.locator('.pipelines button').allTextContents()).join() === 'Users API', 'the pipeline is listed');
   check(
-    (await page.locator('.chip').count()) === 5,
-    'the board of Users is drawn: input, choose, two handlers, output',
+    (await page.locator('.chip').count()) === 7,
+    'the board of Users API is drawn: input, choose, four handlers, output',
   );
   check(
     (await page.locator('[data-chip="Output"]').textContent()).includes('never ✓'),
-    'every error of Users is handled',
+    'every error of Users API is handled',
   );
   await page.click('[data-chip="Output"]');
   check(
@@ -95,7 +95,7 @@ try {
   await page.waitForSelector('[data-chip="Create a user"]');
   check((await page.locator('.crumbs').textContent()).includes('choose'), 'choose stepped into, in the breadcrumb');
   check(
-    (await carried('Input', 'value')) === 'Request' &&
+    (await carried('Input', 'value')) === 'ServerRequestInterface' &&
       (await page.locator('.wire.rail-input:not(.empty)').count()) === 4,
     'the input comes on the value rail; what is not accepted goes on from choice to choice',
   );
@@ -144,9 +144,6 @@ try {
   await page.dblclick('[data-chip="List users"]');
   await page.waitForSelector('[data-chip="Audit"]');
   await shoot('10-list');
-  await page.dblclick('[data-chip="Describe every user"]');
-  await page.waitForSelector('[data-chip="each Describe a user"]');
-  await shoot('5-nested');
   await page.dblclick('[data-chip="each Describe a user"]');
   await page.waitForSelector('[data-chip="Describe"]');
   check((await page.locator('.crumbs .note').textContent()).includes('every item'), 'an each opens its item pipeline');
@@ -155,7 +152,7 @@ try {
   await page.dblclick('[data-chip="Import users"]');
   await page.waitForSelector('[data-chip="validate each Check a row"]');
   check(
-    (await carried('validate each Check a row', 'error')) === 'NotAccepted, Invalid',
+    (await carried('validate each Check a row', 'error')) === 'NotAccepted, Unreadable, Invalid, ⚡ BrokenPipe',
     "a validate each collects the rows' problems into one Invalid",
   );
   await shoot('8-import');
@@ -173,13 +170,13 @@ try {
   // a run replayed: the newest kept, a request for no page
   await page.locator('.crumbs button').first().click();
   await page.waitForSelector('.run');
-  check((await page.locator('.run').count()) === 10, 'the runs kept are listed');
+  check((await page.locator('.run').count()) === 11, 'the runs kept are listed');
   check(
     (await page.locator('.run.failed').count()) === 1 &&
-      (await page.locator('.run.failed').textContent()).includes('store down'),
+      (await page.locator('.run.failed').textContent()).includes('POST /users'),
     'the run where something broke is listed as failed',
   );
-  await page.locator('.run', { hasText: 'GET /nowhere' }).click();
+  await page.locator('.run', { hasText: 'GET (no route)' }).click();
   await page.waitForSelector('.replay');
   check(
     (await page.locator('[data-chip="choose"] .run-tag').getAttribute('data-badge')) === '✖ NoneAccepted',
@@ -190,15 +187,12 @@ try {
     'a chip the run did not reach is tagged not run',
   );
   check(
-    (await page.locator('.wire.on-path[data-from="No such page"]').first().getAttribute('data-carried')) ===
-      'Response(status: 404, body: "no such page")',
+    (await page.locator('.wire.on-path[data-from="No such route"]').first().getAttribute('data-carried')) ===
+      'Response',
     'the path the run took is lit, with the value that passed',
   );
   await page.click('[data-chip="Output"]');
-  check(
-    (await page.locator('.this-run').textContent()).includes('went out Response(status: 404'),
-    'the Output says what went out',
-  );
+  check((await page.locator('.this-run').textContent()).includes('went out Response'), 'the Output says what went out');
   await shoot('11-run');
   await page.click('[aria-label="Next step"]');
   await page.click('[aria-label="Next step"]');
@@ -230,7 +224,7 @@ try {
   await page.click('[data-chip="SaveUser"]');
   const address = new URL(page.url());
   check(
-    address.pathname === '/Users/choose/create-a-user' && address.searchParams.get('chip') === 'saveuser',
+    address.pathname === '/Users%20API/choose/create-a-user' && address.searchParams.get('chip') === 'saveuser',
     'the address says where one is: the boards opened, the chip picked',
   );
   await page.reload();
@@ -242,9 +236,9 @@ try {
   );
   await page.goBack();
   await page.waitForSelector('[data-chip="Create a user"]');
-  check(new URL(page.url()).pathname === '/Users/choose', 'the browser goes back a board');
+  check(new URL(page.url()).pathname === '/Users%20API/choose', 'the browser goes back a board');
   await page.locator('.crumbs button').first().click();
-  await page.locator('.run', { hasText: 'GET /nowhere' }).click();
+  await page.locator('.run', { hasText: 'GET (no route)' }).click();
   await page.waitForSelector('.replay');
   await page.click('[aria-label="Next step"]');
   await page.click('[aria-label="Next step"]');
@@ -256,36 +250,36 @@ try {
       (await page.locator('.crumbs').textContent()).includes('Create a user'),
     'the run replayed and its step are in the address too',
   );
-  await page.goto(`http://127.0.0.1:${port}/Users?run=20000101-000000-000000-0000`);
+  await page.goto(`http://127.0.0.1:${port}/Users%20API?run=20000101-000000-000000-0000`);
   await page.waitForSelector('.replay.missing');
   check(true, 'a run in the address that is not kept here is said so');
   await page.click('.replay .close');
 
   // a run of an earlier version: replayed on that version's board, when its document is kept
-  const usersFile = readdirSync(join(documents, 'pipelines')).find((file) => file.startsWith('Users-'));
-  const users = JSON.parse(readFileSync(join(documents, 'pipelines', usersFile), 'utf8'));
+  const usersFile = readdirSync(join(documents, '_pipelines')).find((file) => file.startsWith('users-api-'));
+  const users = JSON.parse(readFileSync(join(documents, '_pipelines', usersFile), 'utf8'));
   users.version = '0123456789ab';
-  users.stages[1].title = 'No such page (as it was)';
-  const earlier = join(documents, 'pipelines', 'Users-earlier.json');
+  users.stages[3].title = 'No such route (as it was)';
+  const earlier = join(documents, '_pipelines', 'users-api-earlier.json');
   writeFileSync(earlier, JSON.stringify(users));
   utimesSync(earlier, new Date('2020-01-01'), new Date('2020-01-01'));
-  const nowhere = readdirSync(join(documents, 'traces'))
-    .map((file) => JSON.parse(readFileSync(join(documents, 'traces', file), 'utf8')))
-    .find((run) => run.label === 'GET /nowhere');
+  const nowhere = readdirSync(join(documents, 'users-api'))
+    .map((file) => JSON.parse(readFileSync(join(documents, 'users-api', file), 'utf8')))
+    .find((run) => run.label === 'GET (no route)');
   const ranOn = (id, version) => {
-    writeFileSync(join(documents, 'traces', `${id}.json`), JSON.stringify({ ...nowhere, id, version }));
+    writeFileSync(join(documents, 'users-api', `${id}.json`), JSON.stringify({ ...nowhere, id, version }));
   };
   ranOn('20200101-000000-000000-0001', '0123456789ab');
   ranOn('20200101-000000-000000-0002', 'ffffffffffff');
-  await page.goto(`http://127.0.0.1:${port}/Users?run=20200101-000000-000000-0001`);
+  await page.goto(`http://127.0.0.1:${port}/Users%20API?run=20200101-000000-000000-0001`);
   await page.waitForSelector('.replay .its-version');
   check(
-    (await page.locator('[data-chip="No such page (as it was)"]').count()) === 1 &&
-      (await page.locator('[data-chip="No such page (as it was)"] .run-tag').count()) === 1,
+    (await page.locator('[data-chip="No such route (as it was)"]').count()) === 1 &&
+      (await page.locator('[data-chip="No such route (as it was)"] .run-tag').count()) === 1,
     'a run of an earlier version is replayed on the board of that version',
   );
   await page.click('.replay .close');
-  await page.waitForSelector('[data-chip="No such page"]');
+  await page.waitForSelector('[data-chip="No such route"]');
   check(
     (await page.locator('.run.other-version').count()) === 2 &&
       (await page.locator('.run.not-replayable').count()) === 1,
@@ -299,18 +293,18 @@ try {
   );
   await page.click('.replay .close');
   rmSync(earlier);
-  rmSync(join(documents, 'traces', '20200101-000000-000000-0001.json'));
-  rmSync(join(documents, 'traces', '20200101-000000-000000-0002.json'));
+  rmSync(join(documents, 'users-api', '20200101-000000-000000-0001.json'));
+  rmSync(join(documents, 'users-api', '20200101-000000-000000-0002.json'));
 
   // BrokenPipe drawn or not
   await page.waitForSelector('[data-chip="Something broke"]');
   await page.click('.toggle input');
   await page.waitForSelector('[data-chip="Something broke"]', { state: 'detached' });
   check(
-    (await page.locator('.chip').count()) === 4 && new URL(page.url()).searchParams.get('broken') === 'hidden',
+    (await page.locator('.chip').count()) === 6 && new URL(page.url()).searchParams.get('broken') === 'hidden',
     'BrokenPipe hidden: its handler left out, and the address says so',
   );
-  await page.locator('.run', { hasText: 'store down' }).click();
+  await page.locator('.run.failed').click();
   await page.waitForSelector('[data-chip="Something broke"]');
   check(
     (await page.locator('.toggle input').isDisabled()) && (await page.locator('.toggle input').isChecked()),

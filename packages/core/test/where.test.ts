@@ -18,7 +18,7 @@ const exported = JSON.parse(readFileSync(new URL('./pipelines.json', import.meta
   string,
   Pipeline
 >;
-const users = exported['Users'] as Pipeline;
+const users = exported['Users API'] as Pipeline;
 const run = (name: string): Trace =>
   JSON.parse(readFileSync(new URL(`./runs/${name}.json`, import.meta.url), 'utf8')) as Trace;
 const top = pipelineBoard(users);
@@ -43,7 +43,7 @@ describe('where someone is, as an address keeps it', () => {
   it('opens the boards along the keys', () => {
     const { boards, keys } = boardsAlong(top, ['choose', 'create-a-user', 'validate-all']);
 
-    expect(boards.map((board) => board.title)).toEqual(['Users', 'choose', 'Create a user', 'validate all']);
+    expect(boards.map((board) => board.title)).toEqual(['Users API', 'choose', 'Create a user', 'validate all']);
     expect(keys).toEqual(['choose', 'create-a-user', 'validate-all']);
   });
 
@@ -71,7 +71,7 @@ describe('a pipeline drawn without BrokenPipe', () => {
 
     expect(titles(top)).toContain('Something broke');
     expect(titles(plain)).not.toContain('Something broke');
-    expect(titles(plain)).toContain('No such page');
+    expect(titles(plain)).toContain('No such route');
     // the pipelines inside too: nothing of BrokenPipe is left to draw, however deep
     expect(JSON.stringify(plain)).not.toContain('BrokenPipe');
     const create = boardsAlong(plain, ['choose', 'create-a-user']).boards.at(-1) as Board;
