@@ -572,9 +572,24 @@ code {
   color: var(--bad);
 }
 
-/* recorded on another version of the pipeline: listed, not replayed on this one */
-.run.other-version {
+/* recorded on another version of the pipeline: replayed on that version's board when its
+   document is among the files; listed and not replayed otherwise */
+.run.other-version .run-when::after {
+  content: ' · another version';
+}
+
+.run.not-replayable {
   opacity: 0.55;
+}
+
+.run.not-replayable .run-when::after {
+  content: '';
+}
+
+/* replaying a run on the board of the version it ran on, not the newest */
+.replay .its-version {
+  color: var(--muted);
+  font-style: italic;
 }
 
 .run-when,

@@ -60,6 +60,24 @@ describe('the documents given', () => {
     expect(traceIn(library, 'Other', '20261208-000001-000000-aaaa')).toBeUndefined();
   });
 
+  it('gives a version asked for, and says which runs have the version they ran on among the files', () => {
+    const library = libraryOf([
+      read('/p/old.json', pipeline('Words', 'v1'), 1000),
+      read('/p/new.json', pipeline('Words', 'v2'), 2000),
+      read('/t/1.json', trace('20261208-000001-000000-aaaa', 'Words', 'v1')),
+      read('/t/2.json', trace('20261208-000002-000000-bbbb', 'Words', 'v2')),
+      read('/t/0.json', trace('20261208-000000-000000-0000', 'Words', 'v0')),
+    ]);
+
+    expect(pipelineIn(library, 'Words', 'v1')?.version).toBe('v1');
+    expect(pipelineIn(library, 'Words', 'v0')).toBeUndefined();
+    expect(runsIn(library, 'Words').map((run) => [run.version, run.versionKept])).toEqual([
+      ['v2', true],
+      ['v1', true],
+      ['v0', false],
+    ]);
+  });
+
   it('replays a run only on the version of the pipeline it ran on', () => {
     expect(sameVersion({ version: 'v2' }, { version: 'v2' })).toBe(true);
     expect(sameVersion({ version: 'v1' }, { version: 'v2' })).toBe(false);

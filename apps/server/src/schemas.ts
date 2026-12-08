@@ -7,7 +7,8 @@ import pipelineSchema from '@turnout/schemas/pipeline.schema.json' with { type: 
 import traceSchema from '@turnout/schemas/trace.schema.json' with { type: 'json' };
 import { PIPELINE_FORMAT, type Check } from '../../../packages/core/src/library.ts';
 
-const ajv = new Ajv2020({ allErrors: true });
+// a value kept in full is any JSON: a union of types, which strict mode asks to be allowed
+const ajv = new Ajv2020({ allErrors: true, allowUnionTypes: true });
 addFormats.default(ajv);
 const validators = {
   pipeline: ajv.compile(pipelineSchema),

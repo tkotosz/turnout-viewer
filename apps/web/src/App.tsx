@@ -109,6 +109,8 @@ export function App() {
   const [runs, setRuns] = useState<Run[]>([]);
   /** the run in the address, loaded (null: it is not kept here), with the address it was loaded for */
   const [loadedRun, setLoadedRun] = useState<{ of: string; trace: Trace | null } | null>(null);
+  /** the pipeline of the version a run ran on, when not the newest (null: not among the documents), with the address it was loaded for */
+  const [runBoard, setRunBoard] = useState<{ of: string; pipeline: Pipeline | null } | null>(null);
   /** runs that came in while the viewer was open, shown as new for a moment */
   const [fresh, setFresh] = useState<Set<string>>(new Set());
 
@@ -217,11 +219,32 @@ export function App() {
   // a link from someone else's machine, or a run pruned since
   const runMissing = loadedRun !== null && loadedRun.of === runAddress && loadedRun.trace === null;
   const loaded = exported.name === picked ? exported : ({ state: 'loading' } as const);
-  const pipeline = loaded.state === 'ready' ? loaded.data : null;
+  const newest = loaded.state === 'ready' ? loaded.data : null;
   // a run recorded on another version of the pipeline names stages that may no longer be where
-  // they were: it is not replayed on this one
-  const runOtherVersion = loadedTrace !== null && pipeline !== null && !sameVersion(loadedTrace, pipeline);
-  const trace = runOtherVersion ? null : loadedTrace;
+  // they were: it is replayed on the board of the version it ran on, when that is among the
+  // documents; not at all otherwise
+  const runOtherVersion = loadedTrace !== null && newest !== null && !sameVersion(loadedTrace, newest);
+  const otherVersion = runOtherVersion ? loadedTrace.version : undefined;
+  useEffect(() => {
+    if (picked === null || runAddress === null || otherVersion === undefined) {
+      return;
+    }
+    let current = true;
+    fetchJson<Pipeline>(
+      `/api/pipeline?name=${encodeURIComponent(picked)}&version=${encodeURIComponent(otherVersion)}`,
+    ).then(
+      (its) => current && setRunBoard({ of: runAddress, pipeline: its }),
+      () => current && setRunBoard({ of: runAddress, pipeline: null }),
+    );
+
+    return () => {
+      current = false;
+    };
+  }, [picked, runAddress, otherVersion]);
+  const itsVersion = runOtherVersion && runBoard !== null && runBoard.of === runAddress ? runBoard : null;
+  const runVersionMissing = itsVersion !== null && itsVersion.pipeline === null;
+  const pipeline = itsVersion?.pipeline ?? newest;
+  const trace = runOtherVersion && itsVersion?.pipeline == null ? null : loadedTrace;
 
   // the boards: the pipeline's, with or without BrokenPipe (always with it for a run where something broke)
   const runBroke = trace !== null && broke(trace);
@@ -349,12 +372,12 @@ export function App() {
           {board.note !== undefined && <em className="note">{board.note}</em>}
         </nav>
       )}
-      {(runMissing || runOtherVersion) && (
+      {(runMissing || runVersionMissing) && (
         <nav className="replay missing" aria-label="The run replayed">
           <span className="cursor">
             {runMissing
               ? 'The run in this address is not kept here (it was recorded elsewhere, or pruned).'
-              : 'This run was recorded on another version of the pipeline: it is not replayed on this one.'}
+              : 'This run was recorded on another version of the pipeline, whose document is not among the files: it is not replayed on this one.'}
           </span>
           <button className="close" onClick={stopReplay}>
             Stop replaying
@@ -367,6 +390,14 @@ export function App() {
             <span className="replaying">Replaying</span> {trace.label ?? 'a run'} · {when(trace.at)} ·{' '}
             {trace.failed ? 'failed' : trace.outcome} · {trace.ms} ms
           </b>
+          {itsVersion?.pipeline != null && (
+            <em
+              className="its-version"
+              title="The board of the version of the pipeline the run ran on; the newest version is shown again when it stops"
+            >
+              on its version, {trace.version}
+            </em>
+          )}
           <button onClick={() => step(cursor === null ? 0 : cursor - 1)} aria-label="Previous step">
             ◀
           </button>
@@ -420,7 +451,7 @@ export function App() {
             chip={selected}
             onOpen={stepInto}
             runs={runs}
-            version={pipeline?.version}
+            version={newest?.version}
             trace={shownRun}
             fresh={fresh}
             onReplay={replay}

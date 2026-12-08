@@ -6,7 +6,7 @@
 //                                the library's docs/images and this repository's), and every
 //                                library docs snippet marked `// Viewer:` (../pipeline/docs/images)
 import { execFileSync, spawn } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createServer } from 'node:net';
@@ -260,6 +260,47 @@ try {
   await page.waitForSelector('.replay.missing');
   check(true, 'a run in the address that is not kept here is said so');
   await page.click('.replay .close');
+
+  // a run of an earlier version: replayed on that version's board, when its document is kept
+  const usersFile = readdirSync(join(documents, 'pipelines')).find((file) => file.startsWith('Users-'));
+  const users = JSON.parse(readFileSync(join(documents, 'pipelines', usersFile), 'utf8'));
+  users.version = '0123456789ab';
+  users.stages[1].title = 'No such page (as it was)';
+  const earlier = join(documents, 'pipelines', 'Users-earlier.json');
+  writeFileSync(earlier, JSON.stringify(users));
+  utimesSync(earlier, new Date('2020-01-01'), new Date('2020-01-01'));
+  const nowhere = readdirSync(join(documents, 'traces'))
+    .map((file) => JSON.parse(readFileSync(join(documents, 'traces', file), 'utf8')))
+    .find((run) => run.label === 'GET /nowhere');
+  const ranOn = (id, version) => {
+    writeFileSync(join(documents, 'traces', `${id}.json`), JSON.stringify({ ...nowhere, id, version }));
+  };
+  ranOn('20200101-000000-000000-0001', '0123456789ab');
+  ranOn('20200101-000000-000000-0002', 'ffffffffffff');
+  await page.goto(`http://127.0.0.1:${port}/Users?run=20200101-000000-000000-0001`);
+  await page.waitForSelector('.replay .its-version');
+  check(
+    (await page.locator('[data-chip="No such page (as it was)"]').count()) === 1 &&
+      (await page.locator('[data-chip="No such page (as it was)"] .run-tag').count()) === 1,
+    'a run of an earlier version is replayed on the board of that version',
+  );
+  await page.click('.replay .close');
+  await page.waitForSelector('[data-chip="No such page"]');
+  check(
+    (await page.locator('.run.other-version').count()) === 2 &&
+      (await page.locator('.run.not-replayable').count()) === 1,
+    'the runs of other versions are marked; the one whose version is not kept is not replayable',
+  );
+  await page.locator('.run.not-replayable').click();
+  await page.waitForSelector('.replay.missing');
+  check(
+    (await page.locator('.replay.missing').textContent()).includes('not among the files'),
+    'a run whose version is not among the files is not replayed, and says so',
+  );
+  await page.click('.replay .close');
+  rmSync(earlier);
+  rmSync(join(documents, 'traces', '20200101-000000-000000-0001.json'));
+  rmSync(join(documents, 'traces', '20200101-000000-000000-0002.json'));
 
   // BrokenPipe drawn or not
   await page.waitForSelector('[data-chip="Something broke"]');

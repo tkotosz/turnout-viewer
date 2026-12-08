@@ -71,9 +71,16 @@ export function namesIn(library: Library): string[] {
   return [...library.pipelines.keys()].sort((a, b) => a.localeCompare(b));
 }
 
-/** The pipeline of a name: its newest version (the file changed last). */
-export function pipelineIn(library: Library, name: string): Pipeline | undefined {
-  return library.pipelines.get(name)?.[0]?.document;
+/**
+ * The pipeline of a name: its newest version (the file changed last), or the version asked for
+ * (a run's: replayed on the board it ran on).
+ */
+export function pipelineIn(library: Library, name: string, version?: string): Pipeline | undefined {
+  const versions = library.pipelines.get(name);
+
+  return version === undefined
+    ? versions?.[0]?.document
+    : versions?.find((known) => known.version === version)?.document;
 }
 
 /** The runs of a pipeline, newest first, as the list shows them (their events left out). */
@@ -89,6 +96,7 @@ export function runsIn(library: Library, name: string): Run[] {
       failed,
       result,
       version,
+      versionKept: version === undefined || pipelineIn(library, name, version) !== undefined,
     }));
 }
 

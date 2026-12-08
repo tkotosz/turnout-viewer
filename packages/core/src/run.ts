@@ -33,6 +33,8 @@ export interface Run {
   id: string;
   /** the version of the pipeline it ran on */
   version?: string | undefined;
+  /** whether the document of that version is among the files read (the run can be replayed on it) */
+  versionKept?: boolean;
   /** what the application calls this run (`GET /users/ada`), if it gave a label */
   label?: string | null;
   at: string;

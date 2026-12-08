@@ -2,7 +2,7 @@
 // the files) given is read on each request, so documents written while it runs come in.
 //   node apps/server/src/server.ts [--port 8070] <folder or file> …
 // It answers what the viewer asks (GET /api/pipelines: their names; GET /api/pipeline?name=…: one,
-// its newest version; GET /api/runs?name=…: its runs, newest first; GET /api/run?name=…&id=…: one),
+// its newest version, or …&version=…: the one asked for; GET /api/runs?name=…: its runs, newest first; GET /api/run?name=…&id=…: one),
 // and serves the viewer's build (apps/web/dist) for every other address.
 
 import { createServer, type ServerResponse } from 'node:http';
@@ -132,8 +132,13 @@ createServer((request, response) => {
       if (url.pathname === '/api/pipelines') {
         answer(response, 200, namesIn(library));
       } else if (url.pathname === '/api/pipeline') {
-        const pipeline = pipelineIn(library, name);
-        answer(response, pipeline === undefined ? 404 : 200, pipeline ?? { error: `no pipeline ${name}` });
+        const version = url.searchParams.get('version') ?? undefined;
+        const pipeline = pipelineIn(library, name, version);
+        answer(
+          response,
+          pipeline === undefined ? 404 : 200,
+          pipeline ?? { error: version === undefined ? `no pipeline ${name}` : `no version ${version} of ${name}` },
+        );
       } else if (url.pathname === '/api/runs') {
         answer(response, 200, runsIn(library, name));
       } else if (url.pathname === '/api/run') {
