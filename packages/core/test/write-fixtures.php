@@ -3,8 +3,9 @@
 declare(strict_types=1);
 
 // The documents the unit tests read, written from the demo application with the library: its
-// pipeline (pipelines.json, by name) and the runs the tests replay (runs/), values kept (the demo's
-// data is made up):
+// pipeline (pipelines.json, by name; files relative to the demo) and the runs the tests replay
+// (runs/), values kept as the framework keeps them (requests and responses as data, secrets
+// masked; the demo's data is made up):
 //   php packages/core/test/write-fixtures.php ../demo
 
 use Nyholm\Psr7\Factory\Psr17Factory;
@@ -12,9 +13,10 @@ use Psr\Http\Message\ServerRequestInterface;
 use Turnout\Kernel;
 use Turnout\Pipeline\Export\PipelineExport;
 use Turnout\Pipeline\Trace\Recorder;
+use Turnout\Trace\HttpMessages;
 use Turnout\Trace\Traces;
 
-$demo = $argv[1] ?? '../demo';
+$demo = (string) realpath($argv[1] ?? '../demo');
 require "$demo/vendor/autoload.php";
 
 $json = static fn (mixed $document): string => json_encode($document, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . "\n";
@@ -23,7 +25,7 @@ $factory = new Psr17Factory();
 // working), keeping no runs of its own: the recorder here records them
 $app = static fn () => Kernel::boot($demo, [Traces::class => null])->app();
 
-file_put_contents(__DIR__ . '/pipelines.json', $json(['Users API' => PipelineExport::of($app()->describe())]));
+file_put_contents(__DIR__ . '/pipelines.json', $json(['Users API' => PipelineExport::of($app()->describe(), $demo)]));
 echo "pipelines.json\n";
 
 $form = static fn (string $path, array $fields): ServerRequestInterface => $factory->createServerRequest('POST', $path)->withParsedBody($fields);
@@ -41,7 +43,7 @@ $runs = [
 ];
 foreach ($runs as $file => $request) {
     $pipeline = $app();
-    $recorder = new Recorder($pipeline, values: true);
+    $recorder = new Recorder($pipeline, values: true, describers: [new HttpMessages()]);
     $trace = $recorder->trace($request, $pipeline->run($request, $recorder), $request->getMethod() . ' ' . $request->getUri()->getPath());
     file_put_contents(__DIR__ . "/runs/$file.json", $json($trace));
     echo "runs/$file.json\n";

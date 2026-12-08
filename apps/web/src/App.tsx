@@ -136,6 +136,16 @@ export function App() {
     return () => window.removeEventListener('popstate', onPop);
   }, []);
 
+  // the address opening a file in the editor, when the server was started with one
+  const [editor, setEditor] = useState<string | null>(null);
+  useEffect(() => {
+    fetchJson<{ link: string | null }>('/api/editor').then(
+      (answer) => setEditor(answer.link),
+      // a server that does not say: no links
+      () => setEditor(null),
+    );
+  }, []);
+
   useEffect(() => {
     fetchJson<string[]>('/api/pipelines').then(
       (list) => {
@@ -457,6 +467,7 @@ export function App() {
             fresh={fresh}
             onReplay={replay}
             brokenShown={withBroken}
+            editor={editor}
           />
         )}
       </main>

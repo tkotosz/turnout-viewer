@@ -67,15 +67,15 @@ describe('a run on a board', () => {
   it('lights the path: the value rail, switched to the error rail, and back by a handler', () => {
     // a PSR-7 message has no public properties: it shows as its class
     expect(path(create, run('conflict'))).toEqual([
-      'Input -value-> POST /users: ServerRequest',
-      'POST /users -value-> ReadSignUp: Matched(request: ServerRequest, route: "POST /users", params: list(0))',
-      'ReadSignUp -value-> validate all: SignUp(name: "ada2", email: "ada@example.com", password: "correct horse", …)',
+      'Input -value-> POST /users: ServerRequest(method: "POST", path: "/users", body: array(5))',
+      'POST /users -value-> ReadSignUp: Matched(request: ServerRequest(method: "POST", path: "/users", body: array(5)), route: "P…',
+      'ReadSignUp -value-> validate all: SignUp(name: "ada2", email: "ada@example.com", password: ***, …)',
       'validate all -value-> NewUser: array(5)',
       'NewUser -value-> SaveUser: User(name: "ada2", email: "ada@example.com")',
       'SaveUser -error-> Created: UserAlreadyExists(email: "ada@example.com")',
       'Created -error-> Answer a conflict: UserAlreadyExists(email: "ada@example.com")',
-      'Answer a conflict -value-> ReportInvalid: Response',
-      'ReportInvalid -value-> Output: Response',
+      'Answer a conflict -value-> ReportInvalid: Response(status: 409, headers: array(1), body: array(3))',
+      'ReportInvalid -value-> Output: Response(status: 409, headers: array(1), body: array(3))',
     ]);
   });
 
@@ -94,20 +94,26 @@ describe('a run on a board', () => {
   it("gives what came in and what went out, for the board's Input and Output", () => {
     const conflict = run('conflict');
 
-    expect(shown(startOn(create, conflict) ?? { type: '' })).toBe('ServerRequest');
-    expect(shown(endOn(create, conflict) ?? { type: '' })).toBe('Response');
-    expect(shown(endOn(top, conflict) ?? { type: '' })).toBe('Response');
+    expect(shown(startOn(create, conflict) ?? { type: '' })).toBe(
+      'ServerRequest(method: "POST", path: "/users", body: array(5))',
+    );
+    expect(shown(endOn(create, conflict) ?? { type: '' })).toBe(
+      'Response(status: 409, headers: array(1), body: array(3))',
+    );
+    expect(shown(endOn(top, conflict) ?? { type: '' })).toBe(
+      'Response(status: 409, headers: array(1), body: array(3))',
+    );
     const validate = inside(create, 'validate all');
     expect(shown(startOn(validate, conflict) ?? { type: '' })).toMatch(/^SignUp\(name: "ada2"/);
   });
 
   it('shows the input going from choice to choice until one accepts it, and the error it gives leaving', () => {
     expect(path(choose, run('compare-missing'))).toEqual([
-      'Input -value-> Create a user: ServerRequest',
-      'Create a user -input-> Import users: ServerRequest',
-      'Import users -input-> List users: ServerRequest',
-      'List users -input-> Get a user: ServerRequest',
-      'Get a user -input-> Compare two users: ServerRequest',
+      'Input -value-> Create a user: ServerRequest(method: "GET", path: "/compare/ada/bob")',
+      'Create a user -input-> Import users: ServerRequest(method: "GET", path: "/compare/ada/bob")',
+      'Import users -input-> List users: ServerRequest(method: "GET", path: "/compare/ada/bob")',
+      'List users -input-> Get a user: ServerRequest(method: "GET", path: "/compare/ada/bob")',
+      'Get a user -input-> Compare two users: ServerRequest(method: "GET", path: "/compare/ada/bob")',
       'Compare two users -error-> Output: UserNotFound(name: "bob")',
     ]);
   });
@@ -166,9 +172,9 @@ describe('stepping through a run', () => {
     const validate = inside(create, 'validate all');
 
     expect(path(validate, upTo(conflict, email))).toEqual([
-      'Input -value-> name: SignUp(name: "ada2", email: "ada@example.com", password: "correct horse", …)',
+      'Input -value-> name: SignUp(name: "ada2", email: "ada@example.com", password: ***, …)',
       'name -value-> by name: "ada2"',
-      'Input -value-> email: SignUp(name: "ada2", email: "ada@example.com", password: "correct horse", …)',
+      'Input -value-> email: SignUp(name: "ada2", email: "ada@example.com", password: ***, …)',
       'email -value-> by name: "ada@example.com"',
     ]);
   });

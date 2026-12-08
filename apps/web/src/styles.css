@@ -398,6 +398,44 @@ code {
   word-break: break-all;
 }
 
+.panel .where-line {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.panel .where-line .detail {
+  flex: 1;
+  min-width: 0;
+}
+
+.panel .file-link {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.panel .file-link:hover {
+  text-decoration: underline;
+}
+
+.panel .copy {
+  flex: none;
+  border: 1px solid var(--line-strong);
+  background: none;
+  border-radius: 4px;
+  padding: 0 6px;
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+.panel .copy:hover {
+  color: var(--text);
+}
+
+.panel dl.where {
+  margin-bottom: 4px;
+}
+
 .panel dl {
   margin: 0;
 }

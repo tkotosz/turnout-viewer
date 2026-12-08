@@ -75,13 +75,21 @@ export interface Facts {
 /** What opens when a chip is stepped into. */
 export type Inside = { pipeline: Pipeline; note?: string } | { construct: Stage };
 
+/** Where something is written: its file (relative to the project, or its name only) and line. */
+export interface Located {
+  file: string;
+  line?: number;
+}
+
 export interface Chip {
   id: string;
   kind: ChipKind;
   title: string;
   subtitle: string;
-  /** a class, or a closure with its file and line */
+  /** its class by its full name, its function, or a closure with its file's name and line */
   detail?: string;
+  /** where it is written, when known */
+  where?: Located;
   x: number;
   y: number;
   width: number;
@@ -108,6 +116,9 @@ export interface Board {
   title: string;
   /** a line about how the board runs, for constructs */
   note?: string;
+  /** a pipeline a class made: the class, and where its `__invoke()` is written */
+  madeBy?: string;
+  where?: Located;
   rails: Rail[];
   width: number;
   height: number;
@@ -146,6 +157,7 @@ interface Spec {
   title: string;
   subtitle: string;
   detail?: string;
+  where?: Located;
   inside?: Inside;
   /** the rail it reads; none for the input */
   hub?: Rail;
@@ -198,6 +210,7 @@ export function pipelineBoard(pipeline: Pipeline, note?: string): Board {
       title: stage.title,
       subtitle: subtitle(stage),
       detail: stage.detail,
+      ...locatedIn(stage),
       ...insideOf(stage),
     };
     if (stage.kind === 'handler') {
@@ -245,7 +258,17 @@ export function pipelineBoard(pipeline: Pipeline, note?: string): Board {
   }
   specs.push(outputSpec(carried));
 
-  return railway(pipeline.name, note, ['value', 'error'], specs);
+  return { ...railway(pipeline.name, note, ['value', 'error'], specs), ...madeOf(pipeline) };
+}
+
+/** Where a stage, or the maker of a pipeline, is written: nothing when the document does not say. */
+function locatedIn(at: { file?: string; line?: number }): { where?: Located } {
+  return at.file === undefined ? {} : { where: { file: at.file, ...(at.line !== undefined ? { line: at.line } : {}) } };
+}
+
+/** A pipeline a class made: the class, and where it is written. */
+function madeOf(pipeline: Pipeline): { madeBy?: string; where?: Located } {
+  return pipeline.madeBy === undefined ? {} : { madeBy: pipeline.madeBy, ...locatedIn(pipeline) };
 }
 
 /** The board inside a chip stepped into. */
@@ -296,6 +319,7 @@ function chooseBoard(stage: Stage): Board {
       kind: 'choice',
       title: choice.name,
       subtitle: `choice ${index + 1} of ${choices.length}`,
+      ...(choice.madeBy !== undefined ? { detail: choice.madeBy, ...locatedIn(choice) } : {}),
       inside: { pipeline: choice },
       hub: index === 0 ? 'value' : 'input',
       writes: [
@@ -398,6 +422,7 @@ function allBoard(stage: Stage): Board {
     kind: 'part',
     title: part.name,
     subtitle: `part ${index + 1} of ${parts.length}`,
+    ...(part.madeBy !== undefined ? { detail: part.madeBy, ...locatedIn(part) } : {}),
     inside: { pipeline: part },
     hub: 'value',
     writes: part.errors.length > 0 ? ['error'] : [],
@@ -749,6 +774,7 @@ function place(spec: Spec, rails: Rail[], ys: Record<Rail, number>, x: number, y
     title: spec.title,
     subtitle: spec.subtitle,
     ...(spec.detail !== undefined ? { detail: spec.detail } : {}),
+    ...(spec.where !== undefined ? { where: spec.where } : {}),
     x,
     y,
     width,

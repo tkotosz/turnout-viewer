@@ -43,7 +43,7 @@ describe('a pipeline on two rails', () => {
   it('carries the value along its steps, and what handlers recover', () => {
     expect(rail(create, 'value')).toEqual([
       'Input | ServerRequestInterface | POST /users',
-      'POST /users | Matched<TParams> | ReadSignUp',
+      'POST /users | Matched<array{}> | ReadSignUp',
       'ReadSignUp | SignUp | validate all',
       'validate all | array{name: string, email: string, password: string, confirm: string, terms: bool} | NewUser',
       'NewUser | User | SaveUser',
@@ -223,7 +223,7 @@ describe('stepping inside', () => {
 
     expect(rail(list, 'value')).toEqual([
       'Input | ServerRequestInterface | GET /users',
-      'GET /users | Matched<TParams> | AllUsers',
+      'GET /users | Matched<array{}> | AllUsers',
       'AllUsers | list<User> | each Describe a user',
       'each Describe a user | list<array{name: string, url: string}> | Audit',
       'Audit | list<array{name: string, url: string}> | Listed',
@@ -358,5 +358,31 @@ describe('stepping inside', () => {
     expect(rows.title).toBe('Check a row');
     expect(rows.note).toMatch(/collected into one Invalid/);
     expect(rail(rows, 'value')).toEqual(['Input | Row | CheckRow', 'CheckRow | User | Output']);
+  });
+});
+
+describe('where things are written', () => {
+  it('gives a step its class by its full name, and its file and line in the project', () => {
+    const read = chip(create, 'ReadSignUp');
+
+    expect(read.detail).toBe('Turnout\\Demo\\SignUp\\ReadSignUp');
+    expect(read.where?.file).toBe('src/SignUp/ReadSignUp.php');
+    expect(read.where?.line).toBeGreaterThan(0);
+  });
+
+  it('gives a pipeline a class made the class, on its chip and on its board', () => {
+    const choice = chip(choose, 'Create a user');
+
+    expect(choice.detail).toBe('Turnout\\Demo\\SignUp\\CreateUser');
+    expect(choice.where?.file).toBe('src/SignUp/CreateUser.php');
+    expect([create.madeBy, create.where?.file]).toEqual([
+      'Turnout\\Demo\\SignUp\\CreateUser',
+      'src/SignUp/CreateUser.php',
+    ]);
+  });
+
+  it('gives nothing where the document says nothing: a construct, and a pipeline built in place', () => {
+    expect(chip(create, 'validate all').where).toBeUndefined();
+    expect(pipelineBoard(users).madeBy).toBeUndefined();
   });
 });
