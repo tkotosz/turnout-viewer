@@ -18,6 +18,7 @@ import {
   type Library,
   type Read,
 } from '../../../packages/core/src/library.ts';
+import { schemaProblem } from './schemas.ts';
 
 const dist = fileURLToPath(new URL('../../web/dist/', import.meta.url));
 const TYPES: Record<string, string> = {
@@ -81,7 +82,7 @@ const told = new Set<string>();
 
 async function load(paths: string[]): Promise<Library> {
   const files = (await Promise.all(paths.map(jsonFiles))).flat();
-  const library = libraryOf(await Promise.all(files.map(read)));
+  const library = libraryOf(await Promise.all(files.map(read)), schemaProblem);
   for (const { file, reason } of library.skipped) {
     if (!told.has(file)) {
       told.add(file);
