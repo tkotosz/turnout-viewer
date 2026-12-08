@@ -2,7 +2,7 @@
     "Users API": {
         "format": "turnout.pipeline/1",
         "name": "Users API",
-        "version": "972202d81ea6",
+        "version": "4a5411999e55",
         "inputType": "ServerRequestInterface",
         "value": [
             "ResponseInterface"
@@ -33,6 +33,9 @@
                 "breaks": true,
                 "choices": [
                     {
+                        "madeBy": "Turnout\\Demo\\SignUp\\CreateUser",
+                        "file": "src/SignUp/CreateUser.php",
+                        "line": 21,
                         "name": "Create a user",
                         "inputType": "ServerRequestInterface",
                         "value": [
@@ -52,7 +55,7 @@
                                 "detail": "Turnout\\Http\\Routing\\Route",
                                 "inputType": "ServerRequestInterface",
                                 "value": [
-                                    "Matched<TParams>"
+                                    "Matched<array{}>"
                                 ],
                                 "errors": [
                                     "NotAccepted"
@@ -60,7 +63,9 @@
                                 "routes": {
                                     "NotAccepted": "out"
                                 },
-                                "breaks": true
+                                "breaks": true,
+                                "file": "Route.php",
+                                "line": 100
                             },
                             {
                                 "id": "0.0.1",
@@ -77,7 +82,9 @@
                                 "routes": {
                                     "Unreadable": "out"
                                 },
-                                "breaks": true
+                                "breaks": true,
+                                "file": "src/SignUp/ReadSignUp.php",
+                                "line": 15
                             },
                             {
                                 "id": "0.0.2",
@@ -123,7 +130,9 @@
                                                 "routes": {
                                                     "Problem": "out"
                                                 },
-                                                "breaks": false
+                                                "breaks": false,
+                                                "file": "src/SignUp/CheckName.php",
+                                                "line": 13
                                             }
                                         ]
                                     },
@@ -154,7 +163,9 @@
                                                 "routes": {
                                                     "Problem": "out"
                                                 },
-                                                "breaks": false
+                                                "breaks": false,
+                                                "file": "src/SignUp/CheckEmail.php",
+                                                "line": 13
                                             }
                                         ]
                                     },
@@ -185,7 +196,9 @@
                                                 "routes": {
                                                     "Problem": "out"
                                                 },
-                                                "breaks": false
+                                                "breaks": false,
+                                                "file": "src/SignUp/CheckPassword.php",
+                                                "line": 13
                                             }
                                         ]
                                     },
@@ -216,7 +229,9 @@
                                                 "routes": {
                                                     "Problem": "out"
                                                 },
-                                                "breaks": false
+                                                "breaks": false,
+                                                "file": "src/SignUp/CheckConfirmation.php",
+                                                "line": 13
                                             }
                                         ]
                                     },
@@ -247,7 +262,9 @@
                                                 "routes": {
                                                     "Problem": "out"
                                                 },
-                                                "breaks": false
+                                                "breaks": false,
+                                                "file": "src/SignUp/CheckTerms.php",
+                                                "line": 13
                                             }
                                         ]
                                     }
@@ -264,7 +281,9 @@
                                 ],
                                 "errors": [],
                                 "routes": {},
-                                "breaks": false
+                                "breaks": false,
+                                "file": "src/SignUp/NewUser.php",
+                                "line": 15
                             },
                             {
                                 "id": "0.0.4",
@@ -281,7 +300,9 @@
                                 "routes": {
                                     "UserAlreadyExists": "0.0.6"
                                 },
-                                "breaks": true
+                                "breaks": true,
+                                "file": "src/Users/SaveUser.php",
+                                "line": 14
                             },
                             {
                                 "id": "0.0.5",
@@ -294,13 +315,15 @@
                                 ],
                                 "errors": [],
                                 "routes": {},
-                                "breaks": true
+                                "breaks": true,
+                                "file": "src/SignUp/Created.php",
+                                "line": 18
                             },
                             {
                                 "id": "0.0.6",
                                 "kind": "handler",
                                 "title": "Answer a conflict",
-                                "detail": "Answer a conflict",
+                                "detail": "Turnout\\Demo\\Conflict\\AnswerConflict",
                                 "inputType": "UserAlreadyExists",
                                 "value": [
                                     "ResponseInterface"
@@ -308,7 +331,12 @@
                                 "errors": [],
                                 "routes": {},
                                 "breaks": true,
+                                "file": "src/Conflict/AnswerConflict.php",
+                                "line": 19,
                                 "pipeline": {
+                                    "madeBy": "Turnout\\Demo\\Conflict\\AnswerConflict",
+                                    "file": "src/Conflict/AnswerConflict.php",
+                                    "line": 19,
                                     "name": "Answer a conflict",
                                     "inputType": "UserAlreadyExists",
                                     "value": [
@@ -333,7 +361,9 @@
                                             "routes": {
                                                 "LogUnavailable": "0.0.6.0.2"
                                             },
-                                            "breaks": false
+                                            "breaks": false,
+                                            "file": "src/Conflict/LogConflict.php",
+                                            "line": 22
                                         },
                                         {
                                             "id": "0.0.6.0.1",
@@ -346,7 +376,9 @@
                                             ],
                                             "errors": [],
                                             "routes": {},
-                                            "breaks": true
+                                            "breaks": true,
+                                            "file": "src/Conflict/Conflict.php",
+                                            "line": 18
                                         },
                                         {
                                             "id": "0.0.6.0.2",
@@ -360,6 +392,8 @@
                                             "errors": [],
                                             "routes": {},
                                             "breaks": true,
+                                            "file": "src/Conflict/AnswerWithoutLog.php",
+                                            "line": 16,
                                             "takes": [
                                                 "LogUnavailable"
                                             ]
@@ -382,6 +416,8 @@
                                 "errors": [],
                                 "routes": {},
                                 "breaks": true,
+                                "file": "src/SignUp/ReportInvalid.php",
+                                "line": 19,
                                 "takes": [
                                     "Invalid"
                                 ]
@@ -389,6 +425,9 @@
                         ]
                     },
                     {
+                        "madeBy": "Turnout\\Demo\\Import\\ImportUsers",
+                        "file": "src/Import/ImportUsers.php",
+                        "line": 25,
                         "name": "Import users",
                         "inputType": "ServerRequestInterface",
                         "value": [
@@ -408,7 +447,7 @@
                                 "detail": "Turnout\\Http\\Routing\\Route",
                                 "inputType": "ServerRequestInterface",
                                 "value": [
-                                    "Matched<TParams>"
+                                    "Matched<array{}>"
                                 ],
                                 "errors": [
                                     "NotAccepted"
@@ -416,7 +455,9 @@
                                 "routes": {
                                     "NotAccepted": "out"
                                 },
-                                "breaks": true
+                                "breaks": true,
+                                "file": "Route.php",
+                                "line": 100
                             },
                             {
                                 "id": "0.1.1",
@@ -433,7 +474,9 @@
                                 "routes": {
                                     "Unreadable": "out"
                                 },
-                                "breaks": true
+                                "breaks": true,
+                                "file": "src/Import/ReadRows.php",
+                                "line": 18
                             },
                             {
                                 "id": "0.1.2",
@@ -478,7 +521,9 @@
                                             "routes": {
                                                 "InvalidField": "out"
                                             },
-                                            "breaks": false
+                                            "breaks": false,
+                                            "file": "src/Import/CheckRow.php",
+                                            "line": 14
                                         }
                                     ]
                                 }
@@ -526,7 +571,9 @@
                                             "routes": {
                                                 "UserAlreadyExists": "out"
                                             },
-                                            "breaks": true
+                                            "breaks": true,
+                                            "file": "src/Users/SaveUser.php",
+                                            "line": 14
                                         }
                                     ]
                                 }
@@ -542,13 +589,15 @@
                                 ],
                                 "errors": [],
                                 "routes": {},
-                                "breaks": true
+                                "breaks": true,
+                                "file": "src/Import/Imported.php",
+                                "line": 19
                             },
                             {
                                 "id": "0.1.5",
                                 "kind": "handler",
                                 "title": "Answer a conflict",
-                                "detail": "Answer a conflict",
+                                "detail": "Turnout\\Demo\\Conflict\\AnswerConflict",
                                 "inputType": "UserAlreadyExists",
                                 "value": [
                                     "ResponseInterface"
@@ -556,7 +605,12 @@
                                 "errors": [],
                                 "routes": {},
                                 "breaks": true,
+                                "file": "src/Conflict/AnswerConflict.php",
+                                "line": 19,
                                 "pipeline": {
+                                    "madeBy": "Turnout\\Demo\\Conflict\\AnswerConflict",
+                                    "file": "src/Conflict/AnswerConflict.php",
+                                    "line": 19,
                                     "name": "Answer a conflict",
                                     "inputType": "UserAlreadyExists",
                                     "value": [
@@ -581,7 +635,9 @@
                                             "routes": {
                                                 "LogUnavailable": "0.1.5.0.2"
                                             },
-                                            "breaks": false
+                                            "breaks": false,
+                                            "file": "src/Conflict/LogConflict.php",
+                                            "line": 22
                                         },
                                         {
                                             "id": "0.1.5.0.1",
@@ -594,7 +650,9 @@
                                             ],
                                             "errors": [],
                                             "routes": {},
-                                            "breaks": true
+                                            "breaks": true,
+                                            "file": "src/Conflict/Conflict.php",
+                                            "line": 18
                                         },
                                         {
                                             "id": "0.1.5.0.2",
@@ -608,6 +666,8 @@
                                             "errors": [],
                                             "routes": {},
                                             "breaks": true,
+                                            "file": "src/Conflict/AnswerWithoutLog.php",
+                                            "line": 16,
                                             "takes": [
                                                 "LogUnavailable"
                                             ]
@@ -630,6 +690,8 @@
                                 "errors": [],
                                 "routes": {},
                                 "breaks": true,
+                                "file": "src/Import/ReportInvalidRows.php",
+                                "line": 19,
                                 "takes": [
                                     "Invalid"
                                 ]
@@ -637,6 +699,9 @@
                         ]
                     },
                     {
+                        "madeBy": "Turnout\\Demo\\Lookup\\ListUsers",
+                        "file": "src/Lookup/ListUsers.php",
+                        "line": 19,
                         "name": "List users",
                         "inputType": "ServerRequestInterface",
                         "value": [
@@ -655,7 +720,7 @@
                                 "detail": "Turnout\\Http\\Routing\\Route",
                                 "inputType": "ServerRequestInterface",
                                 "value": [
-                                    "Matched<TParams>"
+                                    "Matched<array{}>"
                                 ],
                                 "errors": [
                                     "NotAccepted"
@@ -663,7 +728,9 @@
                                 "routes": {
                                     "NotAccepted": "out"
                                 },
-                                "breaks": true
+                                "breaks": true,
+                                "file": "Route.php",
+                                "line": 100
                             },
                             {
                                 "id": "0.2.1",
@@ -676,7 +743,9 @@
                                 ],
                                 "errors": [],
                                 "routes": {},
-                                "breaks": true
+                                "breaks": true,
+                                "file": "src/Lookup/AllUsers.php",
+                                "line": 22
                             },
                             {
                                 "id": "0.2.2",
@@ -711,7 +780,9 @@
                                             ],
                                             "errors": [],
                                             "routes": {},
-                                            "breaks": false
+                                            "breaks": false,
+                                            "file": "src/Lookup/Describe.php",
+                                            "line": 15
                                         }
                                     ]
                                 }
@@ -727,7 +798,9 @@
                                 ],
                                 "errors": [],
                                 "routes": {},
-                                "breaks": true
+                                "breaks": true,
+                                "file": "src/Lookup/Audit.php",
+                                "line": 14
                             },
                             {
                                 "id": "0.2.4",
@@ -740,11 +813,16 @@
                                 ],
                                 "errors": [],
                                 "routes": {},
-                                "breaks": true
+                                "breaks": true,
+                                "file": "src/Lookup/Listed.php",
+                                "line": 18
                             }
                         ]
                     },
                     {
+                        "madeBy": "Turnout\\Demo\\Lookup\\GetUser",
+                        "file": "src/Lookup/GetUser.php",
+                        "line": 19,
                         "name": "Get a user",
                         "inputType": "ServerRequestInterface",
                         "value": [
@@ -764,7 +842,7 @@
                                 "detail": "Turnout\\Http\\Routing\\Route",
                                 "inputType": "ServerRequestInterface",
                                 "value": [
-                                    "Matched<TParams>"
+                                    "Matched<array{name: non-empty-string}>"
                                 ],
                                 "errors": [
                                     "NotAccepted"
@@ -772,7 +850,9 @@
                                 "routes": {
                                     "NotAccepted": "out"
                                 },
-                                "breaks": true
+                                "breaks": true,
+                                "file": "Route.php",
+                                "line": 100
                             },
                             {
                                 "id": "0.3.1",
@@ -789,7 +869,9 @@
                                 "routes": {
                                     "UserNotFound": "out"
                                 },
-                                "breaks": true
+                                "breaks": true,
+                                "file": "src/Lookup/FindUser.php",
+                                "line": 20
                             },
                             {
                                 "id": "0.3.2",
@@ -802,11 +884,16 @@
                                 ],
                                 "errors": [],
                                 "routes": {},
-                                "breaks": true
+                                "breaks": true,
+                                "file": "src/Lookup/Found.php",
+                                "line": 18
                             }
                         ]
                     },
                     {
+                        "madeBy": "Turnout\\Demo\\Lookup\\CompareUsers",
+                        "file": "src/Lookup/CompareUsers.php",
+                        "line": 24,
                         "name": "Compare two users",
                         "inputType": "ServerRequestInterface",
                         "value": [
@@ -826,7 +913,7 @@
                                 "detail": "Turnout\\Http\\Routing\\Route",
                                 "inputType": "ServerRequestInterface",
                                 "value": [
-                                    "Matched<TParams>"
+                                    "Matched<array{first: non-empty-string, second: non-empty-string}>"
                                 ],
                                 "errors": [
                                     "NotAccepted"
@@ -834,7 +921,9 @@
                                 "routes": {
                                     "NotAccepted": "out"
                                 },
-                                "breaks": true
+                                "breaks": true,
+                                "file": "Route.php",
+                                "line": 100
                             },
                             {
                                 "id": "0.4.1",
@@ -847,7 +936,9 @@
                                 ],
                                 "errors": [],
                                 "routes": {},
-                                "breaks": false
+                                "breaks": false,
+                                "file": "src/Lookup/Compared.php",
+                                "line": 20
                             },
                             {
                                 "id": "0.4.2",
@@ -893,7 +984,9 @@
                                                 "routes": {
                                                     "UserNotFound": "out"
                                                 },
-                                                "breaks": true
+                                                "breaks": true,
+                                                "file": "src/Lookup/FindCompared.php",
+                                                "line": 19
                                             }
                                         ]
                                     },
@@ -924,7 +1017,9 @@
                                                 "routes": {
                                                     "UserNotFound": "out"
                                                 },
-                                                "breaks": true
+                                                "breaks": true,
+                                                "file": "src/Lookup/FindCompared.php",
+                                                "line": 19
                                             }
                                         ]
                                     }
@@ -941,7 +1036,9 @@
                                 ],
                                 "errors": [],
                                 "routes": {},
-                                "breaks": true
+                                "breaks": true,
+                                "file": "src/Lookup/Compare.php",
+                                "line": 19
                             }
                         ]
                     }
@@ -959,6 +1056,8 @@
                 "errors": [],
                 "routes": {},
                 "breaks": true,
+                "file": "src/Answers/NoSuchUser.php",
+                "line": 18,
                 "takes": [
                     "UserNotFound"
                 ]
@@ -975,6 +1074,8 @@
                 "errors": [],
                 "routes": {},
                 "breaks": true,
+                "file": "src/Answers/UnreadableRequest.php",
+                "line": 18,
                 "takes": [
                     "Unreadable"
                 ]
@@ -991,6 +1092,8 @@
                 "errors": [],
                 "routes": {},
                 "breaks": true,
+                "file": "NoSuchRoute.php",
+                "line": 17,
                 "takes": [
                     "NoneAccepted"
                 ]
@@ -1007,6 +1110,8 @@
                 "errors": [],
                 "routes": {},
                 "breaks": false,
+                "file": "ServerError.php",
+                "line": 29,
                 "takes": [
                     "BrokenPipe"
                 ]

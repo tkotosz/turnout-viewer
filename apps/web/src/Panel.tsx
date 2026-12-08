@@ -2,6 +2,7 @@ import {
   type Board,
   BROKEN,
   type Chip,
+  type Located,
   endOn,
   pretty,
   type Run,
@@ -13,6 +14,7 @@ import {
   types,
   type Value,
 } from '@turnout-viewer/core';
+import { useState } from 'react';
 import { when } from './time.ts';
 
 /** What the chip selected is, its types, and where each of its errors goes. */
@@ -26,6 +28,7 @@ export function Panel({
   fresh,
   onReplay,
   brokenShown,
+  editor,
 }: {
   board: Board;
   chip: Chip | null;
@@ -41,12 +44,19 @@ export function Panel({
   onReplay: (id: string) => void;
   /** BrokenPipe drawn: else the board leaves exceptions out, and so does the panel */
   brokenShown: boolean;
+  /** the address opening a file in the editor (`{file}`, `{line}` to fill); null: no links */
+  editor: string | null;
 }) {
   if (chip === null) {
     return (
       <aside className="panel">
         <h2>{board.title}</h2>
         {board.note !== undefined && <p>{board.note}</p>}
+        {board.madeBy !== undefined && (
+          <dl className="where">
+            <Where name={board.madeBy} where={board.where} editor={editor} classLabel="Made by" />
+          </dl>
+        )}
         <p className="hint">
           Click a chip to see what it is. Double-click a chip marked <em>⤵ opens</em> to step inside; Esc goes back.
         </p>
@@ -61,10 +71,10 @@ export function Panel({
     <aside className="panel">
       <h2>{chip.title}</h2>
       <p className="kind">{chip.subtitle}</p>
-      {chip.detail !== undefined && chip.detail !== chip.title && (
-        <p>
-          <code className="detail">{chip.detail}</code>
-        </p>
+      {(chip.detail !== undefined || chip.where !== undefined) && (
+        <dl className="where">
+          <Where name={chip.detail} where={chip.where} editor={editor} classLabel="Class" />
+        </dl>
       )}
       <dl>
         {takes.length > 0 && (
@@ -122,6 +132,78 @@ export function Panel({
         </button>
       )}
     </aside>
+  );
+}
+
+/**
+ * Where a chip (or the class that made a board) is: its class by its full name, and its file and
+ * line, each to copy; the file a link opening the editor when one is set.
+ */
+function Where({
+  name,
+  where,
+  editor,
+  classLabel,
+}: {
+  name: string | undefined;
+  where: Located | undefined;
+  editor: string | null;
+  classLabel: string;
+}) {
+  const place = where === undefined ? undefined : where.line === undefined ? where.file : `${where.file}:${where.line}`;
+  const link =
+    editor === null || where === undefined
+      ? undefined
+      : editor.replaceAll('{file}', encodeURI(where.file)).replaceAll('{line}', String(where.line ?? 1));
+
+  return (
+    <>
+      {name !== undefined && (
+        <>
+          <dt>{classLabel}</dt>
+          <dd className="where-line">
+            <code className="detail">{name}</code>
+            <Copy text={name} what="the class" />
+          </dd>
+        </>
+      )}
+      {place !== undefined && (
+        <>
+          <dt>Written in</dt>
+          <dd className="where-line">
+            {link === undefined ? (
+              <code className="detail">{place}</code>
+            ) : (
+              <a className="detail file-link" href={link} title="Open in the editor">
+                <code>{place}</code>
+              </a>
+            )}
+            <Copy text={place} what="the file and line" />
+          </dd>
+        </>
+      )}
+    </>
+  );
+}
+
+/** A button copying a text, saying so for a moment. */
+function Copy({ text, what }: { text: string; what: string }) {
+  const [copied, setCopied] = useState(false);
+
+  return (
+    <button
+      className="copy"
+      title={`Copy ${what}`}
+      aria-label={`Copy ${what}`}
+      onClick={() => {
+        void navigator.clipboard.writeText(text).then(() => {
+          setCopied(true);
+          setTimeout(() => setCopied(false), 1200);
+        });
+      }}
+    >
+      {copied ? 'copied' : 'copy'}
+    </button>
   );
 }
 

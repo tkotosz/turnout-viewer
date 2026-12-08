@@ -1,25 +1,43 @@
 {
     "format": "turnout.trace/1",
-    "id": "20261208-200020-686651-c0a8",
+    "id": "20261208-233449-103746-a3f2",
     "pipeline": "Users API",
-    "version": "972202d81ea6",
+    "version": "4a5411999e55",
     "label": "GET /users",
-    "at": "2026-12-08T20:00:20+00:00",
-    "ms": 0.149,
+    "at": "2026-12-08T23:34:49+00:00",
+    "ms": 0.405,
     "outcome": "value",
     "failed": false,
     "input": {
         "type": "ServerRequest",
-        "text": "ServerRequest",
+        "text": "ServerRequest(method: \"GET\", path: \"/users\")",
         "full": {
-            "@": "ServerRequest"
+            "@": "ServerRequest",
+            "method": "GET",
+            "path": "/users"
         }
     },
     "result": {
         "type": "Response",
-        "text": "Response",
+        "text": "Response(status: 200, headers: array(1), body: array(1))",
         "full": {
-            "@": "Response"
+            "@": "Response",
+            "status": 200,
+            "headers": {
+                "Content-Type": "application/json"
+            },
+            "body": {
+                "users": [
+                    {
+                        "name": "ada",
+                        "url": "/users/ada"
+                    },
+                    {
+                        "name": "alan",
+                        "url": "/users/alan"
+                    }
+                ]
+            }
         }
     },
     "events": [
@@ -28,24 +46,28 @@
             "event": "in",
             "value": {
                 "type": "ServerRequest",
-                "text": "ServerRequest",
+                "text": "ServerRequest(method: \"GET\", path: \"/users\")",
                 "full": {
-                    "@": "ServerRequest"
+                    "@": "ServerRequest",
+                    "method": "GET",
+                    "path": "/users"
                 }
             },
-            "ms": 0.017
+            "ms": 0.049
         },
         {
             "stage": "0.0.0",
             "event": "in",
             "value": {
                 "type": "ServerRequest",
-                "text": "ServerRequest",
+                "text": "ServerRequest(method: \"GET\", path: \"/users\")",
                 "full": {
-                    "@": "ServerRequest"
+                    "@": "ServerRequest",
+                    "method": "GET",
+                    "path": "/users"
                 }
             },
-            "ms": 0.024
+            "ms": 0.072
         },
         {
             "stage": "0.0.0",
@@ -59,19 +81,21 @@
                     "reason": "not POST /users"
                 }
             },
-            "ms": 0.031
+            "ms": 0.088
         },
         {
             "stage": "0.1.0",
             "event": "in",
             "value": {
                 "type": "ServerRequest",
-                "text": "ServerRequest",
+                "text": "ServerRequest(method: \"GET\", path: \"/users\")",
                 "full": {
-                    "@": "ServerRequest"
+                    "@": "ServerRequest",
+                    "method": "GET",
+                    "path": "/users"
                 }
             },
-            "ms": 0.039
+            "ms": 0.111
         },
         {
             "stage": "0.1.0",
@@ -85,53 +109,59 @@
                     "reason": "not POST /users/import"
                 }
             },
-            "ms": 0.043
+            "ms": 0.123
         },
         {
             "stage": "0.2.0",
             "event": "in",
             "value": {
                 "type": "ServerRequest",
-                "text": "ServerRequest",
+                "text": "ServerRequest(method: \"GET\", path: \"/users\")",
                 "full": {
-                    "@": "ServerRequest"
+                    "@": "ServerRequest",
+                    "method": "GET",
+                    "path": "/users"
                 }
             },
-            "ms": 0.05
+            "ms": 0.142
         },
         {
             "stage": "0.2.0",
             "event": "out",
             "value": {
                 "type": "Matched",
-                "text": "Matched(request: ServerRequest, route: \"GET /users\", params: list(0))",
+                "text": "Matched(request: ServerRequest(method: \"GET\", path: \"/users\"), route: \"GET /users\", param…",
                 "full": {
                     "@": "Matched",
                     "request": {
-                        "@": "ServerRequest"
+                        "@": "ServerRequest",
+                        "method": "GET",
+                        "path": "/users"
                     },
                     "route": "GET /users",
                     "params": []
                 }
             },
-            "ms": 0.062
+            "ms": 0.172
         },
         {
             "stage": "0.2.1",
             "event": "in",
             "value": {
                 "type": "Matched",
-                "text": "Matched(request: ServerRequest, route: \"GET /users\", params: list(0))",
+                "text": "Matched(request: ServerRequest(method: \"GET\", path: \"/users\"), route: \"GET /users\", param…",
                 "full": {
                     "@": "Matched",
                     "request": {
-                        "@": "ServerRequest"
+                        "@": "ServerRequest",
+                        "method": "GET",
+                        "path": "/users"
                     },
                     "route": "GET /users",
                     "params": []
                 }
             },
-            "ms": 0.07
+            "ms": 0.197
         },
         {
             "stage": "0.2.1",
@@ -152,7 +182,7 @@
                     }
                 ]
             },
-            "ms": 0.076
+            "ms": 0.211
         },
         {
             "stage": "0.2.2",
@@ -173,7 +203,7 @@
                     }
                 ]
             },
-            "ms": 0.084
+            "ms": 0.226
         },
         {
             "stage": "0.2.2.0.0",
@@ -187,7 +217,7 @@
                     "email": "ada@example.com"
                 }
             },
-            "ms": 0.089
+            "ms": 0.241
         },
         {
             "stage": "0.2.2.0.0",
@@ -200,7 +230,7 @@
                     "url": "/users/ada"
                 }
             },
-            "ms": 0.094
+            "ms": 0.251
         },
         {
             "stage": "0.2.2.0.0",
@@ -214,7 +244,7 @@
                     "email": "alan@example.org"
                 }
             },
-            "ms": 0.098
+            "ms": 0.265
         },
         {
             "stage": "0.2.2.0.0",
@@ -227,7 +257,7 @@
                     "url": "/users/alan"
                 }
             },
-            "ms": 0.101
+            "ms": 0.274
         },
         {
             "stage": "0.2.2",
@@ -246,7 +276,7 @@
                     }
                 ]
             },
-            "ms": 0.103
+            "ms": 0.283
         },
         {
             "stage": "0.2.3",
@@ -265,7 +295,7 @@
                     }
                 ]
             },
-            "ms": 0.108
+            "ms": 0.296
         },
         {
             "stage": "0.2.3",
@@ -275,7 +305,7 @@
                 "text": "null",
                 "full": null
             },
-            "ms": 0.111
+            "ms": 0.302
         },
         {
             "stage": "0.2.4",
@@ -294,31 +324,63 @@
                     }
                 ]
             },
-            "ms": 0.114
+            "ms": 0.313
         },
         {
             "stage": "0.2.4",
             "event": "out",
             "value": {
                 "type": "Response",
-                "text": "Response",
+                "text": "Response(status: 200, headers: array(1), body: array(1))",
                 "full": {
-                    "@": "Response"
+                    "@": "Response",
+                    "status": 200,
+                    "headers": {
+                        "Content-Type": "application/json"
+                    },
+                    "body": {
+                        "users": [
+                            {
+                                "name": "ada",
+                                "url": "/users/ada"
+                            },
+                            {
+                                "name": "alan",
+                                "url": "/users/alan"
+                            }
+                        ]
+                    }
                 }
             },
-            "ms": 0.135
+            "ms": 0.364
         },
         {
             "stage": "0",
             "event": "out",
             "value": {
                 "type": "Response",
-                "text": "Response",
+                "text": "Response(status: 200, headers: array(1), body: array(1))",
                 "full": {
-                    "@": "Response"
+                    "@": "Response",
+                    "status": 200,
+                    "headers": {
+                        "Content-Type": "application/json"
+                    },
+                    "body": {
+                        "users": [
+                            {
+                                "name": "ada",
+                                "url": "/users/ada"
+                            },
+                            {
+                                "name": "alan",
+                                "url": "/users/alan"
+                            }
+                        ]
+                    }
                 }
             },
-            "ms": 0.138
+            "ms": 0.389
         }
     ]
 }

@@ -23,6 +23,11 @@ export interface Pipeline {
   /** whether a BrokenPipe can leave it */
   broken: boolean;
   stages: Stage[];
+  /** a pipeline a class made: the class, by its full name */
+  madeBy?: string;
+  /** where its maker's `__invoke()` is written: the file, relative to the project (or its name only) */
+  file?: string;
+  line?: number;
 }
 
 export interface Stage {
@@ -31,8 +36,11 @@ export interface Stage {
   kind: StageKind;
   /** what people read: a class's short name, a closure's types, a construct's name */
   title: string;
-  /** a class, or a closure with its file and line */
+  /** its class by its full name, its function or method, or a closure with its file's name and line */
   detail: string;
+  /** where it is written: the file, relative to the project (or its name only) */
+  file?: string;
+  line?: number;
   /** the type it takes */
   inputType: string;
   value: string[];

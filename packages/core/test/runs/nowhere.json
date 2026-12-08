@@ -1,25 +1,35 @@
 {
     "format": "turnout.trace/1",
-    "id": "20261208-200020-694142-2a7d",
+    "id": "20261208-233449-112679-0f46",
     "pipeline": "Users API",
-    "version": "972202d81ea6",
+    "version": "4a5411999e55",
     "label": "GET /nowhere",
-    "at": "2026-12-08T20:00:20+00:00",
-    "ms": 0.134,
+    "at": "2026-12-08T23:34:49+00:00",
+    "ms": 0.284,
     "outcome": "value",
     "failed": false,
     "input": {
         "type": "ServerRequest",
-        "text": "ServerRequest",
+        "text": "ServerRequest(method: \"GET\", path: \"/nowhere\")",
         "full": {
-            "@": "ServerRequest"
+            "@": "ServerRequest",
+            "method": "GET",
+            "path": "/nowhere"
         }
     },
     "result": {
         "type": "Response",
-        "text": "Response",
+        "text": "Response(status: 404, headers: array(1), body: array(2))",
         "full": {
-            "@": "Response"
+            "@": "Response",
+            "status": 404,
+            "headers": {
+                "Content-Type": "application/problem+json"
+            },
+            "body": {
+                "title": "Not Found",
+                "status": 404
+            }
         }
     },
     "events": [
@@ -28,24 +38,28 @@
             "event": "in",
             "value": {
                 "type": "ServerRequest",
-                "text": "ServerRequest",
+                "text": "ServerRequest(method: \"GET\", path: \"/nowhere\")",
                 "full": {
-                    "@": "ServerRequest"
+                    "@": "ServerRequest",
+                    "method": "GET",
+                    "path": "/nowhere"
                 }
             },
-            "ms": 0.025
+            "ms": 0.045
         },
         {
             "stage": "0.0.0",
             "event": "in",
             "value": {
                 "type": "ServerRequest",
-                "text": "ServerRequest",
+                "text": "ServerRequest(method: \"GET\", path: \"/nowhere\")",
                 "full": {
-                    "@": "ServerRequest"
+                    "@": "ServerRequest",
+                    "method": "GET",
+                    "path": "/nowhere"
                 }
             },
-            "ms": 0.032
+            "ms": 0.067
         },
         {
             "stage": "0.0.0",
@@ -59,19 +73,21 @@
                     "reason": "not POST /users"
                 }
             },
-            "ms": 0.04
+            "ms": 0.082
         },
         {
             "stage": "0.1.0",
             "event": "in",
             "value": {
                 "type": "ServerRequest",
-                "text": "ServerRequest",
+                "text": "ServerRequest(method: \"GET\", path: \"/nowhere\")",
                 "full": {
-                    "@": "ServerRequest"
+                    "@": "ServerRequest",
+                    "method": "GET",
+                    "path": "/nowhere"
                 }
             },
-            "ms": 0.049
+            "ms": 0.103
         },
         {
             "stage": "0.1.0",
@@ -85,19 +101,21 @@
                     "reason": "not POST /users/import"
                 }
             },
-            "ms": 0.054
+            "ms": 0.116
         },
         {
             "stage": "0.2.0",
             "event": "in",
             "value": {
                 "type": "ServerRequest",
-                "text": "ServerRequest",
+                "text": "ServerRequest(method: \"GET\", path: \"/nowhere\")",
                 "full": {
-                    "@": "ServerRequest"
+                    "@": "ServerRequest",
+                    "method": "GET",
+                    "path": "/nowhere"
                 }
             },
-            "ms": 0.061
+            "ms": 0.135
         },
         {
             "stage": "0.2.0",
@@ -111,19 +129,21 @@
                     "reason": "not GET /users"
                 }
             },
-            "ms": 0.068
+            "ms": 0.148
         },
         {
             "stage": "0.3.0",
             "event": "in",
             "value": {
                 "type": "ServerRequest",
-                "text": "ServerRequest",
+                "text": "ServerRequest(method: \"GET\", path: \"/nowhere\")",
                 "full": {
-                    "@": "ServerRequest"
+                    "@": "ServerRequest",
+                    "method": "GET",
+                    "path": "/nowhere"
                 }
             },
-            "ms": 0.074
+            "ms": 0.167
         },
         {
             "stage": "0.3.0",
@@ -137,19 +157,21 @@
                     "reason": "not GET /users/{name}"
                 }
             },
-            "ms": 0.078
+            "ms": 0.179
         },
         {
             "stage": "0.4.0",
             "event": "in",
             "value": {
                 "type": "ServerRequest",
-                "text": "ServerRequest",
+                "text": "ServerRequest(method: \"GET\", path: \"/nowhere\")",
                 "full": {
-                    "@": "ServerRequest"
+                    "@": "ServerRequest",
+                    "method": "GET",
+                    "path": "/nowhere"
                 }
             },
-            "ms": 0.083
+            "ms": 0.197
         },
         {
             "stage": "0.4.0",
@@ -163,7 +185,7 @@
                     "reason": "not GET /compare/{first}/{second}"
                 }
             },
-            "ms": 0.087
+            "ms": 0.21
         },
         {
             "stage": "0",
@@ -176,7 +198,7 @@
                     "@": "NoneAccepted"
                 }
             },
-            "ms": 0.09
+            "ms": 0.215
         },
         {
             "stage": "3",
@@ -189,19 +211,27 @@
                     "@": "NoneAccepted"
                 }
             },
-            "ms": 0.096
+            "ms": 0.225
         },
         {
             "stage": "3",
             "event": "out",
             "value": {
                 "type": "Response",
-                "text": "Response",
+                "text": "Response(status: 404, headers: array(1), body: array(2))",
                 "full": {
-                    "@": "Response"
+                    "@": "Response",
+                    "status": 404,
+                    "headers": {
+                        "Content-Type": "application/problem+json"
+                    },
+                    "body": {
+                        "title": "Not Found",
+                        "status": 404
+                    }
                 }
             },
-            "ms": 0.121
+            "ms": 0.27
         }
     ]
 }

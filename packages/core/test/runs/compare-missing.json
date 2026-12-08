@@ -1,25 +1,36 @@
 {
     "format": "turnout.trace/1",
-    "id": "20261208-200020-690351-4a5f",
+    "id": "20261208-233449-108344-fb6b",
     "pipeline": "Users API",
-    "version": "972202d81ea6",
+    "version": "4a5411999e55",
     "label": "GET /compare/ada/bob",
-    "at": "2026-12-08T20:00:20+00:00",
-    "ms": 0.175,
+    "at": "2026-12-08T23:34:49+00:00",
+    "ms": 0.448,
     "outcome": "value",
     "failed": false,
     "input": {
         "type": "ServerRequest",
-        "text": "ServerRequest",
+        "text": "ServerRequest(method: \"GET\", path: \"/compare/ada/bob\")",
         "full": {
-            "@": "ServerRequest"
+            "@": "ServerRequest",
+            "method": "GET",
+            "path": "/compare/ada/bob"
         }
     },
     "result": {
         "type": "Response",
-        "text": "Response",
+        "text": "Response(status: 404, headers: array(1), body: array(3))",
         "full": {
-            "@": "Response"
+            "@": "Response",
+            "status": 404,
+            "headers": {
+                "Content-Type": "application/problem+json"
+            },
+            "body": {
+                "title": "No such user",
+                "status": 404,
+                "detail": "There is no user named bob."
+            }
         }
     },
     "events": [
@@ -28,24 +39,28 @@
             "event": "in",
             "value": {
                 "type": "ServerRequest",
-                "text": "ServerRequest",
+                "text": "ServerRequest(method: \"GET\", path: \"/compare/ada/bob\")",
                 "full": {
-                    "@": "ServerRequest"
+                    "@": "ServerRequest",
+                    "method": "GET",
+                    "path": "/compare/ada/bob"
                 }
             },
-            "ms": 0.023
+            "ms": 0.054
         },
         {
             "stage": "0.0.0",
             "event": "in",
             "value": {
                 "type": "ServerRequest",
-                "text": "ServerRequest",
+                "text": "ServerRequest(method: \"GET\", path: \"/compare/ada/bob\")",
                 "full": {
-                    "@": "ServerRequest"
+                    "@": "ServerRequest",
+                    "method": "GET",
+                    "path": "/compare/ada/bob"
                 }
             },
-            "ms": 0.03
+            "ms": 0.076
         },
         {
             "stage": "0.0.0",
@@ -59,19 +74,21 @@
                     "reason": "not POST /users"
                 }
             },
-            "ms": 0.038
+            "ms": 0.092
         },
         {
             "stage": "0.1.0",
             "event": "in",
             "value": {
                 "type": "ServerRequest",
-                "text": "ServerRequest",
+                "text": "ServerRequest(method: \"GET\", path: \"/compare/ada/bob\")",
                 "full": {
-                    "@": "ServerRequest"
+                    "@": "ServerRequest",
+                    "method": "GET",
+                    "path": "/compare/ada/bob"
                 }
             },
-            "ms": 0.046
+            "ms": 0.114
         },
         {
             "stage": "0.1.0",
@@ -85,19 +102,21 @@
                     "reason": "not POST /users/import"
                 }
             },
-            "ms": 0.05
+            "ms": 0.126
         },
         {
             "stage": "0.2.0",
             "event": "in",
             "value": {
                 "type": "ServerRequest",
-                "text": "ServerRequest",
+                "text": "ServerRequest(method: \"GET\", path: \"/compare/ada/bob\")",
                 "full": {
-                    "@": "ServerRequest"
+                    "@": "ServerRequest",
+                    "method": "GET",
+                    "path": "/compare/ada/bob"
                 }
             },
-            "ms": 0.057
+            "ms": 0.146
         },
         {
             "stage": "0.2.0",
@@ -111,19 +130,21 @@
                     "reason": "not GET /users"
                 }
             },
-            "ms": 0.063
+            "ms": 0.159
         },
         {
             "stage": "0.3.0",
             "event": "in",
             "value": {
                 "type": "ServerRequest",
-                "text": "ServerRequest",
+                "text": "ServerRequest(method: \"GET\", path: \"/compare/ada/bob\")",
                 "full": {
-                    "@": "ServerRequest"
+                    "@": "ServerRequest",
+                    "method": "GET",
+                    "path": "/compare/ada/bob"
                 }
             },
-            "ms": 0.069
+            "ms": 0.177
         },
         {
             "stage": "0.3.0",
@@ -137,30 +158,34 @@
                     "reason": "not GET /users/{name}"
                 }
             },
-            "ms": 0.073
+            "ms": 0.19
         },
         {
             "stage": "0.4.0",
             "event": "in",
             "value": {
                 "type": "ServerRequest",
-                "text": "ServerRequest",
+                "text": "ServerRequest(method: \"GET\", path: \"/compare/ada/bob\")",
                 "full": {
-                    "@": "ServerRequest"
+                    "@": "ServerRequest",
+                    "method": "GET",
+                    "path": "/compare/ada/bob"
                 }
             },
-            "ms": 0.078
+            "ms": 0.208
         },
         {
             "stage": "0.4.0",
             "event": "out",
             "value": {
                 "type": "Matched",
-                "text": "Matched(request: ServerRequest, route: \"GET /compare/{first}/{second}\", params: array(2))",
+                "text": "Matched(request: ServerRequest(method: \"GET\", path: \"/compare/ada/bob\"), route: \"GET /com…",
                 "full": {
                     "@": "Matched",
                     "request": {
-                        "@": "ServerRequest"
+                        "@": "ServerRequest",
+                        "method": "GET",
+                        "path": "/compare/ada/bob"
                     },
                     "route": "GET /compare/{first}/{second}",
                     "params": {
@@ -169,18 +194,20 @@
                     }
                 }
             },
-            "ms": 0.089
+            "ms": 0.24
         },
         {
             "stage": "0.4.1",
             "event": "in",
             "value": {
                 "type": "Matched",
-                "text": "Matched(request: ServerRequest, route: \"GET /compare/{first}/{second}\", params: array(2))",
+                "text": "Matched(request: ServerRequest(method: \"GET\", path: \"/compare/ada/bob\"), route: \"GET /com…",
                 "full": {
                     "@": "Matched",
                     "request": {
-                        "@": "ServerRequest"
+                        "@": "ServerRequest",
+                        "method": "GET",
+                        "path": "/compare/ada/bob"
                     },
                     "route": "GET /compare/{first}/{second}",
                     "params": {
@@ -189,7 +216,7 @@
                     }
                 }
             },
-            "ms": 0.097
+            "ms": 0.269
         },
         {
             "stage": "0.4.1",
@@ -203,7 +230,7 @@
                     "second": "bob"
                 }
             },
-            "ms": 0.101
+            "ms": 0.283
         },
         {
             "stage": "0.4.2",
@@ -217,7 +244,7 @@
                     "second": "bob"
                 }
             },
-            "ms": 0.108
+            "ms": 0.299
         },
         {
             "stage": "0.4.2.first.0",
@@ -231,7 +258,7 @@
                     "second": "bob"
                 }
             },
-            "ms": 0.113
+            "ms": 0.314
         },
         {
             "stage": "0.4.2.first.0",
@@ -245,7 +272,7 @@
                     "email": "ada@example.com"
                 }
             },
-            "ms": 0.118
+            "ms": 0.329
         },
         {
             "stage": "0.4.2.second.0",
@@ -259,7 +286,7 @@
                     "second": "bob"
                 }
             },
-            "ms": 0.122
+            "ms": 0.344
         },
         {
             "stage": "0.4.2.second.0",
@@ -273,7 +300,7 @@
                     "name": "bob"
                 }
             },
-            "ms": 0.126
+            "ms": 0.357
         },
         {
             "stage": "0.4.2",
@@ -287,7 +314,7 @@
                     "name": "bob"
                 }
             },
-            "ms": 0.128
+            "ms": 0.364
         },
         {
             "stage": "0",
@@ -301,7 +328,7 @@
                     "name": "bob"
                 }
             },
-            "ms": 0.132
+            "ms": 0.372
         },
         {
             "stage": "1",
@@ -315,19 +342,28 @@
                     "name": "bob"
                 }
             },
-            "ms": 0.136
+            "ms": 0.382
         },
         {
             "stage": "1",
             "event": "out",
             "value": {
                 "type": "Response",
-                "text": "Response",
+                "text": "Response(status: 404, headers: array(1), body: array(3))",
                 "full": {
-                    "@": "Response"
+                    "@": "Response",
+                    "status": 404,
+                    "headers": {
+                        "Content-Type": "application/problem+json"
+                    },
+                    "body": {
+                        "title": "No such user",
+                        "status": 404,
+                        "detail": "There is no user named bob."
+                    }
                 }
             },
-            "ms": 0.161
+            "ms": 0.433
         }
     ]
 }

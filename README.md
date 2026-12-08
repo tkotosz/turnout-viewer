@@ -14,7 +14,15 @@ from does not matter: each says what it is.
 npm install
 npm start -- <folder or file> …          # then open http://127.0.0.1:8070
 npm start -- --port 8071 var/pipelines var/traces
+npm start -- --editor vscode --root ../demo ../demo/var/traces   # a step's file opens in VS Code
 ```
+
+The documents give where each step is written relative to their project (`src/Users/SaveUser.php`),
+never from the machine's root. Given an editor (`--editor vscode`, `zed` or `phpstorm`, or the
+`TURNOUT_EDITOR` variable) and the project's folder (`--root`), the file in the panel is a link
+opening the editor at its line; with none, there are no links. Another editor is given as its
+address, with `{path}` (the file's whole path, needing `--root`) or `{file}` (as the document
+gives it), and `{line}`: `--editor 'subl://open?url=file://{path}&line={line}'`.
 
 It reads every `.json` file under the folders given (every level), again on each request: documents
 written while it is open come in by themselves. Files that are not Turnout documents, or of a
@@ -47,9 +55,11 @@ To try it, the demo application (`../demo`) writes its pipeline and a few runs:
   it anyway: the run's path goes along it.)
 - **Input and Output** chips are the board's ends. The Output says `never ✓` when no error is
   left.
-- **Click a chip** to see what it is in the panel on the right: its class (or closure, with its
-  file and line), what it takes and gives, each error it can give and where that error goes, and
-  what an exception in it becomes.
+- **Click a chip** to see what it is in the panel on the right: its class by its full name (or
+  closure), the file and line it is written at (each with a copy button; the file a link to the
+  editor when one is given), what it takes and gives, each error it can give and where that
+  error goes, and what an exception in it becomes. A board a class made (a route's pipeline)
+  says which class, and where, when nothing is picked.
 - **Drag** the board to move it, and use the mouse wheel to zoom.
 
 ## Stepping inside
@@ -93,7 +103,9 @@ Inside:
   while it runs, `not yet` for what is to come), and the bar says what happens: `step 12 of 24 ·
 SaveUser gives UserAlreadyExists(…)` (the breadcrumb above it says where). **Whole run** goes back.
 - **Click a chip** to see what it took and gave in this run; the Input and Output say what came in
-  and what went out. A value kept opens to all of it: every field, nested ones indented.
+  and what went out. A value kept opens to all of it: every field, nested ones indented. A
+  request shows its method, path, headers and body, a response its status, headers and body;
+  secrets (a password, a token, the `Authorization` header) come masked as `***`.
 - **Stop replaying** with its button, or Esc on the top board.
 - **A run in a link** is replayed when it is among the documents given here; otherwise the viewer
   says so. A run recorded on another version of the pipeline is not replayed on this one.

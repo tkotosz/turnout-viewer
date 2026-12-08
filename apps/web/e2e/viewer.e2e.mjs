@@ -116,6 +116,13 @@ try {
     (await page.locator('.panel').textContent()).includes('UserAlreadyExists → Answer a conflict'),
     'the panel says where an error goes',
   );
+  check(
+    (await page.locator('.panel .where').textContent()).includes('Turnout\\Demo\\Users\\SaveUser') &&
+      /src\/Users\/SaveUser\.php:\d+/.test(await page.locator('.panel .where').textContent()) &&
+      (await page.locator('.panel .where .copy').count()) === 2,
+    'the panel says where a step is written: its class by its full name, its file and line, each to copy',
+  );
+  check((await page.locator('.panel .file-link').count()) === 0, 'no editor given: no links');
   await shoot('3-create');
 
   await page.dblclick('[data-chip="Answer a conflict"]');
@@ -188,11 +195,14 @@ try {
   );
   check(
     (await page.locator('.wire.on-path[data-from="No such route"]').first().getAttribute('data-carried')) ===
-      'Response',
+      'Response(status: 404, headers: array(1), body: array(2))',
     'the path the run took is lit, with the value that passed',
   );
   await page.click('[data-chip="Output"]');
-  check((await page.locator('.this-run').textContent()).includes('went out Response'), 'the Output says what went out');
+  check(
+    (await page.locator('.this-run').textContent()).includes('went out Response(status: 404'),
+    'the Output says what went out: the response, with its status',
+  );
   await shoot('11-run');
   await page.click('[aria-label="Next step"]');
   await page.click('[aria-label="Next step"]');
@@ -322,11 +332,58 @@ try {
   check(true, 'the board is fitted again when the window changes size');
   await page.setViewportSize({ width: 1500, height: 860 });
 
+  // a request's data in a run: a sign-up, its password masked
+  await page.locator('.run', { hasText: 'POST /users' }).last().click();
+  await page.waitForSelector('.replay');
+  await page.click('[data-chip="Input"]');
+  const came = await page.locator('.this-run').textContent();
+  check(
+    came.includes('came in ServerRequest(method: "POST", path: "/users"') &&
+      came.includes('email: "grace@example.com"') &&
+      came.includes('password: "***"'),
+    "a run replayed shows the request's method, path and body, its secrets masked",
+  );
+  await page.keyboard.press('Escape');
+  await page.click('text=Stop replaying');
+
   // live: a run recorded while the viewer is open comes in by itself
   const before = await page.locator('.run').count();
   execFileSync('php', ['write.php', documents], { cwd: demo, stdio: 'ignore' });
   await page.waitForFunction((count) => document.querySelectorAll('.run').length > count, before, { timeout: 10000 });
   check(true, 'runs recorded while the viewer is open come in by themselves');
+
+  // started with an editor and the project's folder: a step's file is a link opening it there
+  const editorPort = await freePort();
+  const withEditor = spawn(
+    'node',
+    [server, '--port', String(editorPort), '--editor', 'zed', '--root', demo, documents],
+    {
+      stdio: 'ignore',
+      detached: true,
+    },
+  );
+  try {
+    const linked = await browser.newPage({ viewport: { width: 1500, height: 860 } });
+    for (let tries = 0; ; tries++) {
+      try {
+        await linked.goto(`http://127.0.0.1:${editorPort}/Users%20API/choose/create-a-user`);
+        break;
+      } catch (error) {
+        if (tries > 50) throw error;
+        await new Promise((resolve) => setTimeout(resolve, 100));
+      }
+    }
+    await linked.waitForSelector('[data-chip="SaveUser"]');
+    await linked.click('[data-chip="SaveUser"]');
+    await linked.waitForSelector('.panel .file-link');
+    const href = await linked.locator('.panel .file-link').getAttribute('href');
+    check(
+      href !== null && href.startsWith(`zed://file${demo.replace(/\/$/, '')}/src/Users/SaveUser.php:`),
+      'an editor given: the file is a link opening it at its line',
+    );
+  } finally {
+    process.kill(-withEditor.pid);
+  }
 } finally {
   await browser.close();
   process.kill(-served.pid);
