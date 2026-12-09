@@ -1,11 +1,11 @@
 {
     "format": "turnout.trace/1",
-    "id": "20261209-083810-571711-1658",
+    "id": "20261209-114715-971891-873d",
     "pipeline": "Users API",
-    "version": "e103398d5e78",
+    "version": "4ac71488307e",
     "label": "POST /users",
-    "at": "2026-12-09T08:38:10+00:00",
-    "ms": 0.881,
+    "at": "2026-12-09T11:47:15+00:00",
+    "ms": 0.985,
     "outcome": "value",
     "failed": false,
     "input": {
@@ -66,7 +66,7 @@
                     }
                 }
             },
-            "ms": 0.059
+            "ms": 0.067
         },
         {
             "stage": "0",
@@ -90,7 +90,7 @@
                     }
                 }
             },
-            "ms": 0.088
+            "ms": 0.096
         },
         {
             "stage": "1",
@@ -114,7 +114,7 @@
                     }
                 }
             },
-            "ms": 0.114
+            "ms": 0.122
         },
         {
             "stage": "1.0.0",
@@ -138,7 +138,7 @@
                     }
                 }
             },
-            "ms": 0.139
+            "ms": 0.148
         },
         {
             "stage": "1.0.0",
@@ -167,7 +167,7 @@
                     "params": []
                 }
             },
-            "ms": 0.178
+            "ms": 0.187
         },
         {
             "stage": "1.0.1",
@@ -196,16 +196,16 @@
                     "params": []
                 }
             },
-            "ms": 0.211
+            "ms": 0.22
         },
         {
             "stage": "1.0.1",
             "event": "out",
             "value": {
-                "type": "SignUpForm",
-                "text": "SignUpForm(name: \"ada2\", email: \"ada@example.com\", password: ***, …)",
+                "type": "NewUser",
+                "text": "NewUser(name: \"ada2\", email: \"ada@example.com\", password: ***, …)",
                 "full": {
-                    "@": "SignUpForm",
+                    "@": "NewUser",
                     "name": "ada2",
                     "email": "ada@example.com",
                     "password": "***",
@@ -213,16 +213,16 @@
                     "terms": "yes"
                 }
             },
-            "ms": 0.523
+            "ms": 0.549
         },
         {
             "stage": "1.0.2",
             "event": "in",
             "value": {
-                "type": "SignUpForm",
-                "text": "SignUpForm(name: \"ada2\", email: \"ada@example.com\", password: ***, …)",
+                "type": "NewUser",
+                "text": "NewUser(name: \"ada2\", email: \"ada@example.com\", password: ***, …)",
                 "full": {
-                    "@": "SignUpForm",
+                    "@": "NewUser",
                     "name": "ada2",
                     "email": "ada@example.com",
                     "password": "***",
@@ -230,16 +230,16 @@
                     "terms": "yes"
                 }
             },
-            "ms": 0.543
+            "ms": 0.568
         },
         {
-            "stage": "1.0.2.name.0",
+            "stage": "1.0.2.0.0",
             "event": "in",
             "value": {
-                "type": "SignUpForm",
-                "text": "SignUpForm(name: \"ada2\", email: \"ada@example.com\", password: ***, …)",
+                "type": "NewUser",
+                "text": "NewUser(name: \"ada2\", email: \"ada@example.com\", password: ***, …)",
                 "full": {
-                    "@": "SignUpForm",
+                    "@": "NewUser",
                     "name": "ada2",
                     "email": "ada@example.com",
                     "password": "***",
@@ -247,26 +247,43 @@
                     "terms": "yes"
                 }
             },
-            "ms": 0.563
+            "ms": 0.587
         },
         {
-            "stage": "1.0.2.name.0",
+            "stage": "1.0.2.0.0.name.0",
+            "event": "in",
+            "value": {
+                "type": "NewUser",
+                "text": "NewUser(name: \"ada2\", email: \"ada@example.com\", password: ***, …)",
+                "full": {
+                    "@": "NewUser",
+                    "name": "ada2",
+                    "email": "ada@example.com",
+                    "password": "***",
+                    "confirmPassword": "***",
+                    "terms": "yes"
+                }
+            },
+            "ms": 0.608
+        },
+        {
+            "stage": "1.0.2.0.0.name.0",
             "event": "out",
             "value": {
                 "type": "string",
                 "text": "\"ada2\"",
                 "full": "ada2"
             },
-            "ms": 0.572
+            "ms": 0.618
         },
         {
-            "stage": "1.0.2.email.0",
+            "stage": "1.0.2.0.0.email.0",
             "event": "in",
             "value": {
-                "type": "SignUpForm",
-                "text": "SignUpForm(name: \"ada2\", email: \"ada@example.com\", password: ***, …)",
+                "type": "NewUser",
+                "text": "NewUser(name: \"ada2\", email: \"ada@example.com\", password: ***, …)",
                 "full": {
-                    "@": "SignUpForm",
+                    "@": "NewUser",
                     "name": "ada2",
                     "email": "ada@example.com",
                     "password": "***",
@@ -274,66 +291,66 @@
                     "terms": "yes"
                 }
             },
-            "ms": 0.589
+            "ms": 0.637
         },
         {
-            "stage": "1.0.2.email.0",
+            "stage": "1.0.2.0.0.email.0",
             "event": "out",
             "value": {
                 "type": "string",
                 "text": "\"ada@example.com\"",
                 "full": "ada@example.com"
             },
-            "ms": 0.597
+            "ms": 0.647
         },
         {
-            "stage": "1.0.2.password.0",
+            "stage": "1.0.2.0.0.password.0",
             "event": "in",
             "value": {
-                "type": "SignUpForm",
+                "type": "NewUser",
                 "text": "***",
                 "full": "***"
             },
-            "ms": 0.604
+            "ms": 0.655
         },
         {
-            "stage": "1.0.2.password.0",
+            "stage": "1.0.2.0.0.password.0",
             "event": "out",
             "value": {
                 "type": "string",
                 "text": "***",
                 "full": "***"
             },
-            "ms": 0.609
+            "ms": 0.662
         },
         {
-            "stage": "1.0.2.confirmPassword.0",
+            "stage": "1.0.2.0.0.confirmPassword.0",
             "event": "in",
             "value": {
-                "type": "SignUpForm",
+                "type": "NewUser",
                 "text": "***",
                 "full": "***"
             },
-            "ms": 0.615
+            "ms": 0.669
         },
         {
-            "stage": "1.0.2.confirmPassword.0",
+            "stage": "1.0.2.0.0.confirmPassword.0",
             "event": "out",
             "value": {
                 "type": "string",
                 "text": "***",
                 "full": "***"
             },
-            "ms": 0.619
+            "ms": 0.676
         },
         {
-            "stage": "1.0.2.terms.0",
+            "stage": "1.0.2.0.0.terms.0",
             "event": "in",
             "value": {
-                "type": "SignUpForm",
-                "text": "SignUpForm(name: \"ada2\", email: \"ada@example.com\", password: ***, …)",
+                "type": "NewUser",
+                "text": "NewUser(name: \"ada2\", email: \"ada@example.com\", password: ***, …)",
                 "full": {
-                    "@": "SignUpForm",
+                    "@": "NewUser",
                     "name": "ada2",
                     "email": "ada@example.com",
                     "password": "***",
@@ -341,20 +358,20 @@
                     "terms": "yes"
                 }
             },
-            "ms": 0.636
+            "ms": 0.694
         },
         {
-            "stage": "1.0.2.terms.0",
+            "stage": "1.0.2.0.0.terms.0",
             "event": "out",
             "value": {
                 "type": "bool",
                 "text": "true",
                 "full": true
             },
-            "ms": 0.644
+            "ms": 0.703
         },
         {
-            "stage": "1.0.2",
+            "stage": "1.0.2.0.0",
             "event": "out",
             "value": {
                 "type": "array(5)",
@@ -367,10 +384,10 @@
                     "terms": true
                 }
             },
-            "ms": 0.653
+            "ms": 0.715
         },
         {
-            "stage": "1.0.3",
+            "stage": "1.0.2.0.1",
             "event": "in",
             "value": {
                 "type": "array(5)",
@@ -383,10 +400,10 @@
                     "terms": true
                 }
             },
-            "ms": 0.665
+            "ms": 0.728
         },
         {
-            "stage": "1.0.3",
+            "stage": "1.0.2.0.1",
             "event": "out",
             "value": {
                 "type": "Account",
@@ -401,10 +418,10 @@
                     "password": "***"
                 }
             },
-            "ms": 0.683
+            "ms": 0.747
         },
         {
-            "stage": "1.0.4",
+            "stage": "1.0.2.0.2",
             "event": "in",
             "value": {
                 "type": "Account",
@@ -419,10 +436,10 @@
                     "password": "***"
                 }
             },
-            "ms": 0.699
+            "ms": 0.765
         },
         {
-            "stage": "1.0.4",
+            "stage": "1.0.2.0.2",
             "event": "out",
             "value": {
                 "type": "UserAlreadyExists",
@@ -433,10 +450,10 @@
                     "email": "ada@example.com"
                 }
             },
-            "ms": 0.711
+            "ms": 0.778
         },
         {
-            "stage": "1.0.6",
+            "stage": "1.0.2.0.3",
             "event": "in",
             "value": {
                 "type": "UserAlreadyExists",
@@ -447,10 +464,10 @@
                     "email": "ada@example.com"
                 }
             },
-            "ms": 0.725
+            "ms": 0.793
         },
         {
-            "stage": "1.0.6.0.0",
+            "stage": "1.0.2.0.3.0.0",
             "event": "in",
             "value": {
                 "type": "UserAlreadyExists",
@@ -461,20 +478,62 @@
                     "email": "ada@example.com"
                 }
             },
-            "ms": 0.737
+            "ms": 0.808
         },
         {
-            "stage": "1.0.6.0.0",
+            "stage": "1.0.2.0.3.0.0",
             "event": "out",
             "value": {
                 "type": "null",
                 "text": "null",
                 "full": null
             },
-            "ms": 0.746
+            "ms": 0.819
         },
         {
-            "stage": "1.0.6.0.1",
+            "stage": "1.0.2.0.3",
+            "event": "out",
+            "value": {
+                "type": "UserAlreadyExists",
+                "error": true,
+                "text": "UserAlreadyExists(email: \"ada@example.com\")",
+                "full": {
+                    "@": "UserAlreadyExists",
+                    "email": "ada@example.com"
+                }
+            },
+            "ms": 0.83
+        },
+        {
+            "stage": "1.0.2",
+            "event": "out",
+            "value": {
+                "type": "UserAlreadyExists",
+                "error": true,
+                "text": "UserAlreadyExists(email: \"ada@example.com\")",
+                "full": {
+                    "@": "UserAlreadyExists",
+                    "email": "ada@example.com"
+                }
+            },
+            "ms": 0.839
+        },
+        {
+            "stage": "1",
+            "event": "out",
+            "value": {
+                "type": "UserAlreadyExists",
+                "error": true,
+                "text": "UserAlreadyExists(email: \"ada@example.com\")",
+                "full": {
+                    "@": "UserAlreadyExists",
+                    "email": "ada@example.com"
+                }
+            },
+            "ms": 0.847
+        },
+        {
+            "stage": "2",
             "event": "in",
             "value": {
                 "type": "UserAlreadyExists",
@@ -485,10 +544,10 @@
                     "email": "ada@example.com"
                 }
             },
-            "ms": 0.757
+            "ms": 0.856
         },
         {
-            "stage": "1.0.6.0.1",
+            "stage": "2",
             "event": "out",
             "value": {
                 "type": "Response",
@@ -506,49 +565,7 @@
                     }
                 }
             },
-            "ms": 0.817
-        },
-        {
-            "stage": "1.0.6",
-            "event": "out",
-            "value": {
-                "type": "Response",
-                "text": "Response(status: 409, headers: array(1), body: array(3))",
-                "full": {
-                    "@": "Response",
-                    "status": 409,
-                    "headers": {
-                        "Content-Type": "application/problem+json"
-                    },
-                    "body": {
-                        "title": "Email taken",
-                        "status": 409,
-                        "detail": "ada@example.com is taken."
-                    }
-                }
-            },
-            "ms": 0.842
-        },
-        {
-            "stage": "1",
-            "event": "out",
-            "value": {
-                "type": "Response",
-                "text": "Response(status: 409, headers: array(1), body: array(3))",
-                "full": {
-                    "@": "Response",
-                    "status": 409,
-                    "headers": {
-                        "Content-Type": "application/problem+json"
-                    },
-                    "body": {
-                        "title": "Email taken",
-                        "status": 409,
-                        "detail": "ada@example.com is taken."
-                    }
-                }
-            },
-            "ms": 0.864
+            "ms": 0.967
         }
     ]
 }

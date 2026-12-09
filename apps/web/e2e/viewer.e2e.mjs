@@ -77,8 +77,8 @@ try {
   await page.waitForSelector('.chip');
   check((await page.locator('.pipelines button').allTextContents()).join() === 'Users API', 'the pipeline is listed');
   check(
-    (await page.locator('.chip').count()) === 12,
-    'the board of Users API is drawn: input, the same-origin check, choose, eight handlers, output',
+    (await page.locator('.chip').count()) === 13,
+    'the board of Users API is drawn: input, the same-origin check, choose, nine handlers, output',
   );
   check(
     (await page.locator('[data-chip="Output"]').textContent()).includes('never ✓'),
@@ -101,33 +101,47 @@ try {
   );
   await shoot('2-choose');
 
+  // the endpoint, then the use case it runs
+  await page.dblclick('[data-chip="Sign up"]');
+  await page.waitForSelector('[data-chip="Read NewUser"]');
+  check(
+    (await carried('Sign up', 'error')).split(', ').includes('Invalid') &&
+      !(await carried('ReportInvalid', 'error')).split(', ').includes('Invalid'),
+    "the endpoint's handler takes the use case's Invalid off the error rail",
+  );
   await page.dblclick('[data-chip="Sign up"]');
   await page.waitForSelector('[data-chip="SaveAccount"]');
+  check(
+    (await page.locator('.crumbs').textContent()).match(/Sign up/g)?.length === 2,
+    'the use case opens from its endpoint, both in the breadcrumb',
+  );
   check(
     (await carried('SaveAccount', 'error')).includes('UserAlreadyExists'),
     'SaveAccount adds its error to the error rail',
   );
   check(
-    !(await carried('Answer a conflict', 'error')).includes('UserAlreadyExists'),
-    'its handler takes it off the error rail',
+    (await carried('Note a conflict', 'error')).includes('UserAlreadyExists'),
+    'its handler notes it and gives it back on the error rail',
   );
   await page.click('[data-chip="SaveAccount"]');
   check(
-    (await page.locator('.panel').textContent()).includes('UserAlreadyExists → Answer a conflict'),
+    (await page.locator('.panel').textContent()).includes('UserAlreadyExists → Note a conflict'),
     'the panel says where an error goes',
   );
   check(
     (await page.locator('.panel .where').textContent()).includes(
-      'Turnout\\Demo\\UseCase\\SignUp\\Component\\SaveAccount',
+      'Turnout\\Demo\\Application\\SignUp\\Component\\SaveAccount',
     ) &&
-      /src\/UseCase\/SignUp\/Component\/SaveAccount\.php:\d+/.test(await page.locator('.panel .where').textContent()) &&
+      /src\/Application\/SignUp\/Component\/SaveAccount\.php:\d+/.test(
+        await page.locator('.panel .where').textContent(),
+      ) &&
       (await page.locator('.panel .where .copy').count()) === 2,
     'the panel says where a step is written: its class by its full name, its file and line, each to copy',
   );
   check((await page.locator('.panel .file-link').count()) === 0, 'no editor given: no links');
   await shoot('3-create');
 
-  await page.dblclick('[data-chip="Answer a conflict"]');
+  await page.dblclick('[data-chip="Note a conflict"]');
   await page.waitForSelector('[data-chip="LogConflict"]');
   check(
     (await carried('Input', 'value')) === 'UserAlreadyExists',
@@ -151,15 +165,16 @@ try {
   check(true, 'Esc goes back');
   await page.locator('.crumbs button', { hasText: 'choose' }).click();
   await page.dblclick('[data-chip="List users"]');
-  await page.waitForSelector('[data-chip="Audit"]');
+  await page.waitForSelector('[data-chip="Listed"]');
   await shoot('10-list');
 
   await page.locator('.crumbs button', { hasText: 'choose' }).click();
   await page.dblclick('[data-chip="Import users"]');
+  await page.waitForSelector('[data-chip="Read Import"]');
+  await page.dblclick('[data-chip="Import users"]');
   await page.waitForSelector('[data-chip="validate each Check a row"]');
   check(
-    (await carried('validate each Check a row', 'error')) ===
-      'NotAccepted, Unauthenticated, InvalidInput, UnreadableBody, Invalid, ⚡ BrokenPipe',
+    (await carried('validate each Check a row', 'error')) === 'Invalid',
     "a validate each collects the rows' problems into one Invalid",
   );
   await shoot('8-import');
@@ -167,6 +182,8 @@ try {
   await page.waitForSelector('[data-chip="SaveUser"]');
   check((await page.locator('.crumbs .note').textContent()).includes('every item'), 'an each opens its item pipeline');
   await page.locator('.crumbs button', { hasText: 'choose' }).click();
+  await page.dblclick('[data-chip="Compare two users"]');
+  await page.waitForSelector('[data-chip="Read Pair"]');
   await page.dblclick('[data-chip="Compare two users"]');
   await page.dblclick('[data-chip="all"]');
   await page.waitForSelector('[data-chip="by name"]');
@@ -233,11 +250,13 @@ try {
   // where one is lives in the address: a reload lands in the same place, back goes back
   await page.dblclick('[data-chip="choose"]');
   await page.dblclick('[data-chip="Sign up"]');
+  await page.waitForSelector('[data-chip="Read NewUser"]');
+  await page.dblclick('[data-chip="Sign up"]');
   await page.waitForSelector('[data-chip="SaveAccount"]');
   await page.click('[data-chip="SaveAccount"]');
   const address = new URL(page.url());
   check(
-    address.pathname === '/Users%20API/choose/sign-up' && address.searchParams.get('chip') === 'saveaccount',
+    address.pathname === '/Users%20API/choose/sign-up/sign-up' && address.searchParams.get('chip') === 'saveaccount',
     'the address says where one is: the boards opened, the chip picked',
   );
   await page.reload();
@@ -248,8 +267,8 @@ try {
     'a reload lands in the same place',
   );
   await page.goBack();
-  await page.waitForSelector('[data-chip="Sign up"]');
-  check(new URL(page.url()).pathname === '/Users%20API/choose', 'the browser goes back a board');
+  await page.waitForSelector('[data-chip="Read NewUser"]');
+  check(new URL(page.url()).pathname === '/Users%20API/choose/sign-up', 'the browser goes back a board');
   await page.locator('.crumbs button').first().click();
   await page.locator('.run', { hasText: 'GET (no route)' }).click();
   await page.waitForSelector('.replay');
@@ -272,7 +291,7 @@ try {
   const usersFile = readdirSync(join(documents, '_pipelines')).find((file) => file.startsWith('users-api-'));
   const users = JSON.parse(readFileSync(join(documents, '_pipelines', usersFile), 'utf8'));
   users.version = '0123456789ab';
-  users.stages[8].title = 'No such route (as it was)';
+  users.stages[9].title = 'No such route (as it was)';
   const earlier = join(documents, '_pipelines', 'users-api-earlier.json');
   writeFileSync(earlier, JSON.stringify(users));
   utimesSync(earlier, new Date('2020-01-01'), new Date('2020-01-01'));
@@ -314,7 +333,7 @@ try {
   await page.click('.toggle input');
   await page.waitForSelector('[data-chip="Something broke"]', { state: 'detached' });
   check(
-    (await page.locator('.chip').count()) === 11 && new URL(page.url()).searchParams.get('broken') === 'hidden',
+    (await page.locator('.chip').count()) === 12 && new URL(page.url()).searchParams.get('broken') === 'hidden',
     'BrokenPipe hidden: its handler left out, and the address says so',
   );
   await page.locator('.run.failed').click();
@@ -371,7 +390,7 @@ try {
     const linked = await browser.newPage({ viewport: { width: 1500, height: 860 } });
     for (let tries = 0; ; tries++) {
       try {
-        await linked.goto(`http://127.0.0.1:${editorPort}/Users%20API/choose/sign-up`);
+        await linked.goto(`http://127.0.0.1:${editorPort}/Users%20API/choose/sign-up/sign-up`);
         break;
       } catch (error) {
         if (tries > 50) throw error;
@@ -384,7 +403,7 @@ try {
     const href = await linked.locator('.panel .file-link').getAttribute('href');
     check(
       href !== null &&
-        href.startsWith(`zed://file${demo.replace(/\/$/, '')}/src/UseCase/SignUp/Component/SaveAccount.php:`),
+        href.startsWith(`zed://file${demo.replace(/\/$/, '')}/src/Application/SignUp/Component/SaveAccount.php:`),
       'an editor given: the file is a link opening it at its line',
     );
   } finally {

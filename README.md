@@ -18,7 +18,7 @@ npm start -- --editor vscode --root ../demo ../demo/var/traces   # a step's file
 ```
 
 The documents give where each step is written relative to their project
-(`src/UseCase/SignUp/Component/SaveAccount.php`), never from the machine's root. Given an editor
+(`src/Application/SignUp/Component/SaveAccount.php`), never from the machine's root. Given an editor
 (`--editor vscode`, `zed` or `phpstorm`, or the `TURNOUT_EDITOR` variable) and the project's folder
 (`--root`), the file in the panel is a link opening the editor at its line; with none, there are no
 links. Another editor is given as its address, with `{path}` (the file's whole path, needing
@@ -76,7 +76,7 @@ Inside:
   what a choice does not accept goes on a middle rail to the next; the last one not accepting it
   gives `NoneAccepted`.
 
-  ![Inside the demo's choose: its five routes](docs/images/example-choose.png)
+  ![Inside the demo's choose: its eight endpoints](docs/images/example-choose.png)
 
 - **all, validateAll**: the parts in a column, each by its name, the input split to each, every
   part's two rails going straight into the chip gathering their values by name. The errors leave
