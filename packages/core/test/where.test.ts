@@ -35,31 +35,28 @@ describe('where someone is, as an address keeps it', () => {
     const twin = twins.chips.at(-1) as Board['chips'][0];
     expect(chipKey(twins, twin)).toBe(`${slugOf(twin.title)}~2`);
     expect(chipByKey(twins, `${slugOf(twin.title)}~2`)?.id).toBe('twin');
-    expect(slugOf('Create a user')).toBe('create-a-user');
+    expect(slugOf('Sign up')).toBe('sign-up');
     expect(slugOf('each Describe a user')).toBe('each-describe-a-user');
     expect(slugOf('⚡ Something broke!')).toBe('something-broke');
   });
 
   it('opens the boards along the keys', () => {
-    const { boards, keys } = boardsAlong(top, ['choose', 'create-a-user', 'validate-all']);
+    const { boards, keys } = boardsAlong(top, ['choose', 'sign-up', 'validate-all']);
 
-    expect(boards.map((board) => board.title)).toEqual(['Users API', 'choose', 'Create a user', 'validate all']);
-    expect(keys).toEqual(['choose', 'create-a-user', 'validate-all']);
+    expect(boards.map((board) => board.title)).toEqual(['Users API', 'choose', 'Sign up', 'validate all']);
+    expect(keys).toEqual(['choose', 'sign-up', 'validate-all']);
   });
 
   it('stops at a key that is no chip there, or a chip that does not open', () => {
     expect(boardsAlong(top, ['choose', 'renamed-route', 'validate-all']).keys).toEqual(['choose']);
-    expect(boardsAlong(top, ['choose', 'create-a-user', 'saveuser', 'deeper']).keys).toEqual([
-      'choose',
-      'create-a-user',
-    ]);
+    expect(boardsAlong(top, ['choose', 'sign-up', 'saveuser', 'deeper']).keys).toEqual(['choose', 'sign-up']);
   });
 
   it('finds the keys to the board a step of a run is on', () => {
     const conflict = run('conflict');
     const save = conflict.events.find((event) => event.event === 'out' && event.value.type === 'UserAlreadyExists');
 
-    expect(save && keysTo(top, save.stage)).toEqual(['choose', 'create-a-user']);
+    expect(save && keysTo(top, save.stage)).toEqual(['choose', 'sign-up']);
   });
 });
 
@@ -74,8 +71,8 @@ describe('a pipeline drawn without BrokenPipe', () => {
     expect(titles(plain)).toContain('No such route');
     // the pipelines inside too: nothing of BrokenPipe is left to draw, however deep
     expect(JSON.stringify(plain)).not.toContain('BrokenPipe');
-    const create = boardsAlong(plain, ['choose', 'create-a-user']).boards.at(-1) as Board;
-    expect(errors(boardsAlong(top, ['choose', 'create-a-user']).boards.at(-1) as Board)).toContain(BROKEN);
+    const create = boardsAlong(plain, ['choose', 'sign-up']).boards.at(-1) as Board;
+    expect(errors(boardsAlong(top, ['choose', 'sign-up']).boards.at(-1) as Board)).toContain(BROKEN);
     expect(errors(create)).not.toContain(BROKEN);
     expect(errors(create)).toContain('UserAlreadyExists');
   });

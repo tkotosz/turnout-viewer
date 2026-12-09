@@ -28,11 +28,14 @@ $app = static fn () => Kernel::boot($demo, [Traces::class => null])->app();
 file_put_contents(__DIR__ . '/pipelines.json', $json(['Users API' => PipelineExport::of($app()->describe(), $demo)]));
 echo "pipelines.json\n";
 
-$form = static fn (string $path, array $fields): ServerRequestInterface => $factory->createServerRequest('POST', $path)->withParsedBody($fields);
+$form = static fn (string $path, array $fields): ServerRequestInterface => $factory->createServerRequest('POST', $path)
+    ->withHeader('Content-Type', 'application/x-www-form-urlencoded')
+    ->withParsedBody($fields);
 $importing = static fn (array $rows): ServerRequestInterface => $factory->createServerRequest('POST', '/users/import')
+    ->withHeader('Authorization', 'Bearer demo-token-alan')
     ->withHeader('Content-Type', 'application/json')
     ->withBody($factory->createStream(json_encode(['rows' => $rows], JSON_THROW_ON_ERROR)));
-$password = ['password' => 'correct horse', 'confirm' => 'correct horse', 'terms' => 'yes'];
+$password = ['password' => 'correct horse', 'confirmPassword' => 'correct horse', 'terms' => 'yes'];
 $runs = [
     'created' => $form('/users', ['name' => 'grace', 'email' => 'grace@example.com', ...$password]),
     'conflict' => $form('/users', ['name' => 'ada2', 'email' => 'ada@example.com', ...$password]),

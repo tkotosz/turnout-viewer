@@ -2,17 +2,36 @@
     "Users API": {
         "format": "turnout.pipeline/1",
         "name": "Users API",
-        "version": "4a5411999e55",
+        "version": "12668f764c7e",
         "inputType": "ServerRequestInterface",
         "value": [
             "ResponseInterface"
         ],
         "errors": [],
-        "throws": "4",
+        "throws": "9",
         "broken": false,
         "stages": [
             {
                 "id": "0",
+                "kind": "step",
+                "title": "Same origin",
+                "detail": "Turnout\\Http\\Auth\\SameOrigin",
+                "inputType": "T",
+                "value": [
+                    "T"
+                ],
+                "errors": [
+                    "NotAllowed"
+                ],
+                "routes": {
+                    "NotAllowed": "6"
+                },
+                "breaks": true,
+                "file": "SameOrigin.php",
+                "line": 30
+            },
+            {
+                "id": "1",
                 "kind": "choose",
                 "title": "choose",
                 "detail": "choose",
@@ -21,35 +40,44 @@
                     "ResponseInterface"
                 ],
                 "errors": [
-                    "Unreadable",
+                    "InvalidInput",
+                    "UnreadableBody",
+                    "Unauthenticated",
+                    "NoAcceptableType",
                     "UserNotFound",
+                    "NotAllowed",
                     "NoneAccepted"
                 ],
                 "routes": {
-                    "UserNotFound": "1",
-                    "Unreadable": "2",
-                    "NoneAccepted": "3"
+                    "UserNotFound": "2",
+                    "InvalidInput": "3",
+                    "UnreadableBody": "4",
+                    "Unauthenticated": "5",
+                    "NotAllowed": "6",
+                    "NoAcceptableType": "7",
+                    "NoneAccepted": "8"
                 },
                 "breaks": true,
                 "choices": [
                     {
-                        "madeBy": "Turnout\\Demo\\SignUp\\CreateUser",
-                        "file": "src/SignUp/CreateUser.php",
-                        "line": 21,
-                        "name": "Create a user",
+                        "madeBy": "Turnout\\Demo\\UseCase\\SignUp\\SignUp",
+                        "file": "src/UseCase/SignUp/SignUp.php",
+                        "line": 36,
+                        "name": "Sign up",
                         "inputType": "ServerRequestInterface",
                         "value": [
                             "ResponseInterface"
                         ],
                         "errors": [
                             "NotAccepted",
-                            "Unreadable"
+                            "InvalidInput",
+                            "UnreadableBody"
                         ],
                         "throws": null,
                         "broken": true,
                         "stages": [
                             {
-                                "id": "0.0.0",
+                                "id": "1.0.0",
                                 "kind": "step",
                                 "title": "POST /users",
                                 "detail": "Turnout\\Http\\Routing\\Route",
@@ -68,44 +96,46 @@
                                 "line": 100
                             },
                             {
-                                "id": "0.0.1",
+                                "id": "1.0.1",
                                 "kind": "step",
-                                "title": "ReadSignUp",
-                                "detail": "Turnout\\Demo\\SignUp\\ReadSignUp",
-                                "inputType": "Matched<array{}>",
+                                "title": "Read SignUpForm",
+                                "detail": "Turnout\\Http\\Input\\MapRequest",
+                                "inputType": "Matched<array<string, string|int>>|Authenticated<mixed, array<string, string|int>>|ServerRequestInterface",
                                 "value": [
-                                    "SignUp"
+                                    "SignUpForm"
                                 ],
                                 "errors": [
-                                    "Unreadable"
+                                    "InvalidInput",
+                                    "UnreadableBody"
                                 ],
                                 "routes": {
-                                    "Unreadable": "out"
+                                    "InvalidInput": "out",
+                                    "UnreadableBody": "out"
                                 },
                                 "breaks": true,
-                                "file": "src/SignUp/ReadSignUp.php",
-                                "line": 15
+                                "file": "MapRequest.php",
+                                "line": 55
                             },
                             {
-                                "id": "0.0.2",
+                                "id": "1.0.2",
                                 "kind": "validateAll",
                                 "title": "validate all",
                                 "detail": "validate all",
-                                "inputType": "SignUp",
+                                "inputType": "SignUpForm",
                                 "value": [
-                                    "array{name: string, email: string, password: string, confirm: string, terms: bool}"
+                                    "array{name: string, email: string, password: string, confirmPassword: string, terms: bool}"
                                 ],
                                 "errors": [
                                     "Invalid"
                                 ],
                                 "routes": {
-                                    "Invalid": "0.0.7"
+                                    "Invalid": "1.0.7"
                                 },
                                 "breaks": false,
                                 "parts": [
                                     {
                                         "name": "name",
-                                        "inputType": "SignUp",
+                                        "inputType": "SignUpForm",
                                         "value": [
                                             "string"
                                         ],
@@ -116,11 +146,11 @@
                                         "broken": false,
                                         "stages": [
                                             {
-                                                "id": "0.0.2.name.0",
+                                                "id": "1.0.2.name.0",
                                                 "kind": "step",
                                                 "title": "CheckName",
-                                                "detail": "Turnout\\Demo\\SignUp\\CheckName",
-                                                "inputType": "SignUp",
+                                                "detail": "Turnout\\Demo\\UseCase\\SignUp\\Component\\CheckName",
+                                                "inputType": "SignUpForm",
                                                 "value": [
                                                     "string"
                                                 ],
@@ -131,14 +161,14 @@
                                                     "Problem": "out"
                                                 },
                                                 "breaks": false,
-                                                "file": "src/SignUp/CheckName.php",
-                                                "line": 13
+                                                "file": "src/UseCase/SignUp/Component/CheckName.php",
+                                                "line": 15
                                             }
                                         ]
                                     },
                                     {
                                         "name": "email",
-                                        "inputType": "SignUp",
+                                        "inputType": "SignUpForm",
                                         "value": [
                                             "string"
                                         ],
@@ -149,11 +179,11 @@
                                         "broken": false,
                                         "stages": [
                                             {
-                                                "id": "0.0.2.email.0",
+                                                "id": "1.0.2.email.0",
                                                 "kind": "step",
                                                 "title": "CheckEmail",
-                                                "detail": "Turnout\\Demo\\SignUp\\CheckEmail",
-                                                "inputType": "SignUp",
+                                                "detail": "Turnout\\Demo\\UseCase\\SignUp\\Component\\CheckEmail",
+                                                "inputType": "SignUpForm",
                                                 "value": [
                                                     "string"
                                                 ],
@@ -164,14 +194,14 @@
                                                     "Problem": "out"
                                                 },
                                                 "breaks": false,
-                                                "file": "src/SignUp/CheckEmail.php",
-                                                "line": 13
+                                                "file": "src/UseCase/SignUp/Component/CheckEmail.php",
+                                                "line": 15
                                             }
                                         ]
                                     },
                                     {
                                         "name": "password",
-                                        "inputType": "SignUp",
+                                        "inputType": "SignUpForm",
                                         "value": [
                                             "string"
                                         ],
@@ -182,11 +212,11 @@
                                         "broken": false,
                                         "stages": [
                                             {
-                                                "id": "0.0.2.password.0",
+                                                "id": "1.0.2.password.0",
                                                 "kind": "step",
                                                 "title": "CheckPassword",
-                                                "detail": "Turnout\\Demo\\SignUp\\CheckPassword",
-                                                "inputType": "SignUp",
+                                                "detail": "Turnout\\Demo\\UseCase\\SignUp\\Component\\CheckPassword",
+                                                "inputType": "SignUpForm",
                                                 "value": [
                                                     "string"
                                                 ],
@@ -197,14 +227,14 @@
                                                     "Problem": "out"
                                                 },
                                                 "breaks": false,
-                                                "file": "src/SignUp/CheckPassword.php",
-                                                "line": 13
+                                                "file": "src/UseCase/SignUp/Component/CheckPassword.php",
+                                                "line": 15
                                             }
                                         ]
                                     },
                                     {
-                                        "name": "confirm",
-                                        "inputType": "SignUp",
+                                        "name": "confirmPassword",
+                                        "inputType": "SignUpForm",
                                         "value": [
                                             "string"
                                         ],
@@ -215,11 +245,11 @@
                                         "broken": false,
                                         "stages": [
                                             {
-                                                "id": "0.0.2.confirm.0",
+                                                "id": "1.0.2.confirmPassword.0",
                                                 "kind": "step",
                                                 "title": "CheckConfirmation",
-                                                "detail": "Turnout\\Demo\\SignUp\\CheckConfirmation",
-                                                "inputType": "SignUp",
+                                                "detail": "Turnout\\Demo\\UseCase\\SignUp\\Component\\CheckConfirmation",
+                                                "inputType": "SignUpForm",
                                                 "value": [
                                                     "string"
                                                 ],
@@ -230,14 +260,14 @@
                                                     "Problem": "out"
                                                 },
                                                 "breaks": false,
-                                                "file": "src/SignUp/CheckConfirmation.php",
-                                                "line": 13
+                                                "file": "src/UseCase/SignUp/Component/CheckConfirmation.php",
+                                                "line": 15
                                             }
                                         ]
                                     },
                                     {
                                         "name": "terms",
-                                        "inputType": "SignUp",
+                                        "inputType": "SignUpForm",
                                         "value": [
                                             "bool"
                                         ],
@@ -248,11 +278,11 @@
                                         "broken": false,
                                         "stages": [
                                             {
-                                                "id": "0.0.2.terms.0",
+                                                "id": "1.0.2.terms.0",
                                                 "kind": "step",
                                                 "title": "CheckTerms",
-                                                "detail": "Turnout\\Demo\\SignUp\\CheckTerms",
-                                                "inputType": "SignUp",
+                                                "detail": "Turnout\\Demo\\UseCase\\SignUp\\Component\\CheckTerms",
+                                                "inputType": "SignUpForm",
                                                 "value": [
                                                     "bool"
                                                 ],
@@ -263,34 +293,34 @@
                                                     "Problem": "out"
                                                 },
                                                 "breaks": false,
-                                                "file": "src/SignUp/CheckTerms.php",
-                                                "line": 13
+                                                "file": "src/UseCase/SignUp/Component/CheckTerms.php",
+                                                "line": 15
                                             }
                                         ]
                                     }
                                 ]
                             },
                             {
-                                "id": "0.0.3",
+                                "id": "1.0.3",
                                 "kind": "step",
-                                "title": "NewUser",
-                                "detail": "Turnout\\Demo\\SignUp\\NewUser",
-                                "inputType": "array{name: string, email: string, password: string, confirm: string, terms: bool}",
+                                "title": "NewAccount",
+                                "detail": "Turnout\\Demo\\UseCase\\SignUp\\Component\\NewAccount",
+                                "inputType": "array{name: string, email: string, password: string, confirmPassword: string, terms: bool}",
                                 "value": [
-                                    "User"
+                                    "Account"
                                 ],
                                 "errors": [],
                                 "routes": {},
                                 "breaks": false,
-                                "file": "src/SignUp/NewUser.php",
-                                "line": 15
+                                "file": "src/UseCase/SignUp/Component/NewAccount.php",
+                                "line": 16
                             },
                             {
-                                "id": "0.0.4",
+                                "id": "1.0.4",
                                 "kind": "step",
-                                "title": "SaveUser",
-                                "detail": "Turnout\\Demo\\Users\\SaveUser",
-                                "inputType": "User",
+                                "title": "SaveAccount",
+                                "detail": "Turnout\\Demo\\UseCase\\SignUp\\Component\\SaveAccount",
+                                "inputType": "Account",
                                 "value": [
                                     "User"
                                 ],
@@ -298,17 +328,17 @@
                                     "UserAlreadyExists"
                                 ],
                                 "routes": {
-                                    "UserAlreadyExists": "0.0.6"
+                                    "UserAlreadyExists": "1.0.6"
                                 },
                                 "breaks": true,
-                                "file": "src/Users/SaveUser.php",
-                                "line": 14
+                                "file": "src/UseCase/SignUp/Component/SaveAccount.php",
+                                "line": 20
                             },
                             {
-                                "id": "0.0.5",
+                                "id": "1.0.5",
                                 "kind": "step",
                                 "title": "Created",
-                                "detail": "Turnout\\Demo\\SignUp\\Created",
+                                "detail": "Turnout\\Demo\\UseCase\\SignUp\\Component\\Created",
                                 "inputType": "User",
                                 "value": [
                                     "ResponseInterface"
@@ -316,14 +346,14 @@
                                 "errors": [],
                                 "routes": {},
                                 "breaks": true,
-                                "file": "src/SignUp/Created.php",
+                                "file": "src/UseCase/SignUp/Component/Created.php",
                                 "line": 18
                             },
                             {
-                                "id": "0.0.6",
+                                "id": "1.0.6",
                                 "kind": "handler",
                                 "title": "Answer a conflict",
-                                "detail": "Turnout\\Demo\\Conflict\\AnswerConflict",
+                                "detail": "Turnout\\Demo\\UseCase\\Shared\\Component\\AnswerConflict",
                                 "inputType": "UserAlreadyExists",
                                 "value": [
                                     "ResponseInterface"
@@ -331,11 +361,11 @@
                                 "errors": [],
                                 "routes": {},
                                 "breaks": true,
-                                "file": "src/Conflict/AnswerConflict.php",
+                                "file": "src/UseCase/Shared/Component/AnswerConflict.php",
                                 "line": 19,
                                 "pipeline": {
-                                    "madeBy": "Turnout\\Demo\\Conflict\\AnswerConflict",
-                                    "file": "src/Conflict/AnswerConflict.php",
+                                    "madeBy": "Turnout\\Demo\\UseCase\\Shared\\Component\\AnswerConflict",
+                                    "file": "src/UseCase/Shared/Component/AnswerConflict.php",
                                     "line": 19,
                                     "name": "Answer a conflict",
                                     "inputType": "UserAlreadyExists",
@@ -347,10 +377,10 @@
                                     "broken": true,
                                     "stages": [
                                         {
-                                            "id": "0.0.6.0.0",
+                                            "id": "1.0.6.0.0",
                                             "kind": "tee",
                                             "title": "LogConflict",
-                                            "detail": "Turnout\\Demo\\Conflict\\LogConflict",
+                                            "detail": "Turnout\\Demo\\UseCase\\Shared\\Component\\LogConflict",
                                             "inputType": "UserAlreadyExists",
                                             "value": [
                                                 "UserAlreadyExists"
@@ -359,17 +389,17 @@
                                                 "LogUnavailable"
                                             ],
                                             "routes": {
-                                                "LogUnavailable": "0.0.6.0.2"
+                                                "LogUnavailable": "1.0.6.0.2"
                                             },
                                             "breaks": false,
-                                            "file": "src/Conflict/LogConflict.php",
-                                            "line": 22
+                                            "file": "src/UseCase/Shared/Component/LogConflict.php",
+                                            "line": 23
                                         },
                                         {
-                                            "id": "0.0.6.0.1",
+                                            "id": "1.0.6.0.1",
                                             "kind": "step",
                                             "title": "Conflict",
-                                            "detail": "Turnout\\Demo\\Conflict\\Conflict",
+                                            "detail": "Turnout\\Demo\\UseCase\\Shared\\Component\\Conflict",
                                             "inputType": "UserAlreadyExists",
                                             "value": [
                                                 "ResponseInterface"
@@ -377,14 +407,14 @@
                                             "errors": [],
                                             "routes": {},
                                             "breaks": true,
-                                            "file": "src/Conflict/Conflict.php",
+                                            "file": "src/UseCase/Shared/Component/Conflict.php",
                                             "line": 18
                                         },
                                         {
-                                            "id": "0.0.6.0.2",
+                                            "id": "1.0.6.0.2",
                                             "kind": "handler",
                                             "title": "AnswerWithoutLog",
-                                            "detail": "Turnout\\Demo\\Conflict\\AnswerWithoutLog",
+                                            "detail": "Turnout\\Demo\\UseCase\\Shared\\Component\\AnswerWithoutLog",
                                             "inputType": "LogUnavailable",
                                             "value": [
                                                 "ResponseInterface"
@@ -392,8 +422,8 @@
                                             "errors": [],
                                             "routes": {},
                                             "breaks": true,
-                                            "file": "src/Conflict/AnswerWithoutLog.php",
-                                            "line": 16,
+                                            "file": "src/UseCase/Shared/Component/AnswerWithoutLog.php",
+                                            "line": 17,
                                             "takes": [
                                                 "LogUnavailable"
                                             ]
@@ -405,10 +435,10 @@
                                 ]
                             },
                             {
-                                "id": "0.0.7",
+                                "id": "1.0.7",
                                 "kind": "handler",
                                 "title": "ReportInvalid",
-                                "detail": "Turnout\\Demo\\SignUp\\ReportInvalid",
+                                "detail": "Turnout\\Demo\\UseCase\\SignUp\\Component\\ReportInvalid",
                                 "inputType": "Invalid<Problem>",
                                 "value": [
                                     "ResponseInterface"
@@ -416,8 +446,8 @@
                                 "errors": [],
                                 "routes": {},
                                 "breaks": true,
-                                "file": "src/SignUp/ReportInvalid.php",
-                                "line": 19,
+                                "file": "src/UseCase/SignUp/Component/ReportInvalid.php",
+                                "line": 20,
                                 "takes": [
                                     "Invalid"
                                 ]
@@ -425,9 +455,9 @@
                         ]
                     },
                     {
-                        "madeBy": "Turnout\\Demo\\Import\\ImportUsers",
-                        "file": "src/Import/ImportUsers.php",
-                        "line": 25,
+                        "madeBy": "Turnout\\Demo\\UseCase\\ImportUsers\\ImportUsers",
+                        "file": "src/UseCase/ImportUsers/ImportUsers.php",
+                        "line": 35,
                         "name": "Import users",
                         "inputType": "ServerRequestInterface",
                         "value": [
@@ -435,13 +465,15 @@
                         ],
                         "errors": [
                             "NotAccepted",
-                            "Unreadable"
+                            "Unauthenticated",
+                            "InvalidInput",
+                            "UnreadableBody"
                         ],
                         "throws": null,
                         "broken": true,
                         "stages": [
                             {
-                                "id": "0.1.0",
+                                "id": "1.1.0",
                                 "kind": "step",
                                 "title": "POST /users/import",
                                 "detail": "Turnout\\Http\\Routing\\Route",
@@ -460,26 +492,62 @@
                                 "line": 100
                             },
                             {
-                                "id": "0.1.1",
+                                "id": "1.1.1",
                                 "kind": "step",
-                                "title": "ReadRows",
-                                "detail": "Turnout\\Demo\\Import\\ReadRows",
-                                "inputType": "Matched<array{}>",
+                                "title": "SignedIn",
+                                "detail": "Turnout\\Demo\\Http\\SignedIn",
+                                "inputType": "Matched<TParams>",
+                                "value": [
+                                    "Authenticated<User, TParams>"
+                                ],
+                                "errors": [
+                                    "Unauthenticated"
+                                ],
+                                "routes": {
+                                    "Unauthenticated": "out"
+                                },
+                                "breaks": true,
+                                "file": "src/Http/SignedIn.php",
+                                "line": 34
+                            },
+                            {
+                                "id": "1.1.2",
+                                "kind": "step",
+                                "title": "Read Import",
+                                "detail": "Turnout\\Http\\Input\\MapRequest",
+                                "inputType": "Matched<array<string, string|int>>|Authenticated<mixed, array<string, string|int>>|ServerRequestInterface",
+                                "value": [
+                                    "Import"
+                                ],
+                                "errors": [
+                                    "InvalidInput",
+                                    "UnreadableBody"
+                                ],
+                                "routes": {
+                                    "InvalidInput": "out",
+                                    "UnreadableBody": "out"
+                                },
+                                "breaks": true,
+                                "file": "MapRequest.php",
+                                "line": 55
+                            },
+                            {
+                                "id": "1.1.3",
+                                "kind": "step",
+                                "title": "RowsOf",
+                                "detail": "Turnout\\Demo\\UseCase\\ImportUsers\\Component\\RowsOf",
+                                "inputType": "Import",
                                 "value": [
                                     "list<Row>"
                                 ],
-                                "errors": [
-                                    "Unreadable"
-                                ],
-                                "routes": {
-                                    "Unreadable": "out"
-                                },
-                                "breaks": true,
-                                "file": "src/Import/ReadRows.php",
-                                "line": 18
+                                "errors": [],
+                                "routes": {},
+                                "breaks": false,
+                                "file": "src/UseCase/ImportUsers/Component/RowsOf.php",
+                                "line": 16
                             },
                             {
-                                "id": "0.1.2",
+                                "id": "1.1.4",
                                 "kind": "validateEach",
                                 "title": "validate each Check a row",
                                 "detail": "validate each",
@@ -491,7 +559,7 @@
                                     "Invalid"
                                 ],
                                 "routes": {
-                                    "Invalid": "0.1.6"
+                                    "Invalid": "1.1.8"
                                 },
                                 "breaks": false,
                                 "pipeline": {
@@ -507,10 +575,10 @@
                                     "broken": false,
                                     "stages": [
                                         {
-                                            "id": "0.1.2.0.0",
+                                            "id": "1.1.4.0.0",
                                             "kind": "step",
                                             "title": "CheckRow",
-                                            "detail": "Turnout\\Demo\\Import\\CheckRow",
+                                            "detail": "Turnout\\Demo\\UseCase\\ImportUsers\\Component\\CheckRow",
                                             "inputType": "Row",
                                             "value": [
                                                 "User"
@@ -522,14 +590,14 @@
                                                 "InvalidField": "out"
                                             },
                                             "breaks": false,
-                                            "file": "src/Import/CheckRow.php",
-                                            "line": 14
+                                            "file": "src/UseCase/ImportUsers/Component/CheckRow.php",
+                                            "line": 16
                                         }
                                     ]
                                 }
                             },
                             {
-                                "id": "0.1.3",
+                                "id": "1.1.5",
                                 "kind": "each",
                                 "title": "each Save a user",
                                 "detail": "each",
@@ -541,7 +609,7 @@
                                     "UserAlreadyExists"
                                 ],
                                 "routes": {
-                                    "UserAlreadyExists": "0.1.5"
+                                    "UserAlreadyExists": "1.1.7"
                                 },
                                 "breaks": true,
                                 "pipeline": {
@@ -557,10 +625,10 @@
                                     "broken": true,
                                     "stages": [
                                         {
-                                            "id": "0.1.3.0.0",
+                                            "id": "1.1.5.0.0",
                                             "kind": "step",
                                             "title": "SaveUser",
-                                            "detail": "Turnout\\Demo\\Users\\SaveUser",
+                                            "detail": "Turnout\\Demo\\UseCase\\Shared\\Component\\SaveUser",
                                             "inputType": "User",
                                             "value": [
                                                 "User"
@@ -572,17 +640,17 @@
                                                 "UserAlreadyExists": "out"
                                             },
                                             "breaks": true,
-                                            "file": "src/Users/SaveUser.php",
-                                            "line": 14
+                                            "file": "src/UseCase/Shared/Component/SaveUser.php",
+                                            "line": 18
                                         }
                                     ]
                                 }
                             },
                             {
-                                "id": "0.1.4",
+                                "id": "1.1.6",
                                 "kind": "step",
                                 "title": "Imported",
-                                "detail": "Turnout\\Demo\\Import\\Imported",
+                                "detail": "Turnout\\Demo\\UseCase\\ImportUsers\\Component\\Imported",
                                 "inputType": "list<User>",
                                 "value": [
                                     "ResponseInterface"
@@ -590,14 +658,14 @@
                                 "errors": [],
                                 "routes": {},
                                 "breaks": true,
-                                "file": "src/Import/Imported.php",
+                                "file": "src/UseCase/ImportUsers/Component/Imported.php",
                                 "line": 19
                             },
                             {
-                                "id": "0.1.5",
+                                "id": "1.1.7",
                                 "kind": "handler",
                                 "title": "Answer a conflict",
-                                "detail": "Turnout\\Demo\\Conflict\\AnswerConflict",
+                                "detail": "Turnout\\Demo\\UseCase\\Shared\\Component\\AnswerConflict",
                                 "inputType": "UserAlreadyExists",
                                 "value": [
                                     "ResponseInterface"
@@ -605,11 +673,11 @@
                                 "errors": [],
                                 "routes": {},
                                 "breaks": true,
-                                "file": "src/Conflict/AnswerConflict.php",
+                                "file": "src/UseCase/Shared/Component/AnswerConflict.php",
                                 "line": 19,
                                 "pipeline": {
-                                    "madeBy": "Turnout\\Demo\\Conflict\\AnswerConflict",
-                                    "file": "src/Conflict/AnswerConflict.php",
+                                    "madeBy": "Turnout\\Demo\\UseCase\\Shared\\Component\\AnswerConflict",
+                                    "file": "src/UseCase/Shared/Component/AnswerConflict.php",
                                     "line": 19,
                                     "name": "Answer a conflict",
                                     "inputType": "UserAlreadyExists",
@@ -621,10 +689,10 @@
                                     "broken": true,
                                     "stages": [
                                         {
-                                            "id": "0.1.5.0.0",
+                                            "id": "1.1.7.0.0",
                                             "kind": "tee",
                                             "title": "LogConflict",
-                                            "detail": "Turnout\\Demo\\Conflict\\LogConflict",
+                                            "detail": "Turnout\\Demo\\UseCase\\Shared\\Component\\LogConflict",
                                             "inputType": "UserAlreadyExists",
                                             "value": [
                                                 "UserAlreadyExists"
@@ -633,17 +701,17 @@
                                                 "LogUnavailable"
                                             ],
                                             "routes": {
-                                                "LogUnavailable": "0.1.5.0.2"
+                                                "LogUnavailable": "1.1.7.0.2"
                                             },
                                             "breaks": false,
-                                            "file": "src/Conflict/LogConflict.php",
-                                            "line": 22
+                                            "file": "src/UseCase/Shared/Component/LogConflict.php",
+                                            "line": 23
                                         },
                                         {
-                                            "id": "0.1.5.0.1",
+                                            "id": "1.1.7.0.1",
                                             "kind": "step",
                                             "title": "Conflict",
-                                            "detail": "Turnout\\Demo\\Conflict\\Conflict",
+                                            "detail": "Turnout\\Demo\\UseCase\\Shared\\Component\\Conflict",
                                             "inputType": "UserAlreadyExists",
                                             "value": [
                                                 "ResponseInterface"
@@ -651,14 +719,14 @@
                                             "errors": [],
                                             "routes": {},
                                             "breaks": true,
-                                            "file": "src/Conflict/Conflict.php",
+                                            "file": "src/UseCase/Shared/Component/Conflict.php",
                                             "line": 18
                                         },
                                         {
-                                            "id": "0.1.5.0.2",
+                                            "id": "1.1.7.0.2",
                                             "kind": "handler",
                                             "title": "AnswerWithoutLog",
-                                            "detail": "Turnout\\Demo\\Conflict\\AnswerWithoutLog",
+                                            "detail": "Turnout\\Demo\\UseCase\\Shared\\Component\\AnswerWithoutLog",
                                             "inputType": "LogUnavailable",
                                             "value": [
                                                 "ResponseInterface"
@@ -666,8 +734,8 @@
                                             "errors": [],
                                             "routes": {},
                                             "breaks": true,
-                                            "file": "src/Conflict/AnswerWithoutLog.php",
-                                            "line": 16,
+                                            "file": "src/UseCase/Shared/Component/AnswerWithoutLog.php",
+                                            "line": 17,
                                             "takes": [
                                                 "LogUnavailable"
                                             ]
@@ -679,10 +747,10 @@
                                 ]
                             },
                             {
-                                "id": "0.1.6",
+                                "id": "1.1.8",
                                 "kind": "handler",
                                 "title": "ReportInvalidRows",
-                                "detail": "Turnout\\Demo\\Import\\ReportInvalidRows",
+                                "detail": "Turnout\\Demo\\UseCase\\ImportUsers\\Component\\ReportInvalidRows",
                                 "inputType": "Invalid<InvalidField>",
                                 "value": [
                                     "ResponseInterface"
@@ -690,8 +758,8 @@
                                 "errors": [],
                                 "routes": {},
                                 "breaks": true,
-                                "file": "src/Import/ReportInvalidRows.php",
-                                "line": 19,
+                                "file": "src/UseCase/ImportUsers/Component/ReportInvalidRows.php",
+                                "line": 20,
                                 "takes": [
                                     "Invalid"
                                 ]
@@ -699,22 +767,23 @@
                         ]
                     },
                     {
-                        "madeBy": "Turnout\\Demo\\Lookup\\ListUsers",
-                        "file": "src/Lookup/ListUsers.php",
-                        "line": 19,
+                        "madeBy": "Turnout\\Demo\\UseCase\\ListUsers\\ListUsers",
+                        "file": "src/UseCase/ListUsers/ListUsers.php",
+                        "line": 23,
                         "name": "List users",
                         "inputType": "ServerRequestInterface",
                         "value": [
                             "ResponseInterface"
                         ],
                         "errors": [
-                            "NotAccepted"
+                            "NotAccepted",
+                            "NoAcceptableType"
                         ],
                         "throws": null,
                         "broken": true,
                         "stages": [
                             {
-                                "id": "0.2.0",
+                                "id": "1.2.0",
                                 "kind": "step",
                                 "title": "GET /users",
                                 "detail": "Turnout\\Http\\Routing\\Route",
@@ -733,96 +802,75 @@
                                 "line": 100
                             },
                             {
-                                "id": "0.2.1",
+                                "id": "1.2.1",
+                                "kind": "step",
+                                "title": "Negotiate application/json, text/csv",
+                                "detail": "Turnout\\Http\\Negotiation\\Negotiate",
+                                "inputType": "T",
+                                "value": [
+                                    "Negotiated<T>"
+                                ],
+                                "errors": [
+                                    "NoAcceptableType"
+                                ],
+                                "routes": {
+                                    "NoAcceptableType": "out"
+                                },
+                                "breaks": true,
+                                "file": "Negotiate.php",
+                                "line": 40
+                            },
+                            {
+                                "id": "1.2.2",
                                 "kind": "step",
                                 "title": "AllUsers",
-                                "detail": "Turnout\\Demo\\Lookup\\AllUsers",
-                                "inputType": "Matched<array{}>",
+                                "detail": "Turnout\\Demo\\UseCase\\ListUsers\\Component\\AllUsers",
+                                "inputType": "Negotiated<Matched<array{}>>",
                                 "value": [
-                                    "list<User>"
+                                    "Listing"
                                 ],
                                 "errors": [],
                                 "routes": {},
                                 "breaks": true,
-                                "file": "src/Lookup/AllUsers.php",
-                                "line": 22
+                                "file": "src/UseCase/ListUsers/Component/AllUsers.php",
+                                "line": 20
                             },
                             {
-                                "id": "0.2.2",
-                                "kind": "each",
-                                "title": "each Describe a user",
-                                "detail": "each",
-                                "inputType": "iterable<User>",
+                                "id": "1.2.3",
+                                "kind": "tee",
+                                "title": "Audit",
+                                "detail": "Turnout\\Demo\\UseCase\\ListUsers\\Component\\Audit",
+                                "inputType": "Listing",
                                 "value": [
-                                    "list<array{name: string, url: string}>"
+                                    "Listing"
                                 ],
                                 "errors": [],
                                 "routes": {},
                                 "breaks": false,
-                                "pipeline": {
-                                    "name": "Describe a user",
-                                    "inputType": "User",
-                                    "value": [
-                                        "array{name: string, url: string}"
-                                    ],
-                                    "errors": [],
-                                    "throws": null,
-                                    "broken": false,
-                                    "stages": [
-                                        {
-                                            "id": "0.2.2.0.0",
-                                            "kind": "step",
-                                            "title": "Describe",
-                                            "detail": "Turnout\\Demo\\Lookup\\Describe",
-                                            "inputType": "User",
-                                            "value": [
-                                                "array{name: string, url: string}"
-                                            ],
-                                            "errors": [],
-                                            "routes": {},
-                                            "breaks": false,
-                                            "file": "src/Lookup/Describe.php",
-                                            "line": 15
-                                        }
-                                    ]
-                                }
+                                "file": "src/UseCase/ListUsers/Component/Audit.php",
+                                "line": 17
                             },
                             {
-                                "id": "0.2.3",
-                                "kind": "tee",
-                                "title": "Audit",
-                                "detail": "Turnout\\Demo\\Lookup\\Audit",
-                                "inputType": "list<array{name: string, url: string}>",
-                                "value": [
-                                    "list<array{name: string, url: string}>"
-                                ],
-                                "errors": [],
-                                "routes": {},
-                                "breaks": true,
-                                "file": "src/Lookup/Audit.php",
-                                "line": 14
-                            },
-                            {
-                                "id": "0.2.4",
+                                "id": "1.2.4",
                                 "kind": "step",
                                 "title": "Listed",
-                                "detail": "Turnout\\Demo\\Lookup\\Listed",
-                                "inputType": "list<array{name: string, url: string}>",
+                                "detail": "Turnout\\Demo\\UseCase\\ListUsers\\Component\\Listed",
+                                "inputType": "Listing",
                                 "value": [
                                     "ResponseInterface"
                                 ],
                                 "errors": [],
                                 "routes": {},
                                 "breaks": true,
-                                "file": "src/Lookup/Listed.php",
-                                "line": 18
+                                "file": "src/UseCase/ListUsers/Component/Listed.php",
+                                "line": 19
                             }
                         ]
                     },
                     {
-                        "madeBy": "Turnout\\Demo\\Lookup\\GetUser",
-                        "file": "src/Lookup/GetUser.php",
-                        "line": 19,
+                        "madeBy": "Turnout\\Demo\\UseCase\\GetUser\\GetUser",
+                        "file": "src/UseCase/GetUser/GetUser.php",
+                        "line": 21,
                         "name": "Get a user",
                         "inputType": "ServerRequestInterface",
                         "value": [
@@ -836,7 +884,7 @@
                         "broken": true,
                         "stages": [
                             {
-                                "id": "0.3.0",
+                                "id": "1.3.0",
                                 "kind": "step",
                                 "title": "GET /users/{name}",
                                 "detail": "Turnout\\Http\\Routing\\Route",
@@ -855,10 +903,10 @@
                                 "line": 100
                             },
                             {
-                                "id": "0.3.1",
+                                "id": "1.3.1",
                                 "kind": "step",
                                 "title": "FindUser",
-                                "detail": "Turnout\\Demo\\Lookup\\FindUser",
+                                "detail": "Turnout\\Demo\\UseCase\\GetUser\\Component\\FindUser",
                                 "inputType": "Matched<array{name: non-empty-string}>",
                                 "value": [
                                     "User"
@@ -870,14 +918,14 @@
                                     "UserNotFound": "out"
                                 },
                                 "breaks": true,
-                                "file": "src/Lookup/FindUser.php",
+                                "file": "src/UseCase/GetUser/Component/FindUser.php",
                                 "line": 20
                             },
                             {
-                                "id": "0.3.2",
+                                "id": "1.3.2",
                                 "kind": "step",
                                 "title": "Found",
-                                "detail": "Turnout\\Demo\\Lookup\\Found",
+                                "detail": "Turnout\\Demo\\UseCase\\GetUser\\Component\\Found",
                                 "inputType": "User",
                                 "value": [
                                     "ResponseInterface"
@@ -885,15 +933,15 @@
                                 "errors": [],
                                 "routes": {},
                                 "breaks": true,
-                                "file": "src/Lookup/Found.php",
+                                "file": "src/UseCase/GetUser/Component/Found.php",
                                 "line": 18
                             }
                         ]
                     },
                     {
-                        "madeBy": "Turnout\\Demo\\Lookup\\CompareUsers",
-                        "file": "src/Lookup/CompareUsers.php",
-                        "line": 24,
+                        "madeBy": "Turnout\\Demo\\UseCase\\CompareUsers\\CompareUsers",
+                        "file": "src/UseCase/CompareUsers/CompareUsers.php",
+                        "line": 27,
                         "name": "Compare two users",
                         "inputType": "ServerRequestInterface",
                         "value": [
@@ -907,7 +955,7 @@
                         "broken": true,
                         "stages": [
                             {
-                                "id": "0.4.0",
+                                "id": "1.4.0",
                                 "kind": "step",
                                 "title": "GET /compare/{first}/{second}",
                                 "detail": "Turnout\\Http\\Routing\\Route",
@@ -926,10 +974,10 @@
                                 "line": 100
                             },
                             {
-                                "id": "0.4.1",
+                                "id": "1.4.1",
                                 "kind": "step",
                                 "title": "Read the names",
-                                "detail": "Turnout\\Demo\\Lookup\\Compared::of",
+                                "detail": "Turnout\\Demo\\UseCase\\CompareUsers\\Data\\Compared::of",
                                 "inputType": "Matched<array{first: non-empty-string, second: non-empty-string}>",
                                 "value": [
                                     "Compared"
@@ -937,11 +985,11 @@
                                 "errors": [],
                                 "routes": {},
                                 "breaks": false,
-                                "file": "src/Lookup/Compared.php",
+                                "file": "src/UseCase/CompareUsers/Data/Compared.php",
                                 "line": 20
                             },
                             {
-                                "id": "0.4.2",
+                                "id": "1.4.2",
                                 "kind": "all",
                                 "title": "all",
                                 "detail": "all",
@@ -970,10 +1018,10 @@
                                         "broken": true,
                                         "stages": [
                                             {
-                                                "id": "0.4.2.first.0",
+                                                "id": "1.4.2.first.0",
                                                 "kind": "step",
                                                 "title": "Find the first user",
-                                                "detail": "Turnout\\Demo\\Lookup\\FindCompared",
+                                                "detail": "Turnout\\Demo\\UseCase\\CompareUsers\\Component\\FindCompared",
                                                 "inputType": "Compared",
                                                 "value": [
                                                     "User"
@@ -985,8 +1033,8 @@
                                                     "UserNotFound": "out"
                                                 },
                                                 "breaks": true,
-                                                "file": "src/Lookup/FindCompared.php",
-                                                "line": 19
+                                                "file": "src/UseCase/CompareUsers/Component/FindCompared.php",
+                                                "line": 20
                                             }
                                         ]
                                     },
@@ -1003,10 +1051,10 @@
                                         "broken": true,
                                         "stages": [
                                             {
-                                                "id": "0.4.2.second.0",
+                                                "id": "1.4.2.second.0",
                                                 "kind": "step",
                                                 "title": "Find the second user",
-                                                "detail": "Turnout\\Demo\\Lookup\\FindCompared",
+                                                "detail": "Turnout\\Demo\\UseCase\\CompareUsers\\Component\\FindCompared",
                                                 "inputType": "Compared",
                                                 "value": [
                                                     "User"
@@ -1018,18 +1066,18 @@
                                                     "UserNotFound": "out"
                                                 },
                                                 "breaks": true,
-                                                "file": "src/Lookup/FindCompared.php",
-                                                "line": 19
+                                                "file": "src/UseCase/CompareUsers/Component/FindCompared.php",
+                                                "line": 20
                                             }
                                         ]
                                     }
                                 ]
                             },
                             {
-                                "id": "0.4.3",
+                                "id": "1.4.3",
                                 "kind": "step",
                                 "title": "Compare",
-                                "detail": "Turnout\\Demo\\Lookup\\Compare",
+                                "detail": "Turnout\\Demo\\UseCase\\CompareUsers\\Component\\Compare",
                                 "inputType": "array{first: User, second: User}",
                                 "value": [
                                     "ResponseInterface"
@@ -1037,18 +1085,289 @@
                                 "errors": [],
                                 "routes": {},
                                 "breaks": true,
-                                "file": "src/Lookup/Compare.php",
+                                "file": "src/UseCase/CompareUsers/Component/Compare.php",
                                 "line": 19
+                            }
+                        ]
+                    },
+                    {
+                        "madeBy": "Turnout\\Demo\\UseCase\\DeleteUser\\DeleteUser",
+                        "file": "src/UseCase/DeleteUser/DeleteUser.php",
+                        "line": 24,
+                        "name": "Delete a user",
+                        "inputType": "ServerRequestInterface",
+                        "value": [
+                            "ResponseInterface"
+                        ],
+                        "errors": [
+                            "NotAccepted",
+                            "Unauthenticated",
+                            "NotAllowed"
+                        ],
+                        "throws": null,
+                        "broken": true,
+                        "stages": [
+                            {
+                                "id": "1.5.0",
+                                "kind": "step",
+                                "title": "DELETE /users/{name}",
+                                "detail": "Turnout\\Http\\Routing\\Route",
+                                "inputType": "ServerRequestInterface",
+                                "value": [
+                                    "Matched<array{name: non-empty-string}>"
+                                ],
+                                "errors": [
+                                    "NotAccepted"
+                                ],
+                                "routes": {
+                                    "NotAccepted": "out"
+                                },
+                                "breaks": true,
+                                "file": "Route.php",
+                                "line": 100
+                            },
+                            {
+                                "id": "1.5.1",
+                                "kind": "step",
+                                "title": "SignedIn",
+                                "detail": "Turnout\\Demo\\Http\\SignedIn",
+                                "inputType": "Matched<TParams>",
+                                "value": [
+                                    "Authenticated<User, TParams>"
+                                ],
+                                "errors": [
+                                    "Unauthenticated"
+                                ],
+                                "routes": {
+                                    "Unauthenticated": "out"
+                                },
+                                "breaks": true,
+                                "file": "src/Http/SignedIn.php",
+                                "line": 34
+                            },
+                            {
+                                "id": "1.5.2",
+                                "kind": "step",
+                                "title": "OwnAccount",
+                                "detail": "Turnout\\Demo\\UseCase\\DeleteUser\\Component\\OwnAccount",
+                                "inputType": "Authenticated<User, array{name: string}>",
+                                "value": [
+                                    "Authenticated<User, array{name: string}>"
+                                ],
+                                "errors": [
+                                    "NotAllowed"
+                                ],
+                                "routes": {
+                                    "NotAllowed": "out"
+                                },
+                                "breaks": false,
+                                "file": "src/UseCase/DeleteUser/Component/OwnAccount.php",
+                                "line": 20
+                            },
+                            {
+                                "id": "1.5.3",
+                                "kind": "step",
+                                "title": "RemoveUser",
+                                "detail": "Turnout\\Demo\\UseCase\\DeleteUser\\Component\\RemoveUser",
+                                "inputType": "Authenticated<User, array{name: string}>",
+                                "value": [
+                                    "User"
+                                ],
+                                "errors": [],
+                                "routes": {},
+                                "breaks": true,
+                                "file": "src/UseCase/DeleteUser/Component/RemoveUser.php",
+                                "line": 19
+                            },
+                            {
+                                "id": "1.5.4",
+                                "kind": "step",
+                                "title": "Deleted",
+                                "detail": "Turnout\\Demo\\UseCase\\DeleteUser\\Component\\Deleted",
+                                "inputType": "User",
+                                "value": [
+                                    "ResponseInterface"
+                                ],
+                                "errors": [],
+                                "routes": {},
+                                "breaks": true,
+                                "file": "src/UseCase/DeleteUser/Component/Deleted.php",
+                                "line": 18
+                            }
+                        ]
+                    },
+                    {
+                        "madeBy": "Turnout\\Demo\\UseCase\\SignIn\\SignIn",
+                        "file": "src/UseCase/SignIn/SignIn.php",
+                        "line": 25,
+                        "name": "Sign in",
+                        "inputType": "ServerRequestInterface",
+                        "value": [
+                            "ResponseInterface"
+                        ],
+                        "errors": [
+                            "NotAccepted",
+                            "InvalidInput",
+                            "UnreadableBody",
+                            "Unauthenticated"
+                        ],
+                        "throws": null,
+                        "broken": true,
+                        "stages": [
+                            {
+                                "id": "1.6.0",
+                                "kind": "step",
+                                "title": "POST /session",
+                                "detail": "Turnout\\Http\\Routing\\Route",
+                                "inputType": "ServerRequestInterface",
+                                "value": [
+                                    "Matched<array{}>"
+                                ],
+                                "errors": [
+                                    "NotAccepted"
+                                ],
+                                "routes": {
+                                    "NotAccepted": "out"
+                                },
+                                "breaks": true,
+                                "file": "Route.php",
+                                "line": 100
+                            },
+                            {
+                                "id": "1.6.1",
+                                "kind": "step",
+                                "title": "Read SignInForm",
+                                "detail": "Turnout\\Http\\Input\\MapRequest",
+                                "inputType": "Matched<array<string, string|int>>|Authenticated<mixed, array<string, string|int>>|ServerRequestInterface",
+                                "value": [
+                                    "SignInForm"
+                                ],
+                                "errors": [
+                                    "InvalidInput",
+                                    "UnreadableBody"
+                                ],
+                                "routes": {
+                                    "InvalidInput": "out",
+                                    "UnreadableBody": "out"
+                                },
+                                "breaks": true,
+                                "file": "MapRequest.php",
+                                "line": 55
+                            },
+                            {
+                                "id": "1.6.2",
+                                "kind": "step",
+                                "title": "CheckCredentials",
+                                "detail": "Turnout\\Demo\\UseCase\\SignIn\\Component\\CheckCredentials",
+                                "inputType": "SignInForm",
+                                "value": [
+                                    "User"
+                                ],
+                                "errors": [
+                                    "Unauthenticated"
+                                ],
+                                "routes": {
+                                    "Unauthenticated": "out"
+                                },
+                                "breaks": true,
+                                "file": "src/UseCase/SignIn/Component/CheckCredentials.php",
+                                "line": 20
+                            },
+                            {
+                                "id": "1.6.3",
+                                "kind": "step",
+                                "title": "StartSession",
+                                "detail": "Turnout\\Demo\\UseCase\\SignIn\\Component\\StartSession",
+                                "inputType": "User",
+                                "value": [
+                                    "ResponseInterface"
+                                ],
+                                "errors": [],
+                                "routes": {},
+                                "breaks": true,
+                                "file": "src/UseCase/SignIn/Component/StartSession.php",
+                                "line": 20
+                            }
+                        ]
+                    },
+                    {
+                        "madeBy": "Turnout\\Demo\\UseCase\\SignOut\\SignOut",
+                        "file": "src/UseCase/SignOut/SignOut.php",
+                        "line": 21,
+                        "name": "Sign out",
+                        "inputType": "ServerRequestInterface",
+                        "value": [
+                            "ResponseInterface"
+                        ],
+                        "errors": [
+                            "NotAccepted",
+                            "Unauthenticated"
+                        ],
+                        "throws": null,
+                        "broken": true,
+                        "stages": [
+                            {
+                                "id": "1.7.0",
+                                "kind": "step",
+                                "title": "DELETE /session",
+                                "detail": "Turnout\\Http\\Routing\\Route",
+                                "inputType": "ServerRequestInterface",
+                                "value": [
+                                    "Matched<array{}>"
+                                ],
+                                "errors": [
+                                    "NotAccepted"
+                                ],
+                                "routes": {
+                                    "NotAccepted": "out"
+                                },
+                                "breaks": true,
+                                "file": "Route.php",
+                                "line": 100
+                            },
+                            {
+                                "id": "1.7.1",
+                                "kind": "step",
+                                "title": "SignedIn",
+                                "detail": "Turnout\\Demo\\Http\\SignedIn",
+                                "inputType": "Matched<TParams>",
+                                "value": [
+                                    "Authenticated<User, TParams>"
+                                ],
+                                "errors": [
+                                    "Unauthenticated"
+                                ],
+                                "routes": {
+                                    "Unauthenticated": "out"
+                                },
+                                "breaks": true,
+                                "file": "src/Http/SignedIn.php",
+                                "line": 34
+                            },
+                            {
+                                "id": "1.7.2",
+                                "kind": "step",
+                                "title": "EndSession",
+                                "detail": "Turnout\\Demo\\UseCase\\SignOut\\Component\\EndSession",
+                                "inputType": "Authenticated<User, array{}>",
+                                "value": [
+                                    "ResponseInterface"
+                                ],
+                                "errors": [],
+                                "routes": {},
+                                "breaks": true,
+                                "file": "src/UseCase/SignOut/Component/EndSession.php",
+                                "line": 22
                             }
                         ]
                     }
                 ]
             },
             {
-                "id": "1",
+                "id": "2",
                 "kind": "handler",
                 "title": "No such user",
-                "detail": "Turnout\\Demo\\Answers\\NoSuchUser",
+                "detail": "Turnout\\Demo\\Http\\Answer\\NoSuchUser",
                 "inputType": "UserNotFound",
                 "value": [
                     "ResponseInterface"
@@ -1056,32 +1375,104 @@
                 "errors": [],
                 "routes": {},
                 "breaks": true,
-                "file": "src/Answers/NoSuchUser.php",
+                "file": "src/Http/Answer/NoSuchUser.php",
                 "line": 18,
                 "takes": [
                     "UserNotFound"
                 ]
             },
             {
-                "id": "2",
+                "id": "3",
                 "kind": "handler",
-                "title": "Unreadable request",
-                "detail": "Turnout\\Demo\\Answers\\UnreadableRequest",
-                "inputType": "Unreadable",
+                "title": "Unprocessable input",
+                "detail": "Turnout\\Http\\Input\\UnprocessableInput",
+                "inputType": "InvalidInput",
                 "value": [
                     "ResponseInterface"
                 ],
                 "errors": [],
                 "routes": {},
                 "breaks": true,
-                "file": "src/Answers/UnreadableRequest.php",
-                "line": 18,
+                "file": "UnprocessableInput.php",
+                "line": 20,
                 "takes": [
-                    "Unreadable"
+                    "InvalidInput"
                 ]
             },
             {
-                "id": "3",
+                "id": "4",
+                "kind": "handler",
+                "title": "Bad request",
+                "detail": "Turnout\\Http\\Input\\BadRequest",
+                "inputType": "UnreadableBody",
+                "value": [
+                    "ResponseInterface"
+                ],
+                "errors": [],
+                "routes": {},
+                "breaks": true,
+                "file": "BadRequest.php",
+                "line": 17,
+                "takes": [
+                    "UnreadableBody"
+                ]
+            },
+            {
+                "id": "5",
+                "kind": "handler",
+                "title": "Unauthorized",
+                "detail": "Turnout\\Http\\Auth\\Unauthorized",
+                "inputType": "Unauthenticated",
+                "value": [
+                    "ResponseInterface"
+                ],
+                "errors": [],
+                "routes": {},
+                "breaks": true,
+                "file": "Unauthorized.php",
+                "line": 17,
+                "takes": [
+                    "Unauthenticated"
+                ]
+            },
+            {
+                "id": "6",
+                "kind": "handler",
+                "title": "Forbidden",
+                "detail": "Turnout\\Http\\Auth\\Forbidden",
+                "inputType": "NotAllowed",
+                "value": [
+                    "ResponseInterface"
+                ],
+                "errors": [],
+                "routes": {},
+                "breaks": true,
+                "file": "Forbidden.php",
+                "line": 17,
+                "takes": [
+                    "NotAllowed"
+                ]
+            },
+            {
+                "id": "7",
+                "kind": "handler",
+                "title": "Not acceptable",
+                "detail": "Turnout\\Http\\Negotiation\\NotAcceptable",
+                "inputType": "NoAcceptableType",
+                "value": [
+                    "ResponseInterface"
+                ],
+                "errors": [],
+                "routes": {},
+                "breaks": true,
+                "file": "NotAcceptable.php",
+                "line": 17,
+                "takes": [
+                    "NoAcceptableType"
+                ]
+            },
+            {
+                "id": "8",
                 "kind": "handler",
                 "title": "No such route",
                 "detail": "Turnout\\Http\\NoSuchRoute",
@@ -1099,7 +1490,7 @@
                 ]
             },
             {
-                "id": "4",
+                "id": "9",
                 "kind": "handler",
                 "title": "Something broke",
                 "detail": "Turnout\\Http\\ServerError",

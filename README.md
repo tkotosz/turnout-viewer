@@ -17,12 +17,13 @@ npm start -- --port 8071 var/pipelines var/traces
 npm start -- --editor vscode --root ../demo ../demo/var/traces   # a step's file opens in VS Code
 ```
 
-The documents give where each step is written relative to their project (`src/Users/SaveUser.php`),
-never from the machine's root. Given an editor (`--editor vscode`, `zed` or `phpstorm`, or the
-`TURNOUT_EDITOR` variable) and the project's folder (`--root`), the file in the panel is a link
-opening the editor at its line; with none, there are no links. Another editor is given as its
-address, with `{path}` (the file's whole path, needing `--root`) or `{file}` (as the document
-gives it), and `{line}`: `--editor 'subl://open?url=file://{path}&line={line}'`.
+The documents give where each step is written relative to their project
+(`src/UseCase/SignUp/Component/SaveAccount.php`), never from the machine's root. Given an editor
+(`--editor vscode`, `zed` or `phpstorm`, or the `TURNOUT_EDITOR` variable) and the project's folder
+(`--root`), the file in the panel is a link opening the editor at its line; with none, there are no
+links. Another editor is given as its address, with `{path}` (the file's whole path, needing
+`--root`) or `{file}` (as the document gives it), and `{line}`:
+`--editor 'subl://open?url=file://{path}&line={line}'`.
 
 It reads every `.json` file under the folders given (every level), again on each request: documents
 written while it is open come in by themselves. Files that are not Turnout documents, or of a
@@ -101,7 +102,7 @@ Inside:
 - **Step by step**: ◀ and ▶ go through the run in order. The boards the step is on open by
   themselves, the path is lit only up to the step, the chip of the step is outlined (`running`
   while it runs, `not yet` for what is to come), and the bar says what happens: `step 12 of 24 ·
-SaveUser gives UserAlreadyExists(…)` (the breadcrumb above it says where). **Whole run** goes back.
+SaveAccount gives UserAlreadyExists(…)` (the breadcrumb above it says where). **Whole run** goes back.
 - **Click a chip** to see what it took and gave in this run; the Input and Output say what came in
   and what went out. A value kept opens to all of it: every field, nested ones indented. A
   request shows its method, path, headers and body, a response its status, headers and body;

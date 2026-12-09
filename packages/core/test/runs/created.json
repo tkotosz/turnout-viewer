@@ -1,25 +1,28 @@
 {
     "format": "turnout.trace/1",
-    "id": "20261208-233449-088971-fe9f",
+    "id": "20261209-000232-288288-3565",
     "pipeline": "Users API",
-    "version": "4a5411999e55",
+    "version": "12668f764c7e",
     "label": "POST /users",
-    "at": "2026-12-08T23:34:49+00:00",
-    "ms": 0.837,
+    "at": "2026-12-09T00:02:32+00:00",
+    "ms": 10.012,
     "outcome": "value",
     "failed": false,
     "input": {
         "type": "ServerRequest",
-        "text": "ServerRequest(method: \"POST\", path: \"/users\", body: array(5))",
+        "text": "ServerRequest(method: \"POST\", path: \"/users\", headers: array(1), …)",
         "full": {
             "@": "ServerRequest",
             "method": "POST",
             "path": "/users",
+            "headers": {
+                "Content-Type": "application/x-www-form-urlencoded"
+            },
             "body": {
                 "name": "grace",
                 "email": "grace@example.com",
                 "password": "***",
-                "confirm": "correct horse",
+                "confirmPassword": "***",
                 "terms": "yes"
             }
         }
@@ -45,60 +48,117 @@
             "event": "in",
             "value": {
                 "type": "ServerRequest",
-                "text": "ServerRequest(method: \"POST\", path: \"/users\", body: array(5))",
+                "text": "ServerRequest(method: \"POST\", path: \"/users\", headers: array(1), …)",
                 "full": {
                     "@": "ServerRequest",
                     "method": "POST",
                     "path": "/users",
+                    "headers": {
+                        "Content-Type": "application/x-www-form-urlencoded"
+                    },
                     "body": {
                         "name": "grace",
                         "email": "grace@example.com",
                         "password": "***",
-                        "confirm": "correct horse",
+                        "confirmPassword": "***",
                         "terms": "yes"
                     }
                 }
             },
-            "ms": 0.223
+            "ms": 0.23
         },
         {
-            "stage": "0.0.0",
+            "stage": "0",
+            "event": "out",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"POST\", path: \"/users\", headers: array(1), …)",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "POST",
+                    "path": "/users",
+                    "headers": {
+                        "Content-Type": "application/x-www-form-urlencoded"
+                    },
+                    "body": {
+                        "name": "grace",
+                        "email": "grace@example.com",
+                        "password": "***",
+                        "confirmPassword": "***",
+                        "terms": "yes"
+                    }
+                }
+            },
+            "ms": 0.304
+        },
+        {
+            "stage": "1",
             "event": "in",
             "value": {
                 "type": "ServerRequest",
-                "text": "ServerRequest(method: \"POST\", path: \"/users\", body: array(5))",
+                "text": "ServerRequest(method: \"POST\", path: \"/users\", headers: array(1), …)",
                 "full": {
                     "@": "ServerRequest",
                     "method": "POST",
                     "path": "/users",
+                    "headers": {
+                        "Content-Type": "application/x-www-form-urlencoded"
+                    },
                     "body": {
                         "name": "grace",
                         "email": "grace@example.com",
                         "password": "***",
-                        "confirm": "correct horse",
+                        "confirmPassword": "***",
                         "terms": "yes"
                     }
                 }
             },
-            "ms": 0.256
+            "ms": 0.333
         },
         {
-            "stage": "0.0.0",
+            "stage": "1.0.0",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"POST\", path: \"/users\", headers: array(1), …)",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "POST",
+                    "path": "/users",
+                    "headers": {
+                        "Content-Type": "application/x-www-form-urlencoded"
+                    },
+                    "body": {
+                        "name": "grace",
+                        "email": "grace@example.com",
+                        "password": "***",
+                        "confirmPassword": "***",
+                        "terms": "yes"
+                    }
+                }
+            },
+            "ms": 0.359
+        },
+        {
+            "stage": "1.0.0",
             "event": "out",
             "value": {
                 "type": "Matched",
-                "text": "Matched(request: ServerRequest(method: \"POST\", path: \"/users\", body: array(5)), route: \"P…",
+                "text": "Matched(request: ServerRequest(method: \"POST\", path: \"/users\", headers: array(1), …), rou…",
                 "full": {
                     "@": "Matched",
                     "request": {
                         "@": "ServerRequest",
                         "method": "POST",
                         "path": "/users",
+                        "headers": {
+                            "Content-Type": "application/x-www-form-urlencoded"
+                        },
                         "body": {
                             "name": "grace",
                             "email": "grace@example.com",
                             "password": "***",
-                            "confirm": "correct horse",
+                            "confirmPassword": "***",
                             "terms": "yes"
                         }
                     },
@@ -106,25 +166,28 @@
                     "params": []
                 }
             },
-            "ms": 0.296
+            "ms": 0.401
         },
         {
-            "stage": "0.0.1",
+            "stage": "1.0.1",
             "event": "in",
             "value": {
                 "type": "Matched",
-                "text": "Matched(request: ServerRequest(method: \"POST\", path: \"/users\", body: array(5)), route: \"P…",
+                "text": "Matched(request: ServerRequest(method: \"POST\", path: \"/users\", headers: array(1), …), rou…",
                 "full": {
                     "@": "Matched",
                     "request": {
                         "@": "ServerRequest",
                         "method": "POST",
                         "path": "/users",
+                        "headers": {
+                            "Content-Type": "application/x-www-form-urlencoded"
+                        },
                         "body": {
                             "name": "grace",
                             "email": "grace@example.com",
                             "password": "***",
-                            "confirm": "correct horse",
+                            "confirmPassword": "***",
                             "terms": "yes"
                         }
                     },
@@ -132,172 +195,165 @@
                     "params": []
                 }
             },
-            "ms": 0.326
+            "ms": 0.434
         },
         {
-            "stage": "0.0.1",
+            "stage": "1.0.1",
             "event": "out",
             "value": {
-                "type": "SignUp",
-                "text": "SignUp(name: \"grace\", email: \"grace@example.com\", password: ***, …)",
+                "type": "SignUpForm",
+                "text": "SignUpForm(name: \"grace\", email: \"grace@example.com\", password: ***, …)",
                 "full": {
-                    "@": "SignUp",
+                    "@": "SignUpForm",
                     "name": "grace",
                     "email": "grace@example.com",
                     "password": "***",
-                    "confirm": "correct horse",
+                    "confirmPassword": "***",
                     "terms": "yes"
                 }
             },
-            "ms": 0.397
+            "ms": 8.794
         },
         {
-            "stage": "0.0.2",
+            "stage": "1.0.2",
             "event": "in",
             "value": {
-                "type": "SignUp",
-                "text": "SignUp(name: \"grace\", email: \"grace@example.com\", password: ***, …)",
+                "type": "SignUpForm",
+                "text": "SignUpForm(name: \"grace\", email: \"grace@example.com\", password: ***, …)",
                 "full": {
-                    "@": "SignUp",
+                    "@": "SignUpForm",
                     "name": "grace",
                     "email": "grace@example.com",
                     "password": "***",
-                    "confirm": "correct horse",
+                    "confirmPassword": "***",
                     "terms": "yes"
                 }
             },
-            "ms": 0.417
+            "ms": 8.821
         },
         {
-            "stage": "0.0.2.name.0",
+            "stage": "1.0.2.name.0",
             "event": "in",
             "value": {
-                "type": "SignUp",
-                "text": "SignUp(name: \"grace\", email: \"grace@example.com\", password: ***, …)",
+                "type": "SignUpForm",
+                "text": "SignUpForm(name: \"grace\", email: \"grace@example.com\", password: ***, …)",
                 "full": {
-                    "@": "SignUp",
+                    "@": "SignUpForm",
                     "name": "grace",
                     "email": "grace@example.com",
                     "password": "***",
-                    "confirm": "correct horse",
+                    "confirmPassword": "***",
                     "terms": "yes"
                 }
             },
-            "ms": 0.488
+            "ms": 8.896
         },
         {
-            "stage": "0.0.2.name.0",
+            "stage": "1.0.2.name.0",
             "event": "out",
             "value": {
                 "type": "string",
                 "text": "\"grace\"",
                 "full": "grace"
             },
-            "ms": 0.497
+            "ms": 8.907
         },
         {
-            "stage": "0.0.2.email.0",
+            "stage": "1.0.2.email.0",
             "event": "in",
             "value": {
-                "type": "SignUp",
-                "text": "SignUp(name: \"grace\", email: \"grace@example.com\", password: ***, …)",
+                "type": "SignUpForm",
+                "text": "SignUpForm(name: \"grace\", email: \"grace@example.com\", password: ***, …)",
                 "full": {
-                    "@": "SignUp",
+                    "@": "SignUpForm",
                     "name": "grace",
                     "email": "grace@example.com",
                     "password": "***",
-                    "confirm": "correct horse",
+                    "confirmPassword": "***",
                     "terms": "yes"
                 }
             },
-            "ms": 0.515
+            "ms": 8.926
         },
         {
-            "stage": "0.0.2.email.0",
+            "stage": "1.0.2.email.0",
             "event": "out",
             "value": {
                 "type": "string",
                 "text": "\"grace@example.com\"",
                 "full": "grace@example.com"
             },
-            "ms": 0.523
+            "ms": 8.934
         },
         {
-            "stage": "0.0.2.password.0",
+            "stage": "1.0.2.password.0",
             "event": "in",
             "value": {
-                "type": "SignUp",
+                "type": "SignUpForm",
                 "text": "***",
                 "full": "***"
             },
-            "ms": 0.53
+            "ms": 8.942
         },
         {
-            "stage": "0.0.2.password.0",
+            "stage": "1.0.2.password.0",
             "event": "out",
             "value": {
                 "type": "string",
                 "text": "***",
                 "full": "***"
             },
-            "ms": 0.535
+            "ms": 8.947
         },
         {
-            "stage": "0.0.2.confirm.0",
+            "stage": "1.0.2.confirmPassword.0",
             "event": "in",
             "value": {
-                "type": "SignUp",
-                "text": "SignUp(name: \"grace\", email: \"grace@example.com\", password: ***, …)",
-                "full": {
-                    "@": "SignUp",
-                    "name": "grace",
-                    "email": "grace@example.com",
-                    "password": "***",
-                    "confirm": "correct horse",
-                    "terms": "yes"
-                }
+                "type": "SignUpForm",
+                "text": "***",
+                "full": "***"
             },
-            "ms": 0.553
+            "ms": 8.954
         },
         {
-            "stage": "0.0.2.confirm.0",
+            "stage": "1.0.2.confirmPassword.0",
             "event": "out",
             "value": {
                 "type": "string",
-                "text": "\"correct horse\"",
-                "full": "correct horse"
+                "text": "***",
+                "full": "***"
             },
-            "ms": 0.56
+            "ms": 8.958
         },
         {
-            "stage": "0.0.2.terms.0",
+            "stage": "1.0.2.terms.0",
             "event": "in",
             "value": {
-                "type": "SignUp",
-                "text": "SignUp(name: \"grace\", email: \"grace@example.com\", password: ***, …)",
+                "type": "SignUpForm",
+                "text": "SignUpForm(name: \"grace\", email: \"grace@example.com\", password: ***, …)",
                 "full": {
-                    "@": "SignUp",
+                    "@": "SignUpForm",
                     "name": "grace",
                     "email": "grace@example.com",
                     "password": "***",
-                    "confirm": "correct horse",
+                    "confirmPassword": "***",
                     "terms": "yes"
                 }
             },
-            "ms": 0.577
+            "ms": 8.975
         },
         {
-            "stage": "0.0.2.terms.0",
+            "stage": "1.0.2.terms.0",
             "event": "out",
             "value": {
                 "type": "bool",
                 "text": "true",
                 "full": true
             },
-            "ms": 0.584
+            "ms": 8.984
         },
         {
-            "stage": "0.0.2",
+            "stage": "1.0.2",
             "event": "out",
             "value": {
                 "type": "array(5)",
@@ -306,14 +362,14 @@
                     "name": "grace",
                     "email": "grace@example.com",
                     "password": "***",
-                    "confirm": "correct horse",
+                    "confirmPassword": "***",
                     "terms": true
                 }
             },
-            "ms": 0.595
+            "ms": 8.994
         },
         {
-            "stage": "0.0.3",
+            "stage": "1.0.3",
             "event": "in",
             "value": {
                 "type": "array(5)",
@@ -322,14 +378,50 @@
                     "name": "grace",
                     "email": "grace@example.com",
                     "password": "***",
-                    "confirm": "correct horse",
+                    "confirmPassword": "***",
                     "terms": true
                 }
             },
-            "ms": 0.608
+            "ms": 9.006
         },
         {
-            "stage": "0.0.3",
+            "stage": "1.0.3",
+            "event": "out",
+            "value": {
+                "type": "Account",
+                "text": "Account(user: User(name: \"grace\", email: \"grace@example.com\"), password: ***)",
+                "full": {
+                    "@": "Account",
+                    "user": {
+                        "@": "User",
+                        "name": "grace",
+                        "email": "grace@example.com"
+                    },
+                    "password": "***"
+                }
+            },
+            "ms": 9.024
+        },
+        {
+            "stage": "1.0.4",
+            "event": "in",
+            "value": {
+                "type": "Account",
+                "text": "Account(user: User(name: \"grace\", email: \"grace@example.com\"), password: ***)",
+                "full": {
+                    "@": "Account",
+                    "user": {
+                        "@": "User",
+                        "name": "grace",
+                        "email": "grace@example.com"
+                    },
+                    "password": "***"
+                }
+            },
+            "ms": 9.04
+        },
+        {
+            "stage": "1.0.4",
             "event": "out",
             "value": {
                 "type": "User",
@@ -340,10 +432,10 @@
                     "email": "grace@example.com"
                 }
             },
-            "ms": 0.62
+            "ms": 9.878
         },
         {
-            "stage": "0.0.4",
+            "stage": "1.0.5",
             "event": "in",
             "value": {
                 "type": "User",
@@ -354,38 +446,10 @@
                     "email": "grace@example.com"
                 }
             },
-            "ms": 0.632
+            "ms": 9.89
         },
         {
-            "stage": "0.0.4",
-            "event": "out",
-            "value": {
-                "type": "User",
-                "text": "User(name: \"grace\", email: \"grace@example.com\")",
-                "full": {
-                    "@": "User",
-                    "name": "grace",
-                    "email": "grace@example.com"
-                }
-            },
-            "ms": 0.682
-        },
-        {
-            "stage": "0.0.5",
-            "event": "in",
-            "value": {
-                "type": "User",
-                "text": "User(name: \"grace\", email: \"grace@example.com\")",
-                "full": {
-                    "@": "User",
-                    "name": "grace",
-                    "email": "grace@example.com"
-                }
-            },
-            "ms": 0.719
-        },
-        {
-            "stage": "0.0.5",
+            "stage": "1.0.5",
             "event": "out",
             "value": {
                 "type": "Response",
@@ -402,10 +466,10 @@
                     }
                 }
             },
-            "ms": 0.787
+            "ms": 9.956
         },
         {
-            "stage": "0",
+            "stage": "1",
             "event": "out",
             "value": {
                 "type": "Response",
@@ -422,7 +486,7 @@
                     }
                 }
             },
-            "ms": 0.809
+            "ms": 9.98
         }
     ]
 }

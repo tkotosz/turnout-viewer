@@ -1,11 +1,11 @@
 {
     "format": "turnout.trace/1",
-    "id": "20261208-233449-112679-0f46",
+    "id": "20261209-000232-330136-1693",
     "pipeline": "Users API",
-    "version": "4a5411999e55",
+    "version": "12668f764c7e",
     "label": "GET /nowhere",
-    "at": "2026-12-08T23:34:49+00:00",
-    "ms": 0.284,
+    "at": "2026-12-09T00:02:32+00:00",
+    "ms": 0.42,
     "outcome": "value",
     "failed": false,
     "input": {
@@ -45,10 +45,24 @@
                     "path": "/nowhere"
                 }
             },
-            "ms": 0.045
+            "ms": 0.069
         },
         {
-            "stage": "0.0.0",
+            "stage": "0",
+            "event": "out",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"GET\", path: \"/nowhere\")",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "GET",
+                    "path": "/nowhere"
+                }
+            },
+            "ms": 0.092
+        },
+        {
+            "stage": "1",
             "event": "in",
             "value": {
                 "type": "ServerRequest",
@@ -59,10 +73,24 @@
                     "path": "/nowhere"
                 }
             },
-            "ms": 0.067
+            "ms": 0.111
         },
         {
-            "stage": "0.0.0",
+            "stage": "1.0.0",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"GET\", path: \"/nowhere\")",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "GET",
+                    "path": "/nowhere"
+                }
+            },
+            "ms": 0.131
+        },
+        {
+            "stage": "1.0.0",
             "event": "out",
             "value": {
                 "type": "NotAccepted",
@@ -73,10 +101,10 @@
                     "reason": "not POST /users"
                 }
             },
-            "ms": 0.082
+            "ms": 0.146
         },
         {
-            "stage": "0.1.0",
+            "stage": "1.1.0",
             "event": "in",
             "value": {
                 "type": "ServerRequest",
@@ -87,10 +115,10 @@
                     "path": "/nowhere"
                 }
             },
-            "ms": 0.103
+            "ms": 0.168
         },
         {
-            "stage": "0.1.0",
+            "stage": "1.1.0",
             "event": "out",
             "value": {
                 "type": "NotAccepted",
@@ -101,10 +129,10 @@
                     "reason": "not POST /users/import"
                 }
             },
-            "ms": 0.116
+            "ms": 0.18
         },
         {
-            "stage": "0.2.0",
+            "stage": "1.2.0",
             "event": "in",
             "value": {
                 "type": "ServerRequest",
@@ -115,10 +143,10 @@
                     "path": "/nowhere"
                 }
             },
-            "ms": 0.135
+            "ms": 0.2
         },
         {
-            "stage": "0.2.0",
+            "stage": "1.2.0",
             "event": "out",
             "value": {
                 "type": "NotAccepted",
@@ -129,10 +157,10 @@
                     "reason": "not GET /users"
                 }
             },
-            "ms": 0.148
+            "ms": 0.214
         },
         {
-            "stage": "0.3.0",
+            "stage": "1.3.0",
             "event": "in",
             "value": {
                 "type": "ServerRequest",
@@ -143,10 +171,10 @@
                     "path": "/nowhere"
                 }
             },
-            "ms": 0.167
+            "ms": 0.233
         },
         {
-            "stage": "0.3.0",
+            "stage": "1.3.0",
             "event": "out",
             "value": {
                 "type": "NotAccepted",
@@ -157,10 +185,10 @@
                     "reason": "not GET /users/{name}"
                 }
             },
-            "ms": 0.179
+            "ms": 0.246
         },
         {
-            "stage": "0.4.0",
+            "stage": "1.4.0",
             "event": "in",
             "value": {
                 "type": "ServerRequest",
@@ -171,10 +199,10 @@
                     "path": "/nowhere"
                 }
             },
-            "ms": 0.197
+            "ms": 0.265
         },
         {
-            "stage": "0.4.0",
+            "stage": "1.4.0",
             "event": "out",
             "value": {
                 "type": "NotAccepted",
@@ -185,10 +213,80 @@
                     "reason": "not GET /compare/{first}/{second}"
                 }
             },
-            "ms": 0.21
+            "ms": 0.277
         },
         {
-            "stage": "0",
+            "stage": "1.5.0",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"GET\", path: \"/nowhere\")",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "GET",
+                    "path": "/nowhere"
+                }
+            },
+            "ms": 0.296
+        },
+        {
+            "stage": "1.5.0",
+            "event": "out",
+            "value": {
+                "type": "NotAccepted",
+                "error": true,
+                "text": "NotAccepted(reason: \"not DELETE /users/{name}\")",
+                "full": {
+                    "@": "NotAccepted",
+                    "reason": "not DELETE /users/{name}"
+                }
+            },
+            "ms": 0.307
+        },
+        {
+            "stage": "1.6.0",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "***",
+                "full": "***"
+            },
+            "ms": 0.315
+        },
+        {
+            "stage": "1.6.0",
+            "event": "out",
+            "value": {
+                "type": "NotAccepted",
+                "error": true,
+                "text": "***",
+                "full": "***"
+            },
+            "ms": 0.322
+        },
+        {
+            "stage": "1.7.0",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "***",
+                "full": "***"
+            },
+            "ms": 0.329
+        },
+        {
+            "stage": "1.7.0",
+            "event": "out",
+            "value": {
+                "type": "NotAccepted",
+                "error": true,
+                "text": "***",
+                "full": "***"
+            },
+            "ms": 0.335
+        },
+        {
+            "stage": "1",
             "event": "out",
             "value": {
                 "type": "NoneAccepted",
@@ -198,10 +296,10 @@
                     "@": "NoneAccepted"
                 }
             },
-            "ms": 0.215
+            "ms": 0.341
         },
         {
-            "stage": "3",
+            "stage": "8",
             "event": "in",
             "value": {
                 "type": "NoneAccepted",
@@ -211,10 +309,10 @@
                     "@": "NoneAccepted"
                 }
             },
-            "ms": 0.225
+            "ms": 0.352
         },
         {
-            "stage": "3",
+            "stage": "8",
             "event": "out",
             "value": {
                 "type": "Response",
@@ -231,7 +329,7 @@
                     }
                 }
             },
-            "ms": 0.27
+            "ms": 0.405
         }
     ]
 }

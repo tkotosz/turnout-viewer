@@ -1,21 +1,22 @@
 {
     "format": "turnout.trace/1",
-    "id": "20261208-233449-098962-2e5e",
+    "id": "20261209-000232-306286-a138",
     "pipeline": "Users API",
-    "version": "4a5411999e55",
+    "version": "12668f764c7e",
     "label": "POST /users/import",
-    "at": "2026-12-08T23:34:49+00:00",
-    "ms": 0.556,
+    "at": "2026-12-09T00:02:32+00:00",
+    "ms": 2.499,
     "outcome": "value",
     "failed": false,
     "input": {
         "type": "ServerRequest",
-        "text": "ServerRequest(method: \"POST\", path: \"/users/import\", headers: array(1), …)",
+        "text": "ServerRequest(method: \"POST\", path: \"/users/import\", headers: array(2), …)",
         "full": {
             "@": "ServerRequest",
             "method": "POST",
             "path": "/users/import",
             "headers": {
+                "Authorization": "***",
                 "Content-Type": "application/json"
             },
             "body": {
@@ -60,12 +61,13 @@
             "event": "in",
             "value": {
                 "type": "ServerRequest",
-                "text": "ServerRequest(method: \"POST\", path: \"/users/import\", headers: array(1), …)",
+                "text": "ServerRequest(method: \"POST\", path: \"/users/import\", headers: array(2), …)",
                 "full": {
                     "@": "ServerRequest",
                     "method": "POST",
                     "path": "/users/import",
                     "headers": {
+                        "Authorization": "***",
                         "Content-Type": "application/json"
                     },
                     "body": {
@@ -82,19 +84,50 @@
                     }
                 }
             },
-            "ms": 0.059
+            "ms": 0.066
         },
         {
-            "stage": "0.0.0",
+            "stage": "0",
+            "event": "out",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"POST\", path: \"/users/import\", headers: array(2), …)",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "POST",
+                    "path": "/users/import",
+                    "headers": {
+                        "Authorization": "***",
+                        "Content-Type": "application/json"
+                    },
+                    "body": {
+                        "rows": [
+                            {
+                                "name": "linus",
+                                "email": "linus@example.com"
+                            },
+                            {
+                                "name": "y",
+                                "email": "nope"
+                            }
+                        ]
+                    }
+                }
+            },
+            "ms": 0.103
+        },
+        {
+            "stage": "1",
             "event": "in",
             "value": {
                 "type": "ServerRequest",
-                "text": "ServerRequest(method: \"POST\", path: \"/users/import\", headers: array(1), …)",
+                "text": "ServerRequest(method: \"POST\", path: \"/users/import\", headers: array(2), …)",
                 "full": {
                     "@": "ServerRequest",
                     "method": "POST",
                     "path": "/users/import",
                     "headers": {
+                        "Authorization": "***",
                         "Content-Type": "application/json"
                     },
                     "body": {
@@ -111,10 +144,40 @@
                     }
                 }
             },
-            "ms": 0.095
+            "ms": 0.137
         },
         {
-            "stage": "0.0.0",
+            "stage": "1.0.0",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"POST\", path: \"/users/import\", headers: array(2), …)",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "POST",
+                    "path": "/users/import",
+                    "headers": {
+                        "Authorization": "***",
+                        "Content-Type": "application/json"
+                    },
+                    "body": {
+                        "rows": [
+                            {
+                                "name": "linus",
+                                "email": "linus@example.com"
+                            },
+                            {
+                                "name": "y",
+                                "email": "nope"
+                            }
+                        ]
+                    }
+                }
+            },
+            "ms": 0.171
+        },
+        {
+            "stage": "1.0.0",
             "event": "out",
             "value": {
                 "type": "NotAccepted",
@@ -125,19 +188,20 @@
                     "reason": "not POST /users"
                 }
             },
-            "ms": 0.113
+            "ms": 0.188
         },
         {
-            "stage": "0.1.0",
+            "stage": "1.1.0",
             "event": "in",
             "value": {
                 "type": "ServerRequest",
-                "text": "ServerRequest(method: \"POST\", path: \"/users/import\", headers: array(1), …)",
+                "text": "ServerRequest(method: \"POST\", path: \"/users/import\", headers: array(2), …)",
                 "full": {
                     "@": "ServerRequest",
                     "method": "POST",
                     "path": "/users/import",
                     "headers": {
+                        "Authorization": "***",
                         "Content-Type": "application/json"
                     },
                     "body": {
@@ -154,14 +218,14 @@
                     }
                 }
             },
-            "ms": 0.149
+            "ms": 0.224
         },
         {
-            "stage": "0.1.0",
+            "stage": "1.1.0",
             "event": "out",
             "value": {
                 "type": "Matched",
-                "text": "Matched(request: ServerRequest(method: \"POST\", path: \"/users/import\", headers: array(1), …",
+                "text": "Matched(request: ServerRequest(method: \"POST\", path: \"/users/import\", headers: array(2), …",
                 "full": {
                     "@": "Matched",
                     "request": {
@@ -169,6 +233,7 @@
                         "method": "POST",
                         "path": "/users/import",
                         "headers": {
+                            "Authorization": "***",
                             "Content-Type": "application/json"
                         },
                         "body": {
@@ -188,14 +253,14 @@
                     "params": []
                 }
             },
-            "ms": 0.192
+            "ms": 0.268
         },
         {
-            "stage": "0.1.1",
+            "stage": "1.1.1",
             "event": "in",
             "value": {
                 "type": "Matched",
-                "text": "Matched(request: ServerRequest(method: \"POST\", path: \"/users/import\", headers: array(1), …",
+                "text": "Matched(request: ServerRequest(method: \"POST\", path: \"/users/import\", headers: array(2), …",
                 "full": {
                     "@": "Matched",
                     "request": {
@@ -203,6 +268,7 @@
                         "method": "POST",
                         "path": "/users/import",
                         "headers": {
+                            "Authorization": "***",
                             "Content-Type": "application/json"
                         },
                         "body": {
@@ -222,10 +288,138 @@
                     "params": []
                 }
             },
-            "ms": 0.232
+            "ms": 0.309
         },
         {
-            "stage": "0.1.1",
+            "stage": "1.1.1",
+            "event": "out",
+            "value": {
+                "type": "Authenticated",
+                "text": "Authenticated(user: User(name: \"alan\", email: \"alan@example.org\"), request: ServerRequest…",
+                "full": {
+                    "@": "Authenticated",
+                    "user": {
+                        "@": "User",
+                        "name": "alan",
+                        "email": "alan@example.org"
+                    },
+                    "request": {
+                        "@": "ServerRequest",
+                        "method": "POST",
+                        "path": "/users/import",
+                        "headers": {
+                            "Authorization": "***",
+                            "Content-Type": "application/json"
+                        },
+                        "body": {
+                            "rows": [
+                                {
+                                    "name": "linus",
+                                    "email": "linus@example.com"
+                                },
+                                {
+                                    "name": "y",
+                                    "email": "nope"
+                                }
+                            ]
+                        }
+                    },
+                    "route": "POST /users/import",
+                    "params": []
+                }
+            },
+            "ms": 0.522
+        },
+        {
+            "stage": "1.1.2",
+            "event": "in",
+            "value": {
+                "type": "Authenticated",
+                "text": "Authenticated(user: User(name: \"alan\", email: \"alan@example.org\"), request: ServerRequest…",
+                "full": {
+                    "@": "Authenticated",
+                    "user": {
+                        "@": "User",
+                        "name": "alan",
+                        "email": "alan@example.org"
+                    },
+                    "request": {
+                        "@": "ServerRequest",
+                        "method": "POST",
+                        "path": "/users/import",
+                        "headers": {
+                            "Authorization": "***",
+                            "Content-Type": "application/json"
+                        },
+                        "body": {
+                            "rows": [
+                                {
+                                    "name": "linus",
+                                    "email": "linus@example.com"
+                                },
+                                {
+                                    "name": "y",
+                                    "email": "nope"
+                                }
+                            ]
+                        }
+                    },
+                    "route": "POST /users/import",
+                    "params": []
+                }
+            },
+            "ms": 0.573
+        },
+        {
+            "stage": "1.1.2",
+            "event": "out",
+            "value": {
+                "type": "Import",
+                "text": "Import(rows: list(2))",
+                "full": {
+                    "@": "Import",
+                    "rows": [
+                        {
+                            "@": "Row",
+                            "name": "linus",
+                            "email": "linus@example.com"
+                        },
+                        {
+                            "@": "Row",
+                            "name": "y",
+                            "email": "nope"
+                        }
+                    ]
+                }
+            },
+            "ms": 2.233
+        },
+        {
+            "stage": "1.1.3",
+            "event": "in",
+            "value": {
+                "type": "Import",
+                "text": "Import(rows: list(2))",
+                "full": {
+                    "@": "Import",
+                    "rows": [
+                        {
+                            "@": "Row",
+                            "name": "linus",
+                            "email": "linus@example.com"
+                        },
+                        {
+                            "@": "Row",
+                            "name": "y",
+                            "email": "nope"
+                        }
+                    ]
+                }
+            },
+            "ms": 2.253
+        },
+        {
+            "stage": "1.1.3",
             "event": "out",
             "value": {
                 "type": "list(2)",
@@ -243,10 +437,10 @@
                     }
                 ]
             },
-            "ms": 0.254
+            "ms": 2.265
         },
         {
-            "stage": "0.1.2",
+            "stage": "1.1.4",
             "event": "in",
             "value": {
                 "type": "list(2)",
@@ -264,10 +458,10 @@
                     }
                 ]
             },
-            "ms": 0.27
+            "ms": 2.282
         },
         {
-            "stage": "0.1.2.0.0",
+            "stage": "1.1.4.0.0",
             "event": "in",
             "value": {
                 "type": "Row",
@@ -278,10 +472,10 @@
                     "email": "linus@example.com"
                 }
             },
-            "ms": 0.285
+            "ms": 2.298
         },
         {
-            "stage": "0.1.2.0.0",
+            "stage": "1.1.4.0.0",
             "event": "out",
             "value": {
                 "type": "User",
@@ -292,10 +486,10 @@
                     "email": "linus@example.com"
                 }
             },
-            "ms": 0.3
+            "ms": 2.314
         },
         {
-            "stage": "0.1.2.0.0",
+            "stage": "1.1.4.0.0",
             "event": "in",
             "value": {
                 "type": "Row",
@@ -306,10 +500,10 @@
                     "email": "nope"
                 }
             },
-            "ms": 0.314
+            "ms": 2.328
         },
         {
-            "stage": "0.1.2.0.0",
+            "stage": "1.1.4.0.0",
             "event": "out",
             "value": {
                 "type": "InvalidField",
@@ -321,10 +515,10 @@
                     "problem": "at least 2 characters"
                 }
             },
-            "ms": 0.328
+            "ms": 2.344
         },
         {
-            "stage": "0.1.2",
+            "stage": "1.1.4",
             "event": "out",
             "value": {
                 "type": "Invalid",
@@ -341,10 +535,10 @@
                     }
                 }
             },
-            "ms": 0.341
+            "ms": 2.358
         },
         {
-            "stage": "0.1.6",
+            "stage": "1.1.8",
             "event": "in",
             "value": {
                 "type": "Invalid",
@@ -361,10 +555,10 @@
                     }
                 }
             },
-            "ms": 0.357
+            "ms": 2.375
         },
         {
-            "stage": "0.1.6",
+            "stage": "1.1.8",
             "event": "out",
             "value": {
                 "type": "Response",
@@ -388,10 +582,10 @@
                     }
                 }
             },
-            "ms": 0.486
+            "ms": 2.445
         },
         {
-            "stage": "0",
+            "stage": "1",
             "event": "out",
             "value": {
                 "type": "Response",
@@ -415,7 +609,7 @@
                     }
                 }
             },
-            "ms": 0.54
+            "ms": 2.474
         }
     ]
 }
