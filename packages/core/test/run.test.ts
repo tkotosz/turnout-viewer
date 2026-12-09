@@ -61,18 +61,18 @@ function path(board: Board, trace: Trace): string[] {
 
 const top = pipelineBoard(users);
 const choose = inside(top, 'choose');
-const create = inside(choose, 'Create a user');
+const create = inside(choose, 'Sign up');
 
 describe('a run on a board', () => {
   it('lights the path: the value rail, switched to the error rail, and back by a handler', () => {
     // a PSR-7 message has no public properties: it shows as its class
     expect(path(create, run('conflict'))).toEqual([
-      'Input -value-> POST /users: ServerRequest(method: "POST", path: "/users", body: array(5))',
-      'POST /users -value-> ReadSignUp: Matched(request: ServerRequest(method: "POST", path: "/users", body: array(5)), route: "P…',
-      'ReadSignUp -value-> validate all: SignUp(name: "ada2", email: "ada@example.com", password: ***, …)',
-      'validate all -value-> NewUser: array(5)',
-      'NewUser -value-> SaveUser: User(name: "ada2", email: "ada@example.com")',
-      'SaveUser -error-> Created: UserAlreadyExists(email: "ada@example.com")',
+      'Input -value-> POST /users: ServerRequest(method: "POST", path: "/users", headers: array(1), …)',
+      'POST /users -value-> Read SignUpForm: Matched(request: ServerRequest(method: "POST", path: "/users", headers: array(1), …), rou…',
+      'Read SignUpForm -value-> validate all: SignUpForm(name: "ada2", email: "ada@example.com", password: ***, …)',
+      'validate all -value-> NewAccount: array(5)',
+      'NewAccount -value-> SaveAccount: Account(user: User(name: "ada2", email: "ada@example.com"), password: ***)',
+      'SaveAccount -error-> Created: UserAlreadyExists(email: "ada@example.com")',
       'Created -error-> Answer a conflict: UserAlreadyExists(email: "ada@example.com")',
       'Answer a conflict -value-> ReportInvalid: Response(status: 409, headers: array(1), body: array(3))',
       'ReportInvalid -value-> Output: Response(status: 409, headers: array(1), body: array(3))',
@@ -82,20 +82,23 @@ describe('a run on a board', () => {
   it('tags every chip that ran with how it went', () => {
     expect(tags(create, run('conflict'))).toEqual([
       'POST /users: ✓',
-      'ReadSignUp: ✓',
+      'Read SignUpForm: ✓',
       'validate all: ✓',
-      'NewUser: ✓',
-      'SaveUser: ✖ UserAlreadyExists',
+      'NewAccount: ✓',
+      'SaveAccount: ✖ UserAlreadyExists',
       'Answer a conflict: ✓',
     ]);
-    expect(tags(inside(inside(choose, 'List users'), 'each Describe a user'), run('list'))).toEqual(['Describe: ✓ ×2']);
+    // a chip that ran more than once: how often, and how it went the last time
+    expect(tags(inside(inside(choose, 'Import users'), 'validate each Check a row'), run('import-invalid'))).toEqual([
+      'CheckRow: ✖ InvalidField ×2',
+    ]);
   });
 
   it("gives what came in and what went out, for the board's Input and Output", () => {
     const conflict = run('conflict');
 
     expect(shown(startOn(create, conflict) ?? { type: '' })).toBe(
-      'ServerRequest(method: "POST", path: "/users", body: array(5))',
+      'ServerRequest(method: "POST", path: "/users", headers: array(1), …)',
     );
     expect(shown(endOn(create, conflict) ?? { type: '' })).toBe(
       'Response(status: 409, headers: array(1), body: array(3))',
@@ -104,17 +107,20 @@ describe('a run on a board', () => {
       'Response(status: 409, headers: array(1), body: array(3))',
     );
     const validate = inside(create, 'validate all');
-    expect(shown(startOn(validate, conflict) ?? { type: '' })).toMatch(/^SignUp\(name: "ada2"/);
+    expect(shown(startOn(validate, conflict) ?? { type: '' })).toMatch(/^SignUpForm\(name: "ada2"/);
   });
 
   it('shows the input going from choice to choice until one accepts it, and the error it gives leaving', () => {
     expect(path(choose, run('compare-missing'))).toEqual([
-      'Input -value-> Create a user: ServerRequest(method: "GET", path: "/compare/ada/bob")',
-      'Create a user -input-> Import users: ServerRequest(method: "GET", path: "/compare/ada/bob")',
+      'Input -value-> Sign up: ServerRequest(method: "GET", path: "/compare/ada/bob")',
+      'Sign up -input-> Import users: ServerRequest(method: "GET", path: "/compare/ada/bob")',
       'Import users -input-> List users: ServerRequest(method: "GET", path: "/compare/ada/bob")',
       'List users -input-> Get a user: ServerRequest(method: "GET", path: "/compare/ada/bob")',
       'Get a user -input-> Compare two users: ServerRequest(method: "GET", path: "/compare/ada/bob")',
-      'Compare two users -error-> Output: UserNotFound(name: "bob")',
+      'Compare two users -error-> Delete a user: UserNotFound(name: "bob")',
+      'Delete a user -error-> Sign in: UserNotFound(name: "bob")',
+      'Sign in -error-> Sign out: UserNotFound(name: "bob")',
+      'Sign out -error-> Output: UserNotFound(name: "bob")',
     ]);
   });
 
@@ -131,7 +137,9 @@ describe('a run on a board', () => {
   });
 
   it('keeps a tee on the value rail', () => {
-    expect(path(inside(choose, 'List users'), run('list'))).toContain('Audit -value-> Listed: list(2)');
+    expect(path(inside(choose, 'List users'), run('list'))).toContain(
+      'Audit -value-> Listed: Listing(users: list(2), type: "application/json")',
+    );
   });
 
   it('leaves dark what a run did not reach', () => {
@@ -150,10 +158,11 @@ describe('stepping through a run', () => {
       return `${boards?.map((b) => b.title).join(' › ')} | ${last && chipOf(last, event)?.title}`;
     });
 
-    expect(steps[0]).toBe('Users API | choose');
-    expect(steps).toContain('Users API › choose › Create a user | SaveUser');
-    expect(steps).toContain('Users API › choose › Create a user › validate all | name');
-    expect(steps).toContain('Users API › choose › Create a user › Answer a conflict | Conflict');
+    expect(steps[0]).toBe('Users API | Same origin');
+    expect(steps).toContain('Users API | choose');
+    expect(steps).toContain('Users API › choose › Sign up | SaveAccount');
+    expect(steps).toContain('Users API › choose › Sign up › validate all | name');
+    expect(steps).toContain('Users API › choose › Sign up › Answer a conflict | Conflict');
   });
 
   it('does not open a pipeline of one plain step: the step shows on its chip', () => {
@@ -162,7 +171,7 @@ describe('stepping through a run', () => {
     const boards = email === undefined ? null : pathTo(top, email.stage);
     const last = boards?.[boards.length - 1];
 
-    expect(boards?.map((b) => b.title)).toEqual(['Users API', 'choose', 'Create a user', 'validate all']);
+    expect(boards?.map((b) => b.title)).toEqual(['Users API', 'choose', 'Sign up', 'validate all']);
     expect(last && email && chipOf(last, email)?.title).toBe('email');
   });
 
@@ -172,9 +181,9 @@ describe('stepping through a run', () => {
     const validate = inside(create, 'validate all');
 
     expect(path(validate, upTo(conflict, email))).toEqual([
-      'Input -value-> name: SignUp(name: "ada2", email: "ada@example.com", password: ***, …)',
+      'Input -value-> name: SignUpForm(name: "ada2", email: "ada@example.com", password: ***, …)',
       'name -value-> by name: "ada2"',
-      'Input -value-> email: SignUp(name: "ada2", email: "ada@example.com", password: ***, …)',
+      'Input -value-> email: SignUpForm(name: "ada2", email: "ada@example.com", password: ***, …)',
       'email -value-> by name: "ada@example.com"',
     ]);
   });
@@ -186,7 +195,7 @@ describe('stepping through a run', () => {
     );
 
     expect(path(create, upTo(conflict, save)).at(-1)).toBe(
-      'SaveUser -error-> Created: UserAlreadyExists(email: "ada@example.com")',
+      'SaveAccount -error-> Created: UserAlreadyExists(email: "ada@example.com")',
     );
   });
 });
