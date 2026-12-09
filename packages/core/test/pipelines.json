@@ -2,7 +2,7 @@
     "Users API": {
         "format": "turnout.pipeline/1",
         "name": "Users API",
-        "version": "12668f764c7e",
+        "version": "e103398d5e78",
         "inputType": "ServerRequestInterface",
         "value": [
             "ResponseInterface"
@@ -16,9 +16,9 @@
                 "kind": "step",
                 "title": "Same origin",
                 "detail": "Turnout\\Http\\Auth\\SameOrigin",
-                "inputType": "T",
+                "inputType": "ServerRequestInterface",
                 "value": [
-                    "T"
+                    "ServerRequestInterface"
                 ],
                 "errors": [
                     "NotAllowed"
@@ -496,9 +496,9 @@
                                 "kind": "step",
                                 "title": "SignedIn",
                                 "detail": "Turnout\\Demo\\Http\\SignedIn",
-                                "inputType": "Matched<TParams>",
+                                "inputType": "Matched<array{}>",
                                 "value": [
-                                    "Authenticated<User, TParams>"
+                                    "Authenticated<User, array{}>"
                                 ],
                                 "errors": [
                                     "Unauthenticated"
@@ -806,9 +806,9 @@
                                 "kind": "step",
                                 "title": "Negotiate application/json, text/csv",
                                 "detail": "Turnout\\Http\\Negotiation\\Negotiate",
-                                "inputType": "T",
+                                "inputType": "Matched<array{}>",
                                 "value": [
-                                    "Negotiated<T>"
+                                    "Negotiated<Matched<array{}>>"
                                 ],
                                 "errors": [
                                     "NoAcceptableType"
@@ -1131,9 +1131,9 @@
                                 "kind": "step",
                                 "title": "SignedIn",
                                 "detail": "Turnout\\Demo\\Http\\SignedIn",
-                                "inputType": "Matched<TParams>",
+                                "inputType": "Matched<array{name: non-empty-string}>",
                                 "value": [
-                                    "Authenticated<User, TParams>"
+                                    "Authenticated<User, array{name: non-empty-string}>"
                                 ],
                                 "errors": [
                                     "Unauthenticated"
@@ -1330,9 +1330,9 @@
                                 "kind": "step",
                                 "title": "SignedIn",
                                 "detail": "Turnout\\Demo\\Http\\SignedIn",
-                                "inputType": "Matched<TParams>",
+                                "inputType": "Matched<array{}>",
                                 "value": [
-                                    "Authenticated<User, TParams>"
+                                    "Authenticated<User, array{}>"
                                 ],
                                 "errors": [
                                     "Unauthenticated"

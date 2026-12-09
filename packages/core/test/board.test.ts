@@ -231,8 +231,8 @@ describe('stepping inside', () => {
     expect(rail(list, 'value')).toEqual([
       'Input | ServerRequestInterface | GET /users',
       'GET /users | Matched<array{}> | Negotiate application/json, text/csv',
-      // a generic step's type as its PHPDoc writes it: the export does no type inference
-      'Negotiate application/json, text/csv | Negotiated<T> | AllUsers',
+      // a generic step's template type, bound by the export to what the step before gives
+      'Negotiate application/json, text/csv | Negotiated<Matched<array{}>> | AllUsers',
       'AllUsers | Listing | Audit',
       'Audit | Listing | Listed',
       'Listed | ResponseInterface | Output',
