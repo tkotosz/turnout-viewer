@@ -1,6 +1,15 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { type Board, boardInside, BROKEN, type Chip, type Pipeline, pipelineBoard, type Rail } from '../src/index.ts';
+import {
+  type Board,
+  boardInside,
+  BROKEN,
+  type Chip,
+  type Pipeline,
+  pipelineBoard,
+  type Rail,
+  shortened,
+} from '../src/index.ts';
 
 // written from the demo application with the library: `php packages/core/test/write-fixtures.php ../demo`
 const exported = JSON.parse(readFileSync(new URL('./pipelines.json', import.meta.url), 'utf8')) as Record<
@@ -109,13 +118,25 @@ describe('a pipeline on two rails', () => {
     expect(switches(handler)).toEqual(['value']);
     // it makes a response (a factory may throw): a BrokenPipe of its own
     expect(handler.labels[0]?.lines).toEqual(['takes Invalid', `+ ${BROKEN}`]);
-    // a handler giving back the error it took stays on the error rail
+    // a handler giving back the error it took stays on the error rail, and says it passes it on
     expect(switches(note)).toEqual([]);
-    expect(note.labels[0]?.lines).toEqual(['takes UserAlreadyExists', '+ UserAlreadyExists']);
+    expect(note.labels[0]?.lines).toEqual(['takes UserAlreadyExists, passes it on']);
+  });
+
+  it('shortens a long type on a rail: an array shape by its keys, the whole on hover', () => {
+    const shape = 'array{name: string, email: string, password: string, confirmPassword: string, terms: bool}';
+    expect(shortened(shape)).toBe('array{name, email, password, …}');
+    expect(shortened(shape, 60)).toBe('array{name, email, password, confirmPassword, terms}');
+    expect(shortened('Negotiated<Matched<array{}>>')).toBe('Negotiated<Matched<array{}>>');
+    expect(shortened(`Some\\${'Long'.repeat(20)}`)).toHaveLength(44);
+    // the rail after validating the sign-up: short, the whole on hover
+    const label = signUp.wires.find((w) => w.rail === 'value' && w.carries[0] === shape)?.label;
+    expect(label?.lines).toEqual(['array{name, email, password, …}']);
+    expect(label?.full).toBe(shape);
   });
 
   it('keeps the rails straight: every wire level, chips left to right without overlaps', () => {
-    for (const board of [create, signUp, pipelineBoard(users), choose]) {
+    for (const board of [create, signUp, pipelineBoard(users)]) {
       expect(board.wires.every((wire) => wire.from.at.y === wire.to.at.y && wire.from.at.x < wire.to.at.x)).toBe(true);
       board.chips.slice(1).forEach((c, index) => {
         const previous = board.chips[index] as Chip;
@@ -146,7 +167,7 @@ describe('a pipeline on two rails', () => {
     // a step marked NoThrow gives no BrokenPipe
     expect(chip(signUp, 'NewAccount').facts.errors).toEqual([]);
     expect(chip(create, 'POST /users').facts.errors).toEqual([
-      { name: 'NotAccepted', to: 'leaves the pipeline' },
+      { name: 'NotAccepted', to: 'leaves: not this one (a choose tries the next)' },
       { name: BROKEN, to: 'leaves the pipeline' },
     ]);
   });
@@ -171,38 +192,40 @@ describe('a pipeline on two rails', () => {
 });
 
 describe('stepping inside', () => {
-  it('shows a choose on three rails: the input on the value rail, what is not accepted going on below', () => {
-    expect(choose.rails).toEqual(['value', 'input', 'error']);
-    expect(rail(choose, 'value')).toEqual([
-      'Input | ServerRequestInterface | Sign up endpoint',
-      'Sign up endpoint | ResponseInterface | Import users endpoint',
-      'Import users endpoint | ResponseInterface | List users endpoint',
-      'List users endpoint | ResponseInterface | Get a user endpoint',
-      'Get a user endpoint | ResponseInterface | Compare two users endpoint',
-      'Compare two users endpoint | ResponseInterface | Delete a user endpoint',
-      'Delete a user endpoint | ResponseInterface | Delete matching users endpoint',
-      'Delete matching users endpoint | ResponseInterface | Sign in endpoint',
-      'Sign in endpoint | ResponseInterface | Sign out endpoint',
-      'Sign out endpoint | ResponseInterface | Output',
+  it('shows a choose as a column: the choices one under the other, in the order they are tried', () => {
+    expect(choose.rails).toEqual(['value', 'error']);
+    const choices = choose.chips.filter((c) => c.kind === 'choice');
+    expect(choices.map((c) => c.title)).toEqual([
+      'Sign up endpoint',
+      'Import users endpoint',
+      'List users endpoint',
+      'Get a user endpoint',
+      'Compare two users endpoint',
+      'Delete a user endpoint',
+      'Delete matching users endpoint',
+      'Sign in endpoint',
+      'Sign out endpoint',
     ]);
-    expect(rail(choose, 'input')).toEqual([
-      'Input |  | Sign up endpoint',
-      'Sign up endpoint | ServerRequestInterface | Import users endpoint',
-      'Import users endpoint | ServerRequestInterface | List users endpoint',
-      'List users endpoint | ServerRequestInterface | Get a user endpoint',
-      'Get a user endpoint | ServerRequestInterface | Compare two users endpoint',
-      'Compare two users endpoint | ServerRequestInterface | Delete a user endpoint',
-      'Delete a user endpoint | ServerRequestInterface | Delete matching users endpoint',
-      'Delete matching users endpoint | ServerRequestInterface | Sign in endpoint',
-      'Sign in endpoint | ServerRequestInterface | Sign out endpoint',
-      'Sign out endpoint |  | Output',
-    ]);
-    // the errors the routes leave go on out of the choose, NoneAccepted added
+    // one column, top to bottom, without overlaps
+    choices.slice(1).forEach((c, index) => {
+      const above = choices[index] as Chip;
+      expect(c.x).toBe(above.x);
+      expect(above.y + above.height).toBeLessThan(c.y);
+    });
+    // the input goes to each; what one does not accept goes on to the one under it
+    const fromInput = choose.wires.filter((w) => w.from.chip === 'input');
+    expect(fromInput.map((w) => w.label?.lines[0])).toEqual([undefined, ...Array(8).fill('not accepted above')]);
+    // into the gathering chip and out of it: straight
+    expect(
+      choose.wires
+        .filter((w) => w.from.chip !== 'input')
+        .every((w) => w.from.at.y === w.to.at.y && w.from.at.x < w.to.at.x),
+    ).toBe(true);
+    expect(chip(choose, 'first accepted').facts.gives).toEqual(['ResponseInterface']);
+    // the errors the routes leave go on out of the choose, NoneAccepted from the last
     expect(rail(choose, 'error').at(-1)).toBe(
-      `Sign out endpoint | InvalidInput, UnreadableBody, UserAlreadyExists, Unauthenticated, NoAcceptableType, UserNotFound, NotAllowed, NoneAccepted, ${BROKEN} | Output`,
+      `first accepted | InvalidInput, UnreadableBody, UserAlreadyExists, Unauthenticated, NoAcceptableType, UserNotFound, NotAllowed, NoneAccepted, ${BROKEN} | Output`,
     );
-    expect(chip(choose, 'Sign up endpoint').hub?.y).toBe(chip(choose, 'Sign up endpoint').pins[0]?.at.y);
-    expect(chip(choose, 'List users endpoint').hub?.y).toBe(chip(choose, 'List users endpoint').pins[1]?.at.y);
     expect(chip(choose, 'Compare two users endpoint').labels[0]?.lines).toEqual([
       '+ InvalidInput',
       '+ UnreadableBody',

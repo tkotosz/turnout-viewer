@@ -13,16 +13,23 @@ import {
   startOn,
   type Trace,
   type TraceEvent,
+  type TypeInfo,
   types,
+  typesIn,
   type Value,
+  type Wire,
 } from '@turnout-viewer/core';
 import { useState } from 'react';
 import { when } from './time.ts';
 
 /** What the chip selected is, its types, and where each of its errors goes. */
 export function Panel({
+  width,
   board,
   chip,
+  wire,
+  passed,
+  types: table,
   onOpen,
   runs,
   version,
@@ -32,8 +39,15 @@ export function Panel({
   brokenShown,
   editor,
 }: {
+  width: number;
   board: Board;
   chip: Chip | null;
+  /** the rail segment picked, instead of a chip */
+  wire: Wire | null;
+  /** in a replay: what passed along the rail picked (null: nothing did) */
+  passed: Value | null;
+  /** what the document's type names stand for */
+  types: Record<string, TypeInfo> | undefined;
   onOpen: (chip: Chip) => void;
   /** the runs kept of the pipeline, newest first */
   runs: Run[];
@@ -49,9 +63,16 @@ export function Panel({
   /** the address opening a file in the editor (`{file}`, `{line}` to fill); null: no links */
   editor: string | null;
 }) {
+  if (wire !== null) {
+    return (
+      <aside className="panel" style={{ width }}>
+        <RailPanel wire={wire} board={board} passed={passed} trace={trace} table={table} editor={editor} />
+      </aside>
+    );
+  }
   if (chip === null) {
     return (
-      <aside className="panel">
+      <aside className="panel" style={{ width }}>
         <h2>{board.title}</h2>
         {board.note !== undefined && <p>{board.note}</p>}
         {board.madeBy !== undefined && (
@@ -68,16 +89,18 @@ export function Panel({
     );
   }
   const { takes, gives, errors } = chip.facts;
+  const construct = chip.detail?.startsWith('Pipeline::') === true;
 
   return (
-    <aside className="panel">
+    <aside className="panel" style={{ width }}>
       <h2>{chip.title}</h2>
       <p className="kind">{chip.subtitle}</p>
       {(chip.detail !== undefined || chip.where !== undefined) && (
         <dl className="where">
-          <Where name={chip.detail} where={chip.where} editor={editor} classLabel="Class" />
+          <Where name={chip.detail} where={chip.where} editor={editor} classLabel={construct ? 'Construct' : 'Class'} />
         </dl>
       )}
+      {construct && <p className="none">A construct of the library: it runs the pipelines it holds.</p>}
       <dl>
         {takes.length > 0 && (
           <>
@@ -123,6 +146,7 @@ export function Panel({
                     <code className="error">{name}</code>
                     {name === BROKEN && chip.kind !== 'output' && <span className="none"> if it throws</span>}
                     {chip.kind !== 'output' && <> → {to}</>}
+                    <Summary type={name} table={table} />
                   </li>
                 ))}
               </ul>
@@ -138,6 +162,13 @@ export function Panel({
           </>
         )}
       </dl>
+      {(chip.kind === 'input' || chip.kind === 'output') && (
+        <Types
+          names={[...gives, ...(chip.kind === 'output' ? errors.map(({ name }) => name) : [])]}
+          table={table}
+          editor={editor}
+        />
+      )}
       {trace !== null && <ThisRun chip={chip} board={board} trace={trace} />}
       {chip.inside && (
         <button className="open" onClick={() => onOpen(chip)}>
@@ -145,6 +176,136 @@ export function Panel({
         </button>
       )}
     </aside>
+  );
+}
+
+/** What a rail segment carries: its types, what each is, and in a replay what passed there. */
+function RailPanel({
+  wire,
+  board,
+  passed,
+  trace,
+  table,
+  editor,
+}: {
+  wire: Wire;
+  board: Board;
+  passed: Value | null;
+  trace: Trace | null;
+  table: Record<string, TypeInfo> | undefined;
+  editor: string | null;
+}) {
+  const from = board.chips.find((chip) => chip.id === wire.from.chip)?.title ?? '?';
+  const to = board.chips.find((chip) => chip.id === wire.to.chip)?.title ?? '?';
+  const error = wire.rail === 'error';
+
+  return (
+    <>
+      <h2>{error ? 'The error rail' : wire.rail === 'input' ? 'Not accepted' : 'The value rail'}</h2>
+      <p className="kind">
+        from {from} to {to}
+      </p>
+      <dl>
+        <dt>{error ? 'Errors so far' : 'Carries'}</dt>
+        <dd>
+          {wire.carries.length === 0 && <span className="none">nothing here</span>}
+          {error ? (
+            <ul className="routes">
+              {wire.carries.map((name) => (
+                <li key={name}>
+                  <code className="error">{name}</code>
+                  <Summary type={name} table={table} />
+                </li>
+              ))}
+            </ul>
+          ) : (
+            wire.carries.length > 0 && <code className="whole-type">{types(wire.carries)}</code>
+          )}
+        </dd>
+      </dl>
+      {trace !== null && (
+        <section className="this-run">
+          <h3>In this run</h3>
+          {passed === null ? <p className="none">Nothing passed here.</p> : <ValueLine label="passed" value={passed} />}
+        </section>
+      )}
+      <Types names={wire.carries} table={table} editor={editor} />
+      <p className="hint">Click a chip, or a rail's label (in a replay, its value), to see what it is.</p>
+    </>
+  );
+}
+
+/** The first sentence about an error or a type, from its doc comment, under its name. */
+function Summary({ type, table }: { type: string; table: Record<string, TypeInfo> | undefined }) {
+  const summary = typesIn(type, table)[0]?.summary;
+
+  return summary === undefined ? null : <p className="summary">{summary}</p>;
+}
+
+/** What the classes in some types are: one card each, the ones the document says something about. */
+function Types({
+  names,
+  table,
+  editor,
+}: {
+  names: string[];
+  table: Record<string, TypeInfo> | undefined;
+  editor: string | null;
+}) {
+  const known = [...new Map(names.flatMap((name) => typesIn(name, table)).map((info) => [info.name, info])).values()];
+  if (known.length === 0) {
+    return null;
+  }
+
+  return (
+    <section className="types">
+      <h3>The types</h3>
+      {known.map((info) => (
+        <TypeCard key={info.name} info={info} editor={editor} />
+      ))}
+    </section>
+  );
+}
+
+/** A class the document's types table describes: its name and kind, what it is, its fields, where it is written. */
+function TypeCard({ info, editor }: { info: TypeInfo; editor: string | null }) {
+  const short = info.name.split('\\').pop() ?? info.name;
+
+  return (
+    <div className="type-card">
+      <p className="type-head">
+        <b>{short}</b> <span className="none">{info.kind}</span>
+      </p>
+      {info.summary !== undefined && <p className="summary">{info.summary}</p>}
+      {info.fields !== undefined && info.fields.length > 0 && (
+        <ul className="fields">
+          {info.fields.map((field) => (
+            <li key={field.name}>
+              <code>
+                {field.name}: {field.type}
+              </code>
+            </li>
+          ))}
+        </ul>
+      )}
+      {info.cases !== undefined && info.cases.length > 0 && (
+        <p className="none">
+          cases: <code>{info.cases.join(', ')}</code>
+        </p>
+      )}
+      <dl className="where">
+        <Where
+          name={info.name}
+          where={
+            info.file === undefined
+              ? undefined
+              : { file: info.file, ...(info.line !== undefined ? { line: info.line } : {}) }
+          }
+          editor={editor}
+          classLabel={info.kind === 'interface' ? 'Interface' : info.kind === 'enum' ? 'Enum' : 'Class'}
+        />
+      </dl>
+    </div>
   );
 }
 
@@ -239,7 +400,7 @@ function Legend() {
         <svg width="34" height="10">
           <line x1="0" y1="5" x2="34" y2="5" className="legend-declined" />
         </svg>
-        inside a choose: the input not accepted yet
+        inside a choose: the input, when the choice above did not accept it
       </li>
       <li>
         <svg width="34" height="10">

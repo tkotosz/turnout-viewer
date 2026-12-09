@@ -28,6 +28,34 @@ export interface Pipeline {
   /** where its maker's `__invoke()` is written: the file, relative to the project (or its name only) */
   file?: string;
   line?: number;
+  /** a document: what its type names stand for, by short name (see TypeInfo) */
+  types?: Record<string, TypeInfo>;
+}
+
+/** A class a document's type names stand for: what the panel shows about a type. */
+export interface TypeInfo {
+  /** its full name */
+  name: string;
+  kind: 'class' | 'interface' | 'enum';
+  /** where it is written: the file, relative to the project */
+  file?: string;
+  line?: number;
+  /** the first sentence of its doc comment */
+  summary?: string;
+  /** a class: its public properties and their types */
+  fields?: { name: string; type: string }[];
+  /** an enum: its cases */
+  cases?: string[];
+}
+
+/** The classes a type as written names that the table knows, in the order written (`Negotiated<Matched<array{}>>`: both). */
+export function typesIn(type: string, table: Record<string, TypeInfo> | undefined): TypeInfo[] {
+  if (table === undefined) {
+    return [];
+  }
+  const names = [...new Set(type.match(/[A-Za-z_][A-Za-z0-9_]*/g) ?? [])];
+
+  return names.flatMap((name) => (Object.hasOwn(table, name) && table[name] !== undefined ? [table[name]] : []));
 }
 
 export interface Stage {

@@ -210,6 +210,20 @@ code {
   z-index: 1;
 }
 
+/* a rail's label, or in a replay its value: clicked, the rail in the panel */
+.picks {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.picks:hover .rail-label {
+  text-decoration: underline;
+}
+
+.wire.picked .rail-line {
+  stroke-width: 5;
+}
+
 .rail-line {
   fill: none;
   stroke: var(--rail, var(--wire));
@@ -364,8 +378,57 @@ code {
 
 /* ---- the panel ---- */
 
+/* its left edge: dragged to resize it */
+.panel-edge {
+  flex: none;
+  width: 6px;
+  margin-right: -6px;
+  cursor: col-resize;
+  z-index: 2;
+  position: relative;
+}
+
+.panel-edge:hover,
+.panel-edge:active {
+  background: color-mix(in srgb, var(--accent) 40%, transparent);
+}
+
+.type-card {
+  margin: 8px 0 12px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel-raised);
+}
+
+.type-card .type-head {
+  margin: 0 0 4px;
+}
+
+.type-card .where {
+  margin: 6px 0 0;
+}
+
+.summary {
+  margin: 2px 0 6px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.fields {
+  margin: 4px 0;
+  padding-left: 16px;
+  font-size: 12px;
+}
+
+.whole-type {
+  word-break: break-all;
+}
+
 .panel {
   width: 300px;
+  min-width: 240px;
   flex: none;
   overflow: auto;
   padding: 14px 16px;

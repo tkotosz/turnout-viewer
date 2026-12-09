@@ -280,9 +280,12 @@ export function wiresOn(board: Board, trace: Trace): Map<string, Value> {
     if (chip.kind === 'output') {
       continue;
     }
+    // the chips of a column (an all's parts, a choose's choices) do not stand in a row: nothing
+    // passes them by, and the input reaches each one when it starts
+    const inColumn = chip.kind === 'part' || chip.kind === 'choice';
     if (holdsLatest && !gaveLatest) {
       // still running at the step looked at: nothing has left it yet
-      if (chip.kind === 'part') {
+      if (inColumn) {
         continue;
       }
       break;
@@ -291,25 +294,22 @@ export function wiresOn(board: Board, trace: Trace): Map<string, Value> {
     if (result === undefined) {
       // not run: what came passes it by, on the rail it came on; the parts of an all and its
       // gathering chip do not stand in a row: nothing passes them by
-      if (chip.kind !== 'part' && chip.kind !== 'gather') {
+      if (!inColumn && chip.kind !== 'gather') {
         leaving.set(chip.id, current);
       }
       continue;
     }
     const failed = result.event === 'failed' || result.value.error === true || result.value.broken === true;
     if (chip.kind === 'choice' && result.value.type === 'NotAccepted') {
-      // not accepted: the input goes on to the next choice
-      current = { rail: 'input', value: first.value };
+      // not accepted: nothing leaves it; the input goes on to the choice under it
+      continue;
     } else if (chip.kind === 'tee' && !failed) {
       // a tee passes on the value it was given
     } else {
       current = { rail: failed ? 'error' : 'value', value: travelling(result) };
     }
-    leaving.set(
-      chip.id,
-      chip.kind === 'part' ? { rail: failed ? 'error' : 'value', value: travelling(result) } : current,
-    );
-    if (holdsLatest && chip.kind !== 'part') {
+    leaving.set(chip.id, inColumn ? { rail: failed ? 'error' : 'value', value: travelling(result) } : current);
+    if (holdsLatest && !inColumn) {
       break;
     }
   }
@@ -318,8 +318,8 @@ export function wiresOn(board: Board, trace: Trace): Map<string, Value> {
   for (const wire of board.wires) {
     const at = leaving.get(wire.from.chip);
     const to = board.chips.find((chip) => chip.id === wire.to.chip);
-    if (to?.kind === 'part' && !started(to)) {
-      // the input of an all reaches a part when the part starts
+    if ((to?.kind === 'part' || to?.kind === 'choice') && !started(to)) {
+      // the input reaches a chip of a column when it starts
       continue;
     }
     if (at !== undefined && at.rail === wire.rail) {
