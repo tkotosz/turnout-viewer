@@ -97,10 +97,10 @@ try {
     "the command's runs are listed, labeled with the command",
   );
   await page.locator('.pipelines button', { hasText: /^Users API$/ }).click();
-  await page.waitForSelector('[data-chip="choose"]');
+  await page.waitForSelector('[data-chip="Choose the endpoint"]');
   check(
-    (await page.locator('.chip').count()) === 13,
-    'the board of Users API is drawn: input, the same-origin check, choose, nine handlers, output',
+    (await page.locator('.chip').count()) === 7,
+    'the board of Users API is drawn: input, the same-origin check, the choose, three handlers, output',
   );
   check(
     (await page.locator('[data-chip="Output"]').textContent()).includes('never ✓'),
@@ -113,13 +113,17 @@ try {
   );
   await shoot('1-users');
 
-  await page.dblclick('[data-chip="choose"]');
+  await page.dblclick('[data-chip="Choose the endpoint"]');
   await page.waitForSelector('[data-chip="Sign up endpoint"]');
-  check((await page.locator('.crumbs').textContent()).includes('choose'), 'choose stepped into, in the breadcrumb');
+  check(
+    (await page.locator('.crumbs').textContent()).includes('Choose the endpoint'),
+    'choose stepped into, in the breadcrumb',
+  );
   check(
     (await carried('Input', 'value')) === 'ServerRequestInterface' &&
-      (await page.locator('.wire.rail-input:not(.empty)').count()) === 8,
-    'the input comes on the value rail; what is not accepted goes on from choice to choice',
+      (await page.locator('.rail-label', { hasText: 'not accepted above' }).count()) === 8 &&
+      (await page.locator('[data-chip="first accepted"]').count()) === 1,
+    'the choices in a column: the input to each, what one does not accept going to the one under it',
   );
   await shoot('2-choose');
 
@@ -162,6 +166,35 @@ try {
   );
   check((await page.locator('.panel .file-link').count()) === 0, 'no editor given: no links');
   await shoot('3-create');
+  check(
+    (await page.locator('.panel .routes').textContent()).includes('A user with this email address is kept already.'),
+    "an error says what it is: its doc comment's first sentence",
+  );
+  await page.locator('.rail-label', { hasText: 'array{name, email, password, …}' }).click();
+  check(
+    (await page.locator('.panel h2').textContent()) === 'The value rail' &&
+      (await page.locator('.panel .whole-type').textContent()).includes('confirmPassword: string, terms: bool'),
+    'a long type is shortened on its rail; clicked, the rail in the panel with the whole type',
+  );
+  await page.click('[data-chip="Input"]');
+  check(
+    (await page.locator('.panel .type-card').first().textContent()).includes('NewUser') &&
+      (await page.locator('.panel .type-card .fields').first().textContent()).includes('email: string'),
+    "the Input's type in the panel: what it is, its fields",
+  );
+  const edge = await page.locator('.panel-edge').boundingBox();
+  const narrow = (await page.locator('.panel').boundingBox()).width;
+  await page.mouse.move(edge.x + 2, edge.y + 200);
+  await page.mouse.down();
+  await page.mouse.move(edge.x - 120, edge.y + 200, { steps: 5 });
+  await page.mouse.up();
+  const wide = (await page.locator('.panel').boundingBox()).width;
+  await page.dblclick('.panel-edge');
+  check(
+    Math.round(wide - narrow) === 122 && Math.round((await page.locator('.panel').boundingBox()).width) === 300,
+    "the panel's edge drags it wider; a double-click gives it its usual width",
+  );
+  await page.click('[data-chip="SaveAccount"]');
 
   await page.dblclick('[data-chip="Note a conflict"]');
   await page.waitForSelector('[data-chip="LogConflict"]');
@@ -185,12 +218,12 @@ try {
   await page.keyboard.press('Escape');
   await page.waitForSelector('[data-chip="SaveAccount"]');
   check(true, 'Esc goes back');
-  await page.locator('.crumbs button', { hasText: 'choose' }).click();
+  await page.locator('.crumbs button', { hasText: 'Choose the endpoint' }).click();
   await page.dblclick('[data-chip="List users endpoint"]');
-  await page.waitForSelector('[data-chip="Listed"]');
+  await page.waitForSelector('[data-chip="RespondWithUsers"]');
   await shoot('10-list');
 
-  await page.locator('.crumbs button', { hasText: 'choose' }).click();
+  await page.locator('.crumbs button', { hasText: 'Choose the endpoint' }).click();
   await page.dblclick('[data-chip="Import users endpoint"]');
   await page.waitForSelector('[data-chip="Read Import"]');
   await page.dblclick('[data-chip="Import users"]');
@@ -203,7 +236,7 @@ try {
   await page.dblclick('[data-chip="each Save a user"]');
   await page.waitForSelector('[data-chip="SaveUser"]');
   check((await page.locator('.crumbs .note').textContent()).includes('every item'), 'an each opens its item pipeline');
-  await page.locator('.crumbs button', { hasText: 'choose' }).click();
+  await page.locator('.crumbs button', { hasText: 'Choose the endpoint' }).click();
   await page.dblclick('[data-chip="Compare two users endpoint"]');
   await page.waitForSelector('[data-chip="Read Pair"]');
   await page.dblclick('[data-chip="Compare two users"]');
@@ -228,7 +261,7 @@ try {
   await page.locator('.run', { hasText: 'GET (no route)' }).click();
   await page.waitForSelector('.replay');
   check(
-    (await page.locator('[data-chip="choose"] .run-tag').getAttribute('data-badge')) === '✖ NoneAccepted',
+    (await page.locator('[data-chip="Choose the endpoint"] .run-tag').getAttribute('data-badge')) === '✖ NoneAccepted',
     'a run replayed: choose tagged with the error it gave',
   );
   check(
@@ -258,7 +291,7 @@ try {
   await shoot('12-step');
   await page.click('[title="Show the whole run again"]');
   await page.locator('.crumbs button').first().click();
-  await page.dblclick('[data-chip="choose"]');
+  await page.dblclick('[data-chip="Choose the endpoint"]');
   await page.waitForSelector('[data-chip="Compare two users endpoint"]');
   check(
     (await page.locator('[data-chip="Compare two users endpoint"] .run-tag').getAttribute('data-badge')) ===
@@ -271,7 +304,7 @@ try {
   check(true, 'Esc on the top board stops replaying');
 
   // where one is lives in the address: a reload lands in the same place, back goes back
-  await page.dblclick('[data-chip="choose"]');
+  await page.dblclick('[data-chip="Choose the endpoint"]');
   await page.dblclick('[data-chip="Sign up endpoint"]');
   await page.waitForSelector('[data-chip="Read NewUser"]');
   await page.dblclick('[data-chip="Sign up"]');
@@ -279,7 +312,7 @@ try {
   await page.click('[data-chip="SaveAccount"]');
   const address = new URL(page.url());
   check(
-    address.pathname === '/Users%20API/choose/sign-up-endpoint/sign-up' &&
+    address.pathname === '/Users%20API/choose-the-endpoint/sign-up-endpoint/sign-up' &&
       address.searchParams.get('chip') === 'saveaccount',
     'the address says where one is: the boards opened, the chip picked',
   );
@@ -292,7 +325,10 @@ try {
   );
   await page.goBack();
   await page.waitForSelector('[data-chip="Read NewUser"]');
-  check(new URL(page.url()).pathname === '/Users%20API/choose/sign-up-endpoint', 'the browser goes back a board');
+  check(
+    new URL(page.url()).pathname === '/Users%20API/choose-the-endpoint/sign-up-endpoint',
+    'the browser goes back a board',
+  );
   await page.locator('.crumbs button').first().click();
   await page.locator('.run', { hasText: 'GET (no route)' }).click();
   await page.waitForSelector('.replay');
@@ -315,7 +351,7 @@ try {
   const usersFile = readdirSync(join(documents, '_pipelines')).find((file) => file.startsWith('users-api-'));
   const users = JSON.parse(readFileSync(join(documents, '_pipelines', usersFile), 'utf8'));
   users.version = '0123456789ab';
-  users.stages[9].title = 'No such route (as it was)';
+  users.stages.find((stage) => stage.title === 'No such route').title = 'No such route (as it was)';
   const earlier = join(documents, '_pipelines', 'users-api-earlier.json');
   writeFileSync(earlier, JSON.stringify(users));
   utimesSync(earlier, new Date('2020-01-01'), new Date('2020-01-01'));
@@ -357,7 +393,7 @@ try {
   await page.click('.toggle input');
   await page.waitForSelector('[data-chip="Something broke"]', { state: 'detached' });
   check(
-    (await page.locator('.chip').count()) === 12 && new URL(page.url()).searchParams.get('broken') === 'hidden',
+    (await page.locator('.chip').count()) === 6 && new URL(page.url()).searchParams.get('broken') === 'hidden',
     'BrokenPipe hidden: its handler left out, and the address says so',
   );
   await page.locator('.run.failed').click();
@@ -423,7 +459,7 @@ try {
   await page.keyboard.press('Escape');
   await page.click('text=Stop replaying');
   await page.locator('.pipelines button', { hasText: /^Users API$/ }).click();
-  await page.waitForSelector('[data-chip="choose"]');
+  await page.waitForSelector('[data-chip="Choose the endpoint"]');
 
   // live: a run recorded while the viewer is open comes in by itself
   const before = await page.locator('.run').count();
@@ -445,7 +481,7 @@ try {
     const linked = await browser.newPage({ viewport: { width: 1500, height: 860 } });
     for (let tries = 0; ; tries++) {
       try {
-        await linked.goto(`http://127.0.0.1:${editorPort}/Users%20API/choose/sign-up-endpoint/sign-up`);
+        await linked.goto(`http://127.0.0.1:${editorPort}/Users%20API/choose-the-endpoint/sign-up-endpoint/sign-up`);
         break;
       } catch (error) {
         if (tries > 50) throw error;

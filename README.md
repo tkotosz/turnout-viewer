@@ -44,7 +44,10 @@ command) and a few runs:
   the **error rail** below (dashed, red).
 - **Labels on the rails** between two chips say what they carry there: the value's type above
   the value rail, the errors so far below the error rail. Read along the error rail to see the
-  union grow at each step and shrink at each handler.
+  union grow at each step and shrink at each handler. A long type is shortened (an array shape
+  by its keys: `array{name, email, password, …}`), the whole on hover. **Click a label** (in a
+  replay, the value on the rail) to see the rail in the panel: what it carries, and what each
+  type is.
 - **A chip** is a step (blue), an error handler (red), a tee (teal), or something that opens
   (purple: a nested pipeline, a construct). Its title is the name it was given
   (`pipe($fn, 'Price the order')`), its class, or a closure's types.
@@ -59,12 +62,19 @@ command) and a few runs:
   the middle of its work (the library's "Steps that yield effects"). The panel lists what it
   yields.
 - **Input and Output** chips are the board's ends. The Output says `never ✓` when no error is
-  left.
+  left. Clicked, the panel shows their types.
 - **Click a chip** to see what it is in the panel on the right: its class by its full name (or
   closure), the file and line it is written at (each with a copy button; the file a link to the
   editor when one is given), what it takes and gives, each error it can give and where that
-  error goes, and what an exception in it becomes. A board a class made (a route's pipeline)
-  says which class, and where, when nothing is picked.
+  error goes (with what the error is: its doc comment's first sentence), and what an exception
+  in it becomes. A construct (`choose`, `all`, …) says it is the library's, and where it is
+  written. A board a class made (a route's pipeline) says which class, and where, when nothing is
+  picked.
+- **A type in the panel** (a rail's, the Input's, the Output's) shows what the class is: its full
+  name, its doc comment's first sentence, its fields, and the file it is written in (a link to
+  the editor when one is given). The pipeline's document says it (`types`).
+- **The panel's edge** drags to make it wider or narrower; it keeps that width, and a
+  double-click on the edge gives it its usual width.
 - **Drag** the board to move it, and use the mouse wheel to zoom.
 
 ## Stepping inside
@@ -73,12 +83,13 @@ Double-click a chip marked **⤵ opens**: a nested pipeline, a handler or a tee 
 or a construct. The breadcrumb at the top leads back; Esc goes back one level, and so does the
 browser's back button. The address says where you are (the boards opened, by their titles as
 slugs, the chip picked, the run replayed and its step), so a reload lands in the same place and a
-link to it can be shared: `http://127.0.0.1:8070/Users%20API/choose/create-a-user?chip=saveuser`.
+link to it can be shared: `http://127.0.0.1:8070/Users%20API/choose-the-endpoint/sign-up-endpoint/sign-up?chip=saveaccount`.
 Inside:
 
-- **choose**: the choices in turn. The input comes on the value rail into the first choice;
-  what a choice does not accept goes on a middle rail to the next; the last one not accepting it
-  gives `NoneAccepted`.
+- **choose**: the choices one under the other, in the order they are tried. The input goes to
+  the first; what a choice does not accept goes on to the one under it ("not accepted above").
+  The value of the choice that took it, and the errors any choice gives, come together on the
+  right ("first accepted"); the last one not accepting it gives `NoneAccepted`.
 
   ![Inside the demo's choose: its nine endpoints](docs/images/example-choose.png)
 
@@ -118,7 +129,7 @@ SaveAccount gives UserAlreadyExists(…)` (the breadcrumb above it says where). 
 - **A run in a link** is replayed when it is among the documents given here; otherwise the viewer
   says so. A run recorded on another version of the pipeline is not replayed on this one.
 
-The demo's run for a path no route takes, replayed: `choose` gave `NoneAccepted`, its handler
+The demo's run for a path no route takes, replayed: the choose gave `NoneAccepted`, its handler
 answered, the handlers before and after it did not run.
 
 ![The demo's run for a path no route takes, replayed](docs/images/example-run.png)
