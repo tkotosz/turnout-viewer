@@ -423,11 +423,11 @@ describe('where things are written', () => {
   it('gives a pipeline a class made the class, on its chip and on its board', () => {
     const choice = chip(choose, 'Sign up');
 
-    expect(choice.detail).toBe('Turnout\\Demo\\Http\\SignUp\\SignUpEndpoint');
-    expect(choice.where?.file).toBe('src/Http/SignUp/SignUpEndpoint.php');
+    expect(choice.detail).toBe('Turnout\\Demo\\Presentation\\Http\\SignUp\\SignUpEndpoint');
+    expect(choice.where?.file).toBe('src/Presentation/Http/SignUp/SignUpEndpoint.php');
     expect([create.madeBy, create.where?.file]).toEqual([
-      'Turnout\\Demo\\Http\\SignUp\\SignUpEndpoint',
-      'src/Http/SignUp/SignUpEndpoint.php',
+      'Turnout\\Demo\\Presentation\\Http\\SignUp\\SignUpEndpoint',
+      'src/Presentation/Http/SignUp/SignUpEndpoint.php',
     ]);
     expect([signUp.madeBy, signUp.where?.file]).toEqual([
       'Turnout\\Demo\\Application\\SignUp\\SignUp',
