@@ -60,6 +60,8 @@ export interface ChipRun {
   count: number;
   /** what it gave last, or the exception it threw */
   last?: TraceEvent;
+  /** what it gave each time it ended, in order (an each: once per item) */
+  ends: TraceEvent[];
 }
 
 /** The stage ids a chip stands for: its own, or (a choice, a part) every stage of its pipeline. */
@@ -95,13 +97,14 @@ export function runOn(board: Board, trace: Trace): Map<string, ChipRun> {
     const ended = events.filter((event) => event.event !== 'in' && top.has(event.stage));
     runs.set(chip.id, {
       count: chip.kind === 'choice' || chip.kind === 'part' ? 1 : counted.length,
+      ends: ended,
       ...(ended.length > 0 ? { last: ended[ended.length - 1] } : {}),
     });
   }
   const anything = runs.size > 0;
   for (const end of board.chips.filter((chip) => chip.kind === 'input' || chip.kind === 'output')) {
     if (anything) {
-      runs.set(end.id, { count: 1 });
+      runs.set(end.id, { count: 1, ends: [] });
     }
   }
 
@@ -138,18 +141,40 @@ function single(inside: Inside): boolean {
   );
 }
 
-/** The status in a chip's header: it gave a value (✓), a domain error (✖), threw (⚡); ×n runs. */
+/**
+ * The status in a chip's header: it gave a value (✓), a domain error (✖), threw (⚡). A chip that
+ * ran more than once says how often each outcome came, the worst first: `✖ InvalidField ×1 · ✓ ×1`;
+ * when every run went the same way, once: `✓ ×3`.
+ */
 export function tag(run: ChipRun): string {
   const times = run.count > 1 ? ` ×${run.count}` : '';
-  const value = run.last?.value;
-  if (run.last === undefined || value === undefined) {
+  if (run.last === undefined || run.last.value === undefined) {
     return `running${times}`;
   }
-  if (run.last.event === 'failed' || value.broken) {
-    return `⚡ ${value.type.replace(/^BrokenPipe: /, '')}${times}`;
+  const outcomes = new Map<string, { rank: number; count: number }>();
+  for (const end of run.ends) {
+    const [said, rank] = outcome(end);
+    const seen = outcomes.get(said) ?? { rank, count: 0 };
+    outcomes.set(said, { rank, count: seen.count + 1 });
+  }
+  if (outcomes.size <= 1) {
+    return `${outcome(run.last)[0]}${times}`;
   }
 
-  return value.error ? `✖ ${value.type}${times}` : `✓${times}`;
+  return [...outcomes.entries()]
+    .sort(([, a], [, b]) => a.rank - b.rank)
+    .map(([said, { count }]) => `${said} ×${count}`)
+    .join(' · ');
+}
+
+/** One end of a run, as the tag says it, and how bad it is (0: threw, 1: a domain error, 2: a value). */
+function outcome(end: TraceEvent): [string, number] {
+  const value = end.value;
+  if (end.event === 'failed' || value?.broken) {
+    return [`⚡ ${(value?.type ?? 'thrown').replace(/^BrokenPipe: /, '')}`, 0];
+  }
+
+  return value?.error ? [`✖ ${value.type}`, 1] : ['✓', 2];
 }
 
 /** A value as people read it, short: the value itself when the run kept it, else its type. */

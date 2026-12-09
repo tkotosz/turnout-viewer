@@ -15,7 +15,9 @@ import {
   startOn,
   tag,
   type Trace,
+  type TraceEvent,
   upTo,
+  type Value,
   wiresOn,
 } from '../src/index.ts';
 
@@ -88,9 +90,9 @@ describe('a run on a board', () => {
       'SaveAccount: ✖ UserAlreadyExists',
       'Answer a conflict: ✓',
     ]);
-    // a chip that ran more than once: how often, and how it went the last time
+    // a chip that ran more than once: how often each outcome came, the worst first
     expect(tags(inside(inside(choose, 'Import users'), 'validate each Check a row'), run('import-invalid'))).toEqual([
-      'CheckRow: ✖ InvalidField ×2',
+      'CheckRow: ✖ InvalidField ×1 · ✓ ×1',
     ]);
   });
 
@@ -217,5 +219,25 @@ describe('a value kept whole', () => {
       ].join('\n'),
     );
     expect(pretty(['a', 1, null])).toBe('[\n  "a",\n  1,\n  null\n]');
+  });
+});
+
+describe('the tag of a chip that ran more than once', () => {
+  const end = (value: Value, event: TraceEvent['event'] = 'out'): TraceEvent => ({ stage: '1', event, value, ms: 0 });
+  const ran = (...ends: TraceEvent[]): string => tag({ count: ends.length, ends, last: ends[ends.length - 1] });
+
+  it('says each outcome with how often it came, the worst first', () => {
+    expect(
+      ran(
+        end({ type: 'Row' }),
+        end({ type: 'InvalidField', error: true }),
+        end({ type: 'BrokenPipe: RuntimeException', broken: true }, 'failed'),
+        end({ type: 'InvalidField', error: true }),
+      ),
+    ).toBe('⚡ RuntimeException ×1 · ✖ InvalidField ×2 · ✓ ×1');
+  });
+
+  it('says an outcome every run had once', () => {
+    expect(ran(end({ type: 'Row' }), end({ type: 'Row' }), end({ type: 'Row' }))).toBe('✓ ×3');
   });
 });
