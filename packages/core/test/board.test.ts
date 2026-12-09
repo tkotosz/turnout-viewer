@@ -212,9 +212,10 @@ describe('stepping inside', () => {
       expect(c.x).toBe(above.x);
       expect(above.y + above.height).toBeLessThan(c.y);
     });
-    // the input goes to each; what one does not accept goes on to the one under it
+    // the input goes to each, unlabeled: each says which choice it is
     const fromInput = choose.wires.filter((w) => w.from.chip === 'input');
-    expect(fromInput.map((w) => w.label?.lines[0])).toEqual([undefined, ...Array(8).fill('not accepted above')]);
+    expect(fromInput.map((w) => w.to.chip)).toEqual(choices.map((c) => c.id));
+    expect(fromInput.every((w) => w.label === undefined)).toBe(true);
     // into the gathering chip and out of it: straight
     expect(
       choose.wires

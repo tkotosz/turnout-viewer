@@ -87,7 +87,7 @@ link to it can be shared: `http://127.0.0.1:8070/Users%20API/choose-the-endpoint
 Inside:
 
 - **choose**: the choices one under the other, in the order they are tried. The input goes to
-  the first; what a choice does not accept goes on to the one under it ("not accepted above").
+  the first; what a choice does not accept goes on to the one under it.
   The value of the choice that took it, and the errors any choice gives, come together on the
   right ("first accepted"); the last one not accepting it gives `NoneAccepted`.
 

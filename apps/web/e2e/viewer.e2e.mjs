@@ -121,9 +121,9 @@ try {
   );
   check(
     (await carried('Input', 'value')) === 'ServerRequestInterface' &&
-      (await page.locator('.rail-label', { hasText: 'not accepted above' }).count()) === 8 &&
+      (await page.locator('.wire[data-from="Input"]').count()) === 9 &&
       (await page.locator('[data-chip="first accepted"]').count()) === 1,
-    'the choices in a column: the input to each, what one does not accept going to the one under it',
+    'the choices in a column, the input going to each',
   );
   await shoot('2-choose');
 

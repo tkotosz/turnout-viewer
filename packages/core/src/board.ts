@@ -378,7 +378,7 @@ export function boardInside(inside: Inside): Board {
 
 /**
  * A choose: its choices one under the other, in the order they are tried. The input goes to the
- * first; what a choice does not accept goes on to the one under it ("not accepted above"). The
+ * first; what a choice does not accept goes on to the one under it. The
  * values of the choice that took it, and the errors any choice gave, come together on the right.
  * None accepting it: NoneAccepted, from the last.
  */
@@ -431,7 +431,8 @@ function chooseBoard(stage: Stage): Board {
     subtitle: 'the value of the choice that took it',
     names: [],
     gathered: 'errors leave',
-    inputs: specs.map((_, index) => (index === 0 ? undefined : 'not accepted above')),
+    // the order needs no label: each says which choice it is, and the board's note says how it runs
+    inputs: [],
     takes: specs.map((spec) => `${spec.title}: ${types(spec.after.value)}`),
     note: 'Tries each pipeline in order, top to bottom; the first that accepts the input gives the value. None accepting it: NoneAccepted.',
   });
