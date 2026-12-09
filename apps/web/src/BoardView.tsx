@@ -13,7 +13,7 @@ import {
   type Value,
   type Wire,
 } from '@turnout-viewer/core';
-import { type PointerEvent, useLayoutEffect, useRef, useState, type WheelEvent } from 'react';
+import { type PointerEvent, type ReactNode, useLayoutEffect, useRef, useState, type WheelEvent } from 'react';
 
 interface View {
   x: number;
@@ -68,10 +68,15 @@ export function BoardView({
   carried,
   current,
   stepping,
+  pickedWire,
+  onPickWire,
 }: {
   board: Board;
   selected: Chip | null;
   onSelect: (chip: Chip | null) => void;
+  /** the rail segment picked (its label or, in a replay, its value clicked) */
+  pickedWire: string | null;
+  onPickWire: (wire: Wire) => void;
   onOpen: (chip: Chip) => void;
   /** a run replayed: what each chip did (a chip that did not run is not in it) */
   ran: Map<string, ChipRun> | null;
@@ -175,6 +180,8 @@ export function BoardView({
               wire={wire}
               board={board}
               carried={carried === null ? undefined : (carried.get(wire.id) ?? null)}
+              picked={pickedWire === wire.id}
+              onPick={onPickWire}
             />
           ))}
         </svg>
@@ -202,7 +209,19 @@ function grid(scale: number): string {
   return `${major}px ${major}px, ${major}px ${major}px, ${minor}px ${minor}px, ${minor}px ${minor}px`;
 }
 
-function WireView({ wire, board, carried }: { wire: Wire; board: Board; carried: Value | null | undefined }) {
+function WireView({
+  wire,
+  board,
+  carried,
+  picked,
+  onPick,
+}: {
+  wire: Wire;
+  board: Board;
+  carried: Value | null | undefined;
+  picked: boolean;
+  onPick: (wire: Wire) => void;
+}) {
   const carries = wire.carries.length > 0;
   const from = board.chips.find((c) => c.id === wire.from.chip);
   const to = board.chips.find((c) => c.id === wire.to.chip);
@@ -211,7 +230,7 @@ function WireView({ wire, board, carried }: { wire: Wire; board: Board; carried:
 
   return (
     <g
-      className={`wire rail-${wire.rail} ${carries ? '' : 'empty'} ${replay}`}
+      className={`wire rail-${wire.rail} ${carries ? '' : 'empty'} ${replay} ${picked ? 'picked' : ''}`}
       data-from={from?.title}
       data-to={to?.title}
       data-carries={wire.carries.join(', ')}
@@ -219,8 +238,34 @@ function WireView({ wire, board, carried }: { wire: Wire; board: Board; carried:
       style={{ ['--rail' as string]: railColor(wire.rail, wire.carries) }}
     >
       <path className="rail-line" d={curve(wire.from.at, wire.to.at)} />
-      {wire.label && carried === undefined && <LabelView label={wire.label} />}
-      {carried && <ValueBubble value={carried} from={wire.from.at} to={wire.to.at} rail={wire.rail} />}
+      {wire.label && carried === undefined && (
+        <Picks what={`what this rail carries: ${wire.carries.join(' | ')}`} onPick={() => onPick(wire)}>
+          <LabelView label={wire.label} />
+        </Picks>
+      )}
+      {carried && (
+        <Picks what="what passed here" onPick={() => onPick(wire)}>
+          <ValueBubble value={carried} from={wire.from.at} to={wire.to.at} rail={wire.rail} />
+        </Picks>
+      )}
+    </g>
+  );
+}
+
+/** Something on a rail that opens it in the panel when clicked (a click, not the start of a drag). */
+function Picks({ what, onPick, children }: { what: string; onPick: () => void; children: ReactNode }) {
+  return (
+    <g
+      className="picks"
+      role="button"
+      aria-label={`Show ${what}`}
+      onPointerDown={(event) => event.stopPropagation()}
+      onClick={(event) => {
+        event.stopPropagation();
+        onPick();
+      }}
+    >
+      {children}
     </g>
   );
 }
@@ -253,6 +298,7 @@ function ValueBubble({ value, from, to, rail }: { value: Value; from: Point; to:
 function LabelView({ label }: { label: Label }) {
   return (
     <text className={`rail-label rail-${label.rail}`} x={label.at.x} y={label.at.y} textAnchor={label.anchor}>
+      {label.full !== undefined && <title>{label.full}</title>}
       {label.lines.map((line, index) => (
         <tspan
           key={index}

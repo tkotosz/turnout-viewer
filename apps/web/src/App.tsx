@@ -14,6 +14,7 @@ import {
   shown,
   type Trace,
   upTo,
+  type Wire,
   wiresOn,
   withoutBroken,
 } from '@turnout-viewer/core';
@@ -46,6 +47,8 @@ interface Place {
   path: string[];
   /** the chip selected on the board shown */
   chip: string | null;
+  /** the rail segment picked on the board shown (its label clicked): by its id */
+  wire: string | null;
   /** the run replayed */
   run: string | null;
   /** the step of the run looked at (0 for the first), or null for the whole run */
@@ -61,6 +64,7 @@ function placeOf(location: Location): Place {
     pipeline,
     path,
     chip: query.get('chip'),
+    wire: query.get('wire'),
     run: query.get('run'),
     step: Number.isInteger(step) && step > 0 ? step - 1 : null,
   };
@@ -73,6 +77,7 @@ function addressOf(place: Place, brokenShown: boolean): string {
   const set = (name: string, value: string | null): void =>
     value === null ? query.delete(name) : query.set(name, value);
   set('chip', place.chip);
+  set('wire', place.wire);
   set('run', place.run);
   set('step', place.step === null ? null : String(place.step + 1));
   set('broken', brokenShown ? null : 'hidden');
@@ -89,6 +94,48 @@ function brokenShownAtFirst(): boolean {
   }
 
   return window.localStorage.getItem('turnout-viewer.broken') !== 'hidden';
+}
+
+/** The panel's width: what it was dragged to last in this browser, or the usual. */
+const PANEL_WIDTH = 300;
+function panelWidthAtFirst(): number {
+  const kept = Number(window.localStorage.getItem('turnout-viewer.panel'));
+
+  return Number.isFinite(kept) && kept >= 240 ? kept : PANEL_WIDTH;
+}
+
+/**
+ * The panel's left edge: dragged, the panel wider or narrower (kept in this browser);
+ * double-clicked, back to the usual width.
+ */
+function PanelEdge({ width, onWidth }: { width: number; onWidth: (width: number) => void }) {
+  const set = (to: number): void => {
+    const next = Math.round(Math.max(240, Math.min(window.innerWidth - 320, to)));
+    window.localStorage.setItem('turnout-viewer.panel', String(next));
+    onWidth(next);
+  };
+
+  return (
+    <div
+      className="panel-edge"
+      role="separator"
+      aria-orientation="vertical"
+      aria-label="Drag to resize the panel; double-click for its usual width"
+      title="Drag to resize the panel; double-click for its usual width"
+      onPointerDown={(event) => {
+        const start = { x: event.clientX, width };
+        event.currentTarget.setPointerCapture(event.pointerId);
+        const move = (e: globalThis.PointerEvent): void => set(start.width + (start.x - e.clientX));
+        const up = (): void => {
+          window.removeEventListener('pointermove', move);
+          window.removeEventListener('pointerup', up);
+        };
+        window.addEventListener('pointermove', move);
+        window.addEventListener('pointerup', up);
+      }}
+      onDoubleClick={() => set(PANEL_WIDTH)}
+    />
+  );
 }
 
 /** Whether something broke in a run: an exception, which travels the BrokenPipe rail. */
@@ -154,7 +201,7 @@ export function App() {
         // no pipeline in the address, or one that is not there: the first one
         const now = placeOf(window.location);
         if (list.length > 0 && (now.pipeline === null || !list.includes(now.pipeline))) {
-          const first: Place = { pipeline: list[0] ?? null, path: [], chip: null, run: null, step: null };
+          const first: Place = { pipeline: list[0] ?? null, path: [], chip: null, wire: null, run: null, step: null };
           window.history.replaceState(null, '', addressOf(first, brokenShownAtFirst()));
           setPlace(first);
         }
@@ -269,6 +316,7 @@ export function App() {
   const boards = along?.boards ?? [];
   const board = boards[boards.length - 1];
   const selected = board !== undefined && place.chip !== null ? (chipByKey(board, place.chip) ?? null) : null;
+  const pickedWire = board?.wires.find((wire) => wire.id === place.wire) ?? null;
   const cursor = trace !== null && place.step !== null ? Math.min(place.step, trace.events.length - 1) : null;
 
   const toggleBroken = (): void => {
@@ -282,22 +330,23 @@ export function App() {
     // the pipeline shown: back to its top board, the run kept
     go(
       name === picked
-        ? { ...place, path: [], chip: null, step: null }
-        : { pipeline: name, path: [], chip: null, run: null, step: null },
+        ? { ...place, path: [], chip: null, wire: null, step: null }
+        : { pipeline: name, path: [], chip: null, wire: null, run: null, step: null },
     );
   };
   const select = (chip: Chip | null): void => {
     if (board !== undefined) {
-      go({ ...place, chip: chip === null ? null : chipKey(board, chip) }, 'replace');
+      go({ ...place, chip: chip === null ? null : chipKey(board, chip), wire: null }, 'replace');
     }
   };
+  const pickWire = (wire: Wire): void => go({ ...place, chip: null, wire: wire.id }, 'replace');
   const stepInto = (chip: Chip): void => {
     if (chip.inside !== undefined && board !== undefined && along !== null) {
-      go({ ...place, path: [...along.keys, chipKey(board, chip)], chip: null });
+      go({ ...place, path: [...along.keys, chipKey(board, chip)], chip: null, wire: null });
     }
   };
   const back = (to: number): void => {
-    go({ ...place, path: (along?.keys ?? []).slice(0, to), chip: null });
+    go({ ...place, path: (along?.keys ?? []).slice(0, to), chip: null, wire: null });
   };
   const replay = (id: string): void => go({ ...place, run: id, step: null }, 'replace');
   const stopReplay = (): void => go({ ...place, run: null, step: null }, 'replace');
@@ -311,16 +360,17 @@ export function App() {
     const at = Math.max(0, Math.min(trace.events.length - 1, to));
     const target = trace.events[at];
     const keys = target === undefined ? null : keysTo(top, target.stage);
-    go({ ...place, path: keys ?? along?.keys ?? [], chip: null, step: at }, 'replace');
+    go({ ...place, path: keys ?? along?.keys ?? [], chip: null, wire: null, step: at }, 'replace');
   };
 
+  const [panelWidth, setPanelWidth] = useState<number>(panelWidthAtFirst);
   const depth = boards.length;
   useEffect(() => {
     const onKey = (event: KeyboardEvent): void => {
       if (event.key !== 'Escape') {
         return;
       }
-      if (selected !== null) {
+      if (selected !== null || pickedWire !== null) {
         select(null);
       } else if (depth > 1) {
         back(depth - 2);
@@ -470,13 +520,20 @@ export function App() {
               carried={carried}
               current={current?.id ?? null}
               stepping={cursor !== null}
+              pickedWire={pickedWire?.id ?? null}
+              onPickWire={pickWire}
             />
           )}
         </div>
+        {board !== undefined && <PanelEdge width={panelWidth} onWidth={setPanelWidth} />}
         {board !== undefined && (
           <Panel
+            width={panelWidth}
             board={board}
             chip={selected}
+            wire={pickedWire}
+            passed={pickedWire !== null && carried !== null ? (carried.get(pickedWire.id) ?? null) : null}
+            types={pipeline?.types}
             onOpen={stepInto}
             runs={runs}
             version={newest?.version}

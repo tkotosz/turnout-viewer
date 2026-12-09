@@ -125,18 +125,15 @@ describe('a run on a board', () => {
     expect(shown(startOn(validate, conflict) ?? { type: '' })).toMatch(/^NewUser\(name: "ada2"/);
   });
 
-  it('shows the input going from choice to choice until one accepts it, and the error it gives leaving', () => {
+  it('shows the input reaching each choice it is tried on, and the error the one taking it gives leaving', () => {
     expect(path(choose, run('compare-missing'))).toEqual([
       'Input -value-> Sign up endpoint: ServerRequest(method: "GET", path: "/compare/ada/bob")',
-      'Sign up endpoint -input-> Import users endpoint: ServerRequest(method: "GET", path: "/compare/ada/bob")',
-      'Import users endpoint -input-> List users endpoint: ServerRequest(method: "GET", path: "/compare/ada/bob")',
-      'List users endpoint -input-> Get a user endpoint: ServerRequest(method: "GET", path: "/compare/ada/bob")',
-      'Get a user endpoint -input-> Compare two users endpoint: ServerRequest(method: "GET", path: "/compare/ada/bob")',
-      'Compare two users endpoint -error-> Delete a user endpoint: UserNotFound(name: "bob")',
-      'Delete a user endpoint -error-> Delete matching users endpoint: UserNotFound(name: "bob")',
-      'Delete matching users endpoint -error-> Sign in endpoint: UserNotFound(name: "bob")',
-      'Sign in endpoint -error-> Sign out endpoint: UserNotFound(name: "bob")',
-      'Sign out endpoint -error-> Output: UserNotFound(name: "bob")',
+      'Input -value-> Import users endpoint: ServerRequest(method: "GET", path: "/compare/ada/bob")',
+      'Input -value-> List users endpoint: ServerRequest(method: "GET", path: "/compare/ada/bob")',
+      'Input -value-> Get a user endpoint: ServerRequest(method: "GET", path: "/compare/ada/bob")',
+      'Input -value-> Compare two users endpoint: ServerRequest(method: "GET", path: "/compare/ada/bob")',
+      'Compare two users endpoint -error-> first accepted: UserNotFound(name: "bob")',
+      'first accepted -error-> Output: UserNotFound(name: "bob")',
     ]);
   });
 
