@@ -63,37 +63,49 @@ function path(board: Board, trace: Trace): string[] {
 
 const top = pipelineBoard(users);
 const choose = inside(top, 'choose');
+// the endpoint (HTTP), and the use case it runs
 const create = inside(choose, 'Sign up');
+const signUp = inside(create, 'Sign up');
 
 describe('a run on a board', () => {
-  it('lights the path: the value rail, switched to the error rail, and back by a handler', () => {
+  it('lights the path: the value rail, switched to the error rail, and on', () => {
     // a PSR-7 message has no public properties: it shows as its class
     expect(path(create, run('conflict'))).toEqual([
       'Input -value-> POST /users: ServerRequest(method: "POST", path: "/users", headers: array(1), …)',
-      'POST /users -value-> Read SignUpForm: Matched(request: ServerRequest(method: "POST", path: "/users", headers: array(1), …), rou…',
-      'Read SignUpForm -value-> validate all: SignUpForm(name: "ada2", email: "ada@example.com", password: ***, …)',
+      'POST /users -value-> Read NewUser: Matched(request: ServerRequest(method: "POST", path: "/users", headers: array(1), …), rou…',
+      'Read NewUser -value-> Sign up: NewUser(name: "ada2", email: "ada@example.com", password: ***, …)',
+      'Sign up -error-> Created: UserAlreadyExists(email: "ada@example.com")',
+      'Created -error-> ReportInvalid: UserAlreadyExists(email: "ada@example.com")',
+      'ReportInvalid -error-> Output: UserAlreadyExists(email: "ada@example.com")',
+    ]);
+    expect(path(signUp, run('conflict'))).toEqual([
+      'Input -value-> validate all: NewUser(name: "ada2", email: "ada@example.com", password: ***, …)',
       'validate all -value-> NewAccount: array(5)',
       'NewAccount -value-> SaveAccount: Account(user: User(name: "ada2", email: "ada@example.com"), password: ***)',
-      'SaveAccount -error-> Created: UserAlreadyExists(email: "ada@example.com")',
-      'Created -error-> Answer a conflict: UserAlreadyExists(email: "ada@example.com")',
-      'Answer a conflict -value-> ReportInvalid: Response(status: 409, headers: array(1), body: array(3))',
-      'ReportInvalid -value-> Output: Response(status: 409, headers: array(1), body: array(3))',
+      'SaveAccount -error-> Note a conflict: UserAlreadyExists(email: "ada@example.com")',
+      'Note a conflict -error-> Output: UserAlreadyExists(email: "ada@example.com")',
     ]);
   });
 
   it('tags every chip that ran with how it went', () => {
     expect(tags(create, run('conflict'))).toEqual([
       'POST /users: ✓',
-      'Read SignUpForm: ✓',
+      'Read NewUser: ✓',
+      'Sign up: ✖ UserAlreadyExists',
+    ]);
+    expect(tags(signUp, run('conflict'))).toEqual([
       'validate all: ✓',
       'NewAccount: ✓',
       'SaveAccount: ✖ UserAlreadyExists',
-      'Answer a conflict: ✓',
+      'Note a conflict: ✖ UserAlreadyExists',
     ]);
     // a chip that ran more than once: how often each outcome came, the worst first
-    expect(tags(inside(inside(choose, 'Import users'), 'validate each Check a row'), run('import-invalid'))).toEqual([
-      'CheckRow: ✖ InvalidField ×1 · ✓ ×1',
-    ]);
+    expect(
+      tags(
+        inside(inside(inside(choose, 'Import users'), 'Import users'), 'validate each Check a row'),
+        run('import-invalid'),
+      ),
+    ).toEqual(['CheckRow: ✖ InvalidField ×1 · ✓ ×1']);
   });
 
   it("gives what came in and what went out, for the board's Input and Output", () => {
@@ -102,14 +114,14 @@ describe('a run on a board', () => {
     expect(shown(startOn(create, conflict) ?? { type: '' })).toBe(
       'ServerRequest(method: "POST", path: "/users", headers: array(1), …)',
     );
-    expect(shown(endOn(create, conflict) ?? { type: '' })).toBe(
-      'Response(status: 409, headers: array(1), body: array(3))',
-    );
+    // the endpoint leaves the conflict to the application, which answers it
+    expect(shown(endOn(create, conflict) ?? { type: '' })).toBe('UserAlreadyExists(email: "ada@example.com")');
     expect(shown(endOn(top, conflict) ?? { type: '' })).toBe(
       'Response(status: 409, headers: array(1), body: array(3))',
     );
-    const validate = inside(create, 'validate all');
-    expect(shown(startOn(validate, conflict) ?? { type: '' })).toMatch(/^SignUpForm\(name: "ada2"/);
+    expect(shown(startOn(signUp, conflict) ?? { type: '' })).toMatch(/^NewUser\(name: "ada2"/);
+    const validate = inside(signUp, 'validate all');
+    expect(shown(startOn(validate, conflict) ?? { type: '' })).toMatch(/^NewUser\(name: "ada2"/);
   });
 
   it('shows the input going from choice to choice until one accepts it, and the error it gives leaving', () => {
@@ -127,26 +139,32 @@ describe('a run on a board', () => {
   });
 
   it('shows the parts of an all, the first error stopping it', () => {
-    const all = inside(inside(choose, 'Compare two users'), 'all');
+    const all = inside(inside(inside(choose, 'Compare two users'), 'Compare two users'), 'all');
 
     expect(path(all, run('compare-missing'))).toEqual([
-      'Input -value-> first: Compared(first: "ada", second: "bob")',
+      'Input -value-> first: Pair(first: "ada", second: "bob")',
       'first -value-> by name: User(name: "ada", email: "ada@example.com")',
-      'Input -value-> second: Compared(first: "ada", second: "bob")',
+      'Input -value-> second: Pair(first: "ada", second: "bob")',
       'second -error-> by name: UserNotFound(name: "bob")',
       'by name -error-> Output: UserNotFound(name: "bob")',
     ]);
   });
 
   it('keeps a tee on the value rail', () => {
-    expect(path(inside(choose, 'List users'), run('list'))).toContain(
-      'Audit -value-> Listed: Listing(users: list(2), type: "application/json")',
-    );
+    const list = inside(inside(inside(inside(choose, 'List users'), 'all'), 'users'), 'List users');
+
+    expect(path(list, run('list'))).toEqual([
+      'Input -value-> FindAll: AllUsers',
+      'FindAll -value-> Audit: list(2)',
+      'Audit -value-> Output: list(2)',
+    ]);
   });
 
   it('leaves dark what a run did not reach', () => {
     expect(tags(inside(choose, 'Import users'), run('nowhere'))).toEqual(['POST /users/import: ✖ NotAccepted']);
-    expect(path(inside(inside(choose, 'Compare two users'), 'all'), run('nowhere'))).toEqual([]);
+    expect(
+      path(inside(inside(inside(choose, 'Compare two users'), 'Compare two users'), 'all'), run('nowhere')),
+    ).toEqual([]);
   });
 });
 
@@ -162,9 +180,11 @@ describe('stepping through a run', () => {
 
     expect(steps[0]).toBe('Users API | Same origin');
     expect(steps).toContain('Users API | choose');
-    expect(steps).toContain('Users API › choose › Sign up | SaveAccount');
-    expect(steps).toContain('Users API › choose › Sign up › validate all | name');
-    expect(steps).toContain('Users API › choose › Sign up › Answer a conflict | Conflict');
+    expect(steps).toContain('Users API › choose › Sign up | Read NewUser');
+    expect(steps).toContain('Users API › choose › Sign up › Sign up | SaveAccount');
+    expect(steps).toContain('Users API › choose › Sign up › Sign up › validate all | name');
+    expect(steps).toContain('Users API › choose › Sign up › Sign up › Note a conflict | LogConflict');
+    expect(steps.at(-1)).toBe('Users API | Conflict');
   });
 
   it('does not open a pipeline of one plain step: the step shows on its chip', () => {
@@ -173,19 +193,19 @@ describe('stepping through a run', () => {
     const boards = email === undefined ? null : pathTo(top, email.stage);
     const last = boards?.[boards.length - 1];
 
-    expect(boards?.map((b) => b.title)).toEqual(['Users API', 'choose', 'Sign up', 'validate all']);
+    expect(boards?.map((b) => b.title)).toEqual(['Users API', 'choose', 'Sign up', 'Sign up', 'validate all']);
     expect(last && email && chipOf(last, email)?.title).toBe('email');
   });
 
   it('lights an all only as far as its parts have run, at a step', () => {
     const conflict = run('conflict');
     const email = conflict.events.findIndex((event) => event.value.text === '"ada@example.com"');
-    const validate = inside(create, 'validate all');
+    const validate = inside(signUp, 'validate all');
 
     expect(path(validate, upTo(conflict, email))).toEqual([
-      'Input -value-> name: SignUpForm(name: "ada2", email: "ada@example.com", password: ***, …)',
+      'Input -value-> name: NewUser(name: "ada2", email: "ada@example.com", password: ***, …)',
       'name -value-> by name: "ada2"',
-      'Input -value-> email: SignUpForm(name: "ada2", email: "ada@example.com", password: ***, …)',
+      'Input -value-> email: NewUser(name: "ada2", email: "ada@example.com", password: ***, …)',
       'email -value-> by name: "ada@example.com"',
     ]);
   });
@@ -196,8 +216,12 @@ describe('stepping through a run', () => {
       (event) => event.event === 'out' && event.value.type === 'UserAlreadyExists',
     );
 
+    expect(path(signUp, upTo(conflict, save)).at(-1)).toBe(
+      'SaveAccount -error-> Note a conflict: UserAlreadyExists(email: "ada@example.com")',
+    );
+    // outside, the use case is still running: the endpoint lit up to the chip running it
     expect(path(create, upTo(conflict, save)).at(-1)).toBe(
-      'SaveAccount -error-> Created: UserAlreadyExists(email: "ada@example.com")',
+      'Read NewUser -value-> Sign up: NewUser(name: "ada2", email: "ada@example.com", password: ***, …)',
     );
   });
 });

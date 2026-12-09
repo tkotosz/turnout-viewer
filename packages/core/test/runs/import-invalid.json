@@ -1,11 +1,11 @@
 {
     "format": "turnout.trace/1",
-    "id": "20261209-083810-582201-8138",
+    "id": "20261209-114715-987017-8593",
     "pipeline": "Users API",
-    "version": "e103398d5e78",
+    "version": "4ac71488307e",
     "label": "POST /users/import",
-    "at": "2026-12-09T08:38:10+00:00",
-    "ms": 2.636,
+    "at": "2026-12-09T11:47:15+00:00",
+    "ms": 2.574,
     "outcome": "value",
     "failed": false,
     "input": {
@@ -84,7 +84,7 @@
                     }
                 }
             },
-            "ms": 0.056
+            "ms": 0.08
         },
         {
             "stage": "0",
@@ -114,7 +114,7 @@
                     }
                 }
             },
-            "ms": 0.091
+            "ms": 0.119
         },
         {
             "stage": "1",
@@ -144,7 +144,7 @@
                     }
                 }
             },
-            "ms": 0.124
+            "ms": 0.153
         },
         {
             "stage": "1.0.0",
@@ -174,7 +174,7 @@
                     }
                 }
             },
-            "ms": 0.157
+            "ms": 0.187
         },
         {
             "stage": "1.0.0",
@@ -188,7 +188,7 @@
                     "reason": "not POST /users"
                 }
             },
-            "ms": 0.173
+            "ms": 0.205
         },
         {
             "stage": "1.1.0",
@@ -218,7 +218,7 @@
                     }
                 }
             },
-            "ms": 0.213
+            "ms": 0.241
         },
         {
             "stage": "1.1.0",
@@ -253,7 +253,7 @@
                     "params": []
                 }
             },
-            "ms": 0.258
+            "ms": 0.286
         },
         {
             "stage": "1.1.1",
@@ -288,7 +288,7 @@
                     "params": []
                 }
             },
-            "ms": 0.298
+            "ms": 0.326
         },
         {
             "stage": "1.1.1",
@@ -328,7 +328,7 @@
                     "params": []
                 }
             },
-            "ms": 0.493
+            "ms": 0.558
         },
         {
             "stage": "1.1.2",
@@ -368,7 +368,7 @@
                     "params": []
                 }
             },
-            "ms": 0.545
+            "ms": 0.609
         },
         {
             "stage": "1.1.2",
@@ -392,7 +392,7 @@
                     ]
                 }
             },
-            "ms": 2.391
+            "ms": 2.269
         },
         {
             "stage": "1.1.3",
@@ -416,10 +416,34 @@
                     ]
                 }
             },
-            "ms": 2.411
+            "ms": 2.292
         },
         {
-            "stage": "1.1.3",
+            "stage": "1.1.3.0.0",
+            "event": "in",
+            "value": {
+                "type": "Import",
+                "text": "Import(rows: list(2))",
+                "full": {
+                    "@": "Import",
+                    "rows": [
+                        {
+                            "@": "Row",
+                            "name": "linus",
+                            "email": "linus@example.com"
+                        },
+                        {
+                            "@": "Row",
+                            "name": "y",
+                            "email": "nope"
+                        }
+                    ]
+                }
+            },
+            "ms": 2.31
+        },
+        {
+            "stage": "1.1.3.0.0",
             "event": "out",
             "value": {
                 "type": "list(2)",
@@ -437,10 +461,10 @@
                     }
                 ]
             },
-            "ms": 2.424
+            "ms": 2.324
         },
         {
-            "stage": "1.1.4",
+            "stage": "1.1.3.0.1",
             "event": "in",
             "value": {
                 "type": "list(2)",
@@ -458,10 +482,10 @@
                     }
                 ]
             },
-            "ms": 2.44
+            "ms": 2.346
         },
         {
-            "stage": "1.1.4.0.0",
+            "stage": "1.1.3.0.1.0.0",
             "event": "in",
             "value": {
                 "type": "Row",
@@ -472,10 +496,10 @@
                     "email": "linus@example.com"
                 }
             },
-            "ms": 2.456
+            "ms": 2.365
         },
         {
-            "stage": "1.1.4.0.0",
+            "stage": "1.1.3.0.1.0.0",
             "event": "out",
             "value": {
                 "type": "User",
@@ -486,10 +510,10 @@
                     "email": "linus@example.com"
                 }
             },
-            "ms": 2.47
+            "ms": 2.381
         },
         {
-            "stage": "1.1.4.0.0",
+            "stage": "1.1.3.0.1.0.0",
             "event": "in",
             "value": {
                 "type": "Row",
@@ -500,10 +524,10 @@
                     "email": "nope"
                 }
             },
-            "ms": 2.484
+            "ms": 2.396
         },
         {
-            "stage": "1.1.4.0.0",
+            "stage": "1.1.3.0.1.0.0",
             "event": "out",
             "value": {
                 "type": "InvalidField",
@@ -515,10 +539,10 @@
                     "problem": "at least 2 characters"
                 }
             },
-            "ms": 2.499
+            "ms": 2.413
         },
         {
-            "stage": "1.1.4",
+            "stage": "1.1.3.0.1",
             "event": "out",
             "value": {
                 "type": "Invalid",
@@ -535,10 +559,30 @@
                     }
                 }
             },
-            "ms": 2.513
+            "ms": 2.429
         },
         {
-            "stage": "1.1.8",
+            "stage": "1.1.3",
+            "event": "out",
+            "value": {
+                "type": "Invalid",
+                "error": true,
+                "text": "Invalid(errors: array(1))",
+                "full": {
+                    "@": "Invalid",
+                    "errors": {
+                        "1": {
+                            "@": "InvalidField",
+                            "field": "name",
+                            "problem": "at least 2 characters"
+                        }
+                    }
+                }
+            },
+            "ms": 2.444
+        },
+        {
+            "stage": "1.1.5",
             "event": "in",
             "value": {
                 "type": "Invalid",
@@ -555,10 +599,10 @@
                     }
                 }
             },
-            "ms": 2.53
+            "ms": 2.459
         },
         {
-            "stage": "1.1.8",
+            "stage": "1.1.5",
             "event": "out",
             "value": {
                 "type": "Response",
@@ -582,7 +626,7 @@
                     }
                 }
             },
-            "ms": 2.592
+            "ms": 2.526
         },
         {
             "stage": "1",
@@ -609,7 +653,7 @@
                     }
                 }
             },
-            "ms": 2.62
+            "ms": 2.555
         }
     ]
 }

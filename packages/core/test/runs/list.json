@@ -1,11 +1,11 @@
 {
     "format": "turnout.trace/1",
-    "id": "20261209-083810-591312-b7ad",
+    "id": "20261209-114716-002289-2274",
     "pipeline": "Users API",
-    "version": "e103398d5e78",
+    "version": "4ac71488307e",
     "label": "GET /users",
-    "at": "2026-12-09T08:38:10+00:00",
-    "ms": 0.741,
+    "at": "2026-12-09T11:47:16+00:00",
+    "ms": 1.025,
     "outcome": "value",
     "failed": false,
     "input": {
@@ -54,7 +54,7 @@
                     "path": "/users"
                 }
             },
-            "ms": 0.063
+            "ms": 0.11
         },
         {
             "stage": "0",
@@ -68,7 +68,7 @@
                     "path": "/users"
                 }
             },
-            "ms": 0.085
+            "ms": 0.132
         },
         {
             "stage": "1",
@@ -82,7 +82,7 @@
                     "path": "/users"
                 }
             },
-            "ms": 0.104
+            "ms": 0.151
         },
         {
             "stage": "1.0.0",
@@ -96,7 +96,7 @@
                     "path": "/users"
                 }
             },
-            "ms": 0.124
+            "ms": 0.171
         },
         {
             "stage": "1.0.0",
@@ -110,7 +110,7 @@
                     "reason": "not POST /users"
                 }
             },
-            "ms": 0.14
+            "ms": 0.186
         },
         {
             "stage": "1.1.0",
@@ -124,7 +124,7 @@
                     "path": "/users"
                 }
             },
-            "ms": 0.161
+            "ms": 0.238
         },
         {
             "stage": "1.1.0",
@@ -138,7 +138,7 @@
                     "reason": "not POST /users/import"
                 }
             },
-            "ms": 0.173
+            "ms": 0.251
         },
         {
             "stage": "1.2.0",
@@ -152,7 +152,7 @@
                     "path": "/users"
                 }
             },
-            "ms": 0.194
+            "ms": 0.272
         },
         {
             "stage": "1.2.0",
@@ -171,7 +171,7 @@
                     "params": []
                 }
             },
-            "ms": 0.228
+            "ms": 0.327
         },
         {
             "stage": "1.2.1",
@@ -190,7 +190,7 @@
                     "params": []
                 }
             },
-            "ms": 0.287
+            "ms": 0.375
         },
         {
             "stage": "1.2.1",
@@ -213,7 +213,7 @@
                     "type": "application/json"
                 }
             },
-            "ms": 0.509
+            "ms": 0.644
         },
         {
             "stage": "1.2.2",
@@ -236,76 +236,181 @@
                     "type": "application/json"
                 }
             },
-            "ms": 0.538
+            "ms": 0.695
         },
         {
-            "stage": "1.2.2",
-            "event": "out",
-            "value": {
-                "type": "Listing",
-                "text": "Listing(users: list(2), type: \"application/json\")",
-                "full": {
-                    "@": "Listing",
-                    "users": [
-                        {
-                            "@": "User",
-                            "name": "ada",
-                            "email": "ada@example.com"
-                        },
-                        {
-                            "@": "User",
-                            "name": "alan",
-                            "email": "alan@example.org"
-                        }
-                    ],
-                    "type": "application/json"
-                }
-            },
-            "ms": 0.571
-        },
-        {
-            "stage": "1.2.3",
+            "stage": "1.2.2.type.0",
             "event": "in",
             "value": {
-                "type": "Listing",
-                "text": "Listing(users: list(2), type: \"application/json\")",
+                "type": "Negotiated",
+                "text": "Negotiated(value: Matched(request: ServerRequest, route: \"GET /users\", params: list(0)), …",
                 "full": {
-                    "@": "Listing",
-                    "users": [
-                        {
-                            "@": "User",
-                            "name": "ada",
-                            "email": "ada@example.com"
+                    "@": "Negotiated",
+                    "value": {
+                        "@": "Matched",
+                        "request": {
+                            "@": "ServerRequest",
+                            "method": "GET",
+                            "path": "/users"
                         },
-                        {
-                            "@": "User",
-                            "name": "alan",
-                            "email": "alan@example.org"
-                        }
-                    ],
+                        "route": "GET /users",
+                        "params": []
+                    },
                     "type": "application/json"
                 }
             },
-            "ms": 0.601
+            "ms": 0.724
         },
         {
-            "stage": "1.2.3",
+            "stage": "1.2.2.type.0",
+            "event": "out",
+            "value": {
+                "type": "string",
+                "text": "\"application/json\"",
+                "full": "application/json"
+            },
+            "ms": 0.733
+        },
+        {
+            "stage": "1.2.2.users.0",
+            "event": "in",
+            "value": {
+                "type": "Negotiated",
+                "text": "Negotiated(value: Matched(request: ServerRequest, route: \"GET /users\", params: list(0)), …",
+                "full": {
+                    "@": "Negotiated",
+                    "value": {
+                        "@": "Matched",
+                        "request": {
+                            "@": "ServerRequest",
+                            "method": "GET",
+                            "path": "/users"
+                        },
+                        "route": "GET /users",
+                        "params": []
+                    },
+                    "type": "application/json"
+                }
+            },
+            "ms": 0.762
+        },
+        {
+            "stage": "1.2.2.users.0",
+            "event": "out",
+            "value": {
+                "type": "AllUsers",
+                "text": "AllUsers",
+                "full": {
+                    "@": "AllUsers"
+                }
+            },
+            "ms": 0.771
+        },
+        {
+            "stage": "1.2.2.users.1",
+            "event": "in",
+            "value": {
+                "type": "AllUsers",
+                "text": "AllUsers",
+                "full": {
+                    "@": "AllUsers"
+                }
+            },
+            "ms": 0.781
+        },
+        {
+            "stage": "1.2.2.users.1.0.0",
+            "event": "in",
+            "value": {
+                "type": "AllUsers",
+                "text": "AllUsers",
+                "full": {
+                    "@": "AllUsers"
+                }
+            },
+            "ms": 0.792
+        },
+        {
+            "stage": "1.2.2.users.1.0.0",
+            "event": "out",
+            "value": {
+                "type": "list(2)",
+                "text": "list(2)",
+                "full": [
+                    {
+                        "@": "User",
+                        "name": "ada",
+                        "email": "ada@example.com"
+                    },
+                    {
+                        "@": "User",
+                        "name": "alan",
+                        "email": "alan@example.org"
+                    }
+                ]
+            },
+            "ms": 0.81
+        },
+        {
+            "stage": "1.2.2.users.1.0.1",
+            "event": "in",
+            "value": {
+                "type": "list(2)",
+                "text": "list(2)",
+                "full": [
+                    {
+                        "@": "User",
+                        "name": "ada",
+                        "email": "ada@example.com"
+                    },
+                    {
+                        "@": "User",
+                        "name": "alan",
+                        "email": "alan@example.org"
+                    }
+                ]
+            },
+            "ms": 0.826
+        },
+        {
+            "stage": "1.2.2.users.1.0.1",
             "event": "out",
             "value": {
                 "type": "null",
                 "text": "null",
                 "full": null
             },
-            "ms": 0.613
+            "ms": 0.836
         },
         {
-            "stage": "1.2.4",
-            "event": "in",
+            "stage": "1.2.2.users.1",
+            "event": "out",
             "value": {
-                "type": "Listing",
-                "text": "Listing(users: list(2), type: \"application/json\")",
+                "type": "list(2)",
+                "text": "list(2)",
+                "full": [
+                    {
+                        "@": "User",
+                        "name": "ada",
+                        "email": "ada@example.com"
+                    },
+                    {
+                        "@": "User",
+                        "name": "alan",
+                        "email": "alan@example.org"
+                    }
+                ]
+            },
+            "ms": 0.849
+        },
+        {
+            "stage": "1.2.2",
+            "event": "out",
+            "value": {
+                "type": "array(2)",
+                "text": "array(2)",
                 "full": {
-                    "@": "Listing",
+                    "type": "application/json",
                     "users": [
                         {
                             "@": "User",
@@ -317,14 +422,37 @@
                             "name": "alan",
                             "email": "alan@example.org"
                         }
-                    ],
-                    "type": "application/json"
+                    ]
                 }
             },
-            "ms": 0.633
+            "ms": 0.861
         },
         {
-            "stage": "1.2.4",
+            "stage": "1.2.3",
+            "event": "in",
+            "value": {
+                "type": "array(2)",
+                "text": "array(2)",
+                "full": {
+                    "type": "application/json",
+                    "users": [
+                        {
+                            "@": "User",
+                            "name": "ada",
+                            "email": "ada@example.com"
+                        },
+                        {
+                            "@": "User",
+                            "name": "alan",
+                            "email": "alan@example.org"
+                        }
+                    ]
+                }
+            },
+            "ms": 0.876
+        },
+        {
+            "stage": "1.2.3",
             "event": "out",
             "value": {
                 "type": "Response",
@@ -350,7 +478,7 @@
                     }
                 }
             },
-            "ms": 0.695
+            "ms": 0.962
         },
         {
             "stage": "1",
@@ -379,7 +507,7 @@
                     }
                 }
             },
-            "ms": 0.724
+            "ms": 0.99
         }
     ]
 }

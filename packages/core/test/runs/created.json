@@ -1,11 +1,11 @@
 {
     "format": "turnout.trace/1",
-    "id": "20261209-083810-562577-48ef",
+    "id": "20261209-114715-958982-789d",
     "pipeline": "Users API",
-    "version": "e103398d5e78",
+    "version": "4ac71488307e",
     "label": "POST /users",
-    "at": "2026-12-09T08:38:10+00:00",
-    "ms": 10.216,
+    "at": "2026-12-09T11:47:15+00:00",
+    "ms": 10.253,
     "outcome": "value",
     "failed": false,
     "input": {
@@ -65,7 +65,7 @@
                     }
                 }
             },
-            "ms": 0.21
+            "ms": 0.316
         },
         {
             "stage": "0",
@@ -89,7 +89,7 @@
                     }
                 }
             },
-            "ms": 0.281
+            "ms": 0.389
         },
         {
             "stage": "1",
@@ -113,7 +113,7 @@
                     }
                 }
             },
-            "ms": 0.309
+            "ms": 0.419
         },
         {
             "stage": "1.0.0",
@@ -137,7 +137,7 @@
                     }
                 }
             },
-            "ms": 0.336
+            "ms": 0.445
         },
         {
             "stage": "1.0.0",
@@ -166,7 +166,7 @@
                     "params": []
                 }
             },
-            "ms": 0.377
+            "ms": 0.488
         },
         {
             "stage": "1.0.1",
@@ -195,16 +195,16 @@
                     "params": []
                 }
             },
-            "ms": 0.415
+            "ms": 0.521
         },
         {
             "stage": "1.0.1",
             "event": "out",
             "value": {
-                "type": "SignUpForm",
-                "text": "SignUpForm(name: \"grace\", email: \"grace@example.com\", password: ***, …)",
+                "type": "NewUser",
+                "text": "NewUser(name: \"grace\", email: \"grace@example.com\", password: ***, …)",
                 "full": {
-                    "@": "SignUpForm",
+                    "@": "NewUser",
                     "name": "grace",
                     "email": "grace@example.com",
                     "password": "***",
@@ -212,16 +212,16 @@
                     "terms": "yes"
                 }
             },
-            "ms": 8.941
+            "ms": 8.898
         },
         {
             "stage": "1.0.2",
             "event": "in",
             "value": {
-                "type": "SignUpForm",
-                "text": "SignUpForm(name: \"grace\", email: \"grace@example.com\", password: ***, …)",
+                "type": "NewUser",
+                "text": "NewUser(name: \"grace\", email: \"grace@example.com\", password: ***, …)",
                 "full": {
-                    "@": "SignUpForm",
+                    "@": "NewUser",
                     "name": "grace",
                     "email": "grace@example.com",
                     "password": "***",
@@ -229,16 +229,16 @@
                     "terms": "yes"
                 }
             },
-            "ms": 8.968
+            "ms": 8.922
         },
         {
-            "stage": "1.0.2.name.0",
+            "stage": "1.0.2.0.0",
             "event": "in",
             "value": {
-                "type": "SignUpForm",
-                "text": "SignUpForm(name: \"grace\", email: \"grace@example.com\", password: ***, …)",
+                "type": "NewUser",
+                "text": "NewUser(name: \"grace\", email: \"grace@example.com\", password: ***, …)",
                 "full": {
-                    "@": "SignUpForm",
+                    "@": "NewUser",
                     "name": "grace",
                     "email": "grace@example.com",
                     "password": "***",
@@ -246,26 +246,43 @@
                     "terms": "yes"
                 }
             },
-            "ms": 9.044
+            "ms": 8.943
         },
         {
-            "stage": "1.0.2.name.0",
+            "stage": "1.0.2.0.0.name.0",
+            "event": "in",
+            "value": {
+                "type": "NewUser",
+                "text": "NewUser(name: \"grace\", email: \"grace@example.com\", password: ***, …)",
+                "full": {
+                    "@": "NewUser",
+                    "name": "grace",
+                    "email": "grace@example.com",
+                    "password": "***",
+                    "confirmPassword": "***",
+                    "terms": "yes"
+                }
+            },
+            "ms": 9.016
+        },
+        {
+            "stage": "1.0.2.0.0.name.0",
             "event": "out",
             "value": {
                 "type": "string",
                 "text": "\"grace\"",
                 "full": "grace"
             },
-            "ms": 9.056
+            "ms": 9.028
         },
         {
-            "stage": "1.0.2.email.0",
+            "stage": "1.0.2.0.0.email.0",
             "event": "in",
             "value": {
-                "type": "SignUpForm",
-                "text": "SignUpForm(name: \"grace\", email: \"grace@example.com\", password: ***, …)",
+                "type": "NewUser",
+                "text": "NewUser(name: \"grace\", email: \"grace@example.com\", password: ***, …)",
                 "full": {
-                    "@": "SignUpForm",
+                    "@": "NewUser",
                     "name": "grace",
                     "email": "grace@example.com",
                     "password": "***",
@@ -273,66 +290,66 @@
                     "terms": "yes"
                 }
             },
-            "ms": 9.075
+            "ms": 9.052
         },
         {
-            "stage": "1.0.2.email.0",
+            "stage": "1.0.2.0.0.email.0",
             "event": "out",
             "value": {
                 "type": "string",
                 "text": "\"grace@example.com\"",
                 "full": "grace@example.com"
             },
-            "ms": 9.083
+            "ms": 9.062
         },
         {
-            "stage": "1.0.2.password.0",
+            "stage": "1.0.2.0.0.password.0",
             "event": "in",
             "value": {
-                "type": "SignUpForm",
+                "type": "NewUser",
                 "text": "***",
                 "full": "***"
             },
-            "ms": 9.091
+            "ms": 9.071
         },
         {
-            "stage": "1.0.2.password.0",
+            "stage": "1.0.2.0.0.password.0",
             "event": "out",
             "value": {
                 "type": "string",
                 "text": "***",
                 "full": "***"
             },
-            "ms": 9.096
+            "ms": 9.078
         },
         {
-            "stage": "1.0.2.confirmPassword.0",
+            "stage": "1.0.2.0.0.confirmPassword.0",
             "event": "in",
             "value": {
-                "type": "SignUpForm",
+                "type": "NewUser",
                 "text": "***",
                 "full": "***"
             },
-            "ms": 9.103
+            "ms": 9.117
         },
         {
-            "stage": "1.0.2.confirmPassword.0",
+            "stage": "1.0.2.0.0.confirmPassword.0",
             "event": "out",
             "value": {
                 "type": "string",
                 "text": "***",
                 "full": "***"
             },
-            "ms": 9.107
+            "ms": 9.124
         },
         {
-            "stage": "1.0.2.terms.0",
+            "stage": "1.0.2.0.0.terms.0",
             "event": "in",
             "value": {
-                "type": "SignUpForm",
-                "text": "SignUpForm(name: \"grace\", email: \"grace@example.com\", password: ***, …)",
+                "type": "NewUser",
+                "text": "NewUser(name: \"grace\", email: \"grace@example.com\", password: ***, …)",
                 "full": {
-                    "@": "SignUpForm",
+                    "@": "NewUser",
                     "name": "grace",
                     "email": "grace@example.com",
                     "password": "***",
@@ -340,90 +357,104 @@
                     "terms": "yes"
                 }
             },
-            "ms": 9.124
+            "ms": 9.16
         },
         {
-            "stage": "1.0.2.terms.0",
+            "stage": "1.0.2.0.0.terms.0",
             "event": "out",
             "value": {
                 "type": "bool",
                 "text": "true",
                 "full": true
             },
-            "ms": 9.133
+            "ms": 9.17
+        },
+        {
+            "stage": "1.0.2.0.0",
+            "event": "out",
+            "value": {
+                "type": "array(5)",
+                "text": "array(5)",
+                "full": {
+                    "name": "grace",
+                    "email": "grace@example.com",
+                    "password": "***",
+                    "confirmPassword": "***",
+                    "terms": true
+                }
+            },
+            "ms": 9.182
+        },
+        {
+            "stage": "1.0.2.0.1",
+            "event": "in",
+            "value": {
+                "type": "array(5)",
+                "text": "array(5)",
+                "full": {
+                    "name": "grace",
+                    "email": "grace@example.com",
+                    "password": "***",
+                    "confirmPassword": "***",
+                    "terms": true
+                }
+            },
+            "ms": 9.195
+        },
+        {
+            "stage": "1.0.2.0.1",
+            "event": "out",
+            "value": {
+                "type": "Account",
+                "text": "Account(user: User(name: \"grace\", email: \"grace@example.com\"), password: ***)",
+                "full": {
+                    "@": "Account",
+                    "user": {
+                        "@": "User",
+                        "name": "grace",
+                        "email": "grace@example.com"
+                    },
+                    "password": "***"
+                }
+            },
+            "ms": 9.215
+        },
+        {
+            "stage": "1.0.2.0.2",
+            "event": "in",
+            "value": {
+                "type": "Account",
+                "text": "Account(user: User(name: \"grace\", email: \"grace@example.com\"), password: ***)",
+                "full": {
+                    "@": "Account",
+                    "user": {
+                        "@": "User",
+                        "name": "grace",
+                        "email": "grace@example.com"
+                    },
+                    "password": "***"
+                }
+            },
+            "ms": 9.233
+        },
+        {
+            "stage": "1.0.2.0.2",
+            "event": "out",
+            "value": {
+                "type": "User",
+                "text": "User(name: \"grace\", email: \"grace@example.com\")",
+                "full": {
+                    "@": "User",
+                    "name": "grace",
+                    "email": "grace@example.com"
+                }
+            },
+            "ms": 10.115
         },
         {
             "stage": "1.0.2",
             "event": "out",
             "value": {
-                "type": "array(5)",
-                "text": "array(5)",
-                "full": {
-                    "name": "grace",
-                    "email": "grace@example.com",
-                    "password": "***",
-                    "confirmPassword": "***",
-                    "terms": true
-                }
-            },
-            "ms": 9.143
-        },
-        {
-            "stage": "1.0.3",
-            "event": "in",
-            "value": {
-                "type": "array(5)",
-                "text": "array(5)",
-                "full": {
-                    "name": "grace",
-                    "email": "grace@example.com",
-                    "password": "***",
-                    "confirmPassword": "***",
-                    "terms": true
-                }
-            },
-            "ms": 9.156
-        },
-        {
-            "stage": "1.0.3",
-            "event": "out",
-            "value": {
-                "type": "Account",
-                "text": "Account(user: User(name: \"grace\", email: \"grace@example.com\"), password: ***)",
-                "full": {
-                    "@": "Account",
-                    "user": {
-                        "@": "User",
-                        "name": "grace",
-                        "email": "grace@example.com"
-                    },
-                    "password": "***"
-                }
-            },
-            "ms": 9.175
-        },
-        {
-            "stage": "1.0.4",
-            "event": "in",
-            "value": {
-                "type": "Account",
-                "text": "Account(user: User(name: \"grace\", email: \"grace@example.com\"), password: ***)",
-                "full": {
-                    "@": "Account",
-                    "user": {
-                        "@": "User",
-                        "name": "grace",
-                        "email": "grace@example.com"
-                    },
-                    "password": "***"
-                }
-            },
-            "ms": 9.191
-        },
-        {
-            "stage": "1.0.4",
-            "event": "out",
-            "value": {
                 "type": "User",
                 "text": "User(name: \"grace\", email: \"grace@example.com\")",
                 "full": {
@@ -432,10 +463,10 @@
                     "email": "grace@example.com"
                 }
             },
-            "ms": 10.076
+            "ms": 10.127
         },
         {
-            "stage": "1.0.5",
+            "stage": "1.0.3",
             "event": "in",
             "value": {
                 "type": "User",
@@ -446,10 +477,10 @@
                     "email": "grace@example.com"
                 }
             },
-            "ms": 10.089
+            "ms": 10.139
         },
         {
-            "stage": "1.0.5",
+            "stage": "1.0.3",
             "event": "out",
             "value": {
                 "type": "Response",
@@ -466,7 +497,7 @@
                     }
                 }
             },
-            "ms": 10.157
+            "ms": 10.201
         },
         {
             "stage": "1",
@@ -486,7 +517,7 @@
                     }
                 }
             },
-            "ms": 10.182
+            "ms": 10.224
         }
     ]
 }

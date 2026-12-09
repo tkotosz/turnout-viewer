@@ -37,20 +37,26 @@ function rail(board: Board, which: Rail): string[] {
 }
 
 const choose = inside(pipelineBoard(users), 'choose');
+// the endpoint (HTTP), and the use case it runs, a pipeline of its own
 const create = inside(choose, 'Sign up');
+const signUp = inside(create, 'Sign up');
 
 describe('a pipeline on two rails', () => {
   it('carries the value along its steps, and what handlers recover', () => {
     expect(rail(create, 'value')).toEqual([
       'Input | ServerRequestInterface | POST /users',
-      'POST /users | Matched<array{}> | Read SignUpForm',
-      'Read SignUpForm | SignUpForm | validate all',
+      'POST /users | Matched<array{}> | Read NewUser',
+      'Read NewUser | NewUser | Sign up',
+      'Sign up | User | Created',
+      'Created | ResponseInterface | ReportInvalid',
+      'ReportInvalid | ResponseInterface | Output',
+    ]);
+    expect(rail(signUp, 'value')).toEqual([
+      'Input | NewUser | validate all',
       'validate all | array{name: string, email: string, password: string, confirmPassword: string, terms: bool} | NewAccount',
       'NewAccount | Account | SaveAccount',
-      'SaveAccount | User | Created',
-      'Created | ResponseInterface | Answer a conflict',
-      'Answer a conflict | ResponseInterface | ReportInvalid',
-      'ReportInvalid | ResponseInterface | Output',
+      'SaveAccount | User | Note a conflict',
+      'Note a conflict | User | Output',
     ]);
   });
 
@@ -58,15 +64,14 @@ describe('a pipeline on two rails', () => {
     // the route reads the request (PSR-7 methods may throw): a BrokenPipe from it on
     expect(rail(create, 'error')).toEqual([
       'Input |  | POST /users',
-      `POST /users | NotAccepted, ${BROKEN} | Read SignUpForm`,
-      `Read SignUpForm | NotAccepted, InvalidInput, UnreadableBody, ${BROKEN} | validate all`,
-      `validate all | NotAccepted, InvalidInput, UnreadableBody, Invalid, ${BROKEN} | NewAccount`,
-      `NewAccount | NotAccepted, InvalidInput, UnreadableBody, Invalid, ${BROKEN} | SaveAccount`,
-      `SaveAccount | NotAccepted, InvalidInput, UnreadableBody, Invalid, UserAlreadyExists, ${BROKEN} | Created`,
-      `Created | NotAccepted, InvalidInput, UnreadableBody, Invalid, UserAlreadyExists, ${BROKEN} | Answer a conflict`,
-      `Answer a conflict | NotAccepted, InvalidInput, UnreadableBody, Invalid, ${BROKEN} | ReportInvalid`,
-      `ReportInvalid | NotAccepted, InvalidInput, UnreadableBody, ${BROKEN} | Output`,
+      `POST /users | NotAccepted, ${BROKEN} | Read NewUser`,
+      `Read NewUser | NotAccepted, InvalidInput, UnreadableBody, ${BROKEN} | Sign up`,
+      `Sign up | NotAccepted, InvalidInput, UnreadableBody, Invalid, UserAlreadyExists, ${BROKEN} | Created`,
+      `Created | NotAccepted, InvalidInput, UnreadableBody, Invalid, UserAlreadyExists, ${BROKEN} | ReportInvalid`,
+      `ReportInvalid | NotAccepted, InvalidInput, UnreadableBody, UserAlreadyExists, ${BROKEN} | Output`,
     ]);
+    // the use case: its errors are the domain's, none of HTTP
+    expect(rail(signUp, 'error').at(-1)).toBe(`Note a conflict | Invalid, UserAlreadyExists, ${BROKEN} | Output`);
   });
 
   it('ends with no error left when every one is handled, exceptions too', () => {
@@ -78,7 +83,7 @@ describe('a pipeline on two rails', () => {
   });
 
   it('draws every chip as a two-track function: a value and an error rail in and out', () => {
-    for (const c of create.chips.filter((c) => c.kind !== 'input' && c.kind !== 'output')) {
+    for (const c of [...create.chips, ...signUp.chips].filter((c) => c.kind !== 'input' && c.kind !== 'output')) {
       expect(c.pins.map((pin) => `${pin.side} ${pin.rail}`).sort(), c.title).toEqual([
         'in error',
         'in value',
@@ -89,8 +94,9 @@ describe('a pipeline on two rails', () => {
   });
 
   it('switches a step to the error rail, and a handler back to the value rail', () => {
-    const save = chip(create, 'SaveAccount');
-    const handler = chip(create, 'Answer a conflict');
+    const save = chip(signUp, 'SaveAccount');
+    const handler = chip(create, 'ReportInvalid');
+    const note = chip(signUp, 'Note a conflict');
     const switches = (c: Chip): string[] =>
       c.lines.filter((line) => line.from === c.hub && line.from.y !== line.to.y).map((line) => line.rail);
 
@@ -102,11 +108,14 @@ describe('a pipeline on two rails', () => {
     expect(handler.hub?.y).toBe(handler.pins.find((pin) => pin.rail === 'error')?.at.y);
     expect(switches(handler)).toEqual(['value']);
     // it makes a response (a factory may throw): a BrokenPipe of its own
-    expect(handler.labels[0]?.lines).toEqual(['takes UserAlreadyExists', `+ ${BROKEN}`]);
+    expect(handler.labels[0]?.lines).toEqual(['takes Invalid', `+ ${BROKEN}`]);
+    // a handler giving back the error it took stays on the error rail
+    expect(switches(note)).toEqual([]);
+    expect(note.labels[0]?.lines).toEqual(['takes UserAlreadyExists', '+ UserAlreadyExists']);
   });
 
   it('keeps the rails straight: every wire level, chips left to right without overlaps', () => {
-    for (const board of [create, pipelineBoard(users), choose]) {
+    for (const board of [create, signUp, pipelineBoard(users), choose]) {
       expect(board.wires.every((wire) => wire.from.at.y === wire.to.at.y && wire.from.at.x < wire.to.at.x)).toBe(true);
       board.chips.slice(1).forEach((c, index) => {
         const previous = board.chips[index] as Chip;
@@ -116,18 +125,26 @@ describe('a pipeline on two rails', () => {
   });
 
   it('says where each error goes', () => {
-    expect(chip(create, 'SaveAccount').facts.errors).toEqual([
-      { name: 'UserAlreadyExists', to: 'Answer a conflict' },
+    expect(chip(signUp, 'SaveAccount').facts.errors).toEqual([
+      { name: 'UserAlreadyExists', to: 'Note a conflict' },
       { name: BROKEN, to: 'leaves the pipeline' },
     ]);
-    expect(chip(create, 'Answer a conflict').facts.errors).toEqual([{ name: BROKEN, to: 'leaves the pipeline' }]);
+    expect(chip(signUp, 'Note a conflict').facts.errors).toEqual([
+      { name: 'UserAlreadyExists', to: 'leaves the pipeline' },
+    ]);
+    // the use case, as a step of the endpoint: what it gives, each to its handler or out
+    expect(chip(create, 'Sign up').facts.errors).toEqual([
+      { name: 'Invalid', to: 'ReportInvalid' },
+      { name: 'UserAlreadyExists', to: 'leaves the pipeline' },
+      { name: BROKEN, to: 'leaves the pipeline' },
+    ]);
     // an exception goes to the first handler after the stage taking BrokenPipe
     expect(chip(pipelineBoard(users), 'choose').facts.errors.at(-1)).toEqual({
       name: BROKEN,
       to: 'Something broke',
     });
     // a step marked NoThrow gives no BrokenPipe
-    expect(chip(create, 'NewAccount').facts.errors).toEqual([]);
+    expect(chip(signUp, 'NewAccount').facts.errors).toEqual([]);
     expect(chip(create, 'POST /users').facts.errors).toEqual([
       { name: 'NotAccepted', to: 'leaves the pipeline' },
       { name: BROKEN, to: 'leaves the pipeline' },
@@ -180,16 +197,20 @@ describe('stepping inside', () => {
     ]);
     // the errors the routes leave go on out of the choose, NoneAccepted added
     expect(rail(choose, 'error').at(-1)).toBe(
-      `Sign out | InvalidInput, UnreadableBody, Unauthenticated, NoAcceptableType, UserNotFound, NotAllowed, NoneAccepted, ${BROKEN} | Output`,
+      `Sign out | InvalidInput, UnreadableBody, UserAlreadyExists, Unauthenticated, NoAcceptableType, UserNotFound, NotAllowed, NoneAccepted, ${BROKEN} | Output`,
     );
     expect(chip(choose, 'Sign up').hub?.y).toBe(chip(choose, 'Sign up').pins[0]?.at.y);
     expect(chip(choose, 'List users').hub?.y).toBe(chip(choose, 'List users').pins[1]?.at.y);
-    expect(chip(choose, 'Compare two users').labels[0]?.lines).toEqual(['+ UserNotFound']);
+    expect(chip(choose, 'Compare two users').labels[0]?.lines).toEqual([
+      '+ InvalidInput',
+      '+ UnreadableBody',
+      '+ UserNotFound',
+    ]);
     expect(chip(choose, 'Sign out').labels[0]?.lines).toContain('+ NoneAccepted');
   });
 
   it('shows the parts of a validation in a column, each by its name, going straight into the chip gathering them', () => {
-    const validate = inside(create, 'validate all');
+    const validate = inside(signUp, 'validate all');
     const gather = chip(validate, 'by name');
     const fields = ['name', 'email', 'password', 'confirmPassword', 'terms'];
     const title = (id: string): string => validate.chips.find((c) => c.id === id)?.title ?? id;
@@ -226,37 +247,45 @@ describe('stepping inside', () => {
 
   it('shows the item pipeline of an each, and a tee on the value rail', () => {
     const list = inside(choose, 'List users');
-    const each = inside(inside(choose, 'Import users'), 'each Save a user');
+    const users = inside(inside(list, 'all'), 'users');
+    const each = inside(inside(inside(choose, 'Import users'), 'Import users'), 'each Save a user');
 
     expect(rail(list, 'value')).toEqual([
       'Input | ServerRequestInterface | GET /users',
       'GET /users | Matched<array{}> | Negotiate application/json, text/csv',
       // a generic step's template type, bound by the export to what the step before gives
-      'Negotiate application/json, text/csv | Negotiated<Matched<array{}>> | AllUsers',
-      'AllUsers | Listing | Audit',
-      'Audit | Listing | Listed',
+      'Negotiate application/json, text/csv | Negotiated<Matched<array{}>> | all',
+      'all | array{type: string, users: list<User>} | Listed',
       'Listed | ResponseInterface | Output',
+    ]);
+    expect(rail(users, 'value')).toEqual([
+      'Input | Negotiated | AskForAll',
+      'AskForAll | AllUsers | List users',
+      'List users | list<User> | Output',
+    ]);
+    expect(rail(inside(users, 'List users'), 'value')).toEqual([
+      'Input | AllUsers | FindAll',
+      'FindAll | list<User> | Audit',
+      'Audit | list<User> | Output',
     ]);
     expect(each.title).toBe('Save a user');
     expect(each.note).toMatch(/every item/);
   });
 
   it('opens an error handler that is a pipeline: the error it takes is its value', () => {
-    const handler = inside(create, 'Answer a conflict');
+    const handler = inside(signUp, 'Note a conflict');
 
-    expect(chip(create, 'Answer a conflict').subtitle).toBe('error handler: pipeline, 3 stages');
+    expect(chip(signUp, 'Note a conflict').subtitle).toBe('error handler: pipeline, 2 stages');
     expect(rail(handler, 'value')).toEqual([
       'Input | UserAlreadyExists | LogConflict',
-      'LogConflict | UserAlreadyExists | Conflict',
-      'Conflict | ResponseInterface | AnswerWithoutLog',
-      'AnswerWithoutLog | ResponseInterface | Output',
+      'LogConflict | UserAlreadyExists | ConflictWithoutLog',
+      'ConflictWithoutLog | UserAlreadyExists | Output',
     ]);
-    // the log's failure is a domain error, answered all the same
+    // the log's failure is a domain error; the conflict goes on all the same
     expect(rail(handler, 'error')).toEqual([
       'Input |  | LogConflict',
-      'LogConflict | LogUnavailable | Conflict',
-      `Conflict | LogUnavailable, ${BROKEN} | AnswerWithoutLog`,
-      `AnswerWithoutLog | ${BROKEN} | Output`,
+      'LogConflict | LogUnavailable | ConflictWithoutLog',
+      'ConflictWithoutLog | UserAlreadyExists | Output',
     ]);
     expect(handler.note).toMatch(/UserAlreadyExists it takes comes in as its value/);
     expect(handler.note).toMatch(/a domain error \(the one it took, kept\) on the error rail/);
@@ -326,9 +355,11 @@ describe('stepping inside', () => {
     };
     visit(pipelineBoard(users));
 
+    // an endpoint opens to the use case it runs, under the same name
     expect(titles).toEqual([
       'Users API',
       'choose',
+      'Sign up',
       'Sign up',
       'validate all',
       'name',
@@ -336,25 +367,34 @@ describe('stepping inside', () => {
       'password',
       'confirmPassword',
       'terms',
-      'Answer a conflict',
+      'Note a conflict',
+      'Import users',
       'Import users',
       'Check a row',
       'Save a user',
-      'Answer a conflict',
+      'Note a conflict',
+      'List users',
+      'all',
+      'type',
+      'users',
       'List users',
       'Get a user',
+      'Get a user',
+      'Compare two users',
       'Compare two users',
       'all',
       'first',
       'second',
       'Delete a user',
+      'Delete a user',
+      'Sign in',
       'Sign in',
       'Sign out',
     ]);
   });
 
   it('shows an all: its parts side by side, the first error stopping it, their values by name', () => {
-    const all = inside(inside(choose, 'Compare two users'), 'all');
+    const all = inside(inside(inside(choose, 'Compare two users'), 'Compare two users'), 'all');
 
     expect(all.note).toMatch(/stopping at the first error; it gives their values by name/);
     expect(chip(all, 'by name').facts.takes).toEqual(['first: User', 'second: User']);
@@ -363,7 +403,7 @@ describe('stepping inside', () => {
   });
 
   it('shows a validate each: the item pipeline, its errors collected', () => {
-    const rows = inside(inside(choose, 'Import users'), 'validate each Check a row');
+    const rows = inside(inside(inside(choose, 'Import users'), 'Import users'), 'validate each Check a row');
 
     expect(rows.title).toBe('Check a row');
     expect(rows.note).toMatch(/collected into one Invalid/);
@@ -373,26 +413,30 @@ describe('stepping inside', () => {
 
 describe('where things are written', () => {
   it('gives a step its class by its full name, and its file and line in the project', () => {
-    const account = chip(create, 'NewAccount');
+    const account = chip(signUp, 'NewAccount');
 
-    expect(account.detail).toBe('Turnout\\Demo\\UseCase\\SignUp\\Component\\NewAccount');
-    expect(account.where?.file).toBe('src/UseCase/SignUp/Component/NewAccount.php');
+    expect(account.detail).toBe('Turnout\\Demo\\Application\\SignUp\\Component\\NewAccount');
+    expect(account.where?.file).toBe('src/Application/SignUp/Component/NewAccount.php');
     expect(account.where?.line).toBeGreaterThan(0);
   });
 
   it('gives a pipeline a class made the class, on its chip and on its board', () => {
     const choice = chip(choose, 'Sign up');
 
-    expect(choice.detail).toBe('Turnout\\Demo\\UseCase\\SignUp\\SignUp');
-    expect(choice.where?.file).toBe('src/UseCase/SignUp/SignUp.php');
+    expect(choice.detail).toBe('Turnout\\Demo\\Http\\SignUp\\SignUpEndpoint');
+    expect(choice.where?.file).toBe('src/Http/SignUp/SignUpEndpoint.php');
     expect([create.madeBy, create.where?.file]).toEqual([
-      'Turnout\\Demo\\UseCase\\SignUp\\SignUp',
-      'src/UseCase/SignUp/SignUp.php',
+      'Turnout\\Demo\\Http\\SignUp\\SignUpEndpoint',
+      'src/Http/SignUp/SignUpEndpoint.php',
+    ]);
+    expect([signUp.madeBy, signUp.where?.file]).toEqual([
+      'Turnout\\Demo\\Application\\SignUp\\SignUp',
+      'src/Application/SignUp/SignUp.php',
     ]);
   });
 
   it('gives nothing where the document says nothing: a construct, and a pipeline built in place', () => {
-    expect(chip(create, 'validate all').where).toBeUndefined();
+    expect(chip(signUp, 'validate all').where).toBeUndefined();
     expect(pipelineBoard(users).madeBy).toBeUndefined();
   });
 });
