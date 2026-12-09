@@ -75,7 +75,26 @@ try {
     page.locator(`.wire.rail-${rail}[data-from="${from}"]`).first().getAttribute('data-carries');
 
   await page.waitForSelector('.chip');
-  check((await page.locator('.pipelines button').allTextContents()).join() === 'Users API', 'the pipeline is listed');
+  check(
+    (await page.locator('.pipelines button').allTextContents()).join() === 'Sign up command,Users API',
+    'the pipelines are listed: a console command, and the application',
+  );
+  // the console command first: its board, and its runs labeled with the command
+  check(
+    (await page.locator('.chip').count()) === 8,
+    'the board of Sign up command is drawn: input, three steps, three handlers, output',
+  );
+  check(
+    (await page.locator('[data-chip="Output"]').textContent()).includes('never ✓'),
+    'every error of Sign up command is answered',
+  );
+  await page.waitForSelector('.run');
+  check(
+    (await page.locator('.run', { hasText: 'users:sign-up' }).count()) === 2,
+    "the command's runs are listed, labeled with the command",
+  );
+  await page.locator('.pipelines button', { hasText: /^Users API$/ }).click();
+  await page.waitForSelector('[data-chip="choose"]');
   check(
     (await page.locator('.chip').count()) === 13,
     'the board of Users API is drawn: input, the same-origin check, choose, nine handlers, output',

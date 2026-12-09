@@ -34,7 +34,8 @@ several versions is shown in its newest (the file changed last); a run recorded 
 version is replayed on the board of the version it ran on, when that version's document is among
 the files (its stages may no longer be where they are in the newest), and only listed otherwise.
 
-To try it, the demo application (`../demo`) writes its pipeline and a few runs:
+To try it, the demo application (`../demo`) writes its pipelines (the application and a console
+command) and a few runs:
 `(cd ../demo && php write.php /tmp/demo) && npm start -- /tmp/demo`.
 
 ## Reading a board
