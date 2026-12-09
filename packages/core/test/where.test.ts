@@ -25,7 +25,9 @@ const top = pipelineBoard(users);
 
 describe('where someone is, as an address keeps it', () => {
   it('keys a chip by its title as a slug, a second one of the same slug with ~2', () => {
-    const board = boardsAlong(top, ['choose', 'compare-two-users', 'compare-two-users', 'all']).boards.at(-1) as Board;
+    const board = boardsAlong(top, ['choose', 'compare-two-users-endpoint', 'compare-two-users', 'all']).boards.at(
+      -1,
+    ) as Board;
     // the two parts of the all are told apart by title; a board with twins numbers them
     expect(board.chips.map((chip) => chipKey(board, chip))).toContain('second');
     const twins: Board = {
@@ -42,22 +44,31 @@ describe('where someone is, as an address keeps it', () => {
 
   it('opens the boards along the keys', () => {
     // the endpoint, then the use case it runs (the same title, on another board)
-    const { boards, keys } = boardsAlong(top, ['choose', 'sign-up', 'sign-up', 'validate-all']);
+    const { boards, keys } = boardsAlong(top, ['choose', 'sign-up-endpoint', 'sign-up', 'validate-all']);
 
-    expect(boards.map((board) => board.title)).toEqual(['Users API', 'choose', 'Sign up', 'Sign up', 'validate all']);
-    expect(keys).toEqual(['choose', 'sign-up', 'sign-up', 'validate-all']);
+    expect(boards.map((board) => board.title)).toEqual([
+      'Users API',
+      'choose',
+      'Sign up endpoint',
+      'Sign up',
+      'validate all',
+    ]);
+    expect(keys).toEqual(['choose', 'sign-up-endpoint', 'sign-up', 'validate-all']);
   });
 
   it('stops at a key that is no chip there, or a chip that does not open', () => {
     expect(boardsAlong(top, ['choose', 'renamed-route', 'validate-all']).keys).toEqual(['choose']);
-    expect(boardsAlong(top, ['choose', 'sign-up', 'saveuser', 'deeper']).keys).toEqual(['choose', 'sign-up']);
+    expect(boardsAlong(top, ['choose', 'sign-up-endpoint', 'saveuser', 'deeper']).keys).toEqual([
+      'choose',
+      'sign-up-endpoint',
+    ]);
   });
 
   it('finds the keys to the board a step of a run is on', () => {
     const conflict = run('conflict');
     const save = conflict.events.find((event) => event.event === 'out' && event.value.type === 'UserAlreadyExists');
 
-    expect(save && keysTo(top, save.stage)).toEqual(['choose', 'sign-up', 'sign-up']);
+    expect(save && keysTo(top, save.stage)).toEqual(['choose', 'sign-up-endpoint', 'sign-up']);
   });
 });
 
@@ -72,8 +83,8 @@ describe('a pipeline drawn without BrokenPipe', () => {
     expect(titles(plain)).toContain('No such route');
     // the pipelines inside too: nothing of BrokenPipe is left to draw, however deep
     expect(JSON.stringify(plain)).not.toContain('BrokenPipe');
-    const create = boardsAlong(plain, ['choose', 'sign-up']).boards.at(-1) as Board;
-    expect(errors(boardsAlong(top, ['choose', 'sign-up']).boards.at(-1) as Board)).toContain(BROKEN);
+    const create = boardsAlong(plain, ['choose', 'sign-up-endpoint']).boards.at(-1) as Board;
+    expect(errors(boardsAlong(top, ['choose', 'sign-up-endpoint']).boards.at(-1) as Board)).toContain(BROKEN);
     expect(errors(create)).not.toContain(BROKEN);
     expect(errors(create)).toContain('UserAlreadyExists');
   });

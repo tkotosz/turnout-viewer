@@ -64,7 +64,7 @@ function path(board: Board, trace: Trace): string[] {
 const top = pipelineBoard(users);
 const choose = inside(top, 'choose');
 // the endpoint (HTTP), and the use case it runs
-const create = inside(choose, 'Sign up');
+const create = inside(choose, 'Sign up endpoint');
 const signUp = inside(create, 'Sign up');
 
 describe('a run on a board', () => {
@@ -102,7 +102,7 @@ describe('a run on a board', () => {
     // a chip that ran more than once: how often each outcome came, the worst first
     expect(
       tags(
-        inside(inside(inside(choose, 'Import users'), 'Import users'), 'validate each Check a row'),
+        inside(inside(inside(choose, 'Import users endpoint'), 'Import users'), 'validate each Check a row'),
         run('import-invalid'),
       ),
     ).toEqual(['CheckRow: ✖ InvalidField ×1 · ✓ ×1']);
@@ -126,20 +126,20 @@ describe('a run on a board', () => {
 
   it('shows the input going from choice to choice until one accepts it, and the error it gives leaving', () => {
     expect(path(choose, run('compare-missing'))).toEqual([
-      'Input -value-> Sign up: ServerRequest(method: "GET", path: "/compare/ada/bob")',
-      'Sign up -input-> Import users: ServerRequest(method: "GET", path: "/compare/ada/bob")',
-      'Import users -input-> List users: ServerRequest(method: "GET", path: "/compare/ada/bob")',
-      'List users -input-> Get a user: ServerRequest(method: "GET", path: "/compare/ada/bob")',
-      'Get a user -input-> Compare two users: ServerRequest(method: "GET", path: "/compare/ada/bob")',
-      'Compare two users -error-> Delete a user: UserNotFound(name: "bob")',
-      'Delete a user -error-> Sign in: UserNotFound(name: "bob")',
-      'Sign in -error-> Sign out: UserNotFound(name: "bob")',
-      'Sign out -error-> Output: UserNotFound(name: "bob")',
+      'Input -value-> Sign up endpoint: ServerRequest(method: "GET", path: "/compare/ada/bob")',
+      'Sign up endpoint -input-> Import users endpoint: ServerRequest(method: "GET", path: "/compare/ada/bob")',
+      'Import users endpoint -input-> List users endpoint: ServerRequest(method: "GET", path: "/compare/ada/bob")',
+      'List users endpoint -input-> Get a user endpoint: ServerRequest(method: "GET", path: "/compare/ada/bob")',
+      'Get a user endpoint -input-> Compare two users endpoint: ServerRequest(method: "GET", path: "/compare/ada/bob")',
+      'Compare two users endpoint -error-> Delete a user endpoint: UserNotFound(name: "bob")',
+      'Delete a user endpoint -error-> Sign in endpoint: UserNotFound(name: "bob")',
+      'Sign in endpoint -error-> Sign out endpoint: UserNotFound(name: "bob")',
+      'Sign out endpoint -error-> Output: UserNotFound(name: "bob")',
     ]);
   });
 
   it('shows the parts of an all, the first error stopping it', () => {
-    const all = inside(inside(inside(choose, 'Compare two users'), 'Compare two users'), 'all');
+    const all = inside(inside(inside(choose, 'Compare two users endpoint'), 'Compare two users'), 'all');
 
     expect(path(all, run('compare-missing'))).toEqual([
       'Input -value-> first: Pair(first: "ada", second: "bob")',
@@ -151,7 +151,7 @@ describe('a run on a board', () => {
   });
 
   it('keeps a tee on the value rail', () => {
-    const list = inside(inside(inside(inside(choose, 'List users'), 'all'), 'users'), 'List users');
+    const list = inside(inside(inside(inside(choose, 'List users endpoint'), 'all'), 'users'), 'List users');
 
     expect(path(list, run('list'))).toEqual([
       'Input -value-> FindAll: AllUsers',
@@ -161,9 +161,11 @@ describe('a run on a board', () => {
   });
 
   it('leaves dark what a run did not reach', () => {
-    expect(tags(inside(choose, 'Import users'), run('nowhere'))).toEqual(['POST /users/import: ✖ NotAccepted']);
+    expect(tags(inside(choose, 'Import users endpoint'), run('nowhere'))).toEqual([
+      'POST /users/import: ✖ NotAccepted',
+    ]);
     expect(
-      path(inside(inside(inside(choose, 'Compare two users'), 'Compare two users'), 'all'), run('nowhere')),
+      path(inside(inside(inside(choose, 'Compare two users endpoint'), 'Compare two users'), 'all'), run('nowhere')),
     ).toEqual([]);
   });
 });
@@ -180,10 +182,10 @@ describe('stepping through a run', () => {
 
     expect(steps[0]).toBe('Users API | Same origin');
     expect(steps).toContain('Users API | choose');
-    expect(steps).toContain('Users API › choose › Sign up | Read NewUser');
-    expect(steps).toContain('Users API › choose › Sign up › Sign up | SaveAccount');
-    expect(steps).toContain('Users API › choose › Sign up › Sign up › validate all | name');
-    expect(steps).toContain('Users API › choose › Sign up › Sign up › Note a conflict | LogConflict');
+    expect(steps).toContain('Users API › choose › Sign up endpoint | Read NewUser');
+    expect(steps).toContain('Users API › choose › Sign up endpoint › Sign up | SaveAccount');
+    expect(steps).toContain('Users API › choose › Sign up endpoint › Sign up › validate all | name');
+    expect(steps).toContain('Users API › choose › Sign up endpoint › Sign up › Note a conflict | LogConflict');
     expect(steps.at(-1)).toBe('Users API | Conflict');
   });
 
@@ -193,7 +195,7 @@ describe('stepping through a run', () => {
     const boards = email === undefined ? null : pathTo(top, email.stage);
     const last = boards?.[boards.length - 1];
 
-    expect(boards?.map((b) => b.title)).toEqual(['Users API', 'choose', 'Sign up', 'Sign up', 'validate all']);
+    expect(boards?.map((b) => b.title)).toEqual(['Users API', 'choose', 'Sign up endpoint', 'Sign up', 'validate all']);
     expect(last && email && chipOf(last, email)?.title).toBe('email');
   });
 

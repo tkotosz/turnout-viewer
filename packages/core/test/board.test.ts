@@ -38,7 +38,7 @@ function rail(board: Board, which: Rail): string[] {
 
 const choose = inside(pipelineBoard(users), 'choose');
 // the endpoint (HTTP), and the use case it runs, a pipeline of its own
-const create = inside(choose, 'Sign up');
+const create = inside(choose, 'Sign up endpoint');
 const signUp = inside(create, 'Sign up');
 
 describe('a pipeline on two rails', () => {
@@ -174,39 +174,39 @@ describe('stepping inside', () => {
   it('shows a choose on three rails: the input on the value rail, what is not accepted going on below', () => {
     expect(choose.rails).toEqual(['value', 'input', 'error']);
     expect(rail(choose, 'value')).toEqual([
-      'Input | ServerRequestInterface | Sign up',
-      'Sign up | ResponseInterface | Import users',
-      'Import users | ResponseInterface | List users',
-      'List users | ResponseInterface | Get a user',
-      'Get a user | ResponseInterface | Compare two users',
-      'Compare two users | ResponseInterface | Delete a user',
-      'Delete a user | ResponseInterface | Sign in',
-      'Sign in | ResponseInterface | Sign out',
-      'Sign out | ResponseInterface | Output',
+      'Input | ServerRequestInterface | Sign up endpoint',
+      'Sign up endpoint | ResponseInterface | Import users endpoint',
+      'Import users endpoint | ResponseInterface | List users endpoint',
+      'List users endpoint | ResponseInterface | Get a user endpoint',
+      'Get a user endpoint | ResponseInterface | Compare two users endpoint',
+      'Compare two users endpoint | ResponseInterface | Delete a user endpoint',
+      'Delete a user endpoint | ResponseInterface | Sign in endpoint',
+      'Sign in endpoint | ResponseInterface | Sign out endpoint',
+      'Sign out endpoint | ResponseInterface | Output',
     ]);
     expect(rail(choose, 'input')).toEqual([
-      'Input |  | Sign up',
-      'Sign up | ServerRequestInterface | Import users',
-      'Import users | ServerRequestInterface | List users',
-      'List users | ServerRequestInterface | Get a user',
-      'Get a user | ServerRequestInterface | Compare two users',
-      'Compare two users | ServerRequestInterface | Delete a user',
-      'Delete a user | ServerRequestInterface | Sign in',
-      'Sign in | ServerRequestInterface | Sign out',
-      'Sign out |  | Output',
+      'Input |  | Sign up endpoint',
+      'Sign up endpoint | ServerRequestInterface | Import users endpoint',
+      'Import users endpoint | ServerRequestInterface | List users endpoint',
+      'List users endpoint | ServerRequestInterface | Get a user endpoint',
+      'Get a user endpoint | ServerRequestInterface | Compare two users endpoint',
+      'Compare two users endpoint | ServerRequestInterface | Delete a user endpoint',
+      'Delete a user endpoint | ServerRequestInterface | Sign in endpoint',
+      'Sign in endpoint | ServerRequestInterface | Sign out endpoint',
+      'Sign out endpoint |  | Output',
     ]);
     // the errors the routes leave go on out of the choose, NoneAccepted added
     expect(rail(choose, 'error').at(-1)).toBe(
-      `Sign out | InvalidInput, UnreadableBody, UserAlreadyExists, Unauthenticated, NoAcceptableType, UserNotFound, NotAllowed, NoneAccepted, ${BROKEN} | Output`,
+      `Sign out endpoint | InvalidInput, UnreadableBody, UserAlreadyExists, Unauthenticated, NoAcceptableType, UserNotFound, NotAllowed, NoneAccepted, ${BROKEN} | Output`,
     );
-    expect(chip(choose, 'Sign up').hub?.y).toBe(chip(choose, 'Sign up').pins[0]?.at.y);
-    expect(chip(choose, 'List users').hub?.y).toBe(chip(choose, 'List users').pins[1]?.at.y);
-    expect(chip(choose, 'Compare two users').labels[0]?.lines).toEqual([
+    expect(chip(choose, 'Sign up endpoint').hub?.y).toBe(chip(choose, 'Sign up endpoint').pins[0]?.at.y);
+    expect(chip(choose, 'List users endpoint').hub?.y).toBe(chip(choose, 'List users endpoint').pins[1]?.at.y);
+    expect(chip(choose, 'Compare two users endpoint').labels[0]?.lines).toEqual([
       '+ InvalidInput',
       '+ UnreadableBody',
       '+ UserNotFound',
     ]);
-    expect(chip(choose, 'Sign out').labels[0]?.lines).toContain('+ NoneAccepted');
+    expect(chip(choose, 'Sign out endpoint').labels[0]?.lines).toContain('+ NoneAccepted');
   });
 
   it('shows the parts of a validation in a column, each by its name, going straight into the chip gathering them', () => {
@@ -246,9 +246,9 @@ describe('stepping inside', () => {
   });
 
   it('shows the item pipeline of an each, and a tee on the value rail', () => {
-    const list = inside(choose, 'List users');
+    const list = inside(choose, 'List users endpoint');
     const users = inside(inside(list, 'all'), 'users');
-    const each = inside(inside(inside(choose, 'Import users'), 'Import users'), 'each Save a user');
+    const each = inside(inside(inside(choose, 'Import users endpoint'), 'Import users'), 'each Save a user');
 
     expect(rail(list, 'value')).toEqual([
       'Input | ServerRequestInterface | GET /users',
@@ -359,7 +359,7 @@ describe('stepping inside', () => {
     expect(titles).toEqual([
       'Users API',
       'choose',
-      'Sign up',
+      'Sign up endpoint',
       'Sign up',
       'validate all',
       'name',
@@ -368,33 +368,33 @@ describe('stepping inside', () => {
       'confirmPassword',
       'terms',
       'Note a conflict',
-      'Import users',
+      'Import users endpoint',
       'Import users',
       'Check a row',
       'Save a user',
       'Note a conflict',
-      'List users',
+      'List users endpoint',
       'all',
       'type',
       'users',
       'List users',
+      'Get a user endpoint',
       'Get a user',
-      'Get a user',
-      'Compare two users',
+      'Compare two users endpoint',
       'Compare two users',
       'all',
       'first',
       'second',
+      'Delete a user endpoint',
       'Delete a user',
-      'Delete a user',
+      'Sign in endpoint',
       'Sign in',
-      'Sign in',
-      'Sign out',
+      'Sign out endpoint',
     ]);
   });
 
   it('shows an all: its parts side by side, the first error stopping it, their values by name', () => {
-    const all = inside(inside(inside(choose, 'Compare two users'), 'Compare two users'), 'all');
+    const all = inside(inside(inside(choose, 'Compare two users endpoint'), 'Compare two users'), 'all');
 
     expect(all.note).toMatch(/stopping at the first error; it gives their values by name/);
     expect(chip(all, 'by name').facts.takes).toEqual(['first: User', 'second: User']);
@@ -403,7 +403,7 @@ describe('stepping inside', () => {
   });
 
   it('shows a validate each: the item pipeline, its errors collected', () => {
-    const rows = inside(inside(inside(choose, 'Import users'), 'Import users'), 'validate each Check a row');
+    const rows = inside(inside(inside(choose, 'Import users endpoint'), 'Import users'), 'validate each Check a row');
 
     expect(rows.title).toBe('Check a row');
     expect(rows.note).toMatch(/collected into one Invalid/);
@@ -421,7 +421,7 @@ describe('where things are written', () => {
   });
 
   it('gives a pipeline a class made the class, on its chip and on its board', () => {
-    const choice = chip(choose, 'Sign up');
+    const choice = chip(choose, 'Sign up endpoint');
 
     expect(choice.detail).toBe('Turnout\\Demo\\Presentation\\Http\\SignUp\\SignUpEndpoint');
     expect(choice.where?.file).toBe('src/Presentation/Http/SignUp/SignUpEndpoint.php');

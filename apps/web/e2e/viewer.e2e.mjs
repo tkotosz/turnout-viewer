@@ -92,7 +92,7 @@ try {
   await shoot('1-users');
 
   await page.dblclick('[data-chip="choose"]');
-  await page.waitForSelector('[data-chip="Sign up"]');
+  await page.waitForSelector('[data-chip="Sign up endpoint"]');
   check((await page.locator('.crumbs').textContent()).includes('choose'), 'choose stepped into, in the breadcrumb');
   check(
     (await carried('Input', 'value')) === 'ServerRequestInterface' &&
@@ -102,7 +102,7 @@ try {
   await shoot('2-choose');
 
   // the endpoint, then the use case it runs
-  await page.dblclick('[data-chip="Sign up"]');
+  await page.dblclick('[data-chip="Sign up endpoint"]');
   await page.waitForSelector('[data-chip="Read NewUser"]');
   check(
     (await carried('Sign up', 'error')).split(', ').includes('Invalid') &&
@@ -164,12 +164,12 @@ try {
   await page.waitForSelector('[data-chip="SaveAccount"]');
   check(true, 'Esc goes back');
   await page.locator('.crumbs button', { hasText: 'choose' }).click();
-  await page.dblclick('[data-chip="List users"]');
+  await page.dblclick('[data-chip="List users endpoint"]');
   await page.waitForSelector('[data-chip="Listed"]');
   await shoot('10-list');
 
   await page.locator('.crumbs button', { hasText: 'choose' }).click();
-  await page.dblclick('[data-chip="Import users"]');
+  await page.dblclick('[data-chip="Import users endpoint"]');
   await page.waitForSelector('[data-chip="Read Import"]');
   await page.dblclick('[data-chip="Import users"]');
   await page.waitForSelector('[data-chip="validate each Check a row"]');
@@ -182,7 +182,7 @@ try {
   await page.waitForSelector('[data-chip="SaveUser"]');
   check((await page.locator('.crumbs .note').textContent()).includes('every item'), 'an each opens its item pipeline');
   await page.locator('.crumbs button', { hasText: 'choose' }).click();
-  await page.dblclick('[data-chip="Compare two users"]');
+  await page.dblclick('[data-chip="Compare two users endpoint"]');
   await page.waitForSelector('[data-chip="Read Pair"]');
   await page.dblclick('[data-chip="Compare two users"]');
   await page.dblclick('[data-chip="all"]');
@@ -237,9 +237,10 @@ try {
   await page.click('[title="Show the whole run again"]');
   await page.locator('.crumbs button').first().click();
   await page.dblclick('[data-chip="choose"]');
-  await page.waitForSelector('[data-chip="Compare two users"]');
+  await page.waitForSelector('[data-chip="Compare two users endpoint"]');
   check(
-    (await page.locator('[data-chip="Compare two users"] .run-tag').getAttribute('data-badge')) === '✖ NotAccepted',
+    (await page.locator('[data-chip="Compare two users endpoint"] .run-tag').getAttribute('data-badge')) ===
+      '✖ NotAccepted',
     'stepping inside keeps the run: every route declined',
   );
   await page.keyboard.press('Escape');
@@ -249,14 +250,15 @@ try {
 
   // where one is lives in the address: a reload lands in the same place, back goes back
   await page.dblclick('[data-chip="choose"]');
-  await page.dblclick('[data-chip="Sign up"]');
+  await page.dblclick('[data-chip="Sign up endpoint"]');
   await page.waitForSelector('[data-chip="Read NewUser"]');
   await page.dblclick('[data-chip="Sign up"]');
   await page.waitForSelector('[data-chip="SaveAccount"]');
   await page.click('[data-chip="SaveAccount"]');
   const address = new URL(page.url());
   check(
-    address.pathname === '/Users%20API/choose/sign-up/sign-up' && address.searchParams.get('chip') === 'saveaccount',
+    address.pathname === '/Users%20API/choose/sign-up-endpoint/sign-up' &&
+      address.searchParams.get('chip') === 'saveaccount',
     'the address says where one is: the boards opened, the chip picked',
   );
   await page.reload();
@@ -268,7 +270,7 @@ try {
   );
   await page.goBack();
   await page.waitForSelector('[data-chip="Read NewUser"]');
-  check(new URL(page.url()).pathname === '/Users%20API/choose/sign-up', 'the browser goes back a board');
+  check(new URL(page.url()).pathname === '/Users%20API/choose/sign-up-endpoint', 'the browser goes back a board');
   await page.locator('.crumbs button').first().click();
   await page.locator('.run', { hasText: 'GET (no route)' }).click();
   await page.waitForSelector('.replay');
@@ -390,7 +392,7 @@ try {
     const linked = await browser.newPage({ viewport: { width: 1500, height: 860 } });
     for (let tries = 0; ; tries++) {
       try {
-        await linked.goto(`http://127.0.0.1:${editorPort}/Users%20API/choose/sign-up/sign-up`);
+        await linked.goto(`http://127.0.0.1:${editorPort}/Users%20API/choose/sign-up-endpoint/sign-up`);
         break;
       } catch (error) {
         if (tries > 50) throw error;
