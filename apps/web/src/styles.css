@@ -426,6 +426,28 @@ code {
   word-break: break-all;
 }
 
+/* a class in a type: opens what it is, under it */
+.type-link {
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+
+.type-link:hover,
+.type-link.opened {
+  text-decoration: underline solid;
+  color: var(--accent);
+}
+
+.type-text.open {
+  display: block;
+}
+
 .panel {
   width: 300px;
   min-width: 240px;

@@ -170,6 +170,22 @@ try {
     (await page.locator('.panel .routes').textContent()).includes('A user with this email address is kept already.'),
     "an error says what it is: its doc comment's first sentence",
   );
+  await page
+    .locator('.panel .type-link', { hasText: /^Account$/ })
+    .first()
+    .click();
+  check(
+    (await page.locator('.panel .type-card').first().textContent()).includes('Account'),
+    'a type in the panel opens what it is, under it',
+  );
+  await page
+    .locator('.panel .type-card .type-link', { hasText: /^User$/ })
+    .first()
+    .click();
+  check(
+    (await page.locator('.panel .type-card .type-card').count()) === 1,
+    "a field's type in the details opens what it is too",
+  );
   await page.locator('.rail-label', { hasText: 'array{name, email, password, …}' }).click();
   check(
     (await page.locator('.panel h2').textContent()) === 'The value rail' &&

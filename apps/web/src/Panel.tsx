@@ -19,11 +19,26 @@ import {
   type Value,
   type Wire,
 } from '@turnout-viewer/core';
-import { useState } from 'react';
+import { createContext, Fragment, useContext, useState } from 'react';
 import { when } from './time.ts';
 
 /** What the chip selected is, its types, and where each of its errors goes. */
-export function Panel({
+/** What a type name in the panel stands for, and where its file opens: for every type shown. */
+const TypeTable = createContext<{ table: Record<string, TypeInfo> | undefined; editor: string | null }>({
+  table: undefined,
+  editor: null,
+});
+
+/** What the chip selected (or the rail picked) is; every type in it opens to what it is. */
+export function Panel(props: Parameters<typeof PanelBody>[0]) {
+  return (
+    <TypeTable.Provider value={{ table: props.types, editor: props.editor }}>
+      <PanelBody {...props} />
+    </TypeTable.Provider>
+  );
+}
+
+function PanelBody({
   width,
   board,
   chip,
@@ -107,9 +122,7 @@ export function Panel({
             <dt>Takes</dt>
             <dd>
               {takes.map((type) => (
-                <code key={type} className={chip.kind === 'handler' ? 'error' : undefined}>
-                  {type}
-                </code>
+                <TypeText key={type} type={type} error={chip.kind === 'handler'} />
               ))}
             </dd>
           </>
@@ -118,7 +131,7 @@ export function Panel({
           <>
             <dt>{chip.kind === 'tee' ? 'Passes on' : chip.kind === 'handler' ? 'Recovers with' : 'Gives'}</dt>
             <dd>
-              <code>{types(gives)}</code>
+              <TypeText type={types(gives)} />
             </dd>
           </>
         )}
@@ -127,7 +140,7 @@ export function Panel({
             <dt>Yields</dt>
             <dd>
               {chip.facts.yields.map((effect) => (
-                <code key={effect}>{effect}</code>
+                <TypeText key={effect} type={effect} />
               ))}{' '}
               <span className="none">answered by whoever runs it</span>
             </dd>
@@ -143,7 +156,7 @@ export function Panel({
               <ul className="routes">
                 {errors.map(({ name, to }) => (
                   <li key={name}>
-                    <code className="error">{name}</code>
+                    <TypeText type={name} error />
                     {name === BROKEN && chip.kind !== 'output' && <span className="none"> if it throws</span>}
                     {chip.kind !== 'output' && <> → {to}</>}
                     <Summary type={name} table={table} />
@@ -213,13 +226,13 @@ function RailPanel({
             <ul className="routes">
               {wire.carries.map((name) => (
                 <li key={name}>
-                  <code className="error">{name}</code>
+                  <TypeText type={name} error />
                   <Summary type={name} table={table} />
                 </li>
               ))}
             </ul>
           ) : (
-            wire.carries.length > 0 && <code className="whole-type">{types(wire.carries)}</code>
+            wire.carries.length > 0 && <TypeText type={types(wire.carries)} whole />
           )}
         </dd>
       </dl>
@@ -232,6 +245,52 @@ function RailPanel({
       <Types names={wire.carries} table={table} editor={editor} />
       <p className="hint">Click a chip, or a rail's label (in a replay, its value), to see what it is.</p>
     </>
+  );
+}
+
+/**
+ * A type as written, every class in it the document describes a button: clicked, what the class
+ * is opens under it (clicked again, it closes). In the details, a field's type opens the same way.
+ */
+function TypeText({
+  type,
+  error = false,
+  whole = false,
+  label = '',
+}: {
+  type: string;
+  error?: boolean;
+  /** the whole type, wrapping where it must */
+  whole?: boolean;
+  /** text before the type (a field's name) */
+  label?: string;
+}) {
+  const { table, editor } = useContext(TypeTable);
+  const [open, setOpen] = useState<string | null>(null);
+  const known = (name: string): boolean => table !== undefined && Object.hasOwn(table, name);
+  const info = open !== null && table !== undefined ? table[open] : undefined;
+
+  return (
+    <span className={`type-text ${open !== null ? 'open' : ''}`}>
+      <code className={[error ? 'error' : '', whole ? 'whole-type' : ''].filter(Boolean).join(' ') || undefined}>
+        {label}
+        {type.split(/([A-Za-z_][A-Za-z0-9_]*)/).map((part, index) =>
+          known(part) ? (
+            <button
+              key={index}
+              className={`type-link ${open === part ? 'opened' : ''}`}
+              title={open === part ? 'Close' : `What ${part} is`}
+              onClick={() => setOpen(open === part ? null : part)}
+            >
+              {part}
+            </button>
+          ) : (
+            <Fragment key={index}>{part}</Fragment>
+          ),
+        )}
+      </code>
+      {info !== undefined && <TypeCard info={info} editor={editor} />}
+    </span>
   );
 }
 
@@ -281,9 +340,7 @@ function TypeCard({ info, editor }: { info: TypeInfo; editor: string | null }) {
         <ul className="fields">
           {info.fields.map((field) => (
             <li key={field.name}>
-              <code>
-                {field.name}: {field.type}
-              </code>
+              <TypeText type={field.type} label={`${field.name}: `} />
             </li>
           ))}
         </ul>

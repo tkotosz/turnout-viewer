@@ -70,9 +70,11 @@ command) and a few runs:
   in it becomes. A construct (`choose`, `all`, …) says it is the library's, and where it is
   written. A board a class made (a route's pipeline) says which class, and where, when nothing is
   picked.
-- **A type in the panel** (a rail's, the Input's, the Output's) shows what the class is: its full
-  name, its doc comment's first sentence, its fields, and the file it is written in (a link to
-  the editor when one is given). The pipeline's document says it (`types`).
+- **A type in the panel** opens what the class is when clicked (what a chip takes and gives,
+  its errors, a rail's type, a field's type in the details): its full name, its doc comment's
+  first sentence, its fields, and the file it is written in (a link to the editor when one is
+  given). The Input, the Output and a rail show theirs at once. The pipeline's document says it
+  (`types`).
 - **The panel's edge** drags to make it wider or narrower; it keeps that width, and a
   double-click on the edge gives it its usual width.
 - **Drag** the board to move it, and use the mouse wheel to zoom.
