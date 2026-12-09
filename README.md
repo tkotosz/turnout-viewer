@@ -55,6 +55,9 @@ command) and a few runs:
   switch at the top right hides it, and the handlers taking it alone, to read the domain flow by
   itself; the board is laid out again without them. (Replaying a run where something broke draws
   it anyway: the run's path goes along it.)
+- **⇄ asks** on a chip: a step marked `#[Effects]`, which reports progress or asks questions in
+  the middle of its work (the library's "Steps that yield effects"). The panel lists what it
+  yields.
 - **Input and Output** chips are the board's ends. The Output says `never ✓` when no error is
   left.
 - **Click a chip** to see what it is in the panel on the right: its class by its full name (or
@@ -77,7 +80,7 @@ Inside:
   what a choice does not accept goes on a middle rail to the next; the last one not accepting it
   gives `NoneAccepted`.
 
-  ![Inside the demo's choose: its eight endpoints](docs/images/example-choose.png)
+  ![Inside the demo's choose: its nine endpoints](docs/images/example-choose.png)
 
 - **all, validateAll**: the parts in a column, each by its name, the input split to each, every
   part's two rails going straight into the chip gathering their values by name. The errors leave
@@ -104,6 +107,9 @@ Inside:
   themselves, the path is lit only up to the step, the chip of the step is outlined (`running`
   while it runs, `not yet` for what is to come), and the bar says what happens: `step 12 of 24 ·
 SaveAccount gives UserAlreadyExists(…)` (the breadcrumb above it says where). **Whole run** goes back.
+- **A step that asks** shows each question it asked and the answer it got (`null`: nobody
+  answered), and the last progress it reported (`Deleting users 2/2`). Stepping through, a
+  question is a step of its own: `DeleteMatches asks ConfirmDeletion(…) → true`.
 - **Click a chip** to see what it took and gave in this run; the Input and Output say what came in
   and what went out. A value kept opens to all of it: every field, nested ones indented. A
   request shows its method, path, headers and body, a response its status, headers and body;

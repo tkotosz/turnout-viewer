@@ -23,10 +23,21 @@ export interface Value {
 
 export interface TraceEvent {
   stage: string;
-  event: 'in' | 'out' | 'failed';
+  /** took, gave, threw; or, in a step yielding effects, asked a question or reported how far it was */
+  event: 'in' | 'out' | 'failed' | 'asked' | 'progress';
+  /** what it took or gave, the exception, the question asked, the progress reported */
   value: Value;
+  /** `asked`: the answer it got */
+  answer?: Value;
+  /** `progress`: how far it was (its last report) */
+  progress?: { done: number; total: number | null; label: string | null };
   /** since the run started */
   ms: number;
+}
+
+/** Whether an event is a stage ending: it gave something, or threw (not a question or a report on the way). */
+export function isEnd(event: TraceEvent): boolean {
+  return event.event === 'out' || event.event === 'failed';
 }
 
 export interface Run {
@@ -62,6 +73,10 @@ export interface ChipRun {
   last?: TraceEvent;
   /** what it gave each time it ended, in order (an each: once per item) */
   ends: TraceEvent[];
+  /** the questions it asked, with their answers (a step yielding effects) */
+  asked: TraceEvent[];
+  /** the last progress it reported */
+  progress?: TraceEvent;
 }
 
 /** The stage ids a chip stands for: its own, or (a choice, a part) every stage of its pipeline. */
@@ -94,17 +109,20 @@ export function runOn(board: Board, trace: Trace): Map<string, ChipRun> {
       continue;
     }
     const counted = events.filter((event) => event.event === 'in' && top.has(event.stage));
-    const ended = events.filter((event) => event.event !== 'in' && top.has(event.stage));
+    const ended = events.filter((event) => isEnd(event) && top.has(event.stage));
+    const progress = events.filter((event) => event.event === 'progress' && top.has(event.stage));
     runs.set(chip.id, {
       count: chip.kind === 'choice' || chip.kind === 'part' ? 1 : counted.length,
       ends: ended,
+      asked: events.filter((event) => event.event === 'asked' && top.has(event.stage)),
       ...(ended.length > 0 ? { last: ended[ended.length - 1] } : {}),
+      ...(progress.length > 0 ? { progress: progress[progress.length - 1] } : {}),
     });
   }
   const anything = runs.size > 0;
   for (const end of board.chips.filter((chip) => chip.kind === 'input' || chip.kind === 'output')) {
     if (anything) {
-      runs.set(end.id, { count: 1, ends: [] });
+      runs.set(end.id, { count: 1, ends: [], asked: [] });
     }
   }
 
@@ -177,6 +195,17 @@ function outcome(end: TraceEvent): [string, number] {
   return value?.error ? [`✖ ${value.type}`, 1] : ['✓', 2];
 }
 
+/** A progress report, as people read it: `Deleting users 2/2`. */
+export function progressOf(event: TraceEvent): string {
+  const progress = event.progress;
+  if (progress === undefined) {
+    return '';
+  }
+  const count = progress.total === null ? `${progress.done}` : `${progress.done}/${progress.total}`;
+
+  return progress.label === null ? count : `${progress.label} ${count}`;
+}
+
 /** A value as people read it, short: the value itself when the run kept it, else its type. */
 export function shown(value: Value): string {
   return value.text ?? value.type;
@@ -243,7 +272,7 @@ export function wiresOn(board: Board, trace: Trace): Map<string, Value> {
       chip.kind !== 'output' &&
       (stagesOf(chip, board).includes(latest.stage) ||
         (chip.inside !== undefined && idsWithin(chip.inside).includes(latest.stage)));
-    const gaveLatest = holdsLatest && latest.event !== 'in' && topStages(chip, board).has(latest.stage);
+    const gaveLatest = holdsLatest && isEnd(latest) && topStages(chip, board).has(latest.stage);
     if (chip.kind === 'input') {
       leaving.set(chip.id, current);
       continue;
@@ -374,7 +403,7 @@ function topStages(chip: Chip, board: Board): Set<string> {
 /** What a chip gave last in a run (its last own event out), if it ran. */
 function resultOf(chip: Chip, board: Board, trace: Trace): TraceEvent | undefined {
   const own = topStages(chip, board);
-  const ended = trace.events.filter((event) => event.event !== 'in' && own.has(event.stage));
+  const ended = trace.events.filter((event) => isEnd(event) && own.has(event.stage));
 
   return ended[ended.length - 1];
 }

@@ -5,12 +5,14 @@ import {
   type Located,
   endOn,
   pretty,
+  progressOf,
   type Run,
   sameVersion,
   shown,
   stagesOf,
   startOn,
   type Trace,
+  type TraceEvent,
   types,
   type Value,
 } from '@turnout-viewer/core';
@@ -94,6 +96,17 @@ export function Panel({
             <dt>{chip.kind === 'tee' ? 'Passes on' : chip.kind === 'handler' ? 'Recovers with' : 'Gives'}</dt>
             <dd>
               <code>{types(gives)}</code>
+            </dd>
+          </>
+        )}
+        {chip.facts.yields !== undefined && chip.facts.yields.length > 0 && (
+          <>
+            <dt>Yields</dt>
+            <dd>
+              {chip.facts.yields.map((effect) => (
+                <code key={effect}>{effect}</code>
+              ))}{' '}
+              <span className="none">answered by whoever runs it</span>
             </dd>
           </>
         )}
@@ -337,16 +350,38 @@ function ThisRun({ chip, board, trace }: { chip: Chip; board: Board; trace: Trac
       <ul>
         {events.slice(0, 40).map((event, index) => (
           <li key={index} className={event.event === 'failed' || event.value.error ? 'went-wrong' : ''}>
-            <ValueLine
-              label={`${event.ms.toFixed(2)} ms ${event.event === 'in' ? 'took' : event.event === 'out' ? 'gave' : 'threw'}`}
-              value={event.value}
-            />
+            {event.event === 'progress' ? (
+              <p className="value-line">
+                <span className="event-ms">{event.ms.toFixed(2)} ms reached</span> <code>{progressOf(event)}</code>
+              </p>
+            ) : (
+              <ValueLine label={`${event.ms.toFixed(2)} ms ${said(event)}`} value={event.value} />
+            )}
+            {event.event === 'asked' && event.answer !== undefined && (
+              <ValueLine label="answered" value={event.answer} />
+            )}
           </li>
         ))}
       </ul>
       {events.length > 40 && <p className="none">and {events.length - 40} more</p>}
     </section>
   );
+}
+
+/** What a stage did at an event, as a verb. */
+function said(event: TraceEvent): string {
+  switch (event.event) {
+    case 'in':
+      return 'took';
+    case 'out':
+      return 'gave';
+    case 'failed':
+      return 'threw';
+    case 'asked':
+      return 'asked';
+    case 'progress':
+      return 'reached';
+  }
 }
 
 /** A value of a run: short, and, when the run kept it whole, opening to all of it. */

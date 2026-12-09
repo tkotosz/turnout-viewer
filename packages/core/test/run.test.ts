@@ -10,6 +10,7 @@ import {
   type Pipeline,
   pipelineBoard,
   pretty,
+  progressOf,
   runOn,
   shown,
   startOn,
@@ -132,7 +133,8 @@ describe('a run on a board', () => {
       'List users endpoint -input-> Get a user endpoint: ServerRequest(method: "GET", path: "/compare/ada/bob")',
       'Get a user endpoint -input-> Compare two users endpoint: ServerRequest(method: "GET", path: "/compare/ada/bob")',
       'Compare two users endpoint -error-> Delete a user endpoint: UserNotFound(name: "bob")',
-      'Delete a user endpoint -error-> Sign in endpoint: UserNotFound(name: "bob")',
+      'Delete a user endpoint -error-> Delete matching users endpoint: UserNotFound(name: "bob")',
+      'Delete matching users endpoint -error-> Sign in endpoint: UserNotFound(name: "bob")',
       'Sign in endpoint -error-> Sign out endpoint: UserNotFound(name: "bob")',
       'Sign out endpoint -error-> Output: UserNotFound(name: "bob")',
     ]);
@@ -250,7 +252,8 @@ describe('a value kept whole', () => {
 
 describe('the tag of a chip that ran more than once', () => {
   const end = (value: Value, event: TraceEvent['event'] = 'out'): TraceEvent => ({ stage: '1', event, value, ms: 0 });
-  const ran = (...ends: TraceEvent[]): string => tag({ count: ends.length, ends, last: ends[ends.length - 1] });
+  const ran = (...ends: TraceEvent[]): string =>
+    tag({ count: ends.length, ends, asked: [], last: ends[ends.length - 1] });
 
   it('says each outcome with how often it came, the worst first', () => {
     expect(
@@ -265,5 +268,44 @@ describe('the tag of a chip that ran more than once', () => {
 
   it('says an outcome every run had once', () => {
     expect(ran(end({ type: 'Row' }), end({ type: 'Row' }), end({ type: 'Row' }))).toBe('✓ ×3');
+  });
+});
+
+describe('a step that asks', () => {
+  const top = pipelineBoard(users);
+  const deleting = inside(inside(inside(top, 'choose'), 'Delete matching users endpoint'), 'Delete matching users');
+  const deleteMatches = (): Chip => deleting.chips.find((chip) => chip.title === 'DeleteMatches') as Chip;
+
+  it('is marked by the effects it yields', () => {
+    expect(deleteMatches().facts.yields).toEqual(['ConfirmDeletion', 'Progress']);
+    expect(deleting.chips.find((chip) => chip.title === 'FindMatches')?.facts.yields).toBeUndefined();
+  });
+
+  it('keeps its question and its answer, and its last progress, without them counting as its end', () => {
+    const confirmed = runOn(deleting, run('delete-confirmed')).get(deleteMatches().id);
+
+    expect(confirmed && tag(confirmed)).toBe('✓');
+    expect(confirmed?.asked.map((event) => [shown(event.value), event.answer && shown(event.answer)])).toEqual([
+      ['ConfirmDeletion(names: list(2))', 'true'],
+    ]);
+    expect(confirmed?.progress && progressOf(confirmed.progress)).toBe('Deleting users 2/2');
+  });
+
+  it('gives its own error when nobody answers, and the run goes along the error rail from it', () => {
+    const asked = run('delete-asked');
+    const notConfirmed = runOn(deleting, asked).get(deleteMatches().id);
+
+    expect(notConfirmed && tag(notConfirmed)).toBe('✖ DeletionNotConfirmed');
+    expect(notConfirmed?.asked.map((event) => event.answer && shown(event.answer))).toEqual(['null']);
+    expect(path(deleting, asked)).toContain('DeleteMatches -error-> Output: DeletionNotConfirmed(names: list(2))');
+  });
+
+  it('is still running while it asks, when stepping', () => {
+    const trace = run('delete-confirmed');
+    const at = trace.events.findIndex((event) => event.event === 'asked');
+
+    const running = runOn(deleting, upTo(trace, at)).get(deleteMatches().id);
+
+    expect(running && tag(running)).toBe('running');
   });
 });
