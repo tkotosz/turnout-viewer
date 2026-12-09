@@ -2,7 +2,7 @@
     "Users API": {
         "format": "turnout.pipeline/1",
         "name": "Users API",
-        "version": "d655fe341d17",
+        "version": "c679717ea69a",
         "inputType": "ServerRequestInterface",
         "value": [
             "ResponseInterface"
@@ -65,7 +65,7 @@
                         "madeBy": "Turnout\\Demo\\Presentation\\Http\\SignUp\\SignUpEndpoint",
                         "file": "src/Presentation/Http/SignUp/SignUpEndpoint.php",
                         "line": 28,
-                        "name": "Sign up",
+                        "name": "Sign up endpoint",
                         "inputType": "ServerRequestInterface",
                         "value": [
                             "ResponseInterface"
@@ -491,7 +491,7 @@
                         "madeBy": "Turnout\\Demo\\Presentation\\Http\\ImportUsers\\ImportUsersEndpoint",
                         "file": "src/Presentation/Http/ImportUsers/ImportUsersEndpoint.php",
                         "line": 29,
-                        "name": "Import users",
+                        "name": "Import users endpoint",
                         "inputType": "ServerRequestInterface",
                         "value": [
                             "ResponseInterface"
@@ -834,7 +834,7 @@
                         "madeBy": "Turnout\\Demo\\Presentation\\Http\\ListUsers\\ListUsersEndpoint",
                         "file": "src/Presentation/Http/ListUsers/ListUsersEndpoint.php",
                         "line": 25,
-                        "name": "List users",
+                        "name": "List users endpoint",
                         "inputType": "ServerRequestInterface",
                         "value": [
                             "ResponseInterface"
@@ -1034,7 +1034,7 @@
                         "madeBy": "Turnout\\Demo\\Presentation\\Http\\GetUser\\GetUserEndpoint",
                         "file": "src/Presentation/Http/GetUser/GetUserEndpoint.php",
                         "line": 24,
-                        "name": "Get a user",
+                        "name": "Get a user endpoint",
                         "inputType": "ServerRequestInterface",
                         "value": [
                             "ResponseInterface"
@@ -1164,7 +1164,7 @@
                         "madeBy": "Turnout\\Demo\\Presentation\\Http\\CompareUsers\\CompareUsersEndpoint",
                         "file": "src/Presentation/Http/CompareUsers/CompareUsersEndpoint.php",
                         "line": 24,
-                        "name": "Compare two users",
+                        "name": "Compare two users endpoint",
                         "inputType": "ServerRequestInterface",
                         "value": [
                             "ResponseInterface"
@@ -1375,7 +1375,7 @@
                         "madeBy": "Turnout\\Demo\\Presentation\\Http\\DeleteUser\\DeleteUserEndpoint",
                         "file": "src/Presentation/Http/DeleteUser/DeleteUserEndpoint.php",
                         "line": 25,
-                        "name": "Delete a user",
+                        "name": "Delete a user endpoint",
                         "inputType": "ServerRequestInterface",
                         "value": [
                             "ResponseInterface"
@@ -1552,7 +1552,7 @@
                         "madeBy": "Turnout\\Demo\\Presentation\\Http\\SignIn\\SignInEndpoint",
                         "file": "src/Presentation/Http/SignIn/SignInEndpoint.php",
                         "line": 24,
-                        "name": "Sign in",
+                        "name": "Sign in endpoint",
                         "inputType": "ServerRequestInterface",
                         "value": [
                             "ResponseInterface"
@@ -1702,7 +1702,7 @@
                         "madeBy": "Turnout\\Demo\\Presentation\\Http\\SignOut\\SignOutEndpoint",
                         "file": "src/Presentation/Http/SignOut/SignOutEndpoint.php",
                         "line": 20,
-                        "name": "Sign out",
+                        "name": "Sign out endpoint",
                         "inputType": "ServerRequestInterface",
                         "value": [
                             "ResponseInterface"
