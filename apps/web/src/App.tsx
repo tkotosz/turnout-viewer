@@ -7,6 +7,7 @@ import {
   keysTo,
   type Pipeline,
   pipelineBoard,
+  progressOf,
   type Run,
   runOn,
   sameVersion,
@@ -424,8 +425,24 @@ export function App() {
             ) : (
               <>
                 step {cursor + 1} of {trace.events.length} · <b>{current?.title ?? '?'}</b>{' '}
-                {event?.event === 'in' ? 'takes' : event?.event === 'out' ? 'gives' : 'throws'}{' '}
-                <code>{event === undefined ? '' : shown(event.value)}</code>
+                {event?.event === 'in'
+                  ? 'takes'
+                  : event?.event === 'out'
+                    ? 'gives'
+                    : event?.event === 'asked'
+                      ? 'asks'
+                      : event?.event === 'progress'
+                        ? 'reaches'
+                        : 'throws'}{' '}
+                <code>
+                  {event === undefined ? '' : event.event === 'progress' ? progressOf(event) : shown(event.value)}
+                </code>
+                {event?.event === 'asked' && event.answer !== undefined && (
+                  <>
+                    {' '}
+                    → <code>{shown(event.answer)}</code>
+                  </>
+                )}
               </>
             )}
           </span>

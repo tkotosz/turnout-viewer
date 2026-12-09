@@ -51,6 +51,8 @@ export interface Stage {
   breaks: boolean;
   /** a handler: the errors it takes */
   takes?: string[];
+  /** a step, tee or handler marked #[Effects]: the effects it yields (progress reports, questions) */
+  effects?: string[];
   /** `pipeline`, `each`, `validateEach`, and a `tee` or `handler` given a pipeline: the pipeline it runs (per item, for `each` and `validateEach`) */
   pipeline?: Pipeline;
   /** `choose`: the pipelines it tries, in order */

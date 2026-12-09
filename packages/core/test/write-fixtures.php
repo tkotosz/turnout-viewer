@@ -10,7 +10,10 @@ declare(strict_types=1);
 
 use Nyholm\Psr7\Factory\Psr17Factory;
 use Psr\Http\Message\ServerRequestInterface;
+use Turnout\Application;
+use Turnout\Http\AnswersQuestions;
 use Turnout\Kernel;
+use Turnout\Pipeline\AnswersBy;
 use Turnout\Pipeline\Export\PipelineExport;
 use Turnout\Pipeline\Trace\Recorder;
 use Turnout\Trace\HttpMessages;
@@ -35,6 +38,10 @@ $importing = static fn (array $rows): ServerRequestInterface => $factory->create
     ->withHeader('Authorization', 'Bearer demo-token-alan')
     ->withHeader('Content-Type', 'application/json')
     ->withBody($factory->createStream(json_encode(['rows' => $rows], JSON_THROW_ON_ERROR)));
+$deleting = static fn (array $body): ServerRequestInterface => $factory->createServerRequest('POST', '/users/delete-matching')
+    ->withHeader('Authorization', 'Bearer demo-token-alan')
+    ->withHeader('Content-Type', 'application/json')
+    ->withBody($factory->createStream(json_encode($body, JSON_THROW_ON_ERROR)));
 $password = ['password' => 'correct horse', 'confirmPassword' => 'correct horse', 'terms' => 'yes'];
 $runs = [
     'created' => $form('/users', ['name' => 'grace', 'email' => 'grace@example.com', ...$password]),
@@ -43,11 +50,18 @@ $runs = [
     'list' => $factory->createServerRequest('GET', '/users'),
     'compare-missing' => $factory->createServerRequest('GET', '/compare/ada/bob'),
     'nowhere' => $factory->createServerRequest('GET', '/nowhere'),
+    // a deletion asked about (its question unanswered: 428), then confirmed by the request (200)
+    'delete-asked' => $deleting(['prefix' => 'a']),
+    'delete-confirmed' => $deleting(['prefix' => 'a', 'confirm' => ['ada', 'alan']]),
 ];
 foreach ($runs as $file => $request) {
-    $pipeline = $app();
+    $kernel = Kernel::boot($demo, [Traces::class => null]);
+    $pipeline = $kernel->app();
+    // the questions its steps ask, answered from the request as the application answers them
+    $application = $kernel->container()->get(Application::class);
+    $answers = $application instanceof AnswersQuestions ? new AnswersBy(...$application->answers($request)) : null;
     $recorder = new Recorder($pipeline, values: true, describers: [new HttpMessages()]);
-    $trace = $recorder->trace($request, $pipeline->run($request, $recorder), $request->getMethod() . ' ' . $request->getUri()->getPath());
+    $trace = $recorder->trace($request, $pipeline->run($request, $recorder, $answers), $request->getMethod() . ' ' . $request->getUri()->getPath());
     file_put_contents(__DIR__ . "/runs/$file.json", $json($trace));
     echo "runs/$file.json\n";
 }

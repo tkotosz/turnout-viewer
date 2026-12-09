@@ -332,6 +332,12 @@ function ChipView({
         <b>{chip.title}</b>
         <span>
           {chip.subtitle}
+          {chip.facts.yields !== undefined && chip.facts.yields.length > 0 && (
+            <em className="effects-mark" title={`Yields ${chip.facts.yields.join(', ')}`}>
+              {' '}
+              ⇄ asks
+            </em>
+          )}
           {chip.inside && <em className="opens-mark"> ⤵ opens</em>}
         </span>
       </div>

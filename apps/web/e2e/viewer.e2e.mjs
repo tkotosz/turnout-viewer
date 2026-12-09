@@ -76,10 +76,13 @@ try {
 
   await page.waitForSelector('.chip');
   check(
-    (await page.locator('.pipelines button').allTextContents()).join() === 'Sign up command,Users API',
-    'the pipelines are listed: a console command, and the application',
+    (await page.locator('.pipelines button').allTextContents()).join() ===
+      'Delete matching users command,Sign up command,Users API',
+    'the pipelines are listed: the console commands, and the application',
   );
-  // the console command first: its board, and its runs labeled with the command
+  // a console command: its board, and its runs labeled with the command
+  await page.locator('.pipelines button', { hasText: /^Sign up command$/ }).click();
+  await page.waitForSelector('[data-chip="ToNewUser"]');
   check(
     (await page.locator('.chip').count()) === 8,
     'the board of Sign up command is drawn: input, three steps, three handlers, output',
@@ -115,7 +118,7 @@ try {
   check((await page.locator('.crumbs').textContent()).includes('choose'), 'choose stepped into, in the breadcrumb');
   check(
     (await carried('Input', 'value')) === 'ServerRequestInterface' &&
-      (await page.locator('.wire.rail-input:not(.empty)').count()) === 7,
+      (await page.locator('.wire.rail-input:not(.empty)').count()) === 8,
     'the input comes on the value rail; what is not accepted goes on from choice to choice',
   );
   await shoot('2-choose');
@@ -216,7 +219,7 @@ try {
   // a run replayed: the newest kept, a request for no page
   await page.locator('.crumbs button').first().click();
   await page.waitForSelector('.run');
-  check((await page.locator('.run').count()) === 16, 'the runs kept are listed');
+  check((await page.locator('.run').count()) === 18, 'the runs kept are listed');
   check(
     (await page.locator('.run.failed').count()) === 1 &&
       (await page.locator('.run.failed').textContent()).includes('POST /users'),
@@ -390,6 +393,37 @@ try {
   );
   await page.keyboard.press('Escape');
   await page.click('text=Stop replaying');
+
+  // a step that asks: marked on its board; its question, its answer and its progress in a run
+  await page.locator('.pipelines button', { hasText: /^Delete matching users command$/ }).click();
+  await page.waitForSelector('[data-chip="ToDeleteMatching"]');
+  await page.locator('.run', { hasText: 'users:delete-matching' }).first().click();
+  await page.waitForSelector('.replay');
+  await page.dblclick('[data-chip="Delete matching users"]');
+  await page.waitForSelector('[data-chip="DeleteMatches"]');
+  check(
+    (await page.locator('[data-chip="DeleteMatches"] .effects-mark').count()) === 1 &&
+      (await page.locator('[data-chip="FindMatches"] .effects-mark').count()) === 0,
+    'a step that asks is marked on its board',
+  );
+  await page.click('[data-chip="DeleteMatches"]');
+  check(
+    (await page.locator('.panel').textContent()).includes('YieldsConfirmDeletionProgress'),
+    'the panel lists what it yields',
+  );
+  const asked = await page.locator('.this-run').textContent();
+  check(
+    asked.includes('asked ConfirmDeletion(names: list(2))') &&
+      asked.includes('answered true') &&
+      asked.includes('reached Deleting users 2/2') &&
+      (await page.locator('[data-chip="DeleteMatches"] .run-tag').getAttribute('data-badge')) === '✓',
+    'a run replayed shows the question asked, its answer and the last progress; the step still ends ✓',
+  );
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  await page.click('text=Stop replaying');
+  await page.locator('.pipelines button', { hasText: /^Users API$/ }).click();
+  await page.waitForSelector('[data-chip="choose"]');
 
   // live: a run recorded while the viewer is open comes in by itself
   const before = await page.locator('.run').count();

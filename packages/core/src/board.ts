@@ -70,6 +70,8 @@ export interface Facts {
   gives: string[];
   /** each error the chip gives, and where it goes */
   errors: { name: string; to: string }[];
+  /** the effects it yields (a step marked #[Effects]): progress reports, questions */
+  yields?: string[];
 }
 
 /** What opens when a chip is stepped into. */
@@ -235,6 +237,7 @@ export function pipelineBoard(pipeline: Pipeline, note?: string): Board {
           takes: stage.takes ?? [],
           gives: stage.value,
           errors: errorsOf(stage, index),
+          ...(stage.effects !== undefined ? { yields: stage.effects } : {}),
         },
       });
     } else {
@@ -252,6 +255,7 @@ export function pipelineBoard(pipeline: Pipeline, note?: string): Board {
           takes: [stage.inputType],
           gives: carried.value,
           errors: errorsOf(stage, index),
+          ...(stage.effects !== undefined ? { yields: stage.effects } : {}),
         },
       });
     }

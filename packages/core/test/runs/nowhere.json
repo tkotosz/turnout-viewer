@@ -1,11 +1,11 @@
 {
     "format": "turnout.trace/1",
-    "id": "20261209-120919-098321-273c",
+    "id": "20261209-185642-573108-c367",
     "pipeline": "Users API",
-    "version": "c679717ea69a",
+    "version": "585eb24c39e4",
     "label": "GET /nowhere",
-    "at": "2026-12-09T12:09:19+00:00",
-    "ms": 0.432,
+    "at": "2026-12-09T18:56:42+00:00",
+    "ms": 0.462,
     "outcome": "value",
     "failed": false,
     "input": {
@@ -45,7 +45,7 @@
                     "path": "/nowhere"
                 }
             },
-            "ms": 0.071
+            "ms": 0.06
         },
         {
             "stage": "0",
@@ -59,7 +59,7 @@
                     "path": "/nowhere"
                 }
             },
-            "ms": 0.094
+            "ms": 0.081
         },
         {
             "stage": "1",
@@ -73,7 +73,7 @@
                     "path": "/nowhere"
                 }
             },
-            "ms": 0.113
+            "ms": 0.101
         },
         {
             "stage": "1.0.0",
@@ -87,7 +87,7 @@
                     "path": "/nowhere"
                 }
             },
-            "ms": 0.133
+            "ms": 0.12
         },
         {
             "stage": "1.0.0",
@@ -101,7 +101,7 @@
                     "reason": "not POST /users"
                 }
             },
-            "ms": 0.149
+            "ms": 0.145
         },
         {
             "stage": "1.1.0",
@@ -115,7 +115,7 @@
                     "path": "/nowhere"
                 }
             },
-            "ms": 0.171
+            "ms": 0.168
         },
         {
             "stage": "1.1.0",
@@ -129,7 +129,7 @@
                     "reason": "not POST /users/import"
                 }
             },
-            "ms": 0.184
+            "ms": 0.18
         },
         {
             "stage": "1.2.0",
@@ -143,7 +143,7 @@
                     "path": "/nowhere"
                 }
             },
-            "ms": 0.204
+            "ms": 0.2
         },
         {
             "stage": "1.2.0",
@@ -157,7 +157,7 @@
                     "reason": "not GET /users"
                 }
             },
-            "ms": 0.219
+            "ms": 0.214
         },
         {
             "stage": "1.3.0",
@@ -171,7 +171,7 @@
                     "path": "/nowhere"
                 }
             },
-            "ms": 0.238
+            "ms": 0.233
         },
         {
             "stage": "1.3.0",
@@ -185,7 +185,7 @@
                     "reason": "not GET /users/{name}"
                 }
             },
-            "ms": 0.251
+            "ms": 0.245
         },
         {
             "stage": "1.4.0",
@@ -199,7 +199,7 @@
                     "path": "/nowhere"
                 }
             },
-            "ms": 0.271
+            "ms": 0.264
         },
         {
             "stage": "1.4.0",
@@ -213,7 +213,7 @@
                     "reason": "not GET /compare/{first}/{second}"
                 }
             },
-            "ms": 0.283
+            "ms": 0.277
         },
         {
             "stage": "1.5.0",
@@ -227,7 +227,7 @@
                     "path": "/nowhere"
                 }
             },
-            "ms": 0.302
+            "ms": 0.295
         },
         {
             "stage": "1.5.0",
@@ -241,17 +241,21 @@
                     "reason": "not DELETE /users/{name}"
                 }
             },
-            "ms": 0.314
+            "ms": 0.307
         },
         {
             "stage": "1.6.0",
             "event": "in",
             "value": {
                 "type": "ServerRequest",
-                "text": "***",
-                "full": "***"
+                "text": "ServerRequest(method: \"GET\", path: \"/nowhere\")",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "GET",
+                    "path": "/nowhere"
+                }
             },
-            "ms": 0.323
+            "ms": 0.327
         },
         {
             "stage": "1.6.0",
@@ -259,10 +263,13 @@
             "value": {
                 "type": "NotAccepted",
                 "error": true,
-                "text": "***",
-                "full": "***"
+                "text": "NotAccepted(reason: \"not POST /users/delete-matching\")",
+                "full": {
+                    "@": "NotAccepted",
+                    "reason": "not POST /users/delete-matching"
+                }
             },
-            "ms": 0.329
+            "ms": 0.338
         },
         {
             "stage": "1.7.0",
@@ -272,7 +279,7 @@
                 "text": "***",
                 "full": "***"
             },
-            "ms": 0.337
+            "ms": 0.348
         },
         {
             "stage": "1.7.0",
@@ -283,7 +290,28 @@
                 "text": "***",
                 "full": "***"
             },
-            "ms": 0.343
+            "ms": 0.354
+        },
+        {
+            "stage": "1.8.0",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "***",
+                "full": "***"
+            },
+            "ms": 0.362
+        },
+        {
+            "stage": "1.8.0",
+            "event": "out",
+            "value": {
+                "type": "NotAccepted",
+                "error": true,
+                "text": "***",
+                "full": "***"
+            },
+            "ms": 0.367
         },
         {
             "stage": "1",
@@ -296,7 +324,7 @@
                     "@": "NoneAccepted"
                 }
             },
-            "ms": 0.349
+            "ms": 0.373
         },
         {
             "stage": "9",
@@ -309,7 +337,7 @@
                     "@": "NoneAccepted"
                 }
             },
-            "ms": 0.36
+            "ms": 0.385
         },
         {
             "stage": "9",
@@ -329,7 +357,7 @@
                     }
                 }
             },
-            "ms": 0.415
+            "ms": 0.445
         }
     ]
 }

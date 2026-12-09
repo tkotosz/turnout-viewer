@@ -180,7 +180,8 @@ describe('stepping inside', () => {
       'List users endpoint | ResponseInterface | Get a user endpoint',
       'Get a user endpoint | ResponseInterface | Compare two users endpoint',
       'Compare two users endpoint | ResponseInterface | Delete a user endpoint',
-      'Delete a user endpoint | ResponseInterface | Sign in endpoint',
+      'Delete a user endpoint | ResponseInterface | Delete matching users endpoint',
+      'Delete matching users endpoint | ResponseInterface | Sign in endpoint',
       'Sign in endpoint | ResponseInterface | Sign out endpoint',
       'Sign out endpoint | ResponseInterface | Output',
     ]);
@@ -191,7 +192,8 @@ describe('stepping inside', () => {
       'List users endpoint | ServerRequestInterface | Get a user endpoint',
       'Get a user endpoint | ServerRequestInterface | Compare two users endpoint',
       'Compare two users endpoint | ServerRequestInterface | Delete a user endpoint',
-      'Delete a user endpoint | ServerRequestInterface | Sign in endpoint',
+      'Delete a user endpoint | ServerRequestInterface | Delete matching users endpoint',
+      'Delete matching users endpoint | ServerRequestInterface | Sign in endpoint',
       'Sign in endpoint | ServerRequestInterface | Sign out endpoint',
       'Sign out endpoint |  | Output',
     ]);
@@ -387,6 +389,8 @@ describe('stepping inside', () => {
       'second',
       'Delete a user endpoint',
       'Delete a user',
+      'Delete matching users endpoint',
+      'Delete matching users',
       'Sign in endpoint',
       'Sign in',
       'Sign out endpoint',
