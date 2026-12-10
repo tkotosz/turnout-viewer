@@ -22,7 +22,6 @@ import {
 import { createContext, Fragment, useContext, useState } from 'react';
 import { when } from './time.ts';
 
-/** What the chip selected is, its types, and where each of its errors goes. */
 /** What a type name in the panel stands for, and where its file opens: for every type shown. */
 const TypeTable = createContext<{ table: Record<string, TypeInfo> | undefined; editor: string | null }>({
   table: undefined,
@@ -33,9 +32,14 @@ const TypeTable = createContext<{ table: Record<string, TypeInfo> | undefined; e
 export function Panel(props: Parameters<typeof PanelBody>[0]) {
   return (
     <TypeTable.Provider value={{ table: props.types, editor: props.editor }}>
-      <PanelBody {...props} />
+      {/* keyed by what is shown: every selection starts with its type cards closed */}
+      <PanelBody key={shownKey(props)} {...props} />
     </TypeTable.Provider>
   );
+}
+
+function shownKey({ board, chip, wire }: Parameters<typeof PanelBody>[0]): string {
+  return `${board.title}|${wire !== null ? `wire:${wire.id}` : chip !== null ? `chip:${chip.id}` : 'board'}`;
 }
 
 function PanelBody({
@@ -96,7 +100,8 @@ function PanelBody({
           </dl>
         )}
         <p className="hint">
-          Click a chip to see what it is. Double-click a chip marked <em>⤵ opens</em> to step inside; Esc goes back.
+          <WhatClicks replay={trace !== null} /> Double-click a chip marked <em>⤵ opens</em> to step inside; Esc goes
+          back.
         </p>
         <Legend />
         <Runs runs={runs} version={version} trace={trace} fresh={fresh} onReplay={onReplay} />
@@ -117,6 +122,20 @@ function PanelBody({
       )}
       {construct && <p className="none">A construct of the library: it runs the pipelines it holds.</p>}
       <dl>
+        {chip.facts.takesFrom !== undefined && (
+          <>
+            <dt>Takes</dt>
+            <dd>
+              <ul className="routes">
+                {chip.facts.takesFrom.map(({ from, type }) => (
+                  <li key={from}>
+                    <ChipName title={from} />: <TypeText type={type} />
+                  </li>
+                ))}
+              </ul>
+            </dd>
+          </>
+        )}
         {takes.length > 0 && (
           <>
             <dt>Takes</dt>
@@ -154,11 +173,11 @@ function PanelBody({
                 <span className="none">{chip.kind === 'output' ? 'none: every error is handled ✓' : 'none'}</span>
               )}
               <ul className="routes">
-                {errors.map(({ name, to }) => (
+                {errors.map(({ name, to, toChip }) => (
                   <li key={name}>
                     <TypeText type={name} error />
                     {name === BROKEN && chip.kind !== 'output' && <span className="none"> if it throws</span>}
-                    {chip.kind !== 'output' && <> → {to}</>}
+                    {chip.kind !== 'output' && <> → {toChip ? <ChipName title={to} /> : to}</>}
                     <Summary type={name} table={table} />
                   </li>
                 ))}
@@ -192,6 +211,22 @@ function PanelBody({
   );
 }
 
+/** A chip's title in a sentence, set apart from the words around it. */
+function ChipName({ title }: { title: string }) {
+  return <code className="chip-name">{title}</code>;
+}
+
+/** What can be clicked on the board: a rail's label while looking, its value in a replay. */
+function WhatClicks({ replay }: { replay: boolean }) {
+  return (
+    <>
+      {replay
+        ? 'Click a chip, or a value on a rail, to see what it is.'
+        : "Click a chip, or a rail's label, to see what it is."}
+    </>
+  );
+}
+
 /** What a rail segment carries: its types, what each is, and in a replay what passed there. */
 function RailPanel({
   wire,
@@ -216,7 +251,7 @@ function RailPanel({
     <>
       <h2>{error ? 'The error rail' : wire.rail === 'input' ? 'Not accepted' : 'The value rail'}</h2>
       <p className="kind">
-        from {from} to {to}
+        from <ChipName title={from} /> to <ChipName title={to} />
       </p>
       <dl>
         <dt>{error ? 'Errors so far' : 'Carries'}</dt>
@@ -243,7 +278,9 @@ function RailPanel({
         </section>
       )}
       <Types names={wire.carries} table={table} editor={editor} />
-      <p className="hint">Click a chip, or a rail's label (in a replay, its value), to see what it is.</p>
+      <p className="hint">
+        <WhatClicks replay={trace !== null} />
+      </p>
     </>
   );
 }

@@ -125,6 +125,21 @@ try {
       (await page.locator('[data-chip="first accepted"]').count()) === 1,
     'the choices in a column, the input going to each',
   );
+  const split = await page
+    .locator('.wire[data-from="Input"] .rail-line')
+    .evaluateAll((paths) => paths.map((path) => path.getAttribute('d')));
+  check(
+    split.every((d) => /^M [\d.]+ [\d.]+ H [\d.]+ V [\d.]+ H [\d.]+$/.test(d)) &&
+      new Set(split.map((d) => d.split(' H ')[1].split(' V ')[0])).size === 1,
+    'the input split squared: level to one trunk, along it, level into each choice',
+  );
+  await page.click('[data-chip="first accepted"]');
+  check(
+    (await page.locator('.panel .routes li').count()) >= 9 &&
+      (await page.locator('.panel .routes li').first().textContent()) === 'Sign up endpoint: ResponseInterface' &&
+      (await page.locator('.panel .routes li .chip-name').first().textContent()) === 'Sign up endpoint',
+    'the gathering chip takes from each choice, one a line, the choice named as code',
+  );
   await shoot('2-choose');
 
   // the endpoint, then the use case it runs
@@ -186,11 +201,23 @@ try {
     (await page.locator('.panel .type-card .type-card').count()) === 1,
     "a field's type in the details opens what it is too",
   );
+  await page.click('[data-chip="Note a conflict"]');
+  check(
+    (await page.locator('.panel .type-link.opened').count()) === 0 &&
+      (await page.locator('.panel .type-text .type-card').count()) === 0,
+    'another chip selected: its types start closed, nothing open from the one before',
+  );
+  await page.click('[data-chip="SaveAccount"]');
   await page.locator('.rail-label', { hasText: 'array{name, email, password, …}' }).click();
   check(
     (await page.locator('.panel h2').textContent()) === 'The value rail' &&
       (await page.locator('.panel .whole-type').textContent()).includes('confirmPassword: string, terms: bool'),
     'a long type is shortened on its rail; clicked, the rail in the panel with the whole type',
+  );
+  check(
+    (await page.locator('.panel .kind .chip-name').allTextContents()).join() === 'validate all,NewAccount' &&
+      (await page.locator('.panel .hint').textContent()) === "Click a chip, or a rail's label, to see what it is.",
+    "a rail's panel names its chips as code; the hint says what to click while looking",
   );
   await page.click('[data-chip="Input"]');
   check(
@@ -288,6 +315,11 @@ try {
     (await page.locator('.wire.on-path[data-from="No such route"]').first().getAttribute('data-carried')) ===
       'Response(status: 404, headers: array(1), body: array(2))',
     'the path the run took is lit, with the value that passed',
+  );
+  await page.locator('.wire.on-path[data-from="No such route"] .value-bubble').first().click();
+  check(
+    (await page.locator('.panel .hint').textContent()) === 'Click a chip, or a value on a rail, to see what it is.',
+    'in a replay, the hint says to click a value on a rail',
   );
   await page.click('[data-chip="Output"]');
   check(
