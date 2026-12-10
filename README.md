@@ -4,7 +4,7 @@ A read-only viewer for Turnout's typed two-track pipelines: each pipeline drawn 
 chips, the value rail and the error rail running through every one, and its recorded runs
 replayed on it. Nothing on it can be edited; the code is the source.
 
-It draws documents the library (`turnout/pipeline`) gives: a pipeline (`turnout.pipeline/1`,
+It draws documents the library (`tkotosz/turnout-pipeline`) gives: a pipeline (`turnout.pipeline/1`,
 from `PipelineExport::of()`) and a run (`turnout.trace/1`, from the `Recorder`). Where they come
 from does not matter: each says what it is.
 
