@@ -54,7 +54,7 @@ jobs:
     timeout-minutes: 15
     steps:
       # side by side, as on a developer's machine: viewer/, the demo writing the documents in demo/, and
-      # the packages it takes from beside it until published (the library, its types, the PHPStan extensions)
+      # the packages it takes from beside it until published (the library, the PHPStan extensions)
       - uses: actions/checkout@v7
         with:
           path: viewer
@@ -84,16 +84,6 @@ jobs:
         with:
           repository: tkotosz/phpstan-no-throw # a package of its own (tkotosz/), not Turnout's
           path: phpstan-no-throw
-
-      - uses: actions/checkout@v7
-        with:
-          repository: tkotosz/no-throw # a package of its own (tkotosz/), not Turnout's
-          path: no-throw
-
-      - uses: actions/checkout@v7
-        with:
-          repository: tkotosz/types # a package of its own (tkotosz/), not Turnout's
-          path: types
 
       - uses: actions/checkout@v7
         with:
