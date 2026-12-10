@@ -472,6 +472,14 @@ code {
   margin: 0 0 10px;
 }
 
+/* a chip's title in a sentence */
+.chip-name {
+  color: var(--text);
+  background: var(--panel-raised);
+  padding: 0 4px;
+  border-radius: 4px;
+}
+
 .panel .hint em {
   font-style: normal;
   color: var(--text);

@@ -69,9 +69,11 @@ export interface Label {
 /** What the panel says about a chip. */
 export interface Facts {
   takes: string[];
+  /** a gathering chip: what it takes from each chip of its column (instead of takes) */
+  takesFrom?: { from: string; type: string }[];
   gives: string[];
-  /** each error the chip gives, and where it goes */
-  errors: { name: string; to: string }[];
+  /** each error the chip gives, and where it goes: a chip's title (toChip) or words */
+  errors: { name: string; to: string; toChip: boolean }[];
   /** the effects it yields (a step marked #[Effects]): progress reports, questions */
   yields?: string[];
 }
@@ -114,6 +116,8 @@ export interface Wire {
   to: { chip: string; at: Point };
   carries: string[];
   label?: Label;
+  /** a squared wire: level from its start to this x, then up or down, then level to its end */
+  bend?: number;
 }
 
 export interface Board {
@@ -257,23 +261,26 @@ const CONSTRUCTS: readonly Stage['kind'][] = ['choose', 'all', 'validateAll', 'e
 export function pipelineBoard(pipeline: Pipeline, note?: string): Board {
   const titles = new Map(pipeline.stages.map((stage) => [stage.id, stage.title]));
   const routes = new Map(pipeline.stages.map((stage) => [stage.id, stage.routes]));
-  const where = (to: string | undefined, error?: string): string =>
+  const where = (to: string | undefined, error?: string): { to: string; toChip: boolean } =>
     to === undefined
-      ? '—'
+      ? { to: '—', toChip: false }
       : to === OUT
-        ? error === 'NotAccepted'
-          ? 'leaves: not this one (a choose tries the next)'
-          : 'leaves the pipeline'
-        : (titles.get(to) ?? to);
+        ? {
+            to: error === 'NotAccepted' ? 'leaves: not this one (a choose tries the next)' : 'leaves the pipeline',
+            toChip: false,
+          }
+        : { to: titles.get(to) ?? to, toChip: true };
   // an exception thrown in a stage: on to the first handler after it taking BrokenPipe
-  const brokenTo = (index: number): string =>
-    pipeline.stages
+  const brokenTo = (index: number): { to: string; toChip: boolean } => {
+    const handler = pipeline.stages
       .slice(index + 1)
-      .find((s) => s.kind === 'handler' && (s.takes ?? []).some((t) => t === 'BrokenPipe' || t === 'DomainError'))
-      ?.title ?? 'leaves the pipeline';
+      .find((s) => s.kind === 'handler' && (s.takes ?? []).some((t) => t === 'BrokenPipe' || t === 'DomainError'));
+
+    return handler === undefined ? { to: 'leaves the pipeline', toChip: false } : { to: handler.title, toChip: true };
+  };
   const errorsOf = (stage: Stage, index: number): Facts['errors'] => [
-    ...stage.errors.map((name) => ({ name, to: where(stage.routes[name], name) })),
-    ...(stage.breaks ? [{ name: BROKEN, to: brokenTo(index) }] : []),
+    ...stage.errors.map((name) => ({ name, ...where(stage.routes[name], name) })),
+    ...(stage.breaks ? [{ name: BROKEN, ...brokenTo(index) }] : []),
   ];
 
   const specs: Spec[] = [inputSpec({ value: [pipeline.inputType], input: [], error: [] }, pipeline.inputType)];
@@ -409,9 +416,13 @@ function chooseBoard(stage: Stage): Board {
         takes: [choice.inputType],
         gives: choice.value,
         errors: [
-          ...(declines ? [{ name: 'NotAccepted', to: last ? 'leaves as NoneAccepted' : 'the next choice' }] : []),
-          ...errors.filter((name) => name !== 'NoneAccepted').map((name) => ({ name, to: 'leaves the choose' })),
-          ...(choice.broken ? [{ name: BROKEN, to: 'leaves the choose' }] : []),
+          ...(declines
+            ? [{ name: 'NotAccepted', to: last ? 'leaves as NoneAccepted' : 'the next choice', toChip: false }]
+            : []),
+          ...errors
+            .filter((name) => name !== 'NoneAccepted')
+            .map((name) => ({ name, to: 'leaves the choose', toChip: false })),
+          ...(choice.broken ? [{ name: BROKEN, to: 'leaves the choose', toChip: false }] : []),
         ],
       },
     };
@@ -433,7 +444,7 @@ function chooseBoard(stage: Stage): Board {
     gathered: 'errors leave',
     // the order needs no label: each says which choice it is, and the board's note says how it runs
     inputs: [],
-    takes: specs.map((spec) => `${spec.title}: ${types(spec.after.value)}`),
+    takes: specs.map((spec) => ({ from: spec.title, type: types(spec.after.value) })),
     note: 'Tries each pipeline in order, top to bottom; the first that accepts the input gives the value. None accepting it: NoneAccepted.',
   });
 }
@@ -517,9 +528,13 @@ function allBoard(stage: Stage): Board {
       takes: [part.inputType],
       gives: part.value,
       errors: [
-        ...part.errors.map((name) => ({ name, to: validates ? 'collected into Invalid' : 'leaves the all' })),
+        ...part.errors.map((name) => ({
+          name,
+          to: validates ? 'collected into Invalid' : 'leaves the all',
+          toChip: false,
+        })),
         // something broken is not a validation problem: it is never collected
-        ...(part.broken ? [{ name: BROKEN, to: 'leaves the all' }] : []),
+        ...(part.broken ? [{ name: BROKEN, to: 'leaves the all', toChip: false }] : []),
       ],
     },
   }));
@@ -537,7 +552,7 @@ function allBoard(stage: Stage): Board {
       names: parts.map((part) => part.name),
       gathered: validates ? 'collected → Invalid' : 'the first error',
       inputs: [],
-      takes: parts.map((part) => `${part.name}: ${types(part.value)}`),
+      takes: parts.map((part) => ({ from: part.name, type: types(part.value) })),
       note: validates
         ? "Runs every part; when any fails, their errors are collected into one Invalid, by the part's name. When all succeed, it gives their values by name."
         : 'Runs the parts in order, stopping at the first error; it gives their values by name.',
@@ -555,8 +570,8 @@ interface Column {
   gathered: string;
   /** on the input's wire to each chip of the column, by the chip (none for most) */
   inputs: (string | undefined)[];
-  /** what the panel says the gathering chip takes */
-  takes: string[];
+  /** what the panel says the gathering chip takes, from each chip of the column */
+  takes: { from: string; type: string }[];
   note: string;
 }
 
@@ -686,7 +701,7 @@ function columnBoard(stage: Stage, specs: Spec[], after: Carried, column: Column
       })),
       { at: { x: errorBus + 10, y: errorOut - 8 }, lines: [column.gathered], rail: 'error', anchor: 'start' },
     ],
-    facts: { takes: column.takes, gives: stage.value, errors: [] },
+    facts: { takes: [], takesFrom: column.takes, gives: stage.value, errors: [] },
   };
 
   const outputYs: Record<Rail, number> = { value: valueOut, input: 0, error: errorOut };
@@ -712,6 +727,7 @@ function columnBoard(stage: Stage, specs: Spec[], after: Carried, column: Column
     toAt: Point,
     carries: string[],
     label?: Label,
+    bend?: number,
   ): void => {
     wires.push({
       id: `w${wires.length}`,
@@ -720,8 +736,12 @@ function columnBoard(stage: Stage, specs: Spec[], after: Carried, column: Column
       to: { chip: to.id, at: { x: to.x + toAt.x, y: to.y + toAt.y } },
       carries,
       ...(label ? { label } : {}),
+      ...(bend === undefined ? {} : { bend }),
     });
   };
+  // the input split like the gathering chip's bus: level to a trunk near the input, along it to
+  // each chip's rail, level into the chip
+  const trunk = input.x + input.width + 24;
   const pinOf = (chip: Chip, side: 'in' | 'out', rail: Rail, nth = 0): Point =>
     chip.pins.filter((pin) => pin.side === side && pin.rail === rail)[nth]?.at ?? { x: 0, y: 0 };
 
@@ -742,6 +762,7 @@ function columnBoard(stage: Stage, specs: Spec[], after: Carried, column: Column
       said === undefined
         ? undefined
         : { at: { x: inAt.x - 12, y: inAt.y - 7 }, lines: [said], rail: 'input', anchor: 'end' },
+      trunk,
     );
     // straight: the gathering chip's pins are at the chip's rails
     const valueFrom = { x: chip.x + chip.width, y: chip.y + ys.value };
@@ -975,7 +996,7 @@ function outputSpec(carried: Carried): Spec {
     facts: {
       takes: [],
       gives: carried.value,
-      errors: carried.error.map((name) => ({ name, to: 'leaves the pipeline' })),
+      errors: carried.error.map((name) => ({ name, to: 'leaves the pipeline', toChip: false })),
     },
   };
 }

@@ -147,28 +147,29 @@ describe('a pipeline on two rails', () => {
 
   it('says where each error goes', () => {
     expect(chip(signUp, 'SaveAccount').facts.errors).toEqual([
-      { name: 'UserAlreadyExists', to: 'Note a conflict' },
-      { name: BROKEN, to: 'leaves the pipeline' },
+      { name: 'UserAlreadyExists', to: 'Note a conflict', toChip: true },
+      { name: BROKEN, to: 'leaves the pipeline', toChip: false },
     ]);
     expect(chip(signUp, 'Note a conflict').facts.errors).toEqual([
-      { name: 'UserAlreadyExists', to: 'leaves the pipeline' },
+      { name: 'UserAlreadyExists', to: 'leaves the pipeline', toChip: false },
     ]);
     // the use case, as a step of the endpoint: what it gives, each to its handler or out
     expect(chip(create, 'Sign up').facts.errors).toEqual([
-      { name: 'Invalid', to: 'ReportInvalid' },
-      { name: 'UserAlreadyExists', to: 'leaves the pipeline' },
-      { name: BROKEN, to: 'leaves the pipeline' },
+      { name: 'Invalid', to: 'ReportInvalid', toChip: true },
+      { name: 'UserAlreadyExists', to: 'leaves the pipeline', toChip: false },
+      { name: BROKEN, to: 'leaves the pipeline', toChip: false },
     ]);
     // an exception goes to the first handler after the stage taking BrokenPipe
     expect(chip(pipelineBoard(users), 'choose').facts.errors.at(-1)).toEqual({
       name: BROKEN,
       to: 'Something broke',
+      toChip: true,
     });
     // a step marked NoThrow gives no BrokenPipe
     expect(chip(signUp, 'NewAccount').facts.errors).toEqual([]);
     expect(chip(create, 'POST /users').facts.errors).toEqual([
-      { name: 'NotAccepted', to: 'leaves: not this one (a choose tries the next)' },
-      { name: BROKEN, to: 'leaves the pipeline' },
+      { name: 'NotAccepted', to: 'leaves: not this one (a choose tries the next)', toChip: false },
+      { name: BROKEN, to: 'leaves the pipeline', toChip: false },
     ]);
   });
 
@@ -187,7 +188,9 @@ describe('a pipeline on two rails', () => {
     });
     expect(chip(unmarked, 'Something broke').labels[0]?.lines).toEqual([`takes ${BROKEN}`, `+ ${BROKEN}`]);
     expect(output(unmarked)).toEqual([BROKEN]);
-    expect(chip(unmarked, 'Something broke').facts.errors).toEqual([{ name: BROKEN, to: 'leaves the pipeline' }]);
+    expect(chip(unmarked, 'Something broke').facts.errors).toEqual([
+      { name: BROKEN, to: 'leaves the pipeline', toChip: false },
+    ]);
   });
 });
 
@@ -250,13 +253,19 @@ describe('stepping inside', () => {
       'by name -value-> Output',
       'by name -error-> Output',
     ]);
-    expect(gather.facts.takes).toEqual([
-      'name: string',
-      'email: string',
-      'password: string',
-      'confirmPassword: string',
-      'terms: bool',
+    expect(gather.facts.takesFrom).toEqual([
+      { from: 'name', type: 'string' },
+      { from: 'email', type: 'string' },
+      { from: 'password', type: 'string' },
+      { from: 'confirmPassword', type: 'string' },
+      { from: 'terms', type: 'bool' },
     ]);
+    // the input split squared: every wire from the input bends at one trunk, between the input and the parts
+    const split = validate.wires.filter((w) => w.from.chip === 'input');
+    const trunk = split[0]?.bend;
+    expect(trunk).toBeDefined();
+    expect(split.every((w) => w.bend === trunk && w.from.at.x < (trunk ?? 0) && (trunk ?? 0) < w.to.at.x)).toBe(true);
+    expect(validate.wires.filter((w) => w.from.chip !== 'input').every((w) => w.bend === undefined)).toBe(true);
     // every wire after the split is level: nothing crosses, however many parts
     expect(validate.wires.filter((w) => w.from.chip !== 'input').every((w) => w.from.at.y === w.to.at.y)).toBe(true);
     // the parts in a column, without overlaps
@@ -425,7 +434,10 @@ describe('stepping inside', () => {
     const all = inside(inside(inside(choose, 'Compare two users endpoint'), 'Compare two users'), 'all');
 
     expect(all.note).toMatch(/stopping at the first error; it gives their values by name/);
-    expect(chip(all, 'by name').facts.takes).toEqual(['first: User', 'second: User']);
+    expect(chip(all, 'by name').facts.takesFrom).toEqual([
+      { from: 'first', type: 'User' },
+      { from: 'second', type: 'User' },
+    ]);
     expect(chip(all, 'by name').facts.gives).toEqual(['array{first: User, second: User}']);
     expect(all.wires.at(-1)?.carries).toEqual(['UserNotFound', BROKEN]);
   });

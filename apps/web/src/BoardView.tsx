@@ -45,6 +45,11 @@ export function railColor(rail: Rail, carries: string[]): string {
   }
 }
 
+/** A squared line: level from one point to the bend's x, up or down, level to the other point. */
+function squared(from: Point, bend: number, to: Point): string {
+  return `M ${from.x} ${from.y} H ${bend} V ${to.y} H ${to.x}`;
+}
+
 /** A curve from one point to another, leaving and arriving level: straight when they are level, or one above the other. */
 function curve(from: Point, to: Point): string {
   const bend = Math.max(12, Math.abs(to.x - from.x) / 2);
@@ -174,16 +179,18 @@ export function BoardView({
     >
       <div className="layer" style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})` }}>
         <svg className="wires" width={board.width} height={board.height}>
-          {board.wires.map((wire) => (
-            <WireView
-              key={wire.id}
-              wire={wire}
-              board={board}
-              carried={carried === null ? undefined : (carried.get(wire.id) ?? null)}
-              picked={pickedWire === wire.id}
-              onPick={onPickWire}
-            />
-          ))}
+          {onTop(board.wires, (wire) => pickedWire === wire.id || (carried?.get(wire.id) ?? null) !== null).map(
+            (wire) => (
+              <WireView
+                key={wire.id}
+                wire={wire}
+                board={board}
+                carried={carried === null ? undefined : (carried.get(wire.id) ?? null)}
+                picked={pickedWire === wire.id}
+                onPick={onPickWire}
+              />
+            ),
+          )}
         </svg>
         {board.chips.map((chip) => (
           <ChipView
@@ -200,6 +207,11 @@ export function BoardView({
       </div>
     </div>
   );
+}
+
+/** Wires sharing a stretch (a squared split): the lit or picked ones drawn last, so they show. */
+function onTop(wires: Wire[], raised: (wire: Wire) => boolean): Wire[] {
+  return [...wires.filter((wire) => !raised(wire)), ...wires.filter(raised)];
 }
 
 /** The board's grid follows the zoom: a line every 20 units, a stronger one every 100. */
@@ -237,7 +249,10 @@ function WireView({
       data-carried={carried ? shown(carried) : undefined}
       style={{ ['--rail' as string]: railColor(wire.rail, wire.carries) }}
     >
-      <path className="rail-line" d={curve(wire.from.at, wire.to.at)} />
+      <path
+        className="rail-line"
+        d={wire.bend === undefined ? curve(wire.from.at, wire.to.at) : squared(wire.from.at, wire.bend, wire.to.at)}
+      />
       {wire.label && carried === undefined && (
         <Picks what={`what this rail carries: ${wire.carries.join(' | ')}`} onPick={() => onPick(wire)}>
           <LabelView label={wire.label} />
@@ -245,7 +260,12 @@ function WireView({
       )}
       {carried && (
         <Picks what="what passed here" onPick={() => onPick(wire)}>
-          <ValueBubble value={carried} from={wire.from.at} to={wire.to.at} rail={wire.rail} />
+          <ValueBubble
+            value={carried}
+            from={wire.bend === undefined ? wire.from.at : { x: wire.bend, y: wire.to.at.y }}
+            to={wire.to.at}
+            rail={wire.rail}
+          />
         </Picks>
       )}
     </g>
