@@ -4,7 +4,7 @@
 //   npm run build && npm run e2e [-- <folder for screenshots>]
 //   npm run e2e -- --docs        the pictures of the docs: the demo application's (example-…, in
 //                                the library's docs/images and this repository's), and every
-//                                library docs snippet marked `// Viewer:` (../pipeline/docs/images)
+//                                library docs snippet marked `<!-- Viewer: -->` (../pipeline/docs/images)
 import { execFileSync, spawn } from 'node:child_process';
 import { mkdtempSync, readdirSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -558,7 +558,7 @@ if (docs) {
 }
 
 /**
- * Every library docs snippet marked `// Viewer: <image> $pipeline [› chip …]`: the docs test writes
+ * Every library docs snippet marked `<!-- Viewer: <image> $pipeline [› chip …] -->`: the docs test writes
  * their pipelines as documents (var/docs/pipelines/, each named after its picture) and lists them
  * (var/docs/shots.json); the viewer is started on them, the chips of each path opened, and its
  * board written to docs/images/<image>.png.
