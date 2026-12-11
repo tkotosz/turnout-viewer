@@ -509,6 +509,25 @@ try {
   await page.locator('.pipelines button', { hasText: /^Users API$/ }).click();
   await page.waitForSelector('[data-chip="Choose the endpoint"]');
 
+  // an endpoint answering its use case's question from the request: the answering chip says what answers
+  await page.dblclick('[data-chip="Choose the endpoint"]');
+  await page.dblclick('[data-chip="Delete matching users endpoint"]');
+  await page.waitForSelector('[data-chip="Delete what the request confirms"]');
+  check(
+    (await page.locator('[data-chip="Delete what the request confirms"] .effects-mark').textContent()).includes(
+      'answers',
+    ),
+    'a part of a pipeline answering its questions is marked on its board',
+  );
+  await page.click('[data-chip="Delete what the request confirms"]');
+  check(
+    (await page.locator('.panel').textContent()).includes('AnswersConfirmFromRequest'),
+    'the panel names what makes its answers',
+  );
+  await page.keyboard.press('Escape');
+  await page.locator('.pipelines button', { hasText: /^Users API$/ }).click();
+  await page.waitForSelector('[data-chip="Choose the endpoint"]');
+
   // live: a run recorded while the viewer is open comes in by itself
   const before = await page.locator('.run').count();
   execFileSync('php', ['write.php', documents], { cwd: demo, stdio: 'ignore' });

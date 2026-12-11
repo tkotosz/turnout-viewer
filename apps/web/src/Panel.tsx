@@ -165,6 +165,17 @@ function PanelBody({
             </dd>
           </>
         )}
+        {chip.facts.answers !== undefined && (
+          <>
+            <dt>Answers</dt>
+            <dd>
+              <TypeText type={chip.facts.answers} />{' '}
+              <span className="none">
+                made from its input, answering its steps' questions before the run's answers do
+              </span>
+            </dd>
+          </>
+        )}
         {chip.kind !== 'input' && (
           <>
             <dt>{chip.kind === 'output' ? 'Errors leaving' : 'Errors'}</dt>

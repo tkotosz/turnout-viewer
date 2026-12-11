@@ -315,8 +315,12 @@ describe('the tag of a chip that ran more than once', () => {
 
 describe('a step that asks', () => {
   const top = pipelineBoard(users);
+  // the endpoint runs the use case inside an answering: the request answers its question
   const deleting = inside(
-    inside(inside(top, 'Choose the endpoint'), 'Delete matching users endpoint'),
+    inside(
+      inside(inside(top, 'Choose the endpoint'), 'Delete matching users endpoint'),
+      'Delete what the request confirms',
+    ),
     'Delete matching users',
   );
   const deleteMatches = (): Chip => deleting.chips.find((chip) => chip.title === 'DeleteMatches') as Chip;

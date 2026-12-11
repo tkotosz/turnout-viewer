@@ -404,6 +404,12 @@ function ChipView({
               ⇄ asks
             </em>
           )}
+          {chip.facts.answers !== undefined && (
+            <em className="effects-mark" title={`Answers its questions with ${chip.facts.answers}`}>
+              {' '}
+              ⇄ answers
+            </em>
+          )}
           {chip.inside && <em className="opens-mark"> ⤵ opens</em>}
         </span>
       </div>

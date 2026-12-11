@@ -4,7 +4,7 @@
  */
 
 export type StageKind =
-  'step' | 'tee' | 'handler' | 'pipeline' | 'choose' | 'all' | 'each' | 'validateAll' | 'validateEach';
+  'step' | 'tee' | 'handler' | 'pipeline' | 'choose' | 'all' | 'each' | 'validateAll' | 'validateEach' | 'answering';
 
 export interface Pipeline {
   /** `turnout.pipeline/1` (a document); nested pipelines have none */
@@ -81,8 +81,10 @@ export interface Stage {
   takes?: string[];
   /** a step, tee or handler marked #[Effects]: the effects it yields (progress reports, questions) */
   effects?: string[];
-  /** `pipeline`, `each`, `validateEach`, and a `tee` or `handler` given a pipeline: the pipeline it runs (per item, for `each` and `validateEach`) */
+  /** `pipeline`, `each`, `validateEach`, `answering`, and a `tee` or `handler` given a pipeline: the pipeline it runs (per item, for `each` and `validateEach`) */
   pipeline?: Pipeline;
+  /** `answering`: what makes the answers its pipeline's questions get first (a class, a function, a closure) */
+  answers?: string;
   /** `choose`: the pipelines it tries, in order */
   choices?: Pipeline[];
   /** `all`, `validateAll`: the pipelines it runs, in order, each under its name (`name`); its value is theirs by name */

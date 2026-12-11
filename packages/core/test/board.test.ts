@@ -362,6 +362,27 @@ describe('stepping inside', () => {
     expect(each.note).toMatch(/every item/);
   });
 
+  it('opens an answering: the pipeline whose questions it answers, and what makes the answers', () => {
+    const endpoint = inside(choose, 'Delete matching users endpoint');
+    const answering = chip(endpoint, 'Delete what the request confirms');
+    const confirms = inside(endpoint, 'Delete what the request confirms');
+
+    expect([answering.kind, answering.detail, answering.facts.answers]).toEqual([
+      'answering',
+      'Pipeline::answering()',
+      'ConfirmFromRequest',
+    ]);
+    expect(answering.subtitle).toBe('pipeline: 2 stages');
+    expect(rail(confirms, 'value')).toEqual([
+      'Input | DeleteMatchingRequest | ToDeleteMatching',
+      'ToDeleteMatching | DeleteMatching | Delete matching users',
+      'Delete matching users | DeletedUsers | Output',
+    ]);
+    expect(confirms.note).toMatch(/answered first by ConfirmFromRequest/);
+    // the use case inside asks; the answering chip says who answers
+    expect(chip(inside(confirms, 'Delete matching users'), 'DeleteMatches').facts.yields).toContain('ConfirmDeletion');
+  });
+
   it('opens an error handler that is a pipeline: the error it takes is its value', () => {
     const handler = inside(signUp, 'Note a conflict');
 
@@ -478,6 +499,7 @@ describe('stepping inside', () => {
       'Delete a user endpoint',
       'Delete a user',
       'Delete matching users endpoint',
+      'Delete what the request confirms',
       'Delete matching users',
       'Sign in endpoint',
       'Sign in',

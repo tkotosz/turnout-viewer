@@ -2,7 +2,7 @@
     "Users API": {
         "format": "turnout.pipeline/1",
         "name": "Users API",
-        "version": "dabe322d2391",
+        "version": "80e922ba04e4",
         "inputType": "ServerRequestInterface",
         "value": [
             "ResponseInterface"
@@ -47,7 +47,7 @@
                 },
                 "breaks": true,
                 "file": "src/Presentation/Http/Api.php",
-                "line": 59,
+                "line": 38,
                 "choices": [
                     {
                         "madeBy": "Turnout\\Demo\\Presentation\\Http\\SignUp\\SignUpEndpoint",
@@ -1849,7 +1849,7 @@
                     {
                         "madeBy": "Turnout\\Demo\\Presentation\\Http\\DeleteMatchingUsers\\DeleteMatchingUsersEndpoint",
                         "file": "src/Presentation/Http/DeleteMatchingUsers/DeleteMatchingUsersEndpoint.php",
-                        "line": 30,
+                        "line": 29,
                         "name": "Delete matching users endpoint",
                         "inputType": "ServerRequestInterface",
                         "value": [
@@ -1902,11 +1902,11 @@
                             {
                                 "id": "1.6.2",
                                 "kind": "step",
-                                "title": "Read DeleteMatching",
+                                "title": "Read DeleteMatchingRequest",
                                 "detail": "Turnout\\Http\\Input\\MapRequest",
                                 "inputType": "Matched<array<string, string|int>>|Authenticated<mixed, array<string, string|int>>|ServerRequestInterface",
                                 "value": [
-                                    "DeleteMatching"
+                                    "DeleteMatchingRequest"
                                 ],
                                 "errors": [
                                     "InvalidInput",
@@ -1922,10 +1922,10 @@
                             },
                             {
                                 "id": "1.6.3",
-                                "kind": "pipeline",
-                                "title": "Delete matching users",
-                                "detail": "Turnout\\Demo\\Application\\DeleteMatchingUsers\\DeleteMatchingUsers",
-                                "inputType": "DeleteMatching",
+                                "kind": "answering",
+                                "title": "Delete what the request confirms",
+                                "detail": "answering",
+                                "inputType": "DeleteMatchingRequest",
                                 "value": [
                                     "DeletedUsers"
                                 ],
@@ -1938,14 +1938,12 @@
                                     "NoMatches": "1.6.6"
                                 },
                                 "breaks": true,
-                                "file": "src/Application/DeleteMatchingUsers/DeleteMatchingUsers.php",
-                                "line": 24,
+                                "file": "src/Presentation/Http/DeleteMatchingUsers/DeleteMatchingUsersEndpoint.php",
+                                "line": 35,
+                                "answers": "Turnout\\Demo\\Presentation\\Http\\DeleteMatchingUsers\\ConfirmFromRequest",
                                 "pipeline": {
-                                    "madeBy": "Turnout\\Demo\\Application\\DeleteMatchingUsers\\DeleteMatchingUsers",
-                                    "file": "src/Application/DeleteMatchingUsers/DeleteMatchingUsers.php",
-                                    "line": 24,
-                                    "name": "Delete matching users",
-                                    "inputType": "DeleteMatching",
+                                    "name": "Delete what the request confirms",
+                                    "inputType": "DeleteMatchingRequest",
                                     "value": [
                                         "DeletedUsers"
                                     ],
@@ -1959,44 +1957,98 @@
                                         {
                                             "id": "1.6.3.0.0",
                                             "kind": "step",
-                                            "title": "FindMatches",
-                                            "detail": "Turnout\\Demo\\Application\\DeleteMatchingUsers\\Component\\FindMatches",
-                                            "inputType": "DeleteMatching",
+                                            "title": "ToDeleteMatching",
+                                            "detail": "Turnout\\Demo\\Presentation\\Http\\DeleteMatchingUsers\\ToDeleteMatching",
+                                            "inputType": "DeleteMatchingRequest",
                                             "value": [
-                                                "Matches"
+                                                "DeleteMatching"
                                             ],
-                                            "errors": [
-                                                "NoMatches"
-                                            ],
-                                            "routes": {
-                                                "NoMatches": "out"
-                                            },
-                                            "breaks": true,
-                                            "file": "src/Application/DeleteMatchingUsers/Component/FindMatches.php",
-                                            "line": 20
+                                            "errors": [],
+                                            "routes": {},
+                                            "breaks": false,
+                                            "file": "src/Presentation/Http/DeleteMatchingUsers/ToDeleteMatching.php",
+                                            "line": 14
                                         },
                                         {
                                             "id": "1.6.3.0.1",
-                                            "kind": "step",
-                                            "title": "DeleteMatches",
-                                            "detail": "Turnout\\Demo\\Application\\DeleteMatchingUsers\\Component\\DeleteMatches",
-                                            "inputType": "Matches",
+                                            "kind": "pipeline",
+                                            "title": "Delete matching users",
+                                            "detail": "Turnout\\Demo\\Application\\DeleteMatchingUsers\\DeleteMatchingUsers",
+                                            "inputType": "DeleteMatching",
                                             "value": [
                                                 "DeletedUsers"
                                             ],
                                             "errors": [
+                                                "NoMatches",
                                                 "DeletionNotConfirmed"
                                             ],
                                             "routes": {
+                                                "NoMatches": "out",
                                                 "DeletionNotConfirmed": "out"
                                             },
                                             "breaks": true,
-                                            "effects": [
-                                                "ConfirmDeletion",
-                                                "Progress"
-                                            ],
-                                            "file": "src/Application/DeleteMatchingUsers/Component/DeleteMatches.php",
-                                            "line": 29
+                                            "file": "src/Application/DeleteMatchingUsers/DeleteMatchingUsers.php",
+                                            "line": 24,
+                                            "pipeline": {
+                                                "madeBy": "Turnout\\Demo\\Application\\DeleteMatchingUsers\\DeleteMatchingUsers",
+                                                "file": "src/Application/DeleteMatchingUsers/DeleteMatchingUsers.php",
+                                                "line": 24,
+                                                "name": "Delete matching users",
+                                                "inputType": "DeleteMatching",
+                                                "value": [
+                                                    "DeletedUsers"
+                                                ],
+                                                "errors": [
+                                                    "NoMatches",
+                                                    "DeletionNotConfirmed"
+                                                ],
+                                                "throws": null,
+                                                "broken": true,
+                                                "stages": [
+                                                    {
+                                                        "id": "1.6.3.0.1.0.0",
+                                                        "kind": "step",
+                                                        "title": "FindMatches",
+                                                        "detail": "Turnout\\Demo\\Application\\DeleteMatchingUsers\\Component\\FindMatches",
+                                                        "inputType": "DeleteMatching",
+                                                        "value": [
+                                                            "Matches"
+                                                        ],
+                                                        "errors": [
+                                                            "NoMatches"
+                                                        ],
+                                                        "routes": {
+                                                            "NoMatches": "out"
+                                                        },
+                                                        "breaks": true,
+                                                        "file": "src/Application/DeleteMatchingUsers/Component/FindMatches.php",
+                                                        "line": 20
+                                                    },
+                                                    {
+                                                        "id": "1.6.3.0.1.0.1",
+                                                        "kind": "step",
+                                                        "title": "DeleteMatches",
+                                                        "detail": "Turnout\\Demo\\Application\\DeleteMatchingUsers\\Component\\DeleteMatches",
+                                                        "inputType": "Matches",
+                                                        "value": [
+                                                            "DeletedUsers"
+                                                        ],
+                                                        "errors": [
+                                                            "DeletionNotConfirmed"
+                                                        ],
+                                                        "routes": {
+                                                            "DeletionNotConfirmed": "out"
+                                                        },
+                                                        "breaks": true,
+                                                        "effects": [
+                                                            "ConfirmDeletion",
+                                                            "Progress"
+                                                        ],
+                                                        "file": "src/Application/DeleteMatchingUsers/Component/DeleteMatches.php",
+                                                        "line": 29
+                                                    }
+                                                ]
+                                            }
                                         }
                                     ]
                                 }
@@ -2029,7 +2081,7 @@
                                 "routes": {},
                                 "breaks": true,
                                 "file": "src/Presentation/Http/DeleteMatchingUsers/AskToConfirm.php",
-                                "line": 21,
+                                "line": 22,
                                 "takes": [
                                     "DeletionNotConfirmed"
                                 ]
@@ -2583,6 +2635,23 @@
                     {
                         "name": "prefix",
                         "type": "non-empty-string"
+                    }
+                ]
+            },
+            "DeleteMatchingRequest": {
+                "name": "Turnout\\Demo\\Presentation\\Http\\DeleteMatchingUsers\\DeleteMatchingRequest",
+                "kind": "class",
+                "file": "src/Presentation/Http/DeleteMatchingUsers/DeleteMatchingRequest.php",
+                "line": 13,
+                "summary": "The request's body: the start of the names to delete, and, once a 428 has shown the users that match, the token it gave for them (`confirm`).",
+                "fields": [
+                    {
+                        "name": "prefix",
+                        "type": "non-empty-string"
+                    },
+                    {
+                        "name": "confirm",
+                        "type": "?string"
                     }
                 ]
             },

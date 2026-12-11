@@ -1,11 +1,11 @@
 {
     "format": "turnout.trace/1",
-    "id": "20261211-185158-914345-f305",
+    "id": "20261211-231903-752255-b4cc",
     "pipeline": "Users API",
-    "version": "dabe322d2391",
+    "version": "80e922ba04e4",
     "label": "POST /users/delete-matching",
-    "at": "2026-12-11T18:51:58+00:00",
-    "ms": 1.257,
+    "at": "2026-12-11T23:19:03+00:00",
+    "ms": 1.826,
     "outcome": "value",
     "failed": false,
     "input": {
@@ -21,10 +21,7 @@
             },
             "body": {
                 "prefix": "a",
-                "confirm": [
-                    "ada",
-                    "alan"
-                ]
+                "confirm": "9834f0af05e51b9ec6696635ac31e4f0f2afaf8b92b454d94a0553ad4818083a"
             }
         }
     },
@@ -62,14 +59,11 @@
                     },
                     "body": {
                         "prefix": "a",
-                        "confirm": [
-                            "ada",
-                            "alan"
-                        ]
+                        "confirm": "9834f0af05e51b9ec6696635ac31e4f0f2afaf8b92b454d94a0553ad4818083a"
                     }
                 }
             },
-            "ms": 0.068
+            "ms": 0.065
         },
         {
             "stage": "0",
@@ -87,14 +81,11 @@
                     },
                     "body": {
                         "prefix": "a",
-                        "confirm": [
-                            "ada",
-                            "alan"
-                        ]
+                        "confirm": "9834f0af05e51b9ec6696635ac31e4f0f2afaf8b92b454d94a0553ad4818083a"
                     }
                 }
             },
-            "ms": 0.103
+            "ms": 0.098
         },
         {
             "stage": "1",
@@ -112,14 +103,11 @@
                     },
                     "body": {
                         "prefix": "a",
-                        "confirm": [
-                            "ada",
-                            "alan"
-                        ]
+                        "confirm": "9834f0af05e51b9ec6696635ac31e4f0f2afaf8b92b454d94a0553ad4818083a"
                     }
                 }
             },
-            "ms": 0.134
+            "ms": 0.128
         },
         {
             "stage": "1.0.0",
@@ -137,14 +125,11 @@
                     },
                     "body": {
                         "prefix": "a",
-                        "confirm": [
-                            "ada",
-                            "alan"
-                        ]
+                        "confirm": "9834f0af05e51b9ec6696635ac31e4f0f2afaf8b92b454d94a0553ad4818083a"
                     }
                 }
             },
-            "ms": 0.164
+            "ms": 0.156
         },
         {
             "stage": "1.0.0",
@@ -159,7 +144,7 @@
                     "because": null
                 }
             },
-            "ms": 0.183
+            "ms": 0.174
         },
         {
             "stage": "1.1.0",
@@ -177,14 +162,11 @@
                     },
                     "body": {
                         "prefix": "a",
-                        "confirm": [
-                            "ada",
-                            "alan"
-                        ]
+                        "confirm": "9834f0af05e51b9ec6696635ac31e4f0f2afaf8b92b454d94a0553ad4818083a"
                     }
                 }
             },
-            "ms": 0.216
+            "ms": 0.206
         },
         {
             "stage": "1.1.0",
@@ -199,7 +181,7 @@
                     "because": null
                 }
             },
-            "ms": 0.233
+            "ms": 0.222
         },
         {
             "stage": "1.2.0",
@@ -217,14 +199,11 @@
                     },
                     "body": {
                         "prefix": "a",
-                        "confirm": [
-                            "ada",
-                            "alan"
-                        ]
+                        "confirm": "9834f0af05e51b9ec6696635ac31e4f0f2afaf8b92b454d94a0553ad4818083a"
                     }
                 }
             },
-            "ms": 0.265
+            "ms": 0.253
         },
         {
             "stage": "1.2.0",
@@ -239,7 +218,7 @@
                     "because": null
                 }
             },
-            "ms": 0.281
+            "ms": 0.268
         },
         {
             "stage": "1.3.0",
@@ -257,14 +236,11 @@
                     },
                     "body": {
                         "prefix": "a",
-                        "confirm": [
-                            "ada",
-                            "alan"
-                        ]
+                        "confirm": "9834f0af05e51b9ec6696635ac31e4f0f2afaf8b92b454d94a0553ad4818083a"
                     }
                 }
             },
-            "ms": 0.313
+            "ms": 0.297
         },
         {
             "stage": "1.3.0",
@@ -282,7 +258,7 @@
                     }
                 }
             },
-            "ms": 0.333
+            "ms": 0.318
         },
         {
             "stage": "1.4.0",
@@ -300,14 +276,11 @@
                     },
                     "body": {
                         "prefix": "a",
-                        "confirm": [
-                            "ada",
-                            "alan"
-                        ]
+                        "confirm": "9834f0af05e51b9ec6696635ac31e4f0f2afaf8b92b454d94a0553ad4818083a"
                     }
                 }
             },
-            "ms": 0.365
+            "ms": 0.352
         },
         {
             "stage": "1.4.0",
@@ -322,7 +295,7 @@
                     "because": null
                 }
             },
-            "ms": 0.381
+            "ms": 0.368
         },
         {
             "stage": "1.5.0",
@@ -340,14 +313,11 @@
                     },
                     "body": {
                         "prefix": "a",
-                        "confirm": [
-                            "ada",
-                            "alan"
-                        ]
+                        "confirm": "9834f0af05e51b9ec6696635ac31e4f0f2afaf8b92b454d94a0553ad4818083a"
                     }
                 }
             },
-            "ms": 0.413
+            "ms": 0.398
         },
         {
             "stage": "1.5.0",
@@ -365,7 +335,7 @@
                     }
                 }
             },
-            "ms": 0.433
+            "ms": 0.417
         },
         {
             "stage": "1.6.0",
@@ -383,14 +353,11 @@
                     },
                     "body": {
                         "prefix": "a",
-                        "confirm": [
-                            "ada",
-                            "alan"
-                        ]
+                        "confirm": "9834f0af05e51b9ec6696635ac31e4f0f2afaf8b92b454d94a0553ad4818083a"
                     }
                 }
             },
-            "ms": 0.465
+            "ms": 0.447
         },
         {
             "stage": "1.6.0",
@@ -410,17 +377,14 @@
                         },
                         "body": {
                             "prefix": "a",
-                            "confirm": [
-                                "ada",
-                                "alan"
-                            ]
+                            "confirm": "9834f0af05e51b9ec6696635ac31e4f0f2afaf8b92b454d94a0553ad4818083a"
                         }
                     },
                     "route": "POST /users/delete-matching",
                     "params": []
                 }
             },
-            "ms": 0.505
+            "ms": 0.486
         },
         {
             "stage": "1.6.1",
@@ -440,17 +404,14 @@
                         },
                         "body": {
                             "prefix": "a",
-                            "confirm": [
-                                "ada",
-                                "alan"
-                            ]
+                            "confirm": "9834f0af05e51b9ec6696635ac31e4f0f2afaf8b92b454d94a0553ad4818083a"
                         }
                     },
                     "route": "POST /users/delete-matching",
                     "params": []
                 }
             },
-            "ms": 0.543
+            "ms": 0.522
         },
         {
             "stage": "1.6.1",
@@ -475,17 +436,14 @@
                         },
                         "body": {
                             "prefix": "a",
-                            "confirm": [
-                                "ada",
-                                "alan"
-                            ]
+                            "confirm": "9834f0af05e51b9ec6696635ac31e4f0f2afaf8b92b454d94a0553ad4818083a"
                         }
                     },
                     "route": "POST /users/delete-matching",
                     "params": []
                 }
             },
-            "ms": 0.631
+            "ms": 0.605
         },
         {
             "stage": "1.6.2",
@@ -510,35 +468,61 @@
                         },
                         "body": {
                             "prefix": "a",
-                            "confirm": [
-                                "ada",
-                                "alan"
-                            ]
+                            "confirm": "9834f0af05e51b9ec6696635ac31e4f0f2afaf8b92b454d94a0553ad4818083a"
                         }
                     },
                     "route": "POST /users/delete-matching",
                     "params": []
                 }
             },
-            "ms": 0.676
+            "ms": 0.648
         },
         {
             "stage": "1.6.2",
             "event": "out",
             "value": {
-                "type": "DeleteMatching",
-                "text": "DeleteMatching(prefix: \"a\")",
+                "type": "DeleteMatchingRequest",
+                "text": "DeleteMatchingRequest(prefix: \"a\", confirm: \"9834f0af05e51b9ec6696635ac31e4f0f2afaf8…\")",
                 "full": {
-                    "@": "DeleteMatching",
-                    "prefix": "a"
+                    "@": "DeleteMatchingRequest",
+                    "prefix": "a",
+                    "confirm": "9834f0af05e51b9ec6696635ac31e4f0f2afaf8b92b454d94a0553ad4818083a"
                 }
             },
-            "ms": 0.957
+            "ms": 1.455
         },
         {
             "stage": "1.6.3",
             "event": "in",
             "value": {
+                "type": "DeleteMatchingRequest",
+                "text": "DeleteMatchingRequest(prefix: \"a\", confirm: \"9834f0af05e51b9ec6696635ac31e4f0f2afaf8…\")",
+                "full": {
+                    "@": "DeleteMatchingRequest",
+                    "prefix": "a",
+                    "confirm": "9834f0af05e51b9ec6696635ac31e4f0f2afaf8b92b454d94a0553ad4818083a"
+                }
+            },
+            "ms": 1.476
+        },
+        {
+            "stage": "1.6.3.0.0",
+            "event": "in",
+            "value": {
+                "type": "DeleteMatchingRequest",
+                "text": "DeleteMatchingRequest(prefix: \"a\", confirm: \"9834f0af05e51b9ec6696635ac31e4f0f2afaf8…\")",
+                "full": {
+                    "@": "DeleteMatchingRequest",
+                    "prefix": "a",
+                    "confirm": "9834f0af05e51b9ec6696635ac31e4f0f2afaf8b92b454d94a0553ad4818083a"
+                }
+            },
+            "ms": 1.494
+        },
+        {
+            "stage": "1.6.3.0.0",
+            "event": "out",
+            "value": {
                 "type": "DeleteMatching",
                 "text": "DeleteMatching(prefix: \"a\")",
                 "full": {
@@ -546,10 +530,10 @@
                     "prefix": "a"
                 }
             },
-            "ms": 0.972
+            "ms": 1.506
         },
         {
-            "stage": "1.6.3.0.0",
+            "stage": "1.6.3.0.1",
             "event": "in",
             "value": {
                 "type": "DeleteMatching",
@@ -559,10 +543,23 @@
                     "prefix": "a"
                 }
             },
-            "ms": 0.986
+            "ms": 1.519
         },
         {
-            "stage": "1.6.3.0.0",
+            "stage": "1.6.3.0.1.0.0",
+            "event": "in",
+            "value": {
+                "type": "DeleteMatching",
+                "text": "DeleteMatching(prefix: \"a\")",
+                "full": {
+                    "@": "DeleteMatching",
+                    "prefix": "a"
+                }
+            },
+            "ms": 1.532
+        },
+        {
+            "stage": "1.6.3.0.1.0.0",
             "event": "out",
             "value": {
                 "type": "Matches",
@@ -583,10 +580,10 @@
                     ]
                 }
             },
-            "ms": 1.027
+            "ms": 1.574
         },
         {
-            "stage": "1.6.3.0.1",
+            "stage": "1.6.3.0.1.0.1",
             "event": "in",
             "value": {
                 "type": "Matches",
@@ -607,10 +604,10 @@
                     ]
                 }
             },
-            "ms": 1.046
+            "ms": 1.594
         },
         {
-            "stage": "1.6.3.0.1",
+            "stage": "1.6.3.0.1.0.1",
             "event": "asked",
             "value": {
                 "type": "ConfirmDeletion",
@@ -628,10 +625,10 @@
                 "text": "true",
                 "full": true
             },
-            "ms": 1.065
+            "ms": 1.619
         },
         {
-            "stage": "1.6.3.0.1",
+            "stage": "1.6.3.0.1.0.1",
             "event": "progress",
             "value": {
                 "type": "Progress",
@@ -648,7 +645,23 @@
                 "total": 2,
                 "label": "Deleting users"
             },
-            "ms": 1.12
+            "ms": 1.676
+        },
+        {
+            "stage": "1.6.3.0.1.0.1",
+            "event": "out",
+            "value": {
+                "type": "DeletedUsers",
+                "text": "DeletedUsers(names: list(2))",
+                "full": {
+                    "@": "DeletedUsers",
+                    "names": [
+                        "ada",
+                        "alan"
+                    ]
+                }
+            },
+            "ms": 1.706
         },
         {
             "stage": "1.6.3.0.1",
@@ -664,7 +677,7 @@
                     ]
                 }
             },
-            "ms": 1.147
+            "ms": 1.718
         },
         {
             "stage": "1.6.3",
@@ -680,7 +693,7 @@
                     ]
                 }
             },
-            "ms": 1.158
+            "ms": 1.728
         },
         {
             "stage": "1.6.4",
@@ -696,7 +709,7 @@
                     ]
                 }
             },
-            "ms": 1.171
+            "ms": 1.741
         },
         {
             "stage": "1.6.4",
@@ -718,7 +731,7 @@
                     }
                 }
             },
-            "ms": 1.217
+            "ms": 1.786
         },
         {
             "stage": "1",
@@ -740,7 +753,7 @@
                     }
                 }
             },
-            "ms": 1.241
+            "ms": 1.809
         }
     ]
 }
