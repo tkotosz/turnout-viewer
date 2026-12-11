@@ -252,7 +252,8 @@ interface At {
  * What every rail segment of a board carried in a run: a wire's id → the value that went along
  * it. A wire that is not in the map carried nothing: the run went another way, or did not reach
  * it. Read left to right: where the run switched to the error rail, where a handler switched it
- * back, where a choice did not accept the input.
+ * back, where a choice did not accept the input (and, none accepting it, NoneAccepted leaving the
+ * last).
  */
 export function wiresOn(board: Board, trace: Trace): Map<string, Value> {
   const leaving = new Map<string, At>();
@@ -301,7 +302,12 @@ export function wiresOn(board: Board, trace: Trace): Map<string, Value> {
     }
     const failed = result.event === 'failed' || result.value.error === true || result.value.broken === true;
     if (chip.kind === 'choice' && result.value.type === 'NotAccepted') {
-      // not accepted: nothing leaves it; the input goes on to the choice under it
+      // not accepted: the input goes on to the choice under it. When none accepted it, the
+      // choose's NoneAccepted leaves from the choice the board says it comes from (the last)
+      const none = noneAccepted(chip, board, trace);
+      if (none !== undefined) {
+        leaving.set(chip.id, { rail: 'error', value: travelling(none) });
+      }
       continue;
     } else if (chip.kind === 'tee' && !failed) {
       // a tee passes on the value it was given
@@ -328,6 +334,23 @@ export function wiresOn(board: Board, trace: Trace): Map<string, Value> {
   }
 
   return carried;
+}
+
+/**
+ * The choose's NoneAccepted, when a choice did not accept the input and the board draws
+ * NoneAccepted leaving that choice: the trace records it at the choose, not at the choice.
+ */
+function noneAccepted(chip: Chip, board: Board, trace: Trace): TraceEvent | undefined {
+  const saysSo = board.wires.some(
+    (wire) => wire.from.chip === chip.id && wire.rail === 'error' && wire.carries.includes('NoneAccepted'),
+  );
+  if (!saysSo || board.stage === undefined) {
+    return undefined;
+  }
+  const ended = trace.events.filter((event) => isEnd(event) && event.stage === board.stage);
+  const last = ended[ended.length - 1];
+
+  return last?.value.error === true && last.value.type === 'NoneAccepted' ? last : undefined;
 }
 
 /** What goes on along the rails after an event: a thrown exception travels as a BrokenPipe. */

@@ -142,10 +142,34 @@ describe('a run on a board', () => {
       'Compare two users endpoint -value-> first accepted: Response(status: 404, headers: array(1), body: array(3))',
       'first accepted -value-> Output: Response(status: 404, headers: array(1), body: array(3))',
     ]);
-    // a request no choice takes: tried on all nine, NoneAccepted leaves the choose
-    const nowhere = path(choose, run('nowhere'));
-    expect(nowhere.filter((segment) => segment.startsWith('Input -value-> '))).toHaveLength(9);
-    expect(nowhere.at(-1)).toBe('first accepted -error-> Output: NoneAccepted(declined: list(9))');
+    // a request no choice takes: tried on all nine, NoneAccepted leaves the choose from the last,
+    // where the board says it comes from (the trace records it at the choose itself)
+    const request = 'ServerRequest(method: "GET", path: "/nowhere")';
+    expect(path(choose, run('nowhere'))).toEqual([
+      `Input -value-> Sign up endpoint: ${request}`,
+      `Input -value-> Import users endpoint: ${request}`,
+      `Input -value-> List users endpoint: ${request}`,
+      `Input -value-> Get a user endpoint: ${request}`,
+      `Input -value-> Compare two users endpoint: ${request}`,
+      `Input -value-> Delete a user endpoint: ${request}`,
+      `Input -value-> Delete matching users endpoint: ${request}`,
+      `Input -value-> Sign in endpoint: ${request}`,
+      `Input -value-> Sign out endpoint: ${request}`,
+      'Sign out endpoint -error-> first accepted: NoneAccepted(declined: list(9))',
+      'first accepted -error-> Output: NoneAccepted(declined: list(9))',
+    ]);
+  });
+
+  it('lights NoneAccepted leaving the last choice only once the choose gave it', () => {
+    const nowhere = run('nowhere');
+    const gave = nowhere.events.findIndex((event) => event.stage === choose.stage && event.event === 'out');
+    const leaving = (trace: Trace): string[] =>
+      path(choose, trace).filter((segment) => segment.startsWith('Sign out endpoint -error-> '));
+
+    expect(leaving(upTo(nowhere, gave - 1))).toEqual([]);
+    expect(leaving(upTo(nowhere, gave))).toEqual([
+      'Sign out endpoint -error-> first accepted: NoneAccepted(declined: list(9))',
+    ]);
   });
 
   it('shows the parts of an all, the first error stopping it', () => {
