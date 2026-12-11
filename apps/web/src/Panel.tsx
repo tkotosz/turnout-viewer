@@ -170,7 +170,9 @@ function PanelBody({
             <dt>Answers</dt>
             <dd>
               <TypeText type={chip.facts.answers} />{' '}
-              <span className="none">made from the input: its steps' questions, before the run's answers</span>
+              <span className="none">
+                made from its input, answering its steps' questions before the run's answers do
+              </span>
             </dd>
           </>
         )}

@@ -372,7 +372,7 @@ describe('stepping inside', () => {
       'Pipeline::answering()',
       'ConfirmFromRequest',
     ]);
-    expect(answering.subtitle).toBe('pipeline: 2 stages; answers its questions');
+    expect(answering.subtitle).toBe('pipeline: 2 stages');
     expect(rail(confirms, 'value')).toEqual([
       'Input | DeleteMatchingRequest | ToDeleteMatching',
       'ToDeleteMatching | DeleteMatching | Delete matching users',

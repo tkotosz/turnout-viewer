@@ -1095,7 +1095,8 @@ function subtitle(stage: Stage): string {
     case 'validateEach':
       return 'for each item, errors collected';
     case 'answering':
-      return `pipeline: ${count(stage.pipeline?.stages.length ?? 0, 'stage')}; answers its questions`;
+      // the chip's mark says it answers (⇄ answers): the subtitle stays short
+      return `pipeline: ${count(stage.pipeline?.stages.length ?? 0, 'stage')}`;
   }
 }
 
