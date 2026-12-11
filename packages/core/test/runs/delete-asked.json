@@ -1,11 +1,11 @@
 {
     "format": "turnout.trace/1",
-    "id": "20261211-185158-534616-8421",
+    "id": "20261211-231044-190003-56a7",
     "pipeline": "Users API",
-    "version": "dabe322d2391",
+    "version": "80e922ba04e4",
     "label": "POST /users/delete-matching",
-    "at": "2026-12-11T18:51:58+00:00",
-    "ms": 1.213,
+    "at": "2026-12-11T23:10:44+00:00",
+    "ms": 1.667,
     "outcome": "value",
     "failed": false,
     "input": {
@@ -26,7 +26,7 @@
     },
     "result": {
         "type": "Response",
-        "text": "Response(status: 428, headers: array(1), body: array(4))",
+        "text": "Response(status: 428, headers: array(1), body: array(5))",
         "full": {
             "@": "Response",
             "status": 428,
@@ -36,11 +36,12 @@
             "body": {
                 "title": "Confirm the deletion",
                 "status": 428,
-                "detail": "2 users match: send the request again with \"confirm\" set to their names.",
-                "confirm": [
+                "detail": "2 users match: send the request again with \"confirm\" set to the token given.",
+                "users": [
                     "ada",
                     "alan"
-                ]
+                ],
+                "confirm": "de473175ce1400d607e5916e3942ba25c296aba41d3650d97a59d8327cdbe30b"
             }
         }
     },
@@ -64,7 +65,7 @@
                     }
                 }
             },
-            "ms": 0.08
+            "ms": 0.062
         },
         {
             "stage": "0",
@@ -85,7 +86,7 @@
                     }
                 }
             },
-            "ms": 0.11
+            "ms": 0.092
         },
         {
             "stage": "1",
@@ -106,7 +107,7 @@
                     }
                 }
             },
-            "ms": 0.139
+            "ms": 0.119
         },
         {
             "stage": "1.0.0",
@@ -127,7 +128,7 @@
                     }
                 }
             },
-            "ms": 0.166
+            "ms": 0.146
         },
         {
             "stage": "1.0.0",
@@ -142,7 +143,7 @@
                     "because": null
                 }
             },
-            "ms": 0.185
+            "ms": 0.164
         },
         {
             "stage": "1.1.0",
@@ -163,7 +164,7 @@
                     }
                 }
             },
-            "ms": 0.216
+            "ms": 0.194
         },
         {
             "stage": "1.1.0",
@@ -178,7 +179,7 @@
                     "because": null
                 }
             },
-            "ms": 0.232
+            "ms": 0.211
         },
         {
             "stage": "1.2.0",
@@ -199,7 +200,7 @@
                     }
                 }
             },
-            "ms": 0.262
+            "ms": 0.239
         },
         {
             "stage": "1.2.0",
@@ -214,7 +215,7 @@
                     "because": null
                 }
             },
-            "ms": 0.277
+            "ms": 0.253
         },
         {
             "stage": "1.3.0",
@@ -235,7 +236,7 @@
                     }
                 }
             },
-            "ms": 0.306
+            "ms": 0.281
         },
         {
             "stage": "1.3.0",
@@ -253,7 +254,7 @@
                     }
                 }
             },
-            "ms": 0.326
+            "ms": 0.301
         },
         {
             "stage": "1.4.0",
@@ -274,7 +275,7 @@
                     }
                 }
             },
-            "ms": 0.355
+            "ms": 0.329
         },
         {
             "stage": "1.4.0",
@@ -289,7 +290,7 @@
                     "because": null
                 }
             },
-            "ms": 0.374
+            "ms": 0.344
         },
         {
             "stage": "1.5.0",
@@ -310,7 +311,7 @@
                     }
                 }
             },
-            "ms": 0.404
+            "ms": 0.372
         },
         {
             "stage": "1.5.0",
@@ -328,7 +329,7 @@
                     }
                 }
             },
-            "ms": 0.424
+            "ms": 0.391
         },
         {
             "stage": "1.6.0",
@@ -349,7 +350,7 @@
                     }
                 }
             },
-            "ms": 0.453
+            "ms": 0.419
         },
         {
             "stage": "1.6.0",
@@ -375,7 +376,7 @@
                     "params": []
                 }
             },
-            "ms": 0.491
+            "ms": 0.46
         },
         {
             "stage": "1.6.1",
@@ -401,7 +402,7 @@
                     "params": []
                 }
             },
-            "ms": 0.526
+            "ms": 0.494
         },
         {
             "stage": "1.6.1",
@@ -432,7 +433,7 @@
                     "params": []
                 }
             },
-            "ms": 0.609
+            "ms": 0.575
         },
         {
             "stage": "1.6.2",
@@ -463,25 +464,54 @@
                     "params": []
                 }
             },
-            "ms": 0.651
+            "ms": 0.616
         },
         {
             "stage": "1.6.2",
             "event": "out",
             "value": {
-                "type": "DeleteMatching",
-                "text": "DeleteMatching(prefix: \"a\")",
+                "type": "DeleteMatchingRequest",
+                "text": "DeleteMatchingRequest(prefix: \"a\", confirm: null)",
                 "full": {
-                    "@": "DeleteMatching",
-                    "prefix": "a"
+                    "@": "DeleteMatchingRequest",
+                    "prefix": "a",
+                    "confirm": null
                 }
             },
-            "ms": 0.913
+            "ms": 1.203
         },
         {
             "stage": "1.6.3",
             "event": "in",
             "value": {
+                "type": "DeleteMatchingRequest",
+                "text": "DeleteMatchingRequest(prefix: \"a\", confirm: null)",
+                "full": {
+                    "@": "DeleteMatchingRequest",
+                    "prefix": "a",
+                    "confirm": null
+                }
+            },
+            "ms": 1.224
+        },
+        {
+            "stage": "1.6.3.0.0",
+            "event": "in",
+            "value": {
+                "type": "DeleteMatchingRequest",
+                "text": "DeleteMatchingRequest(prefix: \"a\", confirm: null)",
+                "full": {
+                    "@": "DeleteMatchingRequest",
+                    "prefix": "a",
+                    "confirm": null
+                }
+            },
+            "ms": 1.345
+        },
+        {
+            "stage": "1.6.3.0.0",
+            "event": "out",
+            "value": {
                 "type": "DeleteMatching",
                 "text": "DeleteMatching(prefix: \"a\")",
                 "full": {
@@ -489,10 +519,10 @@
                     "prefix": "a"
                 }
             },
-            "ms": 0.928
+            "ms": 1.358
         },
         {
-            "stage": "1.6.3.0.0",
+            "stage": "1.6.3.0.1",
             "event": "in",
             "value": {
                 "type": "DeleteMatching",
@@ -502,10 +532,23 @@
                     "prefix": "a"
                 }
             },
-            "ms": 0.941
+            "ms": 1.371
         },
         {
-            "stage": "1.6.3.0.0",
+            "stage": "1.6.3.0.1.0.0",
+            "event": "in",
+            "value": {
+                "type": "DeleteMatching",
+                "text": "DeleteMatching(prefix: \"a\")",
+                "full": {
+                    "@": "DeleteMatching",
+                    "prefix": "a"
+                }
+            },
+            "ms": 1.384
+        },
+        {
+            "stage": "1.6.3.0.1.0.0",
             "event": "out",
             "value": {
                 "type": "Matches",
@@ -526,10 +569,10 @@
                     ]
                 }
             },
-            "ms": 0.984
+            "ms": 1.431
         },
         {
-            "stage": "1.6.3.0.1",
+            "stage": "1.6.3.0.1.0.1",
             "event": "in",
             "value": {
                 "type": "Matches",
@@ -550,10 +593,10 @@
                     ]
                 }
             },
-            "ms": 1.001
+            "ms": 1.455
         },
         {
-            "stage": "1.6.3.0.1",
+            "stage": "1.6.3.0.1.0.1",
             "event": "asked",
             "value": {
                 "type": "ConfirmDeletion",
@@ -571,7 +614,24 @@
                 "text": "null",
                 "full": null
             },
-            "ms": 1.074
+            "ms": 1.511
+        },
+        {
+            "stage": "1.6.3.0.1.0.1",
+            "event": "out",
+            "value": {
+                "type": "DeletionNotConfirmed",
+                "error": true,
+                "text": "DeletionNotConfirmed(names: list(2))",
+                "full": {
+                    "@": "DeletionNotConfirmed",
+                    "names": [
+                        "ada",
+                        "alan"
+                    ]
+                }
+            },
+            "ms": 1.526
         },
         {
             "stage": "1.6.3.0.1",
@@ -588,7 +648,7 @@
                     ]
                 }
             },
-            "ms": 1.088
+            "ms": 1.538
         },
         {
             "stage": "1.6.3",
@@ -605,7 +665,7 @@
                     ]
                 }
             },
-            "ms": 1.099
+            "ms": 1.547
         },
         {
             "stage": "1.6.5",
@@ -622,14 +682,14 @@
                     ]
                 }
             },
-            "ms": 1.113
+            "ms": 1.561
         },
         {
             "stage": "1.6.5",
             "event": "out",
             "value": {
                 "type": "Response",
-                "text": "Response(status: 428, headers: array(1), body: array(4))",
+                "text": "Response(status: 428, headers: array(1), body: array(5))",
                 "full": {
                     "@": "Response",
                     "status": 428,
@@ -639,22 +699,23 @@
                     "body": {
                         "title": "Confirm the deletion",
                         "status": 428,
-                        "detail": "2 users match: send the request again with \"confirm\" set to their names.",
-                        "confirm": [
+                        "detail": "2 users match: send the request again with \"confirm\" set to the token given.",
+                        "users": [
                             "ada",
                             "alan"
-                        ]
+                        ],
+                        "confirm": "de473175ce1400d607e5916e3942ba25c296aba41d3650d97a59d8327cdbe30b"
                     }
                 }
             },
-            "ms": 1.17
+            "ms": 1.622
         },
         {
             "stage": "1",
             "event": "out",
             "value": {
                 "type": "Response",
-                "text": "Response(status: 428, headers: array(1), body: array(4))",
+                "text": "Response(status: 428, headers: array(1), body: array(5))",
                 "full": {
                     "@": "Response",
                     "status": 428,
@@ -664,15 +725,16 @@
                     "body": {
                         "title": "Confirm the deletion",
                         "status": 428,
-                        "detail": "2 users match: send the request again with \"confirm\" set to their names.",
-                        "confirm": [
+                        "detail": "2 users match: send the request again with \"confirm\" set to the token given.",
+                        "users": [
                             "ada",
                             "alan"
-                        ]
+                        ],
+                        "confirm": "de473175ce1400d607e5916e3942ba25c296aba41d3650d97a59d8327cdbe30b"
                     }
                 }
             },
-            "ms": 1.198
+            "ms": 1.651
         }
     ]
 }

@@ -10,16 +10,14 @@ declare(strict_types=1);
 
 use Nyholm\Psr7\Factory\Psr17Factory;
 use Psr\Http\Message\ServerRequestInterface;
-use Turnout\Application;
 use Turnout\Console\NoInput;
 use Turnout\Demo\Infrastructure\Sqlite\Database;
 use Turnout\Demo\Infrastructure\Sqlite\Migrations;
 use Turnout\Demo\Infrastructure\Sqlite\SqlitePasswords;
 use Turnout\Demo\Infrastructure\Sqlite\SqliteUsers;
 use Turnout\Demo\Presentation\Cli\Database\AddSampleUsers;
-use Turnout\Http\AnswersQuestions;
+use Turnout\Demo\Presentation\Http\DeleteMatchingUsers\ConfirmationToken;
 use Turnout\Kernel;
-use Turnout\Pipeline\AnswersBy;
 use Turnout\Pipeline\Export\PipelineExport;
 use Turnout\Pipeline\Trace\Recorder;
 use Turnout\Trace\HttpMessages;
@@ -66,16 +64,13 @@ $runs = [
     'nowhere' => $factory->createServerRequest('GET', '/nowhere'),
     // a deletion asked about (its question unanswered: 428), then confirmed by the request (200)
     'delete-asked' => $deleting(['prefix' => 'a']),
-    'delete-confirmed' => $deleting(['prefix' => 'a', 'confirm' => ['ada', 'alan']]),
+    'delete-confirmed' => $deleting(['prefix' => 'a', 'confirm' => ConfirmationToken::of(['ada', 'alan'])]),
 ];
 foreach ($runs as $file => $request) {
     $kernel = $boot();
     $pipeline = $kernel->app();
-    // the questions its steps ask, answered from the request as the application answers them
-    $application = $kernel->container()->get(Application::class);
-    $answers = $application instanceof AnswersQuestions ? new AnswersBy(...$application->answers($request)) : null;
     $recorder = new Recorder($pipeline, values: true, describers: [new HttpMessages()]);
-    $trace = $recorder->trace($request, $pipeline->run($request, $recorder, $answers), $request->getMethod() . ' ' . $request->getUri()->getPath());
+    $trace = $recorder->trace($request, $pipeline->run($request, $recorder), $request->getMethod() . ' ' . $request->getUri()->getPath());
     file_put_contents(__DIR__ . "/runs/$file.json", $json($trace));
     echo "runs/$file.json\n";
 }

@@ -76,6 +76,8 @@ export interface Facts {
   errors: { name: string; to: string; toChip: boolean }[];
   /** the effects it yields (a step marked #[Effects]): progress reports, questions */
   yields?: string[];
+  /** an `answering`: what makes the answers its pipeline's questions get first (its short name) */
+  answers?: string;
 }
 
 /** What opens when a chip is stepped into. */
@@ -255,7 +257,7 @@ function typeText(type: string, longest: number = LONGEST_TYPE): { lines: string
   return short === type ? { lines: [type] } : { lines: [short], full: type };
 }
 
-const CONSTRUCTS: readonly Stage['kind'][] = ['choose', 'all', 'validateAll', 'each', 'validateEach'];
+const CONSTRUCTS: readonly Stage['kind'][] = ['choose', 'all', 'validateAll', 'each', 'validateEach', 'answering'];
 
 /** The board of a pipeline: its stages in order on two rails. */
 export function pipelineBoard(pipeline: Pipeline, note?: string): Board {
@@ -347,6 +349,7 @@ export function pipelineBoard(pipeline: Pipeline, note?: string): Board {
           gives: carried.value,
           errors: errorsOf(stage, index),
           ...(stage.effects !== undefined ? { yields: stage.effects } : {}),
+          ...(stage.answers !== undefined ? { answers: shortClass(stage.answers) } : {}),
         },
       });
     }
@@ -1034,6 +1037,15 @@ function insideOf(stage: Stage): { inside?: Inside } {
             },
           }
         : {};
+    case 'answering':
+      return stage.pipeline
+        ? {
+            inside: {
+              pipeline: stage.pipeline,
+              note: `Its steps' questions are answered first by ${shortClass(stage.answers ?? '')}, made from the input; what it does not answer goes on to the run's answers.`,
+            },
+          }
+        : {};
     case 'each':
     case 'validateEach':
       return stage.pipeline
@@ -1082,5 +1094,12 @@ function subtitle(stage: Stage): string {
       return 'for each item';
     case 'validateEach':
       return 'for each item, errors collected';
+    case 'answering':
+      return `pipeline: ${count(stage.pipeline?.stages.length ?? 0, 'stage')}; answers its questions`;
   }
+}
+
+/** A class by its short name (a closure or a function as it is). */
+function shortClass(name: string): string {
+  return name.startsWith('closure ') ? name : (name.split('\\').pop() ?? name);
 }
