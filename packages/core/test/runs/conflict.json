@@ -1,11 +1,11 @@
 {
     "format": "turnout.trace/1",
-    "id": "20261211-173756-061038-f542",
+    "id": "20261211-185156-629070-435a",
     "pipeline": "Users API",
     "version": "dabe322d2391",
     "label": "POST /users",
-    "at": "2026-12-11T17:37:56+00:00",
-    "ms": 1.005,
+    "at": "2026-12-11T18:51:56+00:00",
+    "ms": 1.053,
     "outcome": "value",
     "failed": false,
     "input": {
@@ -66,7 +66,7 @@
                     }
                 }
             },
-            "ms": 0.054
+            "ms": 0.057
         },
         {
             "stage": "0",
@@ -90,7 +90,7 @@
                     }
                 }
             },
-            "ms": 0.081
+            "ms": 0.086
         },
         {
             "stage": "1",
@@ -114,7 +114,7 @@
                     }
                 }
             },
-            "ms": 0.106
+            "ms": 0.112
         },
         {
             "stage": "1.0.0",
@@ -138,7 +138,7 @@
                     }
                 }
             },
-            "ms": 0.13
+            "ms": 0.138
         },
         {
             "stage": "1.0.0",
@@ -167,7 +167,7 @@
                     "params": []
                 }
             },
-            "ms": 0.167
+            "ms": 0.176
         },
         {
             "stage": "1.0.1",
@@ -196,7 +196,7 @@
                     "params": []
                 }
             },
-            "ms": 0.199
+            "ms": 0.209
         },
         {
             "stage": "1.0.1",
@@ -213,7 +213,7 @@
                     "terms": "yes"
                 }
             },
-            "ms": 0.491
+            "ms": 0.517
         },
         {
             "stage": "1.0.2",
@@ -230,7 +230,7 @@
                     "terms": "yes"
                 }
             },
-            "ms": 0.509
+            "ms": 0.537
         },
         {
             "stage": "1.0.2.0.0",
@@ -247,37 +247,10 @@
                     "terms": "yes"
                 }
             },
-            "ms": 0.529
+            "ms": 0.557
         },
         {
             "stage": "1.0.2.0.0.name.0",
-            "event": "in",
-            "value": {
-                "type": "NewUser",
-                "text": "NewUser(name: \"ada2\", email: \"ada@example.com\", password: ***, …)",
-                "full": {
-                    "@": "NewUser",
-                    "name": "ada2",
-                    "email": "ada@example.com",
-                    "password": "***",
-                    "confirmPassword": "***",
-                    "terms": "yes"
-                }
-            },
-            "ms": 0.548
-        },
-        {
-            "stage": "1.0.2.0.0.name.0",
-            "event": "out",
-            "value": {
-                "type": "string",
-                "text": "\"ada2\"",
-                "full": "ada2"
-            },
-            "ms": 0.558
-        },
-        {
-            "stage": "1.0.2.0.0.email.0",
             "event": "in",
             "value": {
                 "type": "NewUser",
@@ -294,6 +267,33 @@
             "ms": 0.576
         },
         {
+            "stage": "1.0.2.0.0.name.0",
+            "event": "out",
+            "value": {
+                "type": "string",
+                "text": "\"ada2\"",
+                "full": "ada2"
+            },
+            "ms": 0.587
+        },
+        {
+            "stage": "1.0.2.0.0.email.0",
+            "event": "in",
+            "value": {
+                "type": "NewUser",
+                "text": "NewUser(name: \"ada2\", email: \"ada@example.com\", password: ***, …)",
+                "full": {
+                    "@": "NewUser",
+                    "name": "ada2",
+                    "email": "ada@example.com",
+                    "password": "***",
+                    "confirmPassword": "***",
+                    "terms": "yes"
+                }
+            },
+            "ms": 0.606
+        },
+        {
             "stage": "1.0.2.0.0.email.0",
             "event": "out",
             "value": {
@@ -301,7 +301,7 @@
                 "text": "\"ada@example.com\"",
                 "full": "ada@example.com"
             },
-            "ms": 0.585
+            "ms": 0.615
         },
         {
             "stage": "1.0.2.0.0.password.0",
@@ -311,7 +311,7 @@
                 "text": "***",
                 "full": "***"
             },
-            "ms": 0.593
+            "ms": 0.623
         },
         {
             "stage": "1.0.2.0.0.password.0",
@@ -321,7 +321,7 @@
                 "text": "***",
                 "full": "***"
             },
-            "ms": 0.599
+            "ms": 0.629
         },
         {
             "stage": "1.0.2.0.0.confirmPassword.0",
@@ -331,7 +331,7 @@
                 "text": "***",
                 "full": "***"
             },
-            "ms": 0.606
+            "ms": 0.637
         },
         {
             "stage": "1.0.2.0.0.confirmPassword.0",
@@ -341,7 +341,7 @@
                 "text": "***",
                 "full": "***"
             },
-            "ms": 0.612
+            "ms": 0.643
         },
         {
             "stage": "1.0.2.0.0.terms.0",
@@ -358,7 +358,7 @@
                     "terms": "yes"
                 }
             },
-            "ms": 0.629
+            "ms": 0.661
         },
         {
             "stage": "1.0.2.0.0.terms.0",
@@ -368,7 +368,7 @@
                 "text": "true",
                 "full": true
             },
-            "ms": 0.638
+            "ms": 0.671
         },
         {
             "stage": "1.0.2.0.0",
@@ -384,7 +384,7 @@
                     "terms": true
                 }
             },
-            "ms": 0.65
+            "ms": 0.683
         },
         {
             "stage": "1.0.2.0.1",
@@ -400,7 +400,7 @@
                     "terms": true
                 }
             },
-            "ms": 0.663
+            "ms": 0.696
         },
         {
             "stage": "1.0.2.0.1",
@@ -418,7 +418,7 @@
                     "password": "***"
                 }
             },
-            "ms": 0.68
+            "ms": 0.715
         },
         {
             "stage": "1.0.2.0.2",
@@ -436,7 +436,7 @@
                     "password": "***"
                 }
             },
-            "ms": 0.697
+            "ms": 0.732
         },
         {
             "stage": "1.0.2.0.2",
@@ -450,7 +450,7 @@
                     "email": "ada@example.com"
                 }
             },
-            "ms": 0.747
+            "ms": 0.784
         },
         {
             "stage": "1.0.2.0.3",
@@ -464,7 +464,7 @@
                     "email": "ada@example.com"
                 }
             },
-            "ms": 0.762
+            "ms": 0.8
         },
         {
             "stage": "1.0.2.0.3.0.0",
@@ -478,7 +478,7 @@
                     "email": "ada@example.com"
                 }
             },
-            "ms": 0.776
+            "ms": 0.815
         },
         {
             "stage": "1.0.2.0.3.0.0",
@@ -488,7 +488,7 @@
                 "text": "null",
                 "full": null
             },
-            "ms": 0.878
+            "ms": 0.919
         },
         {
             "stage": "1.0.2.0.3",
@@ -502,7 +502,7 @@
                     "email": "ada@example.com"
                 }
             },
-            "ms": 0.891
+            "ms": 0.933
         },
         {
             "stage": "1.0.2",
@@ -516,7 +516,7 @@
                     "email": "ada@example.com"
                 }
             },
-            "ms": 0.901
+            "ms": 0.943
         },
         {
             "stage": "1.0.5",
@@ -530,7 +530,7 @@
                     "email": "ada@example.com"
                 }
             },
-            "ms": 0.913
+            "ms": 0.956
         },
         {
             "stage": "1.0.5",
@@ -551,7 +551,7 @@
                     }
                 }
             },
-            "ms": 0.964
+            "ms": 1.011
         },
         {
             "stage": "1",
@@ -572,7 +572,7 @@
                     }
                 }
             },
-            "ms": 0.987
+            "ms": 1.036
         }
     ]
 }
