@@ -63,21 +63,24 @@ function path(board: Board, trace: Trace): string[] {
 }
 
 const top = pipelineBoard(users);
-const choose = inside(top, 'choose');
+const choose = inside(top, 'Choose the endpoint');
 // the endpoint (HTTP), and the use case it runs
 const create = inside(choose, 'Sign up endpoint');
 const signUp = inside(create, 'Sign up');
 
 describe('a run on a board', () => {
-  it('lights the path: the value rail, switched to the error rail, and on', () => {
+  it('lights the path: the value rail, switched to the error rail, and back by a handler', () => {
     // a PSR-7 message has no public properties: it shows as its class
     expect(path(create, run('conflict'))).toEqual([
       'Input -value-> POST /users: ServerRequest(method: "POST", path: "/users", headers: array(1), …)',
       'POST /users -value-> Read NewUser: Matched(request: ServerRequest(method: "POST", path: "/users", headers: array(1), …), rou…',
       'Read NewUser -value-> Sign up: NewUser(name: "ada2", email: "ada@example.com", password: ***, …)',
-      'Sign up -error-> Created: UserAlreadyExists(email: "ada@example.com")',
-      'Created -error-> ReportInvalid: UserAlreadyExists(email: "ada@example.com")',
-      'ReportInvalid -error-> Output: UserAlreadyExists(email: "ada@example.com")',
+      'Sign up -error-> RespondCreated: UserAlreadyExists(email: "ada@example.com")',
+      'RespondCreated -error-> ReportInvalid: UserAlreadyExists(email: "ada@example.com")',
+      'ReportInvalid -error-> AnswerConflict: UserAlreadyExists(email: "ada@example.com")',
+      'AnswerConflict -value-> Unprocessable input: Response(status: 409, headers: array(1), body: array(3))',
+      'Unprocessable input -value-> Bad request: Response(status: 409, headers: array(1), body: array(3))',
+      'Bad request -value-> Output: Response(status: 409, headers: array(1), body: array(3))',
     ]);
     expect(path(signUp, run('conflict'))).toEqual([
       'Input -value-> validate all: NewUser(name: "ada2", email: "ada@example.com", password: ***, …)',
@@ -93,6 +96,7 @@ describe('a run on a board', () => {
       'POST /users: ✓',
       'Read NewUser: ✓',
       'Sign up: ✖ UserAlreadyExists',
+      'AnswerConflict: ✓',
     ]);
     expect(tags(signUp, run('conflict'))).toEqual([
       'validate all: ✓',
@@ -115,8 +119,10 @@ describe('a run on a board', () => {
     expect(shown(startOn(create, conflict) ?? { type: '' })).toBe(
       'ServerRequest(method: "POST", path: "/users", headers: array(1), …)',
     );
-    // the endpoint leaves the conflict to the application, which answers it
-    expect(shown(endOn(create, conflict) ?? { type: '' })).toBe('UserAlreadyExists(email: "ada@example.com")');
+    // the endpoint answers the conflict itself, and the application gives its answer on
+    expect(shown(endOn(create, conflict) ?? { type: '' })).toBe(
+      'Response(status: 409, headers: array(1), body: array(3))',
+    );
     expect(shown(endOn(top, conflict) ?? { type: '' })).toBe(
       'Response(status: 409, headers: array(1), body: array(3))',
     );
@@ -125,16 +131,21 @@ describe('a run on a board', () => {
     expect(shown(startOn(validate, conflict) ?? { type: '' })).toMatch(/^NewUser\(name: "ada2"/);
   });
 
-  it('shows the input reaching each choice it is tried on, and the error the one taking it gives leaving', () => {
+  it('shows the input reaching each choice it is tried on, and the answer of the one taking it leaving', () => {
     expect(path(choose, run('compare-missing'))).toEqual([
       'Input -value-> Sign up endpoint: ServerRequest(method: "GET", path: "/compare/ada/bob")',
       'Input -value-> Import users endpoint: ServerRequest(method: "GET", path: "/compare/ada/bob")',
       'Input -value-> List users endpoint: ServerRequest(method: "GET", path: "/compare/ada/bob")',
       'Input -value-> Get a user endpoint: ServerRequest(method: "GET", path: "/compare/ada/bob")',
       'Input -value-> Compare two users endpoint: ServerRequest(method: "GET", path: "/compare/ada/bob")',
-      'Compare two users endpoint -error-> first accepted: UserNotFound(name: "bob")',
-      'first accepted -error-> Output: UserNotFound(name: "bob")',
+      // the endpoint answers the user it does not find: its response leaves on the value rail
+      'Compare two users endpoint -value-> first accepted: Response(status: 404, headers: array(1), body: array(3))',
+      'first accepted -value-> Output: Response(status: 404, headers: array(1), body: array(3))',
     ]);
+    // a request no choice takes: tried on all nine, NoneAccepted leaves the choose
+    const nowhere = path(choose, run('nowhere'));
+    expect(nowhere.filter((segment) => segment.startsWith('Input -value-> '))).toHaveLength(9);
+    expect(nowhere.at(-1)).toBe('first accepted -error-> Output: NoneAccepted(declined: list(9))');
   });
 
   it('shows the parts of an all, the first error stopping it', () => {
@@ -153,9 +164,9 @@ describe('a run on a board', () => {
     const list = inside(inside(inside(inside(choose, 'List users endpoint'), 'all'), 'users'), 'List users');
 
     expect(path(list, run('list'))).toEqual([
-      'Input -value-> FindAll: AllUsers',
-      'FindAll -value-> Audit: list(2)',
-      'Audit -value-> Output: list(2)',
+      'Input -value-> FindPage: PageOfUsers(page: 1, perPage: 20)',
+      'FindPage -value-> Audit: Listing(users: list(2), page: 1, pages: 1)',
+      'Audit -value-> Output: Listing(users: list(2), page: 1, pages: 1)',
     ]);
   });
 
@@ -180,12 +191,16 @@ describe('stepping through a run', () => {
     });
 
     expect(steps[0]).toBe('Users API | Same origin');
-    expect(steps).toContain('Users API | choose');
-    expect(steps).toContain('Users API › choose › Sign up endpoint | Read NewUser');
-    expect(steps).toContain('Users API › choose › Sign up endpoint › Sign up | SaveAccount');
-    expect(steps).toContain('Users API › choose › Sign up endpoint › Sign up › validate all | name');
-    expect(steps).toContain('Users API › choose › Sign up endpoint › Sign up › Note a conflict | LogConflict');
-    expect(steps.at(-1)).toBe('Users API | Conflict');
+    expect(steps).toContain('Users API | Choose the endpoint');
+    expect(steps).toContain('Users API › Choose the endpoint › Sign up endpoint | Read NewUser');
+    expect(steps).toContain('Users API › Choose the endpoint › Sign up endpoint › Sign up | SaveAccount');
+    expect(steps).toContain('Users API › Choose the endpoint › Sign up endpoint › Sign up › validate all | name');
+    expect(steps).toContain(
+      'Users API › Choose the endpoint › Sign up endpoint › Sign up › Note a conflict | LogConflict',
+    );
+    // the endpoint answers the conflict; the choose's answer is the run's last step
+    expect(steps).toContain('Users API › Choose the endpoint › Sign up endpoint | AnswerConflict');
+    expect(steps.at(-1)).toBe('Users API | Choose the endpoint');
   });
 
   it('does not open a pipeline of one plain step: the step shows on its chip', () => {
@@ -194,7 +209,13 @@ describe('stepping through a run', () => {
     const boards = email === undefined ? null : pathTo(top, email.stage);
     const last = boards?.[boards.length - 1];
 
-    expect(boards?.map((b) => b.title)).toEqual(['Users API', 'choose', 'Sign up endpoint', 'Sign up', 'validate all']);
+    expect(boards?.map((b) => b.title)).toEqual([
+      'Users API',
+      'Choose the endpoint',
+      'Sign up endpoint',
+      'Sign up',
+      'validate all',
+    ]);
     expect(last && email && chipOf(last, email)?.title).toBe('email');
   });
 
@@ -270,7 +291,10 @@ describe('the tag of a chip that ran more than once', () => {
 
 describe('a step that asks', () => {
   const top = pipelineBoard(users);
-  const deleting = inside(inside(inside(top, 'choose'), 'Delete matching users endpoint'), 'Delete matching users');
+  const deleting = inside(
+    inside(inside(top, 'Choose the endpoint'), 'Delete matching users endpoint'),
+    'Delete matching users',
+  );
   const deleteMatches = (): Chip => deleting.chips.find((chip) => chip.title === 'DeleteMatches') as Chip;
 
   it('is marked by the effects it yields', () => {

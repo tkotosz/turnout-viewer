@@ -2,13 +2,13 @@
     "Users API": {
         "format": "turnout.pipeline/1",
         "name": "Users API",
-        "version": "585eb24c39e4",
+        "version": "dabe322d2391",
         "inputType": "ServerRequestInterface",
         "value": [
             "ResponseInterface"
         ],
         "errors": [],
-        "throws": "10",
+        "throws": "4",
         "broken": false,
         "stages": [
             {
@@ -24,42 +24,30 @@
                     "NotAllowed"
                 ],
                 "routes": {
-                    "NotAllowed": "7"
+                    "NotAllowed": "2"
                 },
                 "breaks": true,
-                "file": "SameOrigin.php",
+                "file": "vendor/tkotosz/turnout/src/Http/Auth/SameOrigin.php",
                 "line": 30
             },
             {
                 "id": "1",
                 "kind": "choose",
-                "title": "choose",
+                "title": "Choose the endpoint",
                 "detail": "choose",
                 "inputType": "ServerRequestInterface",
                 "value": [
                     "ResponseInterface"
                 ],
                 "errors": [
-                    "InvalidInput",
-                    "UnreadableBody",
-                    "UserAlreadyExists",
-                    "Unauthenticated",
-                    "NoAcceptableType",
-                    "UserNotFound",
-                    "NotAllowed",
                     "NoneAccepted"
                 ],
                 "routes": {
-                    "UserAlreadyExists": "2",
-                    "UserNotFound": "3",
-                    "InvalidInput": "4",
-                    "UnreadableBody": "5",
-                    "Unauthenticated": "6",
-                    "NotAllowed": "7",
-                    "NoAcceptableType": "8",
-                    "NoneAccepted": "9"
+                    "NoneAccepted": "3"
                 },
                 "breaks": true,
+                "file": "src/Presentation/Http/Api.php",
+                "line": 59,
                 "choices": [
                     {
                         "madeBy": "Turnout\\Demo\\Presentation\\Http\\SignUp\\SignUpEndpoint",
@@ -71,10 +59,7 @@
                             "ResponseInterface"
                         ],
                         "errors": [
-                            "NotAccepted",
-                            "InvalidInput",
-                            "UnreadableBody",
-                            "UserAlreadyExists"
+                            "NotAccepted"
                         ],
                         "throws": null,
                         "broken": true,
@@ -95,8 +80,8 @@
                                     "NotAccepted": "out"
                                 },
                                 "breaks": true,
-                                "file": "Route.php",
-                                "line": 100
+                                "file": "vendor/tkotosz/turnout/src/Http/Routing/Route.php",
+                                "line": 101
                             },
                             {
                                 "id": "1.0.1",
@@ -112,12 +97,12 @@
                                     "UnreadableBody"
                                 ],
                                 "routes": {
-                                    "InvalidInput": "out",
-                                    "UnreadableBody": "out"
+                                    "InvalidInput": "1.0.6",
+                                    "UnreadableBody": "1.0.7"
                                 },
                                 "breaks": true,
-                                "file": "MapRequest.php",
-                                "line": 56
+                                "file": "vendor/tkotosz/turnout/src/Http/Input/MapRequest.php",
+                                "line": 60
                             },
                             {
                                 "id": "1.0.2",
@@ -134,7 +119,7 @@
                                 ],
                                 "routes": {
                                     "Invalid": "1.0.4",
-                                    "UserAlreadyExists": "out"
+                                    "UserAlreadyExists": "1.0.5"
                                 },
                                 "breaks": true,
                                 "file": "src/Application/SignUp/SignUp.php",
@@ -171,6 +156,8 @@
                                                 "Invalid": "out"
                                             },
                                             "breaks": false,
+                                            "file": "src/Application/SignUp/SignUp.php",
+                                            "line": 33,
                                             "parts": [
                                                 {
                                                     "name": "name",
@@ -455,8 +442,8 @@
                             {
                                 "id": "1.0.3",
                                 "kind": "step",
-                                "title": "Created",
-                                "detail": "Turnout\\Demo\\Presentation\\Http\\SignUp\\Created",
+                                "title": "RespondCreated",
+                                "detail": "Turnout\\Demo\\Presentation\\Http\\SignUp\\RespondCreated",
                                 "inputType": "User",
                                 "value": [
                                     "ResponseInterface"
@@ -464,7 +451,7 @@
                                 "errors": [],
                                 "routes": {},
                                 "breaks": true,
-                                "file": "src/Presentation/Http/SignUp/Created.php",
+                                "file": "src/Presentation/Http/SignUp/RespondCreated.php",
                                 "line": 18
                             },
                             {
@@ -484,6 +471,60 @@
                                 "takes": [
                                     "Invalid"
                                 ]
+                            },
+                            {
+                                "id": "1.0.5",
+                                "kind": "handler",
+                                "title": "AnswerConflict",
+                                "detail": "Turnout\\Demo\\Presentation\\Http\\Answer\\AnswerConflict",
+                                "inputType": "UserAlreadyExists",
+                                "value": [
+                                    "ResponseInterface"
+                                ],
+                                "errors": [],
+                                "routes": {},
+                                "breaks": true,
+                                "file": "src/Presentation/Http/Answer/AnswerConflict.php",
+                                "line": 18,
+                                "takes": [
+                                    "UserAlreadyExists"
+                                ]
+                            },
+                            {
+                                "id": "1.0.6",
+                                "kind": "handler",
+                                "title": "Unprocessable input",
+                                "detail": "Turnout\\Http\\Input\\UnprocessableInput",
+                                "inputType": "InvalidInput",
+                                "value": [
+                                    "ResponseInterface"
+                                ],
+                                "errors": [],
+                                "routes": {},
+                                "breaks": true,
+                                "file": "vendor/tkotosz/turnout/src/Http/Input/UnprocessableInput.php",
+                                "line": 20,
+                                "takes": [
+                                    "InvalidInput"
+                                ]
+                            },
+                            {
+                                "id": "1.0.7",
+                                "kind": "handler",
+                                "title": "Bad request",
+                                "detail": "Turnout\\Http\\Input\\BadRequest",
+                                "inputType": "UnreadableBody",
+                                "value": [
+                                    "ResponseInterface"
+                                ],
+                                "errors": [],
+                                "routes": {},
+                                "breaks": true,
+                                "file": "vendor/tkotosz/turnout/src/Http/Input/BadRequest.php",
+                                "line": 17,
+                                "takes": [
+                                    "UnreadableBody"
+                                ]
                             }
                         ]
                     },
@@ -497,11 +538,7 @@
                             "ResponseInterface"
                         ],
                         "errors": [
-                            "NotAccepted",
-                            "Unauthenticated",
-                            "InvalidInput",
-                            "UnreadableBody",
-                            "UserAlreadyExists"
+                            "NotAccepted"
                         ],
                         "throws": null,
                         "broken": true,
@@ -522,14 +559,14 @@
                                     "NotAccepted": "out"
                                 },
                                 "breaks": true,
-                                "file": "Route.php",
-                                "line": 100
+                                "file": "vendor/tkotosz/turnout/src/Http/Routing/Route.php",
+                                "line": 101
                             },
                             {
                                 "id": "1.1.1",
                                 "kind": "step",
-                                "title": "SignedIn",
-                                "detail": "Turnout\\Demo\\Presentation\\Http\\SignedIn",
+                                "title": "Authenticate",
+                                "detail": "Turnout\\Demo\\Presentation\\Http\\Authenticate",
                                 "inputType": "Matched<array{}>",
                                 "value": [
                                     "Authenticated<User, array{}>"
@@ -538,11 +575,11 @@
                                     "Unauthenticated"
                                 ],
                                 "routes": {
-                                    "Unauthenticated": "out"
+                                    "Unauthenticated": "1.1.9"
                                 },
                                 "breaks": true,
-                                "file": "src/Presentation/Http/SignedIn.php",
-                                "line": 34
+                                "file": "src/Presentation/Http/Authenticate.php",
+                                "line": 38
                             },
                             {
                                 "id": "1.1.2",
@@ -558,12 +595,12 @@
                                     "UnreadableBody"
                                 ],
                                 "routes": {
-                                    "InvalidInput": "out",
-                                    "UnreadableBody": "out"
+                                    "InvalidInput": "1.1.7",
+                                    "UnreadableBody": "1.1.8"
                                 },
                                 "breaks": true,
-                                "file": "MapRequest.php",
-                                "line": 56
+                                "file": "vendor/tkotosz/turnout/src/Http/Input/MapRequest.php",
+                                "line": 60
                             },
                             {
                                 "id": "1.1.3",
@@ -580,7 +617,7 @@
                                 ],
                                 "routes": {
                                     "Invalid": "1.1.5",
-                                    "UserAlreadyExists": "out"
+                                    "UserAlreadyExists": "1.1.6"
                                 },
                                 "breaks": true,
                                 "file": "src/Application/ImportUsers/ImportUsers.php",
@@ -632,6 +669,8 @@
                                                 "Invalid": "out"
                                             },
                                             "breaks": false,
+                                            "file": "src/Application/ImportUsers/ImportUsers.php",
+                                            "line": 31,
                                             "pipeline": {
                                                 "name": "Check a row",
                                                 "inputType": "Row",
@@ -682,6 +721,8 @@
                                                 "UserAlreadyExists": "1.1.3.0.3"
                                             },
                                             "breaks": true,
+                                            "file": "src/Application/ImportUsers/ImportUsers.php",
+                                            "line": 32,
                                             "pipeline": {
                                                 "name": "Save a user",
                                                 "inputType": "User",
@@ -798,8 +839,8 @@
                             {
                                 "id": "1.1.4",
                                 "kind": "step",
-                                "title": "Imported",
-                                "detail": "Turnout\\Demo\\Presentation\\Http\\ImportUsers\\Imported",
+                                "title": "RespondImported",
+                                "detail": "Turnout\\Demo\\Presentation\\Http\\ImportUsers\\RespondImported",
                                 "inputType": "list<User>",
                                 "value": [
                                     "ResponseInterface"
@@ -807,7 +848,7 @@
                                 "errors": [],
                                 "routes": {},
                                 "breaks": true,
-                                "file": "src/Presentation/Http/ImportUsers/Imported.php",
+                                "file": "src/Presentation/Http/ImportUsers/RespondImported.php",
                                 "line": 19
                             },
                             {
@@ -827,21 +868,92 @@
                                 "takes": [
                                     "Invalid"
                                 ]
+                            },
+                            {
+                                "id": "1.1.6",
+                                "kind": "handler",
+                                "title": "AnswerConflict",
+                                "detail": "Turnout\\Demo\\Presentation\\Http\\Answer\\AnswerConflict",
+                                "inputType": "UserAlreadyExists",
+                                "value": [
+                                    "ResponseInterface"
+                                ],
+                                "errors": [],
+                                "routes": {},
+                                "breaks": true,
+                                "file": "src/Presentation/Http/Answer/AnswerConflict.php",
+                                "line": 18,
+                                "takes": [
+                                    "UserAlreadyExists"
+                                ]
+                            },
+                            {
+                                "id": "1.1.7",
+                                "kind": "handler",
+                                "title": "Unprocessable input",
+                                "detail": "Turnout\\Http\\Input\\UnprocessableInput",
+                                "inputType": "InvalidInput",
+                                "value": [
+                                    "ResponseInterface"
+                                ],
+                                "errors": [],
+                                "routes": {},
+                                "breaks": true,
+                                "file": "vendor/tkotosz/turnout/src/Http/Input/UnprocessableInput.php",
+                                "line": 20,
+                                "takes": [
+                                    "InvalidInput"
+                                ]
+                            },
+                            {
+                                "id": "1.1.8",
+                                "kind": "handler",
+                                "title": "Bad request",
+                                "detail": "Turnout\\Http\\Input\\BadRequest",
+                                "inputType": "UnreadableBody",
+                                "value": [
+                                    "ResponseInterface"
+                                ],
+                                "errors": [],
+                                "routes": {},
+                                "breaks": true,
+                                "file": "vendor/tkotosz/turnout/src/Http/Input/BadRequest.php",
+                                "line": 17,
+                                "takes": [
+                                    "UnreadableBody"
+                                ]
+                            },
+                            {
+                                "id": "1.1.9",
+                                "kind": "handler",
+                                "title": "Unauthorized",
+                                "detail": "Turnout\\Http\\Auth\\Unauthorized",
+                                "inputType": "Unauthenticated",
+                                "value": [
+                                    "ResponseInterface"
+                                ],
+                                "errors": [],
+                                "routes": {},
+                                "breaks": true,
+                                "file": "vendor/tkotosz/turnout/src/Http/Auth/Unauthorized.php",
+                                "line": 17,
+                                "takes": [
+                                    "Unauthenticated"
+                                ]
                             }
                         ]
                     },
                     {
                         "madeBy": "Turnout\\Demo\\Presentation\\Http\\ListUsers\\ListUsersEndpoint",
                         "file": "src/Presentation/Http/ListUsers/ListUsersEndpoint.php",
-                        "line": 25,
+                        "line": 26,
                         "name": "List users endpoint",
                         "inputType": "ServerRequestInterface",
                         "value": [
                             "ResponseInterface"
                         ],
                         "errors": [
-                            "NotAccepted",
-                            "NoAcceptableType"
+                            "NotAccepted"
                         ],
                         "throws": null,
                         "broken": true,
@@ -862,8 +974,8 @@
                                     "NotAccepted": "out"
                                 },
                                 "breaks": true,
-                                "file": "Route.php",
-                                "line": 100
+                                "file": "vendor/tkotosz/turnout/src/Http/Routing/Route.php",
+                                "line": 101
                             },
                             {
                                 "id": "1.2.1",
@@ -878,10 +990,10 @@
                                     "NoAcceptableType"
                                 ],
                                 "routes": {
-                                    "NoAcceptableType": "out"
+                                    "NoAcceptableType": "1.2.4"
                                 },
                                 "breaks": true,
-                                "file": "Negotiate.php",
+                                "file": "vendor/tkotosz/turnout/src/Http/Negotiation/Negotiate.php",
                                 "line": 40
                             },
                             {
@@ -891,11 +1003,17 @@
                                 "detail": "all",
                                 "inputType": "Negotiated",
                                 "value": [
-                                    "array{type: string, users: list<User>}"
+                                    "array{type: string, users: Listing}"
                                 ],
-                                "errors": [],
-                                "routes": {},
+                                "errors": [
+                                    "InvalidInput"
+                                ],
+                                "routes": {
+                                    "InvalidInput": "1.2.5"
+                                },
                                 "breaks": true,
+                                "file": "src/Presentation/Http/ListUsers/ListUsersEndpoint.php",
+                                "line": 31,
                                 "parts": [
                                     {
                                         "name": "type",
@@ -910,8 +1028,8 @@
                                             {
                                                 "id": "1.2.2.type.0",
                                                 "kind": "step",
-                                                "title": "MediaType",
-                                                "detail": "Turnout\\Demo\\Presentation\\Http\\ListUsers\\MediaType",
+                                                "title": "ReadMediaType",
+                                                "detail": "Turnout\\Demo\\Presentation\\Http\\ListUsers\\ReadMediaType",
                                                 "inputType": "Negotiated<mixed>",
                                                 "value": [
                                                     "string"
@@ -919,7 +1037,7 @@
                                                 "errors": [],
                                                 "routes": {},
                                                 "breaks": false,
-                                                "file": "src/Presentation/Http/ListUsers/MediaType.php",
+                                                "file": "src/Presentation/Http/ListUsers/ReadMediaType.php",
                                                 "line": 15
                                             }
                                         ]
@@ -928,25 +1046,31 @@
                                         "name": "users",
                                         "inputType": "Negotiated",
                                         "value": [
-                                            "list<User>"
+                                            "Listing"
                                         ],
-                                        "errors": [],
+                                        "errors": [
+                                            "InvalidInput"
+                                        ],
                                         "throws": null,
                                         "broken": true,
                                         "stages": [
                                             {
                                                 "id": "1.2.2.users.0",
                                                 "kind": "step",
-                                                "title": "AskForAll",
-                                                "detail": "Turnout\\Demo\\Presentation\\Http\\ListUsers\\AskForAll",
-                                                "inputType": "Negotiated<mixed>",
+                                                "title": "ToPageOfUsers",
+                                                "detail": "Turnout\\Demo\\Presentation\\Http\\ListUsers\\ToPageOfUsers",
+                                                "inputType": "Negotiated<Matched<array<string, string|int>>>",
                                                 "value": [
-                                                    "AllUsers"
+                                                    "PageOfUsers"
                                                 ],
-                                                "errors": [],
-                                                "routes": {},
-                                                "breaks": false,
-                                                "file": "src/Presentation/Http/ListUsers/AskForAll.php",
+                                                "errors": [
+                                                    "InvalidInput"
+                                                ],
+                                                "routes": {
+                                                    "InvalidInput": "out"
+                                                },
+                                                "breaks": true,
+                                                "file": "src/Presentation/Http/ListUsers/ToPageOfUsers.php",
                                                 "line": 16
                                             },
                                             {
@@ -954,9 +1078,9 @@
                                                 "kind": "pipeline",
                                                 "title": "List users",
                                                 "detail": "Turnout\\Demo\\Application\\ListUsers\\ListUsers",
-                                                "inputType": "AllUsers",
+                                                "inputType": "PageOfUsers",
                                                 "value": [
-                                                    "list<User>"
+                                                    "Listing"
                                                 ],
                                                 "errors": [],
                                                 "routes": {},
@@ -968,9 +1092,9 @@
                                                     "file": "src/Application/ListUsers/ListUsers.php",
                                                     "line": 18,
                                                     "name": "List users",
-                                                    "inputType": "AllUsers",
+                                                    "inputType": "PageOfUsers",
                                                     "value": [
-                                                        "list<User>"
+                                                        "Listing"
                                                     ],
                                                     "errors": [],
                                                     "throws": null,
@@ -979,32 +1103,32 @@
                                                         {
                                                             "id": "1.2.2.users.1.0.0",
                                                             "kind": "step",
-                                                            "title": "FindAll",
-                                                            "detail": "Turnout\\Demo\\Application\\ListUsers\\Component\\FindAll",
-                                                            "inputType": "AllUsers",
+                                                            "title": "FindPage",
+                                                            "detail": "Turnout\\Demo\\Application\\ListUsers\\Component\\FindPage",
+                                                            "inputType": "PageOfUsers",
                                                             "value": [
-                                                                "list<User>"
+                                                                "Listing"
                                                             ],
                                                             "errors": [],
                                                             "routes": {},
                                                             "breaks": true,
-                                                            "file": "src/Application/ListUsers/Component/FindAll.php",
-                                                            "line": 19
+                                                            "file": "src/Application/ListUsers/Component/FindPage.php",
+                                                            "line": 18
                                                         },
                                                         {
                                                             "id": "1.2.2.users.1.0.1",
                                                             "kind": "tee",
                                                             "title": "Audit",
                                                             "detail": "Turnout\\Demo\\Application\\ListUsers\\Component\\Audit",
-                                                            "inputType": "list<User>",
+                                                            "inputType": "Listing",
                                                             "value": [
-                                                                "list<User>"
+                                                                "Listing"
                                                             ],
                                                             "errors": [],
                                                             "routes": {},
                                                             "breaks": false,
                                                             "file": "src/Application/ListUsers/Component/Audit.php",
-                                                            "line": 18
+                                                            "line": 17
                                                         }
                                                     ]
                                                 }
@@ -1016,17 +1140,53 @@
                             {
                                 "id": "1.2.3",
                                 "kind": "step",
-                                "title": "Listed",
-                                "detail": "Turnout\\Demo\\Presentation\\Http\\ListUsers\\Listed",
-                                "inputType": "array{type: string, users: list<User>}",
+                                "title": "RespondWithUsers",
+                                "detail": "Turnout\\Demo\\Presentation\\Http\\ListUsers\\RespondWithUsers",
+                                "inputType": "array{type: string, users: Listing}",
                                 "value": [
                                     "ResponseInterface"
                                 ],
                                 "errors": [],
                                 "routes": {},
                                 "breaks": true,
-                                "file": "src/Presentation/Http/ListUsers/Listed.php",
-                                "line": 19
+                                "file": "src/Presentation/Http/ListUsers/RespondWithUsers.php",
+                                "line": 25
+                            },
+                            {
+                                "id": "1.2.4",
+                                "kind": "handler",
+                                "title": "Not acceptable",
+                                "detail": "Turnout\\Http\\Negotiation\\NotAcceptable",
+                                "inputType": "NoAcceptableType",
+                                "value": [
+                                    "ResponseInterface"
+                                ],
+                                "errors": [],
+                                "routes": {},
+                                "breaks": true,
+                                "file": "vendor/tkotosz/turnout/src/Http/Negotiation/NotAcceptable.php",
+                                "line": 17,
+                                "takes": [
+                                    "NoAcceptableType"
+                                ]
+                            },
+                            {
+                                "id": "1.2.5",
+                                "kind": "handler",
+                                "title": "Unprocessable input",
+                                "detail": "Turnout\\Http\\Input\\UnprocessableInput",
+                                "inputType": "InvalidInput",
+                                "value": [
+                                    "ResponseInterface"
+                                ],
+                                "errors": [],
+                                "routes": {},
+                                "breaks": true,
+                                "file": "vendor/tkotosz/turnout/src/Http/Input/UnprocessableInput.php",
+                                "line": 20,
+                                "takes": [
+                                    "InvalidInput"
+                                ]
                             }
                         ]
                     },
@@ -1040,10 +1200,7 @@
                             "ResponseInterface"
                         ],
                         "errors": [
-                            "NotAccepted",
-                            "InvalidInput",
-                            "UnreadableBody",
-                            "UserNotFound"
+                            "NotAccepted"
                         ],
                         "throws": null,
                         "broken": true,
@@ -1064,8 +1221,8 @@
                                     "NotAccepted": "out"
                                 },
                                 "breaks": true,
-                                "file": "Route.php",
-                                "line": 100
+                                "file": "vendor/tkotosz/turnout/src/Http/Routing/Route.php",
+                                "line": 101
                             },
                             {
                                 "id": "1.3.1",
@@ -1081,12 +1238,12 @@
                                     "UnreadableBody"
                                 ],
                                 "routes": {
-                                    "InvalidInput": "out",
-                                    "UnreadableBody": "out"
+                                    "InvalidInput": "1.3.5",
+                                    "UnreadableBody": "1.3.6"
                                 },
                                 "breaks": true,
-                                "file": "MapRequest.php",
-                                "line": 56
+                                "file": "vendor/tkotosz/turnout/src/Http/Input/MapRequest.php",
+                                "line": 60
                             },
                             {
                                 "id": "1.3.2",
@@ -1101,7 +1258,7 @@
                                     "UserNotFound"
                                 ],
                                 "routes": {
-                                    "UserNotFound": "out"
+                                    "UserNotFound": "1.3.4"
                                 },
                                 "breaks": true,
                                 "file": "src/Application/GetUser/GetUser.php",
@@ -1146,8 +1303,8 @@
                             {
                                 "id": "1.3.3",
                                 "kind": "step",
-                                "title": "Found",
-                                "detail": "Turnout\\Demo\\Presentation\\Http\\GetUser\\Found",
+                                "title": "RespondWithUser",
+                                "detail": "Turnout\\Demo\\Presentation\\Http\\GetUser\\RespondWithUser",
                                 "inputType": "User",
                                 "value": [
                                     "ResponseInterface"
@@ -1155,8 +1312,62 @@
                                 "errors": [],
                                 "routes": {},
                                 "breaks": true,
-                                "file": "src/Presentation/Http/GetUser/Found.php",
+                                "file": "src/Presentation/Http/GetUser/RespondWithUser.php",
                                 "line": 18
+                            },
+                            {
+                                "id": "1.3.4",
+                                "kind": "handler",
+                                "title": "No such user",
+                                "detail": "Turnout\\Demo\\Presentation\\Http\\Answer\\AnswerNoSuchUser",
+                                "inputType": "UserNotFound",
+                                "value": [
+                                    "ResponseInterface"
+                                ],
+                                "errors": [],
+                                "routes": {},
+                                "breaks": true,
+                                "file": "src/Presentation/Http/Answer/AnswerNoSuchUser.php",
+                                "line": 18,
+                                "takes": [
+                                    "UserNotFound"
+                                ]
+                            },
+                            {
+                                "id": "1.3.5",
+                                "kind": "handler",
+                                "title": "Unprocessable input",
+                                "detail": "Turnout\\Http\\Input\\UnprocessableInput",
+                                "inputType": "InvalidInput",
+                                "value": [
+                                    "ResponseInterface"
+                                ],
+                                "errors": [],
+                                "routes": {},
+                                "breaks": true,
+                                "file": "vendor/tkotosz/turnout/src/Http/Input/UnprocessableInput.php",
+                                "line": 20,
+                                "takes": [
+                                    "InvalidInput"
+                                ]
+                            },
+                            {
+                                "id": "1.3.6",
+                                "kind": "handler",
+                                "title": "Bad request",
+                                "detail": "Turnout\\Http\\Input\\BadRequest",
+                                "inputType": "UnreadableBody",
+                                "value": [
+                                    "ResponseInterface"
+                                ],
+                                "errors": [],
+                                "routes": {},
+                                "breaks": true,
+                                "file": "vendor/tkotosz/turnout/src/Http/Input/BadRequest.php",
+                                "line": 17,
+                                "takes": [
+                                    "UnreadableBody"
+                                ]
                             }
                         ]
                     },
@@ -1170,10 +1381,7 @@
                             "ResponseInterface"
                         ],
                         "errors": [
-                            "NotAccepted",
-                            "InvalidInput",
-                            "UnreadableBody",
-                            "UserNotFound"
+                            "NotAccepted"
                         ],
                         "throws": null,
                         "broken": true,
@@ -1194,8 +1402,8 @@
                                     "NotAccepted": "out"
                                 },
                                 "breaks": true,
-                                "file": "Route.php",
-                                "line": 100
+                                "file": "vendor/tkotosz/turnout/src/Http/Routing/Route.php",
+                                "line": 101
                             },
                             {
                                 "id": "1.4.1",
@@ -1211,12 +1419,12 @@
                                     "UnreadableBody"
                                 ],
                                 "routes": {
-                                    "InvalidInput": "out",
-                                    "UnreadableBody": "out"
+                                    "InvalidInput": "1.4.5",
+                                    "UnreadableBody": "1.4.6"
                                 },
                                 "breaks": true,
-                                "file": "MapRequest.php",
-                                "line": 56
+                                "file": "vendor/tkotosz/turnout/src/Http/Input/MapRequest.php",
+                                "line": 60
                             },
                             {
                                 "id": "1.4.2",
@@ -1231,7 +1439,7 @@
                                     "UserNotFound"
                                 ],
                                 "routes": {
-                                    "UserNotFound": "out"
+                                    "UserNotFound": "1.4.4"
                                 },
                                 "breaks": true,
                                 "file": "src/Application/CompareUsers/CompareUsers.php",
@@ -1267,6 +1475,8 @@
                                                 "UserNotFound": "out"
                                             },
                                             "breaks": true,
+                                            "file": "src/Application/CompareUsers/CompareUsers.php",
+                                            "line": 27,
                                             "parts": [
                                                 {
                                                     "name": "first",
@@ -1357,8 +1567,8 @@
                             {
                                 "id": "1.4.3",
                                 "kind": "step",
-                                "title": "Compared",
-                                "detail": "Turnout\\Demo\\Presentation\\Http\\CompareUsers\\Compared",
+                                "title": "RespondWithComparison",
+                                "detail": "Turnout\\Demo\\Presentation\\Http\\CompareUsers\\RespondWithComparison",
                                 "inputType": "Comparison",
                                 "value": [
                                     "ResponseInterface"
@@ -1366,8 +1576,62 @@
                                 "errors": [],
                                 "routes": {},
                                 "breaks": true,
-                                "file": "src/Presentation/Http/CompareUsers/Compared.php",
+                                "file": "src/Presentation/Http/CompareUsers/RespondWithComparison.php",
                                 "line": 18
+                            },
+                            {
+                                "id": "1.4.4",
+                                "kind": "handler",
+                                "title": "No such user",
+                                "detail": "Turnout\\Demo\\Presentation\\Http\\Answer\\AnswerNoSuchUser",
+                                "inputType": "UserNotFound",
+                                "value": [
+                                    "ResponseInterface"
+                                ],
+                                "errors": [],
+                                "routes": {},
+                                "breaks": true,
+                                "file": "src/Presentation/Http/Answer/AnswerNoSuchUser.php",
+                                "line": 18,
+                                "takes": [
+                                    "UserNotFound"
+                                ]
+                            },
+                            {
+                                "id": "1.4.5",
+                                "kind": "handler",
+                                "title": "Unprocessable input",
+                                "detail": "Turnout\\Http\\Input\\UnprocessableInput",
+                                "inputType": "InvalidInput",
+                                "value": [
+                                    "ResponseInterface"
+                                ],
+                                "errors": [],
+                                "routes": {},
+                                "breaks": true,
+                                "file": "vendor/tkotosz/turnout/src/Http/Input/UnprocessableInput.php",
+                                "line": 20,
+                                "takes": [
+                                    "InvalidInput"
+                                ]
+                            },
+                            {
+                                "id": "1.4.6",
+                                "kind": "handler",
+                                "title": "Bad request",
+                                "detail": "Turnout\\Http\\Input\\BadRequest",
+                                "inputType": "UnreadableBody",
+                                "value": [
+                                    "ResponseInterface"
+                                ],
+                                "errors": [],
+                                "routes": {},
+                                "breaks": true,
+                                "file": "vendor/tkotosz/turnout/src/Http/Input/BadRequest.php",
+                                "line": 17,
+                                "takes": [
+                                    "UnreadableBody"
+                                ]
                             }
                         ]
                     },
@@ -1381,9 +1645,7 @@
                             "ResponseInterface"
                         ],
                         "errors": [
-                            "NotAccepted",
-                            "Unauthenticated",
-                            "NotAllowed"
+                            "NotAccepted"
                         ],
                         "throws": null,
                         "broken": true,
@@ -1404,14 +1666,14 @@
                                     "NotAccepted": "out"
                                 },
                                 "breaks": true,
-                                "file": "Route.php",
-                                "line": 100
+                                "file": "vendor/tkotosz/turnout/src/Http/Routing/Route.php",
+                                "line": 101
                             },
                             {
                                 "id": "1.5.1",
                                 "kind": "step",
-                                "title": "SignedIn",
-                                "detail": "Turnout\\Demo\\Presentation\\Http\\SignedIn",
+                                "title": "Authenticate",
+                                "detail": "Turnout\\Demo\\Presentation\\Http\\Authenticate",
                                 "inputType": "Matched<array{name: non-empty-string}>",
                                 "value": [
                                     "Authenticated<User, array{name: non-empty-string}>"
@@ -1420,17 +1682,17 @@
                                     "Unauthenticated"
                                 ],
                                 "routes": {
-                                    "Unauthenticated": "out"
+                                    "Unauthenticated": "1.5.6"
                                 },
                                 "breaks": true,
-                                "file": "src/Presentation/Http/SignedIn.php",
-                                "line": 34
+                                "file": "src/Presentation/Http/Authenticate.php",
+                                "line": 38
                             },
                             {
                                 "id": "1.5.2",
                                 "kind": "step",
-                                "title": "AccountToDelete",
-                                "detail": "Turnout\\Demo\\Presentation\\Http\\DeleteUser\\AccountToDelete",
+                                "title": "ToDeleteAccount",
+                                "detail": "Turnout\\Demo\\Presentation\\Http\\DeleteUser\\ToDeleteAccount",
                                 "inputType": "Authenticated<User, array{name: string}>",
                                 "value": [
                                     "DeleteAccount"
@@ -1438,7 +1700,7 @@
                                 "errors": [],
                                 "routes": {},
                                 "breaks": false,
-                                "file": "src/Presentation/Http/DeleteUser/AccountToDelete.php",
+                                "file": "src/Presentation/Http/DeleteUser/ToDeleteAccount.php",
                                 "line": 21
                             },
                             {
@@ -1514,8 +1776,8 @@
                             {
                                 "id": "1.5.4",
                                 "kind": "step",
-                                "title": "Deleted",
-                                "detail": "Turnout\\Demo\\Presentation\\Http\\DeleteUser\\Deleted",
+                                "title": "RespondDeleted",
+                                "detail": "Turnout\\Demo\\Presentation\\Http\\DeleteUser\\RespondDeleted",
                                 "inputType": "User",
                                 "value": [
                                     "ResponseInterface"
@@ -1523,27 +1785,63 @@
                                 "errors": [],
                                 "routes": {},
                                 "breaks": true,
-                                "file": "src/Presentation/Http/DeleteUser/Deleted.php",
+                                "file": "src/Presentation/Http/DeleteUser/RespondDeleted.php",
                                 "line": 18
                             },
                             {
                                 "id": "1.5.5",
                                 "kind": "handler",
-                                "title": "NotYours",
-                                "detail": "Turnout\\Demo\\Presentation\\Http\\DeleteUser\\NotYours",
+                                "title": "AnswerNotYours",
+                                "detail": "Turnout\\Demo\\Presentation\\Http\\DeleteUser\\AnswerNotYours",
                                 "inputType": "NotYourAccount",
                                 "value": [],
                                 "errors": [
                                     "NotAllowed"
                                 ],
                                 "routes": {
-                                    "NotAllowed": "out"
+                                    "NotAllowed": "1.5.7"
                                 },
                                 "breaks": false,
-                                "file": "src/Presentation/Http/DeleteUser/NotYours.php",
+                                "file": "src/Presentation/Http/DeleteUser/AnswerNotYours.php",
                                 "line": 15,
                                 "takes": [
                                     "NotYourAccount"
+                                ]
+                            },
+                            {
+                                "id": "1.5.6",
+                                "kind": "handler",
+                                "title": "Unauthorized",
+                                "detail": "Turnout\\Http\\Auth\\Unauthorized",
+                                "inputType": "Unauthenticated",
+                                "value": [
+                                    "ResponseInterface"
+                                ],
+                                "errors": [],
+                                "routes": {},
+                                "breaks": true,
+                                "file": "vendor/tkotosz/turnout/src/Http/Auth/Unauthorized.php",
+                                "line": 17,
+                                "takes": [
+                                    "Unauthenticated"
+                                ]
+                            },
+                            {
+                                "id": "1.5.7",
+                                "kind": "handler",
+                                "title": "Forbidden",
+                                "detail": "Turnout\\Http\\Auth\\Forbidden",
+                                "inputType": "NotAllowed",
+                                "value": [
+                                    "ResponseInterface"
+                                ],
+                                "errors": [],
+                                "routes": {},
+                                "breaks": true,
+                                "file": "vendor/tkotosz/turnout/src/Http/Auth/Forbidden.php",
+                                "line": 17,
+                                "takes": [
+                                    "NotAllowed"
                                 ]
                             }
                         ]
@@ -1558,10 +1856,7 @@
                             "ResponseInterface"
                         ],
                         "errors": [
-                            "NotAccepted",
-                            "Unauthenticated",
-                            "InvalidInput",
-                            "UnreadableBody"
+                            "NotAccepted"
                         ],
                         "throws": null,
                         "broken": true,
@@ -1582,14 +1877,14 @@
                                     "NotAccepted": "out"
                                 },
                                 "breaks": true,
-                                "file": "Route.php",
-                                "line": 100
+                                "file": "vendor/tkotosz/turnout/src/Http/Routing/Route.php",
+                                "line": 101
                             },
                             {
                                 "id": "1.6.1",
                                 "kind": "step",
-                                "title": "SignedIn",
-                                "detail": "Turnout\\Demo\\Presentation\\Http\\SignedIn",
+                                "title": "Authenticate",
+                                "detail": "Turnout\\Demo\\Presentation\\Http\\Authenticate",
                                 "inputType": "Matched<array{}>",
                                 "value": [
                                     "Authenticated<User, array{}>"
@@ -1598,11 +1893,11 @@
                                     "Unauthenticated"
                                 ],
                                 "routes": {
-                                    "Unauthenticated": "out"
+                                    "Unauthenticated": "1.6.9"
                                 },
                                 "breaks": true,
-                                "file": "src/Presentation/Http/SignedIn.php",
-                                "line": 34
+                                "file": "src/Presentation/Http/Authenticate.php",
+                                "line": 38
                             },
                             {
                                 "id": "1.6.2",
@@ -1618,12 +1913,12 @@
                                     "UnreadableBody"
                                 ],
                                 "routes": {
-                                    "InvalidInput": "out",
-                                    "UnreadableBody": "out"
+                                    "InvalidInput": "1.6.7",
+                                    "UnreadableBody": "1.6.8"
                                 },
                                 "breaks": true,
-                                "file": "MapRequest.php",
-                                "line": 56
+                                "file": "vendor/tkotosz/turnout/src/Http/Input/MapRequest.php",
+                                "line": 60
                             },
                             {
                                 "id": "1.6.3",
@@ -1709,8 +2004,8 @@
                             {
                                 "id": "1.6.4",
                                 "kind": "step",
-                                "title": "DeletedThem",
-                                "detail": "Turnout\\Demo\\Presentation\\Http\\DeleteMatchingUsers\\DeletedThem",
+                                "title": "RespondDeletedThem",
+                                "detail": "Turnout\\Demo\\Presentation\\Http\\DeleteMatchingUsers\\RespondDeletedThem",
                                 "inputType": "DeletedUsers",
                                 "value": [
                                     "ResponseInterface"
@@ -1718,7 +2013,7 @@
                                 "errors": [],
                                 "routes": {},
                                 "breaks": true,
-                                "file": "src/Presentation/Http/DeleteMatchingUsers/DeletedThem.php",
+                                "file": "src/Presentation/Http/DeleteMatchingUsers/RespondDeletedThem.php",
                                 "line": 18
                             },
                             {
@@ -1742,8 +2037,8 @@
                             {
                                 "id": "1.6.6",
                                 "kind": "handler",
-                                "title": "NothingMatches",
-                                "detail": "Turnout\\Demo\\Presentation\\Http\\DeleteMatchingUsers\\NothingMatches",
+                                "title": "AnswerNothingMatches",
+                                "detail": "Turnout\\Demo\\Presentation\\Http\\DeleteMatchingUsers\\AnswerNothingMatches",
                                 "inputType": "NoMatches",
                                 "value": [
                                     "ResponseInterface"
@@ -1751,10 +2046,64 @@
                                 "errors": [],
                                 "routes": {},
                                 "breaks": true,
-                                "file": "src/Presentation/Http/DeleteMatchingUsers/NothingMatches.php",
+                                "file": "src/Presentation/Http/DeleteMatchingUsers/AnswerNothingMatches.php",
                                 "line": 18,
                                 "takes": [
                                     "NoMatches"
+                                ]
+                            },
+                            {
+                                "id": "1.6.7",
+                                "kind": "handler",
+                                "title": "Unprocessable input",
+                                "detail": "Turnout\\Http\\Input\\UnprocessableInput",
+                                "inputType": "InvalidInput",
+                                "value": [
+                                    "ResponseInterface"
+                                ],
+                                "errors": [],
+                                "routes": {},
+                                "breaks": true,
+                                "file": "vendor/tkotosz/turnout/src/Http/Input/UnprocessableInput.php",
+                                "line": 20,
+                                "takes": [
+                                    "InvalidInput"
+                                ]
+                            },
+                            {
+                                "id": "1.6.8",
+                                "kind": "handler",
+                                "title": "Bad request",
+                                "detail": "Turnout\\Http\\Input\\BadRequest",
+                                "inputType": "UnreadableBody",
+                                "value": [
+                                    "ResponseInterface"
+                                ],
+                                "errors": [],
+                                "routes": {},
+                                "breaks": true,
+                                "file": "vendor/tkotosz/turnout/src/Http/Input/BadRequest.php",
+                                "line": 17,
+                                "takes": [
+                                    "UnreadableBody"
+                                ]
+                            },
+                            {
+                                "id": "1.6.9",
+                                "kind": "handler",
+                                "title": "Unauthorized",
+                                "detail": "Turnout\\Http\\Auth\\Unauthorized",
+                                "inputType": "Unauthenticated",
+                                "value": [
+                                    "ResponseInterface"
+                                ],
+                                "errors": [],
+                                "routes": {},
+                                "breaks": true,
+                                "file": "vendor/tkotosz/turnout/src/Http/Auth/Unauthorized.php",
+                                "line": 17,
+                                "takes": [
+                                    "Unauthenticated"
                                 ]
                             }
                         ]
@@ -1769,10 +2118,7 @@
                             "ResponseInterface"
                         ],
                         "errors": [
-                            "NotAccepted",
-                            "InvalidInput",
-                            "UnreadableBody",
-                            "Unauthenticated"
+                            "NotAccepted"
                         ],
                         "throws": null,
                         "broken": true,
@@ -1793,8 +2139,8 @@
                                     "NotAccepted": "out"
                                 },
                                 "breaks": true,
-                                "file": "Route.php",
-                                "line": 100
+                                "file": "vendor/tkotosz/turnout/src/Http/Routing/Route.php",
+                                "line": 101
                             },
                             {
                                 "id": "1.7.1",
@@ -1810,12 +2156,12 @@
                                     "UnreadableBody"
                                 ],
                                 "routes": {
-                                    "InvalidInput": "out",
-                                    "UnreadableBody": "out"
+                                    "InvalidInput": "1.7.5",
+                                    "UnreadableBody": "1.7.6"
                                 },
                                 "breaks": true,
-                                "file": "MapRequest.php",
-                                "line": 56
+                                "file": "vendor/tkotosz/turnout/src/Http/Input/MapRequest.php",
+                                "line": 60
                             },
                             {
                                 "id": "1.7.2",
@@ -1885,26 +2231,80 @@
                                 "routes": {},
                                 "breaks": true,
                                 "file": "src/Presentation/Http/SignIn/StartSession.php",
-                                "line": 20
+                                "line": 23
                             },
                             {
                                 "id": "1.7.4",
                                 "kind": "handler",
-                                "title": "Refused",
-                                "detail": "Turnout\\Demo\\Presentation\\Http\\SignIn\\Refused",
+                                "title": "AnswerRefused",
+                                "detail": "Turnout\\Demo\\Presentation\\Http\\SignIn\\AnswerRefused",
                                 "inputType": "WrongCredentials",
                                 "value": [],
                                 "errors": [
                                     "Unauthenticated"
                                 ],
                                 "routes": {
-                                    "Unauthenticated": "out"
+                                    "Unauthenticated": "1.7.7"
                                 },
                                 "breaks": false,
-                                "file": "src/Presentation/Http/SignIn/Refused.php",
+                                "file": "src/Presentation/Http/SignIn/AnswerRefused.php",
                                 "line": 15,
                                 "takes": [
                                     "WrongCredentials"
+                                ]
+                            },
+                            {
+                                "id": "1.7.5",
+                                "kind": "handler",
+                                "title": "Unprocessable input",
+                                "detail": "Turnout\\Http\\Input\\UnprocessableInput",
+                                "inputType": "InvalidInput",
+                                "value": [
+                                    "ResponseInterface"
+                                ],
+                                "errors": [],
+                                "routes": {},
+                                "breaks": true,
+                                "file": "vendor/tkotosz/turnout/src/Http/Input/UnprocessableInput.php",
+                                "line": 20,
+                                "takes": [
+                                    "InvalidInput"
+                                ]
+                            },
+                            {
+                                "id": "1.7.6",
+                                "kind": "handler",
+                                "title": "Bad request",
+                                "detail": "Turnout\\Http\\Input\\BadRequest",
+                                "inputType": "UnreadableBody",
+                                "value": [
+                                    "ResponseInterface"
+                                ],
+                                "errors": [],
+                                "routes": {},
+                                "breaks": true,
+                                "file": "vendor/tkotosz/turnout/src/Http/Input/BadRequest.php",
+                                "line": 17,
+                                "takes": [
+                                    "UnreadableBody"
+                                ]
+                            },
+                            {
+                                "id": "1.7.7",
+                                "kind": "handler",
+                                "title": "Unauthorized",
+                                "detail": "Turnout\\Http\\Auth\\Unauthorized",
+                                "inputType": "Unauthenticated",
+                                "value": [
+                                    "ResponseInterface"
+                                ],
+                                "errors": [],
+                                "routes": {},
+                                "breaks": true,
+                                "file": "vendor/tkotosz/turnout/src/Http/Auth/Unauthorized.php",
+                                "line": 17,
+                                "takes": [
+                                    "Unauthenticated"
                                 ]
                             }
                         ]
@@ -1919,8 +2319,7 @@
                             "ResponseInterface"
                         ],
                         "errors": [
-                            "NotAccepted",
-                            "Unauthenticated"
+                            "NotAccepted"
                         ],
                         "throws": null,
                         "broken": true,
@@ -1941,14 +2340,14 @@
                                     "NotAccepted": "out"
                                 },
                                 "breaks": true,
-                                "file": "Route.php",
-                                "line": 100
+                                "file": "vendor/tkotosz/turnout/src/Http/Routing/Route.php",
+                                "line": 101
                             },
                             {
                                 "id": "1.8.1",
                                 "kind": "step",
-                                "title": "SignedIn",
-                                "detail": "Turnout\\Demo\\Presentation\\Http\\SignedIn",
+                                "title": "Authenticate",
+                                "detail": "Turnout\\Demo\\Presentation\\Http\\Authenticate",
                                 "inputType": "Matched<array{}>",
                                 "value": [
                                     "Authenticated<User, array{}>"
@@ -1957,11 +2356,11 @@
                                     "Unauthenticated"
                                 ],
                                 "routes": {
-                                    "Unauthenticated": "out"
+                                    "Unauthenticated": "1.8.3"
                                 },
                                 "breaks": true,
-                                "file": "src/Presentation/Http/SignedIn.php",
-                                "line": 34
+                                "file": "src/Presentation/Http/Authenticate.php",
+                                "line": 38
                             },
                             {
                                 "id": "1.8.2",
@@ -1976,7 +2375,25 @@
                                 "routes": {},
                                 "breaks": true,
                                 "file": "src/Presentation/Http/SignOut/EndSession.php",
-                                "line": 22
+                                "line": 25
+                            },
+                            {
+                                "id": "1.8.3",
+                                "kind": "handler",
+                                "title": "Unauthorized",
+                                "detail": "Turnout\\Http\\Auth\\Unauthorized",
+                                "inputType": "Unauthenticated",
+                                "value": [
+                                    "ResponseInterface"
+                                ],
+                                "errors": [],
+                                "routes": {},
+                                "breaks": true,
+                                "file": "vendor/tkotosz/turnout/src/Http/Auth/Unauthorized.php",
+                                "line": 17,
+                                "takes": [
+                                    "Unauthenticated"
+                                ]
                             }
                         ]
                     }
@@ -1984,96 +2401,6 @@
             },
             {
                 "id": "2",
-                "kind": "handler",
-                "title": "Conflict",
-                "detail": "Turnout\\Demo\\Presentation\\Http\\Answer\\Conflict",
-                "inputType": "UserAlreadyExists",
-                "value": [
-                    "ResponseInterface"
-                ],
-                "errors": [],
-                "routes": {},
-                "breaks": true,
-                "file": "src/Presentation/Http/Answer/Conflict.php",
-                "line": 18,
-                "takes": [
-                    "UserAlreadyExists"
-                ]
-            },
-            {
-                "id": "3",
-                "kind": "handler",
-                "title": "No such user",
-                "detail": "Turnout\\Demo\\Presentation\\Http\\Answer\\NoSuchUser",
-                "inputType": "UserNotFound",
-                "value": [
-                    "ResponseInterface"
-                ],
-                "errors": [],
-                "routes": {},
-                "breaks": true,
-                "file": "src/Presentation/Http/Answer/NoSuchUser.php",
-                "line": 18,
-                "takes": [
-                    "UserNotFound"
-                ]
-            },
-            {
-                "id": "4",
-                "kind": "handler",
-                "title": "Unprocessable input",
-                "detail": "Turnout\\Http\\Input\\UnprocessableInput",
-                "inputType": "InvalidInput",
-                "value": [
-                    "ResponseInterface"
-                ],
-                "errors": [],
-                "routes": {},
-                "breaks": true,
-                "file": "UnprocessableInput.php",
-                "line": 20,
-                "takes": [
-                    "InvalidInput"
-                ]
-            },
-            {
-                "id": "5",
-                "kind": "handler",
-                "title": "Bad request",
-                "detail": "Turnout\\Http\\Input\\BadRequest",
-                "inputType": "UnreadableBody",
-                "value": [
-                    "ResponseInterface"
-                ],
-                "errors": [],
-                "routes": {},
-                "breaks": true,
-                "file": "BadRequest.php",
-                "line": 17,
-                "takes": [
-                    "UnreadableBody"
-                ]
-            },
-            {
-                "id": "6",
-                "kind": "handler",
-                "title": "Unauthorized",
-                "detail": "Turnout\\Http\\Auth\\Unauthorized",
-                "inputType": "Unauthenticated",
-                "value": [
-                    "ResponseInterface"
-                ],
-                "errors": [],
-                "routes": {},
-                "breaks": true,
-                "file": "Unauthorized.php",
-                "line": 17,
-                "takes": [
-                    "Unauthenticated"
-                ]
-            },
-            {
-                "id": "7",
                 "kind": "handler",
                 "title": "Forbidden",
                 "detail": "Turnout\\Http\\Auth\\Forbidden",
@@ -2084,32 +2411,14 @@
                 "errors": [],
                 "routes": {},
                 "breaks": true,
-                "file": "Forbidden.php",
+                "file": "vendor/tkotosz/turnout/src/Http/Auth/Forbidden.php",
                 "line": 17,
                 "takes": [
                     "NotAllowed"
                 ]
             },
             {
-                "id": "8",
-                "kind": "handler",
-                "title": "Not acceptable",
-                "detail": "Turnout\\Http\\Negotiation\\NotAcceptable",
-                "inputType": "NoAcceptableType",
-                "value": [
-                    "ResponseInterface"
-                ],
-                "errors": [],
-                "routes": {},
-                "breaks": true,
-                "file": "NotAcceptable.php",
-                "line": 17,
-                "takes": [
-                    "NoAcceptableType"
-                ]
-            },
-            {
-                "id": "9",
+                "id": "3",
                 "kind": "handler",
                 "title": "No such route",
                 "detail": "Turnout\\Http\\NoSuchRoute",
@@ -2120,14 +2429,14 @@
                 "errors": [],
                 "routes": {},
                 "breaks": true,
-                "file": "NoSuchRoute.php",
-                "line": 17,
+                "file": "vendor/tkotosz/turnout/src/Http/NoSuchRoute.php",
+                "line": 21,
                 "takes": [
                     "NoneAccepted"
                 ]
             },
             {
-                "id": "10",
+                "id": "4",
                 "kind": "handler",
                 "title": "Something broke",
                 "detail": "Turnout\\Http\\ServerError",
@@ -2138,12 +2447,636 @@
                 "errors": [],
                 "routes": {},
                 "breaks": false,
-                "file": "ServerError.php",
+                "file": "vendor/tkotosz/turnout/src/Http/ServerError.php",
                 "line": 29,
                 "takes": [
                     "BrokenPipe"
                 ]
             }
-        ]
+        ],
+        "types": {
+            "Account": {
+                "name": "Turnout\\Demo\\Application\\SignUp\\Data\\Account",
+                "kind": "class",
+                "file": "src/Application/SignUp/Data/Account.php",
+                "line": 11,
+                "summary": "A user to keep, with the password they chose.",
+                "fields": [
+                    {
+                        "name": "user",
+                        "type": "User"
+                    },
+                    {
+                        "name": "password",
+                        "type": "string"
+                    }
+                ]
+            },
+            "Authenticated": {
+                "name": "Turnout\\Http\\Auth\\Authenticated",
+                "kind": "class",
+                "file": "vendor/tkotosz/turnout/src/Http/Auth/Authenticated.php",
+                "line": 19,
+                "summary": "A request whose user is known: what the application's authenticating step gives on.",
+                "fields": [
+                    {
+                        "name": "user",
+                        "type": "TUser"
+                    },
+                    {
+                        "name": "request",
+                        "type": "ServerRequestInterface"
+                    },
+                    {
+                        "name": "route",
+                        "type": "string"
+                    },
+                    {
+                        "name": "params",
+                        "type": "TParams"
+                    }
+                ]
+            },
+            "BrokenPipe": {
+                "name": "Turnout\\Pipeline\\BrokenPipe",
+                "kind": "class",
+                "file": "vendor/tkotosz/turnout-pipeline/src/BrokenPipe.php",
+                "line": 17,
+                "summary": "What an exception thrown by a step, tee or error handler becomes: a domain error on the error track, holding the exception and where it came from (`$step`: its class, its function, or the closure's file and line; `$name`: the name it was given, if any), so nothing escapes a pipeline unhandled.",
+                "fields": [
+                    {
+                        "name": "exception",
+                        "type": "Throwable"
+                    },
+                    {
+                        "name": "step",
+                        "type": "string"
+                    },
+                    {
+                        "name": "name",
+                        "type": "?string"
+                    },
+                    {
+                        "name": "hint",
+                        "type": "?string"
+                    }
+                ]
+            },
+            "Comparison": {
+                "name": "Turnout\\Demo\\Application\\CompareUsers\\Data\\Comparison",
+                "kind": "class",
+                "file": "src/Application/CompareUsers/Data/Comparison.php",
+                "line": 11,
+                "summary": "Two users side by side, and whether their email addresses share a domain.",
+                "fields": [
+                    {
+                        "name": "first",
+                        "type": "User"
+                    },
+                    {
+                        "name": "second",
+                        "type": "User"
+                    },
+                    {
+                        "name": "sameDomain",
+                        "type": "bool"
+                    }
+                ]
+            },
+            "ConfirmDeletion": {
+                "name": "Turnout\\Demo\\Application\\DeleteMatchingUsers\\Data\\ConfirmDeletion",
+                "kind": "class",
+                "file": "src/Application/DeleteMatchingUsers/Data/ConfirmDeletion.php",
+                "line": 16,
+                "summary": "The question asked before deleting: \"delete these users?\", yes or no.",
+                "fields": [
+                    {
+                        "name": "names",
+                        "type": "non-empty-list<string>"
+                    }
+                ]
+            },
+            "DeleteAccount": {
+                "name": "Turnout\\Demo\\Application\\DeleteUser\\Data\\DeleteAccount",
+                "kind": "class",
+                "file": "src/Application/DeleteUser/Data/DeleteAccount.php",
+                "line": 11,
+                "summary": "A user asks to delete an account: whose, by its name.",
+                "fields": [
+                    {
+                        "name": "by",
+                        "type": "User"
+                    },
+                    {
+                        "name": "name",
+                        "type": "string"
+                    }
+                ]
+            },
+            "DeleteMatching": {
+                "name": "Turnout\\Demo\\Application\\DeleteMatchingUsers\\Data\\DeleteMatching",
+                "kind": "class",
+                "file": "src/Application/DeleteMatchingUsers/Data/DeleteMatching.php",
+                "line": 10,
+                "summary": "Delete the users whose name starts with the prefix (never empty: that would be everyone).",
+                "fields": [
+                    {
+                        "name": "prefix",
+                        "type": "non-empty-string"
+                    }
+                ]
+            },
+            "DeletedUsers": {
+                "name": "Turnout\\Demo\\Application\\DeleteMatchingUsers\\Data\\DeletedUsers",
+                "kind": "class",
+                "file": "src/Application/DeleteMatchingUsers/Data/DeletedUsers.php",
+                "line": 10,
+                "summary": "The users deleted, by name.",
+                "fields": [
+                    {
+                        "name": "names",
+                        "type": "non-empty-list<string>"
+                    }
+                ]
+            },
+            "DeletionNotConfirmed": {
+                "name": "Turnout\\Demo\\Application\\DeleteMatchingUsers\\Error\\DeletionNotConfirmed",
+                "kind": "class",
+                "file": "src/Application/DeleteMatchingUsers/Error/DeletionNotConfirmed.php",
+                "line": 11,
+                "summary": "The deletion was not confirmed (answered no, or nobody answered): nothing deleted.",
+                "fields": [
+                    {
+                        "name": "names",
+                        "type": "non-empty-list<string>"
+                    }
+                ]
+            },
+            "Import": {
+                "name": "Turnout\\Demo\\Application\\ImportUsers\\Data\\Import",
+                "kind": "class",
+                "file": "src/Application/ImportUsers/Data/Import.php",
+                "line": 10,
+                "summary": "An import: its rows (sent as `{\"rows\": [{\"name\": …, \"email\": …}, …]}`).",
+                "fields": [
+                    {
+                        "name": "rows",
+                        "type": "list<Row>"
+                    }
+                ]
+            },
+            "Invalid": {
+                "name": "Turnout\\Pipeline\\Invalid",
+                "kind": "class",
+                "file": "vendor/tkotosz/turnout-pipeline/src/Invalid.php",
+                "line": 18,
+                "summary": "What `Pipeline::validateAll()` and `Pipeline::validateEach()` give when anything failed: one domain error holding every problem, by where it came from: the part's name, or the item's position.",
+                "fields": [
+                    {
+                        "name": "errors",
+                        "type": "non-empty-array<array-key, TErr>"
+                    }
+                ]
+            },
+            "InvalidField": {
+                "name": "Turnout\\Demo\\Application\\ImportUsers\\Error\\InvalidField",
+                "kind": "class",
+                "file": "src/Application/ImportUsers/Error/InvalidField.php",
+                "line": 11,
+                "summary": "A field of a row that is not right, and what to tell the person.",
+                "fields": [
+                    {
+                        "name": "field",
+                        "type": "string"
+                    },
+                    {
+                        "name": "problem",
+                        "type": "string"
+                    }
+                ]
+            },
+            "InvalidInput": {
+                "name": "Turnout\\Http\\Input\\InvalidInput",
+                "kind": "class",
+                "file": "vendor/tkotosz/turnout/src/Http/Input/InvalidInput.php",
+                "line": 15,
+                "summary": "A request read, but not what the class it is mapped onto takes: every problem by the path of its field (`email`, `rows.2.name`; a list's row: `2`, an int key; the whole input: `*`).",
+                "fields": [
+                    {
+                        "name": "errors",
+                        "type": "non-empty-array<array-key, string>"
+                    }
+                ]
+            },
+            "Listing": {
+                "name": "Turnout\\Demo\\Application\\ListUsers\\Data\\Listing",
+                "kind": "class",
+                "file": "src/Application/ListUsers/Data/Listing.php",
+                "line": 11,
+                "summary": "A page of the users: who is on it, which page it is, and how many there are.",
+                "fields": [
+                    {
+                        "name": "users",
+                        "type": "list<User>"
+                    },
+                    {
+                        "name": "page",
+                        "type": "int<1, max>"
+                    },
+                    {
+                        "name": "pages",
+                        "type": "int<1, max>"
+                    }
+                ]
+            },
+            "LogUnavailable": {
+                "name": "Turnout\\Demo\\Application\\Shared\\Error\\LogUnavailable",
+                "kind": "class",
+                "file": "src/Application/Shared/Error/LogUnavailable.php",
+                "line": 12,
+                "summary": "The conflict could not be logged: it holds the conflict, so it can still be answered.",
+                "fields": [
+                    {
+                        "name": "conflict",
+                        "type": "UserAlreadyExists"
+                    },
+                    {
+                        "name": "why",
+                        "type": "string"
+                    }
+                ]
+            },
+            "Matched": {
+                "name": "Turnout\\Http\\Routing\\Matched",
+                "kind": "class",
+                "file": "vendor/tkotosz/turnout/src/Http/Routing/Matched.php",
+                "line": 17,
+                "summary": "A request a route took: the request as it came, the route (its method and pattern: what a label may show, with no value from the path in it), and the parameters read from its path, typed as the pattern says (`{id:int}`: an int).",
+                "fields": [
+                    {
+                        "name": "request",
+                        "type": "ServerRequestInterface"
+                    },
+                    {
+                        "name": "route",
+                        "type": "string"
+                    },
+                    {
+                        "name": "params",
+                        "type": "TParams"
+                    }
+                ]
+            },
+            "Matches": {
+                "name": "Turnout\\Demo\\Application\\DeleteMatchingUsers\\Data\\Matches",
+                "kind": "class",
+                "file": "src/Application/DeleteMatchingUsers/Data/Matches.php",
+                "line": 11,
+                "summary": "The users a prefix matches: at least one.",
+                "fields": [
+                    {
+                        "name": "users",
+                        "type": "non-empty-list<User>"
+                    }
+                ]
+            },
+            "NameAndPassword": {
+                "name": "Turnout\\Demo\\Application\\SignIn\\Data\\NameAndPassword",
+                "kind": "class",
+                "file": "src/Application/SignIn/Data/NameAndPassword.php",
+                "line": 10,
+                "summary": "A sign-in: a name and a password.",
+                "fields": [
+                    {
+                        "name": "name",
+                        "type": "non-empty-string"
+                    },
+                    {
+                        "name": "password",
+                        "type": "non-empty-string"
+                    }
+                ]
+            },
+            "Negotiated": {
+                "name": "Turnout\\Http\\Negotiation\\Negotiated",
+                "kind": "class",
+                "file": "vendor/tkotosz/turnout/src/Http/Negotiation/Negotiated.php",
+                "line": 15,
+                "summary": "What came in, and the media type to answer in: what `Negotiate` gives on.",
+                "fields": [
+                    {
+                        "name": "value",
+                        "type": "T"
+                    },
+                    {
+                        "name": "type",
+                        "type": "string"
+                    }
+                ]
+            },
+            "NewUser": {
+                "name": "Turnout\\Demo\\Application\\SignUp\\Data\\NewUser",
+                "kind": "class",
+                "file": "src/Application/SignUp/Data/NewUser.php",
+                "line": 10,
+                "summary": "A sign-up as given, not checked yet: every field a string, one not given empty.",
+                "fields": [
+                    {
+                        "name": "name",
+                        "type": "string"
+                    },
+                    {
+                        "name": "email",
+                        "type": "string"
+                    },
+                    {
+                        "name": "password",
+                        "type": "string"
+                    },
+                    {
+                        "name": "confirmPassword",
+                        "type": "string"
+                    },
+                    {
+                        "name": "terms",
+                        "type": "string"
+                    }
+                ]
+            },
+            "NoAcceptableType": {
+                "name": "Turnout\\Http\\Negotiation\\NoAcceptableType",
+                "kind": "class",
+                "file": "vendor/tkotosz/turnout/src/Http/Negotiation/NoAcceptableType.php",
+                "line": 11,
+                "summary": "A request taking none of the media types the application can answer in.",
+                "fields": [
+                    {
+                        "name": "available",
+                        "type": "list<string>"
+                    }
+                ]
+            },
+            "NoMatches": {
+                "name": "Turnout\\Demo\\Application\\DeleteMatchingUsers\\Error\\NoMatches",
+                "kind": "class",
+                "file": "src/Application/DeleteMatchingUsers/Error/NoMatches.php",
+                "line": 11,
+                "summary": "No user's name starts with the prefix: nothing to delete.",
+                "fields": [
+                    {
+                        "name": "prefix",
+                        "type": "string"
+                    }
+                ]
+            },
+            "NoneAccepted": {
+                "name": "Turnout\\Pipeline\\NoneAccepted",
+                "kind": "class",
+                "file": "vendor/tkotosz/turnout-pipeline/src/NoneAccepted.php",
+                "line": 10,
+                "summary": "No pipeline of a `Pipeline::choose()` took the input: what each gave instead, in order.",
+                "fields": [
+                    {
+                        "name": "declined",
+                        "type": "list<NotAccepted>"
+                    }
+                ]
+            },
+            "NotAccepted": {
+                "name": "Turnout\\Pipeline\\NotAccepted",
+                "kind": "class",
+                "file": "vendor/tkotosz/turnout-pipeline/src/NotAccepted.php",
+                "line": 16,
+                "summary": "What a guard step returns when a pipeline does not take its input: `Pipeline::choose()` tries the next one.",
+                "fields": [
+                    {
+                        "name": "reason",
+                        "type": "string"
+                    },
+                    {
+                        "name": "because",
+                        "type": "?object"
+                    }
+                ]
+            },
+            "NotAllowed": {
+                "name": "Turnout\\Http\\Auth\\NotAllowed",
+                "kind": "class",
+                "file": "vendor/tkotosz/turnout/src/Http/Auth/NotAllowed.php",
+                "line": 15,
+                "summary": "A request its user may not make: what an application's authorizing step gives (an order of someone else's), and what `SameOrigin` gives for a cross-site one.",
+                "fields": [
+                    {
+                        "name": "reason",
+                        "type": "string"
+                    }
+                ]
+            },
+            "NotYourAccount": {
+                "name": "Turnout\\Demo\\Application\\DeleteUser\\Error\\NotYourAccount",
+                "kind": "class",
+                "file": "src/Application/DeleteUser/Error/NotYourAccount.php",
+                "line": 11,
+                "summary": "The account to delete is someone else's.",
+                "fields": [
+                    {
+                        "name": "name",
+                        "type": "string"
+                    }
+                ]
+            },
+            "PageOfUsers": {
+                "name": "Turnout\\Demo\\Application\\ListUsers\\Data\\PageOfUsers",
+                "kind": "class",
+                "file": "src/Application/ListUsers/Data/PageOfUsers.php",
+                "line": 10,
+                "summary": "Asks for a page of the users kept, by name: the first by default, 20 to a page.",
+                "fields": [
+                    {
+                        "name": "page",
+                        "type": "int<1, max>"
+                    },
+                    {
+                        "name": "perPage",
+                        "type": "int<1, 100>"
+                    }
+                ]
+            },
+            "Pair": {
+                "name": "Turnout\\Demo\\Application\\CompareUsers\\Data\\Pair",
+                "kind": "class",
+                "file": "src/Application/CompareUsers/Data/Pair.php",
+                "line": 10,
+                "summary": "The names of the two users to compare.",
+                "fields": [
+                    {
+                        "name": "first",
+                        "type": "non-empty-string"
+                    },
+                    {
+                        "name": "second",
+                        "type": "non-empty-string"
+                    }
+                ]
+            },
+            "Problem": {
+                "name": "Turnout\\Demo\\Application\\SignUp\\Error\\Problem",
+                "kind": "class",
+                "file": "src/Application/SignUp/Error/Problem.php",
+                "line": 14,
+                "summary": "What is not right in a field of a sign-up, to tell the person.",
+                "fields": [
+                    {
+                        "name": "what",
+                        "type": "string"
+                    }
+                ]
+            },
+            "Progress": {
+                "name": "Turnout\\Pipeline\\Progress",
+                "kind": "class",
+                "file": "vendor/tkotosz/turnout-pipeline/src/Progress.php",
+                "line": 15,
+                "summary": "How far a step is: `yield new Progress($done, $total, 'Saving users')`.",
+                "fields": [
+                    {
+                        "name": "done",
+                        "type": "int<0, max>"
+                    },
+                    {
+                        "name": "total",
+                        "type": "int<0, max>|null"
+                    },
+                    {
+                        "name": "label",
+                        "type": "?string"
+                    }
+                ]
+            },
+            "ResponseInterface": {
+                "name": "Psr\\Http\\Message\\ResponseInterface",
+                "kind": "interface",
+                "file": "vendor/psr/http-message/src/ResponseInterface.php",
+                "line": 20,
+                "summary": "Representation of an outgoing, server-side response."
+            },
+            "Row": {
+                "name": "Turnout\\Demo\\Application\\ImportUsers\\Data\\Row",
+                "kind": "class",
+                "file": "src/Application/ImportUsers/Data/Row.php",
+                "line": 10,
+                "summary": "One record of an import, not checked yet: a field not given is empty.",
+                "fields": [
+                    {
+                        "name": "name",
+                        "type": "string"
+                    },
+                    {
+                        "name": "email",
+                        "type": "string"
+                    }
+                ]
+            },
+            "ServerRequestInterface": {
+                "name": "Psr\\Http\\Message\\ServerRequestInterface",
+                "kind": "interface",
+                "file": "vendor/psr/http-message/src/ServerRequestInterface.php",
+                "line": 43,
+                "summary": "Representation of an incoming, server-side HTTP request."
+            },
+            "Unauthenticated": {
+                "name": "Turnout\\Http\\Auth\\Unauthenticated",
+                "kind": "class",
+                "file": "vendor/tkotosz/turnout/src/Http/Auth/Unauthenticated.php",
+                "line": 15,
+                "summary": "A request with no user: no credential, or one that is not valid.",
+                "fields": [
+                    {
+                        "name": "reason",
+                        "type": "string"
+                    },
+                    {
+                        "name": "challenge",
+                        "type": "string"
+                    }
+                ]
+            },
+            "UnreadableBody": {
+                "name": "Turnout\\Http\\Input\\UnreadableBody",
+                "kind": "class",
+                "file": "vendor/tkotosz/turnout/src/Http/Input/UnreadableBody.php",
+                "line": 15,
+                "summary": "A request whose body cannot be read: not JSON when it says it is, a JSON value that is not an object (or a list, where one is read), a type of body not read here.",
+                "fields": [
+                    {
+                        "name": "reason",
+                        "type": "string"
+                    }
+                ]
+            },
+            "User": {
+                "name": "Turnout\\Demo\\Domain\\User",
+                "kind": "class",
+                "file": "src/Domain/User.php",
+                "line": 10,
+                "summary": "A user: a name, unique, and an email address, unique too.",
+                "fields": [
+                    {
+                        "name": "name",
+                        "type": "string"
+                    },
+                    {
+                        "name": "email",
+                        "type": "string"
+                    }
+                ]
+            },
+            "UserAlreadyExists": {
+                "name": "Turnout\\Demo\\Domain\\UserAlreadyExists",
+                "kind": "class",
+                "file": "src/Domain/UserAlreadyExists.php",
+                "line": 11,
+                "summary": "A user with this email address is kept already.",
+                "fields": [
+                    {
+                        "name": "email",
+                        "type": "string"
+                    }
+                ]
+            },
+            "UserName": {
+                "name": "Turnout\\Demo\\Application\\GetUser\\Data\\UserName",
+                "kind": "class",
+                "file": "src/Application/GetUser/Data/UserName.php",
+                "line": 10,
+                "summary": "The name of the user asked for.",
+                "fields": [
+                    {
+                        "name": "name",
+                        "type": "non-empty-string"
+                    }
+                ]
+            },
+            "UserNotFound": {
+                "name": "Turnout\\Demo\\Domain\\UserNotFound",
+                "kind": "class",
+                "file": "src/Domain/UserNotFound.php",
+                "line": 11,
+                "summary": "No user of this name is kept.",
+                "fields": [
+                    {
+                        "name": "name",
+                        "type": "string"
+                    }
+                ]
+            },
+            "WrongCredentials": {
+                "name": "Turnout\\Demo\\Application\\SignIn\\Error\\WrongCredentials",
+                "kind": "class",
+                "file": "src/Application/SignIn/Error/WrongCredentials.php",
+                "line": 10,
+                "summary": "The name or the password is wrong: which one is not said."
+            }
+        }
     }
 }

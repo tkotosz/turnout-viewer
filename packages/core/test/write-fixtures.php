@@ -11,6 +11,12 @@ declare(strict_types=1);
 use Nyholm\Psr7\Factory\Psr17Factory;
 use Psr\Http\Message\ServerRequestInterface;
 use Turnout\Application;
+use Turnout\Console\NoInput;
+use Turnout\Demo\Infrastructure\Sqlite\Database;
+use Turnout\Demo\Infrastructure\Sqlite\Migrations;
+use Turnout\Demo\Infrastructure\Sqlite\SqlitePasswords;
+use Turnout\Demo\Infrastructure\Sqlite\SqliteUsers;
+use Turnout\Demo\Presentation\Cli\Database\AddSampleUsers;
 use Turnout\Http\AnswersQuestions;
 use Turnout\Kernel;
 use Turnout\Pipeline\AnswersBy;
@@ -24,9 +30,17 @@ require "$demo/vendor/autoload.php";
 
 $json = static fn (mixed $document): string => json_encode($document, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . "\n";
 $factory = new Psr17Factory();
-// each run on the project booted afresh, as its services have it (ada and alan known, the log
-// working), keeping no runs of its own: the recorder here records them
-$app = static fn () => Kernel::boot($demo, [Traces::class => null])->app();
+// each run on the project booted afresh, as its services have it (the log working), on a database
+// of its own in memory, its tables made and the sample users added (ada and alan known; the demo's
+// own database is never touched), keeping no runs of its own: the recorder here records them
+$boot = static function () use ($demo): Kernel {
+    $pdo = Database::open(':memory:');
+    new Migrations($pdo, "$demo/migrations")->run();
+    new AddSampleUsers(new SqliteUsers($pdo), new SqlitePasswords($pdo))(new NoInput());
+
+    return Kernel::boot($demo, [Traces::class => null, PDO::class => $pdo]);
+};
+$app = static fn () => $boot()->app();
 
 file_put_contents(__DIR__ . '/pipelines.json', $json(['Users API' => PipelineExport::of($app()->describe(), $demo)]));
 echo "pipelines.json\n";
@@ -55,7 +69,7 @@ $runs = [
     'delete-confirmed' => $deleting(['prefix' => 'a', 'confirm' => ['ada', 'alan']]),
 ];
 foreach ($runs as $file => $request) {
-    $kernel = Kernel::boot($demo, [Traces::class => null]);
+    $kernel = $boot();
     $pipeline = $kernel->app();
     // the questions its steps ask, answered from the request as the application answers them
     $application = $kernel->container()->get(Application::class);

@@ -1,11 +1,11 @@
 {
     "format": "turnout.trace/1",
-    "id": "20261209-185642-602271-f431",
+    "id": "20261211-173758-309656-9c83",
     "pipeline": "Users API",
-    "version": "585eb24c39e4",
+    "version": "dabe322d2391",
     "label": "POST /users/delete-matching",
-    "at": "2026-12-09T18:56:42+00:00",
-    "ms": 1.141,
+    "at": "2026-12-11T17:37:58+00:00",
+    "ms": 1.179,
     "outcome": "value",
     "failed": false,
     "input": {
@@ -69,7 +69,7 @@
                     }
                 }
             },
-            "ms": 0.075
+            "ms": 0.062
         },
         {
             "stage": "0",
@@ -94,7 +94,7 @@
                     }
                 }
             },
-            "ms": 0.109
+            "ms": 0.094
         },
         {
             "stage": "1",
@@ -119,7 +119,7 @@
                     }
                 }
             },
-            "ms": 0.14
+            "ms": 0.123
         },
         {
             "stage": "1.0.0",
@@ -142,25 +142,26 @@
                             "alan"
                         ]
                     }
+                }
+            },
+            "ms": 0.152
+        },
+        {
+            "stage": "1.0.0",
+            "event": "out",
+            "value": {
+                "type": "NotAccepted",
+                "error": true,
+                "text": "NotAccepted(reason: \"not POST /users\", because: null)",
+                "full": {
+                    "@": "NotAccepted",
+                    "reason": "not POST /users",
+                    "because": null
                 }
             },
             "ms": 0.17
         },
         {
-            "stage": "1.0.0",
-            "event": "out",
-            "value": {
-                "type": "NotAccepted",
-                "error": true,
-                "text": "NotAccepted(reason: \"not POST /users\")",
-                "full": {
-                    "@": "NotAccepted",
-                    "reason": "not POST /users"
-                }
-            },
-            "ms": 0.187
-        },
-        {
             "stage": "1.1.0",
             "event": "in",
             "value": {
@@ -183,7 +184,7 @@
                     }
                 }
             },
-            "ms": 0.22
+            "ms": 0.202
         },
         {
             "stage": "1.1.0",
@@ -191,13 +192,14 @@
             "value": {
                 "type": "NotAccepted",
                 "error": true,
-                "text": "NotAccepted(reason: \"not POST /users/import\")",
+                "text": "NotAccepted(reason: \"not POST /users/import\", because: null)",
                 "full": {
                     "@": "NotAccepted",
-                    "reason": "not POST /users/import"
+                    "reason": "not POST /users/import",
+                    "because": null
                 }
             },
-            "ms": 0.235
+            "ms": 0.218
         },
         {
             "stage": "1.2.0",
@@ -222,7 +224,7 @@
                     }
                 }
             },
-            "ms": 0.266
+            "ms": 0.248
         },
         {
             "stage": "1.2.0",
@@ -230,13 +232,14 @@
             "value": {
                 "type": "NotAccepted",
                 "error": true,
-                "text": "NotAccepted(reason: \"not GET /users\")",
+                "text": "NotAccepted(reason: \"not GET /users\", because: null)",
                 "full": {
                     "@": "NotAccepted",
-                    "reason": "not GET /users"
+                    "reason": "not GET /users",
+                    "because": null
                 }
             },
-            "ms": 0.279
+            "ms": 0.263
         },
         {
             "stage": "1.3.0",
@@ -261,7 +264,7 @@
                     }
                 }
             },
-            "ms": 0.309
+            "ms": 0.293
         },
         {
             "stage": "1.3.0",
@@ -269,13 +272,17 @@
             "value": {
                 "type": "NotAccepted",
                 "error": true,
-                "text": "NotAccepted(reason: \"not GET /users/{name}\")",
+                "text": "NotAccepted(reason: \"not GET /users/{name}\", because: OtherMethod(allowed: \"GET\"))",
                 "full": {
                     "@": "NotAccepted",
-                    "reason": "not GET /users/{name}"
+                    "reason": "not GET /users/{name}",
+                    "because": {
+                        "@": "OtherMethod",
+                        "allowed": "GET"
+                    }
                 }
             },
-            "ms": 0.321
+            "ms": 0.317
         },
         {
             "stage": "1.4.0",
@@ -300,7 +307,7 @@
                     }
                 }
             },
-            "ms": 0.352
+            "ms": 0.348
         },
         {
             "stage": "1.4.0",
@@ -308,13 +315,14 @@
             "value": {
                 "type": "NotAccepted",
                 "error": true,
-                "text": "NotAccepted(reason: \"not GET /compare/{first}/{second}\")",
+                "text": "NotAccepted(reason: \"not GET /compare/{first}/{second}\", because: null)",
                 "full": {
                     "@": "NotAccepted",
-                    "reason": "not GET /compare/{first}/{second}"
+                    "reason": "not GET /compare/{first}/{second}",
+                    "because": null
                 }
             },
-            "ms": 0.364
+            "ms": 0.363
         },
         {
             "stage": "1.5.0",
@@ -339,7 +347,7 @@
                     }
                 }
             },
-            "ms": 0.394
+            "ms": 0.393
         },
         {
             "stage": "1.5.0",
@@ -347,13 +355,17 @@
             "value": {
                 "type": "NotAccepted",
                 "error": true,
-                "text": "NotAccepted(reason: \"not DELETE /users/{name}\")",
+                "text": "NotAccepted(reason: \"not DELETE /users/{name}\", because: OtherMethod(allowed: \"DELETE\"))",
                 "full": {
                     "@": "NotAccepted",
-                    "reason": "not DELETE /users/{name}"
+                    "reason": "not DELETE /users/{name}",
+                    "because": {
+                        "@": "OtherMethod",
+                        "allowed": "DELETE"
+                    }
                 }
             },
-            "ms": 0.406
+            "ms": 0.412
         },
         {
             "stage": "1.6.0",
@@ -378,7 +390,7 @@
                     }
                 }
             },
-            "ms": 0.436
+            "ms": 0.442
         },
         {
             "stage": "1.6.0",
@@ -408,7 +420,7 @@
                     "params": []
                 }
             },
-            "ms": 0.477
+            "ms": 0.481
         },
         {
             "stage": "1.6.1",
@@ -438,7 +450,7 @@
                     "params": []
                 }
             },
-            "ms": 0.515
+            "ms": 0.516
         },
         {
             "stage": "1.6.1",
@@ -473,7 +485,7 @@
                     "params": []
                 }
             },
-            "ms": 0.567
+            "ms": 0.6
         },
         {
             "stage": "1.6.2",
@@ -508,7 +520,7 @@
                     "params": []
                 }
             },
-            "ms": 0.61
+            "ms": 0.642
         },
         {
             "stage": "1.6.2",
@@ -521,7 +533,7 @@
                     "prefix": "a"
                 }
             },
-            "ms": 0.898
+            "ms": 0.889
         },
         {
             "stage": "1.6.3",
@@ -534,7 +546,7 @@
                     "prefix": "a"
                 }
             },
-            "ms": 0.913
+            "ms": 0.903
         },
         {
             "stage": "1.6.3.0.0",
@@ -547,7 +559,7 @@
                     "prefix": "a"
                 }
             },
-            "ms": 0.927
+            "ms": 0.916
         },
         {
             "stage": "1.6.3.0.0",
@@ -571,7 +583,7 @@
                     ]
                 }
             },
-            "ms": 0.947
+            "ms": 0.955
         },
         {
             "stage": "1.6.3.0.1",
@@ -595,7 +607,7 @@
                     ]
                 }
             },
-            "ms": 0.965
+            "ms": 0.973
         },
         {
             "stage": "1.6.3.0.1",
@@ -616,7 +628,7 @@
                 "text": "true",
                 "full": true
             },
-            "ms": 0.986
+            "ms": 0.992
         },
         {
             "stage": "1.6.3.0.1",
@@ -636,7 +648,7 @@
                 "total": 2,
                 "label": "Deleting users"
             },
-            "ms": 0.994
+            "ms": 1.05
         },
         {
             "stage": "1.6.3.0.1",
@@ -652,7 +664,7 @@
                     ]
                 }
             },
-            "ms": 1.017
+            "ms": 1.076
         },
         {
             "stage": "1.6.3",
@@ -668,7 +680,7 @@
                     ]
                 }
             },
-            "ms": 1.027
+            "ms": 1.087
         },
         {
             "stage": "1.6.4",
@@ -684,7 +696,7 @@
                     ]
                 }
             },
-            "ms": 1.039
+            "ms": 1.099
         },
         {
             "stage": "1.6.4",
@@ -706,7 +718,7 @@
                     }
                 }
             },
-            "ms": 1.1
+            "ms": 1.141
         },
         {
             "stage": "1",
@@ -728,7 +740,7 @@
                     }
                 }
             },
-            "ms": 1.122
+            "ms": 1.163
         }
     ]
 }

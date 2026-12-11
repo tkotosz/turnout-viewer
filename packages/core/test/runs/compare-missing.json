@@ -1,11 +1,11 @@
 {
     "format": "turnout.trace/1",
-    "id": "20261209-185642-558353-b5ff",
+    "id": "20261211-173757-176837-fe27",
     "pipeline": "Users API",
-    "version": "585eb24c39e4",
+    "version": "dabe322d2391",
     "label": "GET /compare/ada/bob",
-    "at": "2026-12-09T18:56:42+00:00",
-    "ms": 1.1,
+    "at": "2026-12-11T17:37:57+00:00",
+    "ms": 0.961,
     "outcome": "value",
     "failed": false,
     "input": {
@@ -46,7 +46,7 @@
                     "path": "/compare/ada/bob"
                 }
             },
-            "ms": 0.061
+            "ms": 0.049
         },
         {
             "stage": "0",
@@ -60,7 +60,7 @@
                     "path": "/compare/ada/bob"
                 }
             },
-            "ms": 0.082
+            "ms": 0.07
         },
         {
             "stage": "1",
@@ -74,7 +74,7 @@
                     "path": "/compare/ada/bob"
                 }
             },
-            "ms": 0.101
+            "ms": 0.089
         },
         {
             "stage": "1.0.0",
@@ -88,7 +88,7 @@
                     "path": "/compare/ada/bob"
                 }
             },
-            "ms": 0.121
+            "ms": 0.108
         },
         {
             "stage": "1.0.0",
@@ -96,13 +96,14 @@
             "value": {
                 "type": "NotAccepted",
                 "error": true,
-                "text": "NotAccepted(reason: \"not POST /users\")",
+                "text": "NotAccepted(reason: \"not POST /users\", because: null)",
                 "full": {
                     "@": "NotAccepted",
-                    "reason": "not POST /users"
+                    "reason": "not POST /users",
+                    "because": null
                 }
             },
-            "ms": 0.137
+            "ms": 0.126
         },
         {
             "stage": "1.1.0",
@@ -116,7 +117,7 @@
                     "path": "/compare/ada/bob"
                 }
             },
-            "ms": 0.159
+            "ms": 0.148
         },
         {
             "stage": "1.1.0",
@@ -124,13 +125,14 @@
             "value": {
                 "type": "NotAccepted",
                 "error": true,
-                "text": "NotAccepted(reason: \"not POST /users/import\")",
+                "text": "NotAccepted(reason: \"not POST /users/import\", because: null)",
                 "full": {
                     "@": "NotAccepted",
-                    "reason": "not POST /users/import"
+                    "reason": "not POST /users/import",
+                    "because": null
                 }
             },
-            "ms": 0.171
+            "ms": 0.163
         },
         {
             "stage": "1.2.0",
@@ -144,7 +146,7 @@
                     "path": "/compare/ada/bob"
                 }
             },
-            "ms": 0.191
+            "ms": 0.182
         },
         {
             "stage": "1.2.0",
@@ -152,13 +154,14 @@
             "value": {
                 "type": "NotAccepted",
                 "error": true,
-                "text": "NotAccepted(reason: \"not GET /users\")",
+                "text": "NotAccepted(reason: \"not GET /users\", because: null)",
                 "full": {
                     "@": "NotAccepted",
-                    "reason": "not GET /users"
+                    "reason": "not GET /users",
+                    "because": null
                 }
             },
-            "ms": 0.205
+            "ms": 0.196
         },
         {
             "stage": "1.3.0",
@@ -172,7 +175,7 @@
                     "path": "/compare/ada/bob"
                 }
             },
-            "ms": 0.224
+            "ms": 0.216
         },
         {
             "stage": "1.3.0",
@@ -180,13 +183,14 @@
             "value": {
                 "type": "NotAccepted",
                 "error": true,
-                "text": "NotAccepted(reason: \"not GET /users/{name}\")",
+                "text": "NotAccepted(reason: \"not GET /users/{name}\", because: null)",
                 "full": {
                     "@": "NotAccepted",
-                    "reason": "not GET /users/{name}"
+                    "reason": "not GET /users/{name}",
+                    "because": null
                 }
             },
-            "ms": 0.237
+            "ms": 0.23
         },
         {
             "stage": "1.4.0",
@@ -200,7 +204,7 @@
                     "path": "/compare/ada/bob"
                 }
             },
-            "ms": 0.256
+            "ms": 0.249
         },
         {
             "stage": "1.4.0",
@@ -222,7 +226,7 @@
                     }
                 }
             },
-            "ms": 0.29
+            "ms": 0.281
         },
         {
             "stage": "1.4.1",
@@ -244,7 +248,7 @@
                     }
                 }
             },
-            "ms": 0.319
+            "ms": 0.31
         },
         {
             "stage": "1.4.1",
@@ -258,7 +262,7 @@
                     "second": "bob"
                 }
             },
-            "ms": 0.879
+            "ms": 0.682
         },
         {
             "stage": "1.4.2",
@@ -272,7 +276,7 @@
                     "second": "bob"
                 }
             },
-            "ms": 0.897
+            "ms": 0.699
         },
         {
             "stage": "1.4.2.0.0",
@@ -286,7 +290,7 @@
                     "second": "bob"
                 }
             },
-            "ms": 0.915
+            "ms": 0.716
         },
         {
             "stage": "1.4.2.0.0.first.0",
@@ -300,7 +304,7 @@
                     "second": "bob"
                 }
             },
-            "ms": 0.933
+            "ms": 0.733
         },
         {
             "stage": "1.4.2.0.0.first.0",
@@ -314,7 +318,7 @@
                     "email": "ada@example.com"
                 }
             },
-            "ms": 0.952
+            "ms": 0.787
         },
         {
             "stage": "1.4.2.0.0.second.0",
@@ -328,7 +332,7 @@
                     "second": "bob"
                 }
             },
-            "ms": 0.97
+            "ms": 0.804
         },
         {
             "stage": "1.4.2.0.0.second.0",
@@ -342,7 +346,7 @@
                     "name": "bob"
                 }
             },
-            "ms": 0.985
+            "ms": 0.83
         },
         {
             "stage": "1.4.2.0.0",
@@ -356,7 +360,7 @@
                     "name": "bob"
                 }
             },
-            "ms": 0.995
+            "ms": 0.84
         },
         {
             "stage": "1.4.2",
@@ -370,24 +374,10 @@
                     "name": "bob"
                 }
             },
-            "ms": 1.005
+            "ms": 0.85
         },
         {
-            "stage": "1",
-            "event": "out",
-            "value": {
-                "type": "UserNotFound",
-                "error": true,
-                "text": "UserNotFound(name: \"bob\")",
-                "full": {
-                    "@": "UserNotFound",
-                    "name": "bob"
-                }
-            },
-            "ms": 1.012
-        },
-        {
-            "stage": "3",
+            "stage": "1.4.4",
             "event": "in",
             "value": {
                 "type": "UserNotFound",
@@ -398,10 +388,10 @@
                     "name": "bob"
                 }
             },
-            "ms": 1.024
+            "ms": 0.863
         },
         {
-            "stage": "3",
+            "stage": "1.4.4",
             "event": "out",
             "value": {
                 "type": "Response",
@@ -419,7 +409,28 @@
                     }
                 }
             },
-            "ms": 1.083
+            "ms": 0.92
+        },
+        {
+            "stage": "1",
+            "event": "out",
+            "value": {
+                "type": "Response",
+                "text": "Response(status: 404, headers: array(1), body: array(3))",
+                "full": {
+                    "@": "Response",
+                    "status": 404,
+                    "headers": {
+                        "Content-Type": "application/problem+json"
+                    },
+                    "body": {
+                        "title": "No such user",
+                        "status": 404,
+                        "detail": "There is no user named bob."
+                    }
+                }
+            },
+            "ms": 0.945
         }
     ]
 }
