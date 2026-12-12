@@ -208,11 +208,12 @@ try {
     'another chip selected: its types start closed, nothing open from the one before',
   );
   await page.click('[data-chip="SaveAccount"]');
-  await page.locator('.rail-label', { hasText: 'array{name, email, password, …}' }).click();
+  // the checks made into a ValidSignUp (validateAll's into): the class on the rail, not their values by name
+  await page.locator('.rail-label', { hasText: 'ValidSignUp' }).click();
   check(
     (await page.locator('.panel h2').textContent()) === 'The value rail' &&
-      (await page.locator('.panel .whole-type').textContent()).includes('confirmPassword: string, terms: bool'),
-    'a long type is shortened on its rail; clicked, the rail in the panel with the whole type',
+      (await page.locator('.panel').textContent()).includes('ValidSignUp'),
+    'a rail clicked: the rail in the panel, with its type',
   );
   check(
     (await page.locator('.panel .kind .chip-name').allTextContents()).join() === 'validate all,NewAccount' &&
