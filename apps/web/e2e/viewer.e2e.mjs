@@ -182,7 +182,7 @@ try {
   check((await page.locator('.panel .file-link').count()) === 0, 'no editor given: no links');
   await shoot('3-create');
   check(
-    (await page.locator('.panel .routes').textContent()).includes('A user with this email address is kept already.'),
+    (await page.locator('.panel .routes').textContent()).includes('A user with this name or email address is kept already.'),
     "an error says what it is: its doc comment's first sentence",
   );
   await page
