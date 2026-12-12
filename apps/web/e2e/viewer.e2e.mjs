@@ -498,7 +498,7 @@ try {
   );
   const asked = await page.locator('.this-run').textContent();
   check(
-    asked.includes('asked ConfirmDeletion(names: list(2))') &&
+    asked.includes('asked ConfirmDeletion(names: list(2), ids: list(2))') &&
       asked.includes('answered true') &&
       asked.includes('reached Deleting users 2/2') &&
       (await page.locator('[data-chip="DeleteMatches"] .run-tag').getAttribute('data-badge')) === '✓',
