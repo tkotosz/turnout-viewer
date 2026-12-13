@@ -1,0 +1,772 @@
+{
+    "format": "turnout.trace/1",
+    "id": "20261213-144923-146991-ee8f",
+    "pipeline": "Users API",
+    "version": "35cb610742c8",
+    "label": "POST /users/delete-matching",
+    "at": "2026-12-13T14:49:23+00:00",
+    "ms": 1.452,
+    "outcome": "value",
+    "failed": false,
+    "input": {
+        "type": "ServerRequest",
+        "text": "ServerRequest(method: \"POST\", path: \"/users/delete-matching\", headers: array(2), …)",
+        "full": {
+            "@": "ServerRequest",
+            "method": "POST",
+            "path": "/users/delete-matching",
+            "headers": {
+                "Content-Type": "application/json",
+                "Authorization": "***"
+            },
+            "body": {
+                "prefix": "gr",
+                "confirm": "672351989077a5f19e1cfb60b3acd41520e8710663ea15e6ad58f3056455ce5e"
+            }
+        }
+    },
+    "result": {
+        "type": "Response",
+        "text": "Response(status: 200, headers: array(1), body: array(1))",
+        "full": {
+            "@": "Response",
+            "status": 200,
+            "headers": {
+                "Content-Type": "application/json"
+            },
+            "body": {
+                "deleted": [
+                    "grace"
+                ]
+            }
+        }
+    },
+    "events": [
+        {
+            "stage": "0",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"POST\", path: \"/users/delete-matching\", headers: array(2), …)",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "POST",
+                    "path": "/users/delete-matching",
+                    "headers": {
+                        "Content-Type": "application/json",
+                        "Authorization": "***"
+                    },
+                    "body": {
+                        "prefix": "gr",
+                        "confirm": "672351989077a5f19e1cfb60b3acd41520e8710663ea15e6ad58f3056455ce5e"
+                    }
+                }
+            },
+            "ms": 0.043
+        },
+        {
+            "stage": "0",
+            "event": "out",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"POST\", path: \"/users/delete-matching\", headers: array(2), …)",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "POST",
+                    "path": "/users/delete-matching",
+                    "headers": {
+                        "Content-Type": "application/json",
+                        "Authorization": "***"
+                    },
+                    "body": {
+                        "prefix": "gr",
+                        "confirm": "672351989077a5f19e1cfb60b3acd41520e8710663ea15e6ad58f3056455ce5e"
+                    }
+                }
+            },
+            "ms": 0.075
+        },
+        {
+            "stage": "1",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"POST\", path: \"/users/delete-matching\", headers: array(2), …)",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "POST",
+                    "path": "/users/delete-matching",
+                    "headers": {
+                        "Content-Type": "application/json",
+                        "Authorization": "***"
+                    },
+                    "body": {
+                        "prefix": "gr",
+                        "confirm": "672351989077a5f19e1cfb60b3acd41520e8710663ea15e6ad58f3056455ce5e"
+                    }
+                }
+            },
+            "ms": 0.105
+        },
+        {
+            "stage": "1.0.0",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"POST\", path: \"/users/delete-matching\", headers: array(2), …)",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "POST",
+                    "path": "/users/delete-matching",
+                    "headers": {
+                        "Content-Type": "application/json",
+                        "Authorization": "***"
+                    },
+                    "body": {
+                        "prefix": "gr",
+                        "confirm": "672351989077a5f19e1cfb60b3acd41520e8710663ea15e6ad58f3056455ce5e"
+                    }
+                }
+            },
+            "ms": 0.134
+        },
+        {
+            "stage": "1.0.0",
+            "event": "out",
+            "value": {
+                "type": "NotAccepted",
+                "error": true,
+                "text": "NotAccepted(reason: \"not POST /users\", because: null)",
+                "full": {
+                    "@": "NotAccepted",
+                    "reason": "not POST /users",
+                    "because": null
+                }
+            },
+            "ms": 0.152
+        },
+        {
+            "stage": "1.1.0",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"POST\", path: \"/users/delete-matching\", headers: array(2), …)",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "POST",
+                    "path": "/users/delete-matching",
+                    "headers": {
+                        "Content-Type": "application/json",
+                        "Authorization": "***"
+                    },
+                    "body": {
+                        "prefix": "gr",
+                        "confirm": "672351989077a5f19e1cfb60b3acd41520e8710663ea15e6ad58f3056455ce5e"
+                    }
+                }
+            },
+            "ms": 0.184
+        },
+        {
+            "stage": "1.1.0",
+            "event": "out",
+            "value": {
+                "type": "NotAccepted",
+                "error": true,
+                "text": "NotAccepted(reason: \"not POST /users/import\", because: null)",
+                "full": {
+                    "@": "NotAccepted",
+                    "reason": "not POST /users/import",
+                    "because": null
+                }
+            },
+            "ms": 0.201
+        },
+        {
+            "stage": "1.2.0",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"POST\", path: \"/users/delete-matching\", headers: array(2), …)",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "POST",
+                    "path": "/users/delete-matching",
+                    "headers": {
+                        "Content-Type": "application/json",
+                        "Authorization": "***"
+                    },
+                    "body": {
+                        "prefix": "gr",
+                        "confirm": "672351989077a5f19e1cfb60b3acd41520e8710663ea15e6ad58f3056455ce5e"
+                    }
+                }
+            },
+            "ms": 0.232
+        },
+        {
+            "stage": "1.2.0",
+            "event": "out",
+            "value": {
+                "type": "NotAccepted",
+                "error": true,
+                "text": "NotAccepted(reason: \"not GET /users\", because: null)",
+                "full": {
+                    "@": "NotAccepted",
+                    "reason": "not GET /users",
+                    "because": null
+                }
+            },
+            "ms": 0.251
+        },
+        {
+            "stage": "1.3.0",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"POST\", path: \"/users/delete-matching\", headers: array(2), …)",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "POST",
+                    "path": "/users/delete-matching",
+                    "headers": {
+                        "Content-Type": "application/json",
+                        "Authorization": "***"
+                    },
+                    "body": {
+                        "prefix": "gr",
+                        "confirm": "672351989077a5f19e1cfb60b3acd41520e8710663ea15e6ad58f3056455ce5e"
+                    }
+                }
+            },
+            "ms": 0.281
+        },
+        {
+            "stage": "1.3.0",
+            "event": "out",
+            "value": {
+                "type": "NotAccepted",
+                "error": true,
+                "text": "NotAccepted(reason: \"not GET /users/{name}\", because: OtherMethod(allowed: \"GET\"))",
+                "full": {
+                    "@": "NotAccepted",
+                    "reason": "not GET /users/{name}",
+                    "because": {
+                        "@": "OtherMethod",
+                        "allowed": "GET"
+                    }
+                }
+            },
+            "ms": 0.302
+        },
+        {
+            "stage": "1.4.0",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"POST\", path: \"/users/delete-matching\", headers: array(2), …)",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "POST",
+                    "path": "/users/delete-matching",
+                    "headers": {
+                        "Content-Type": "application/json",
+                        "Authorization": "***"
+                    },
+                    "body": {
+                        "prefix": "gr",
+                        "confirm": "672351989077a5f19e1cfb60b3acd41520e8710663ea15e6ad58f3056455ce5e"
+                    }
+                }
+            },
+            "ms": 0.334
+        },
+        {
+            "stage": "1.4.0",
+            "event": "out",
+            "value": {
+                "type": "NotAccepted",
+                "error": true,
+                "text": "NotAccepted(reason: \"not GET /compare/{first}/{second}\", because: null)",
+                "full": {
+                    "@": "NotAccepted",
+                    "reason": "not GET /compare/{first}/{second}",
+                    "because": null
+                }
+            },
+            "ms": 0.35
+        },
+        {
+            "stage": "1.5.0",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"POST\", path: \"/users/delete-matching\", headers: array(2), …)",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "POST",
+                    "path": "/users/delete-matching",
+                    "headers": {
+                        "Content-Type": "application/json",
+                        "Authorization": "***"
+                    },
+                    "body": {
+                        "prefix": "gr",
+                        "confirm": "672351989077a5f19e1cfb60b3acd41520e8710663ea15e6ad58f3056455ce5e"
+                    }
+                }
+            },
+            "ms": 0.38
+        },
+        {
+            "stage": "1.5.0",
+            "event": "out",
+            "value": {
+                "type": "NotAccepted",
+                "error": true,
+                "text": "NotAccepted(reason: \"not DELETE /users/{name}\", because: OtherMethod(allowed: \"DELETE\"))",
+                "full": {
+                    "@": "NotAccepted",
+                    "reason": "not DELETE /users/{name}",
+                    "because": {
+                        "@": "OtherMethod",
+                        "allowed": "DELETE"
+                    }
+                }
+            },
+            "ms": 0.4
+        },
+        {
+            "stage": "1.6.0",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"POST\", path: \"/users/delete-matching\", headers: array(2), …)",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "POST",
+                    "path": "/users/delete-matching",
+                    "headers": {
+                        "Content-Type": "application/json",
+                        "Authorization": "***"
+                    },
+                    "body": {
+                        "prefix": "gr",
+                        "confirm": "672351989077a5f19e1cfb60b3acd41520e8710663ea15e6ad58f3056455ce5e"
+                    }
+                }
+            },
+            "ms": 0.431
+        },
+        {
+            "stage": "1.6.0",
+            "event": "out",
+            "value": {
+                "type": "Matched",
+                "text": "Matched(request: ServerRequest(method: \"POST\", path: \"/users/delete-matching\", headers: a…",
+                "full": {
+                    "@": "Matched",
+                    "request": {
+                        "@": "ServerRequest",
+                        "method": "POST",
+                        "path": "/users/delete-matching",
+                        "headers": {
+                            "Content-Type": "application/json",
+                            "Authorization": "***"
+                        },
+                        "body": {
+                            "prefix": "gr",
+                            "confirm": "672351989077a5f19e1cfb60b3acd41520e8710663ea15e6ad58f3056455ce5e"
+                        }
+                    },
+                    "route": "POST /users/delete-matching",
+                    "params": []
+                }
+            },
+            "ms": 0.469
+        },
+        {
+            "stage": "1.6.1",
+            "event": "in",
+            "value": {
+                "type": "Matched",
+                "text": "Matched(request: ServerRequest(method: \"POST\", path: \"/users/delete-matching\", headers: a…",
+                "full": {
+                    "@": "Matched",
+                    "request": {
+                        "@": "ServerRequest",
+                        "method": "POST",
+                        "path": "/users/delete-matching",
+                        "headers": {
+                            "Content-Type": "application/json",
+                            "Authorization": "***"
+                        },
+                        "body": {
+                            "prefix": "gr",
+                            "confirm": "672351989077a5f19e1cfb60b3acd41520e8710663ea15e6ad58f3056455ce5e"
+                        }
+                    },
+                    "route": "POST /users/delete-matching",
+                    "params": []
+                }
+            },
+            "ms": 0.507
+        },
+        {
+            "stage": "1.6.1",
+            "event": "out",
+            "value": {
+                "type": "Authenticated",
+                "text": "Authenticated(user: User(id: UserId, name: UserName, email: EmailAddress), request: Serve…",
+                "full": {
+                    "@": "Authenticated",
+                    "user": {
+                        "@": "User",
+                        "id": {
+                            "@": "UserId"
+                        },
+                        "name": {
+                            "@": "UserName"
+                        },
+                        "email": {
+                            "@": "EmailAddress"
+                        }
+                    },
+                    "request": {
+                        "@": "ServerRequest",
+                        "method": "POST",
+                        "path": "/users/delete-matching",
+                        "headers": {
+                            "Content-Type": "application/json",
+                            "Authorization": "***"
+                        },
+                        "body": {
+                            "prefix": "gr",
+                            "confirm": "672351989077a5f19e1cfb60b3acd41520e8710663ea15e6ad58f3056455ce5e"
+                        }
+                    },
+                    "route": "POST /users/delete-matching",
+                    "params": []
+                }
+            },
+            "ms": 0.583
+        },
+        {
+            "stage": "1.6.2",
+            "event": "in",
+            "value": {
+                "type": "Authenticated",
+                "text": "Authenticated(user: User(id: UserId, name: UserName, email: EmailAddress), request: Serve…",
+                "full": {
+                    "@": "Authenticated",
+                    "user": {
+                        "@": "User",
+                        "id": {
+                            "@": "UserId"
+                        },
+                        "name": {
+                            "@": "UserName"
+                        },
+                        "email": {
+                            "@": "EmailAddress"
+                        }
+                    },
+                    "request": {
+                        "@": "ServerRequest",
+                        "method": "POST",
+                        "path": "/users/delete-matching",
+                        "headers": {
+                            "Content-Type": "application/json",
+                            "Authorization": "***"
+                        },
+                        "body": {
+                            "prefix": "gr",
+                            "confirm": "672351989077a5f19e1cfb60b3acd41520e8710663ea15e6ad58f3056455ce5e"
+                        }
+                    },
+                    "route": "POST /users/delete-matching",
+                    "params": []
+                }
+            },
+            "ms": 0.631
+        },
+        {
+            "stage": "1.6.2",
+            "event": "out",
+            "value": {
+                "type": "DeleteMatchingRequest",
+                "text": "DeleteMatchingRequest(prefix: \"gr\", confirm: \"672351989077a5f19e1cfb60b3acd41520e8710…\")",
+                "full": {
+                    "@": "DeleteMatchingRequest",
+                    "prefix": "gr",
+                    "confirm": "672351989077a5f19e1cfb60b3acd41520e8710663ea15e6ad58f3056455ce5e"
+                }
+            },
+            "ms": 1.091
+        },
+        {
+            "stage": "1.6.3",
+            "event": "in",
+            "value": {
+                "type": "DeleteMatchingRequest",
+                "text": "DeleteMatchingRequest(prefix: \"gr\", confirm: \"672351989077a5f19e1cfb60b3acd41520e8710…\")",
+                "full": {
+                    "@": "DeleteMatchingRequest",
+                    "prefix": "gr",
+                    "confirm": "672351989077a5f19e1cfb60b3acd41520e8710663ea15e6ad58f3056455ce5e"
+                }
+            },
+            "ms": 1.113
+        },
+        {
+            "stage": "1.6.3.0.0",
+            "event": "in",
+            "value": {
+                "type": "DeleteMatchingRequest",
+                "text": "DeleteMatchingRequest(prefix: \"gr\", confirm: \"672351989077a5f19e1cfb60b3acd41520e8710…\")",
+                "full": {
+                    "@": "DeleteMatchingRequest",
+                    "prefix": "gr",
+                    "confirm": "672351989077a5f19e1cfb60b3acd41520e8710663ea15e6ad58f3056455ce5e"
+                }
+            },
+            "ms": 1.131
+        },
+        {
+            "stage": "1.6.3.0.0",
+            "event": "out",
+            "value": {
+                "type": "DeleteMatching",
+                "text": "DeleteMatching(prefix: \"gr\")",
+                "full": {
+                    "@": "DeleteMatching",
+                    "prefix": "gr"
+                }
+            },
+            "ms": 1.144
+        },
+        {
+            "stage": "1.6.3.0.1",
+            "event": "in",
+            "value": {
+                "type": "DeleteMatching",
+                "text": "DeleteMatching(prefix: \"gr\")",
+                "full": {
+                    "@": "DeleteMatching",
+                    "prefix": "gr"
+                }
+            },
+            "ms": 1.156
+        },
+        {
+            "stage": "1.6.3.0.1.0.0",
+            "event": "in",
+            "value": {
+                "type": "DeleteMatching",
+                "text": "DeleteMatching(prefix: \"gr\")",
+                "full": {
+                    "@": "DeleteMatching",
+                    "prefix": "gr"
+                }
+            },
+            "ms": 1.169
+        },
+        {
+            "stage": "1.6.3.0.1.0.0",
+            "event": "out",
+            "value": {
+                "type": "Matches",
+                "text": "Matches(users: list(1))",
+                "full": {
+                    "@": "Matches",
+                    "users": [
+                        {
+                            "@": "User",
+                            "id": {
+                                "@": "UserId"
+                            },
+                            "name": {
+                                "@": "UserName"
+                            },
+                            "email": {
+                                "@": "EmailAddress"
+                            }
+                        }
+                    ]
+                }
+            },
+            "ms": 1.217
+        },
+        {
+            "stage": "1.6.3.0.1.0.1",
+            "event": "in",
+            "value": {
+                "type": "Matches",
+                "text": "Matches(users: list(1))",
+                "full": {
+                    "@": "Matches",
+                    "users": [
+                        {
+                            "@": "User",
+                            "id": {
+                                "@": "UserId"
+                            },
+                            "name": {
+                                "@": "UserName"
+                            },
+                            "email": {
+                                "@": "EmailAddress"
+                            }
+                        }
+                    ]
+                }
+            },
+            "ms": 1.241
+        },
+        {
+            "stage": "1.6.3.0.1.0.1",
+            "event": "asked",
+            "value": {
+                "type": "ConfirmDeletion",
+                "text": "ConfirmDeletion(names: list(1), ids: list(1))",
+                "full": {
+                    "@": "ConfirmDeletion",
+                    "names": [
+                        "grace"
+                    ],
+                    "ids": [
+                        "9d464aef-88c8-4902-9d77-71698b0b3dd1"
+                    ]
+                }
+            },
+            "answer": {
+                "type": "bool",
+                "text": "true",
+                "full": true
+            },
+            "ms": 1.267
+        },
+        {
+            "stage": "1.6.3.0.1.0.1",
+            "event": "progress",
+            "value": {
+                "type": "Progress",
+                "text": "Progress(done: 1, total: 1, label: \"Deleting users\")",
+                "full": {
+                    "@": "Progress",
+                    "done": 1,
+                    "total": 1,
+                    "label": "Deleting users"
+                }
+            },
+            "progress": {
+                "done": 1,
+                "total": 1,
+                "label": "Deleting users"
+            },
+            "ms": 1.31
+        },
+        {
+            "stage": "1.6.3.0.1.0.1",
+            "event": "out",
+            "value": {
+                "type": "DeletedUsers",
+                "text": "DeletedUsers(names: list(1))",
+                "full": {
+                    "@": "DeletedUsers",
+                    "names": [
+                        "grace"
+                    ]
+                }
+            },
+            "ms": 1.338
+        },
+        {
+            "stage": "1.6.3.0.1",
+            "event": "out",
+            "value": {
+                "type": "DeletedUsers",
+                "text": "DeletedUsers(names: list(1))",
+                "full": {
+                    "@": "DeletedUsers",
+                    "names": [
+                        "grace"
+                    ]
+                }
+            },
+            "ms": 1.351
+        },
+        {
+            "stage": "1.6.3",
+            "event": "out",
+            "value": {
+                "type": "DeletedUsers",
+                "text": "DeletedUsers(names: list(1))",
+                "full": {
+                    "@": "DeletedUsers",
+                    "names": [
+                        "grace"
+                    ]
+                }
+            },
+            "ms": 1.361
+        },
+        {
+            "stage": "1.6.4",
+            "event": "in",
+            "value": {
+                "type": "DeletedUsers",
+                "text": "DeletedUsers(names: list(1))",
+                "full": {
+                    "@": "DeletedUsers",
+                    "names": [
+                        "grace"
+                    ]
+                }
+            },
+            "ms": 1.375
+        },
+        {
+            "stage": "1.6.4",
+            "event": "out",
+            "value": {
+                "type": "Response",
+                "text": "Response(status: 200, headers: array(1), body: array(1))",
+                "full": {
+                    "@": "Response",
+                    "status": 200,
+                    "headers": {
+                        "Content-Type": "application/json"
+                    },
+                    "body": {
+                        "deleted": [
+                            "grace"
+                        ]
+                    }
+                }
+            },
+            "ms": 1.416
+        },
+        {
+            "stage": "1",
+            "event": "out",
+            "value": {
+                "type": "Response",
+                "text": "Response(status: 200, headers: array(1), body: array(1))",
+                "full": {
+                    "@": "Response",
+                    "status": 200,
+                    "headers": {
+                        "Content-Type": "application/json"
+                    },
+                    "body": {
+                        "deleted": [
+                            "grace"
+                        ]
+                    }
+                }
+            },
+            "ms": 1.439
+        }
+    ]
+}

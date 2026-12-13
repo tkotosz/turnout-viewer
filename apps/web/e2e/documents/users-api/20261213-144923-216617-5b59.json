@@ -1,0 +1,481 @@
+{
+    "format": "turnout.trace/1",
+    "id": "20261213-144923-216617-5b59",
+    "pipeline": "Users API",
+    "version": "35cb610742c8",
+    "label": "GET /compare/{first}/{second}",
+    "at": "2026-12-13T14:49:23+00:00",
+    "ms": 0.982,
+    "outcome": "value",
+    "failed": false,
+    "input": {
+        "type": "ServerRequest",
+        "text": "ServerRequest(method: \"GET\", path: \"/compare/ada/alan\")",
+        "full": {
+            "@": "ServerRequest",
+            "method": "GET",
+            "path": "/compare/ada/alan"
+        }
+    },
+    "result": {
+        "type": "Response",
+        "text": "Response(status: 200, headers: array(1), body: array(3))",
+        "full": {
+            "@": "Response",
+            "status": 200,
+            "headers": {
+                "Content-Type": "application/json"
+            },
+            "body": {
+                "first": "ada",
+                "second": "alan",
+                "sameDomain": false
+            }
+        }
+    },
+    "events": [
+        {
+            "stage": "0",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"GET\", path: \"/compare/ada/alan\")",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "GET",
+                    "path": "/compare/ada/alan"
+                }
+            },
+            "ms": 0.038
+        },
+        {
+            "stage": "0",
+            "event": "out",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"GET\", path: \"/compare/ada/alan\")",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "GET",
+                    "path": "/compare/ada/alan"
+                }
+            },
+            "ms": 0.059
+        },
+        {
+            "stage": "1",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"GET\", path: \"/compare/ada/alan\")",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "GET",
+                    "path": "/compare/ada/alan"
+                }
+            },
+            "ms": 0.096
+        },
+        {
+            "stage": "1.0.0",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"GET\", path: \"/compare/ada/alan\")",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "GET",
+                    "path": "/compare/ada/alan"
+                }
+            },
+            "ms": 0.117
+        },
+        {
+            "stage": "1.0.0",
+            "event": "out",
+            "value": {
+                "type": "NotAccepted",
+                "error": true,
+                "text": "NotAccepted(reason: \"not POST /users\", because: null)",
+                "full": {
+                    "@": "NotAccepted",
+                    "reason": "not POST /users",
+                    "because": null
+                }
+            },
+            "ms": 0.17
+        },
+        {
+            "stage": "1.1.0",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"GET\", path: \"/compare/ada/alan\")",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "GET",
+                    "path": "/compare/ada/alan"
+                }
+            },
+            "ms": 0.208
+        },
+        {
+            "stage": "1.1.0",
+            "event": "out",
+            "value": {
+                "type": "NotAccepted",
+                "error": true,
+                "text": "NotAccepted(reason: \"not POST /users/import\", because: null)",
+                "full": {
+                    "@": "NotAccepted",
+                    "reason": "not POST /users/import",
+                    "because": null
+                }
+            },
+            "ms": 0.224
+        },
+        {
+            "stage": "1.2.0",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"GET\", path: \"/compare/ada/alan\")",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "GET",
+                    "path": "/compare/ada/alan"
+                }
+            },
+            "ms": 0.246
+        },
+        {
+            "stage": "1.2.0",
+            "event": "out",
+            "value": {
+                "type": "NotAccepted",
+                "error": true,
+                "text": "NotAccepted(reason: \"not GET /users\", because: null)",
+                "full": {
+                    "@": "NotAccepted",
+                    "reason": "not GET /users",
+                    "because": null
+                }
+            },
+            "ms": 0.261
+        },
+        {
+            "stage": "1.3.0",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"GET\", path: \"/compare/ada/alan\")",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "GET",
+                    "path": "/compare/ada/alan"
+                }
+            },
+            "ms": 0.282
+        },
+        {
+            "stage": "1.3.0",
+            "event": "out",
+            "value": {
+                "type": "NotAccepted",
+                "error": true,
+                "text": "NotAccepted(reason: \"not GET /users/{name}\", because: null)",
+                "full": {
+                    "@": "NotAccepted",
+                    "reason": "not GET /users/{name}",
+                    "because": null
+                }
+            },
+            "ms": 0.298
+        },
+        {
+            "stage": "1.4.0",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"GET\", path: \"/compare/ada/alan\")",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "GET",
+                    "path": "/compare/ada/alan"
+                }
+            },
+            "ms": 0.319
+        },
+        {
+            "stage": "1.4.0",
+            "event": "out",
+            "value": {
+                "type": "Matched",
+                "text": "Matched(request: ServerRequest(method: \"GET\", path: \"/compare/ada/alan\"), route: \"GET /co…",
+                "full": {
+                    "@": "Matched",
+                    "request": {
+                        "@": "ServerRequest",
+                        "method": "GET",
+                        "path": "/compare/ada/alan"
+                    },
+                    "route": "GET /compare/{first}/{second}",
+                    "params": {
+                        "first": "ada",
+                        "second": "alan"
+                    }
+                }
+            },
+            "ms": 0.353
+        },
+        {
+            "stage": "1.4.1",
+            "event": "in",
+            "value": {
+                "type": "Matched",
+                "text": "Matched(request: ServerRequest(method: \"GET\", path: \"/compare/ada/alan\"), route: \"GET /co…",
+                "full": {
+                    "@": "Matched",
+                    "request": {
+                        "@": "ServerRequest",
+                        "method": "GET",
+                        "path": "/compare/ada/alan"
+                    },
+                    "route": "GET /compare/{first}/{second}",
+                    "params": {
+                        "first": "ada",
+                        "second": "alan"
+                    }
+                }
+            },
+            "ms": 0.383
+        },
+        {
+            "stage": "1.4.1",
+            "event": "out",
+            "value": {
+                "type": "Pair",
+                "text": "Pair(first: \"ada\", second: \"alan\")",
+                "full": {
+                    "@": "Pair",
+                    "first": "ada",
+                    "second": "alan"
+                }
+            },
+            "ms": 0.652
+        },
+        {
+            "stage": "1.4.2",
+            "event": "in",
+            "value": {
+                "type": "Pair",
+                "text": "Pair(first: \"ada\", second: \"alan\")",
+                "full": {
+                    "@": "Pair",
+                    "first": "ada",
+                    "second": "alan"
+                }
+            },
+            "ms": 0.67
+        },
+        {
+            "stage": "1.4.2.0.0",
+            "event": "in",
+            "value": {
+                "type": "Pair",
+                "text": "Pair(first: \"ada\", second: \"alan\")",
+                "full": {
+                    "@": "Pair",
+                    "first": "ada",
+                    "second": "alan"
+                }
+            },
+            "ms": 0.688
+        },
+        {
+            "stage": "1.4.2.0.0.first.0",
+            "event": "in",
+            "value": {
+                "type": "Pair",
+                "text": "Pair(first: \"ada\", second: \"alan\")",
+                "full": {
+                    "@": "Pair",
+                    "first": "ada",
+                    "second": "alan"
+                }
+            },
+            "ms": 0.707
+        },
+        {
+            "stage": "1.4.2.0.0.first.0",
+            "event": "out",
+            "value": {
+                "type": "ComparedUser",
+                "text": "ComparedUser(name: \"ada\", domain: \"example.com\")",
+                "full": {
+                    "@": "ComparedUser",
+                    "name": "ada",
+                    "domain": "example.com"
+                }
+            },
+            "ms": 0.761
+        },
+        {
+            "stage": "1.4.2.0.0.second.0",
+            "event": "in",
+            "value": {
+                "type": "Pair",
+                "text": "Pair(first: \"ada\", second: \"alan\")",
+                "full": {
+                    "@": "Pair",
+                    "first": "ada",
+                    "second": "alan"
+                }
+            },
+            "ms": 0.781
+        },
+        {
+            "stage": "1.4.2.0.0.second.0",
+            "event": "out",
+            "value": {
+                "type": "ComparedUser",
+                "text": "ComparedUser(name: \"alan\", domain: \"example.org\")",
+                "full": {
+                    "@": "ComparedUser",
+                    "name": "alan",
+                    "domain": "example.org"
+                }
+            },
+            "ms": 0.814
+        },
+        {
+            "stage": "1.4.2.0.0",
+            "event": "out",
+            "value": {
+                "type": "array(2)",
+                "text": "array(2)",
+                "full": {
+                    "first": {
+                        "@": "ComparedUser",
+                        "name": "ada",
+                        "domain": "example.com"
+                    },
+                    "second": {
+                        "@": "ComparedUser",
+                        "name": "alan",
+                        "domain": "example.org"
+                    }
+                }
+            },
+            "ms": 0.831
+        },
+        {
+            "stage": "1.4.2.0.1",
+            "event": "in",
+            "value": {
+                "type": "array(2)",
+                "text": "array(2)",
+                "full": {
+                    "first": {
+                        "@": "ComparedUser",
+                        "name": "ada",
+                        "domain": "example.com"
+                    },
+                    "second": {
+                        "@": "ComparedUser",
+                        "name": "alan",
+                        "domain": "example.org"
+                    }
+                }
+            },
+            "ms": 0.849
+        },
+        {
+            "stage": "1.4.2.0.1",
+            "event": "out",
+            "value": {
+                "type": "Comparison",
+                "text": "Comparison(first: \"ada\", second: \"alan\", sameDomain: false)",
+                "full": {
+                    "@": "Comparison",
+                    "first": "ada",
+                    "second": "alan",
+                    "sameDomain": false
+                }
+            },
+            "ms": 0.867
+        },
+        {
+            "stage": "1.4.2",
+            "event": "out",
+            "value": {
+                "type": "Comparison",
+                "text": "Comparison(first: \"ada\", second: \"alan\", sameDomain: false)",
+                "full": {
+                    "@": "Comparison",
+                    "first": "ada",
+                    "second": "alan",
+                    "sameDomain": false
+                }
+            },
+            "ms": 0.881
+        },
+        {
+            "stage": "1.4.3",
+            "event": "in",
+            "value": {
+                "type": "Comparison",
+                "text": "Comparison(first: \"ada\", second: \"alan\", sameDomain: false)",
+                "full": {
+                    "@": "Comparison",
+                    "first": "ada",
+                    "second": "alan",
+                    "sameDomain": false
+                }
+            },
+            "ms": 0.897
+        },
+        {
+            "stage": "1.4.3",
+            "event": "out",
+            "value": {
+                "type": "Response",
+                "text": "Response(status: 200, headers: array(1), body: array(3))",
+                "full": {
+                    "@": "Response",
+                    "status": 200,
+                    "headers": {
+                        "Content-Type": "application/json"
+                    },
+                    "body": {
+                        "first": "ada",
+                        "second": "alan",
+                        "sameDomain": false
+                    }
+                }
+            },
+            "ms": 0.942
+        },
+        {
+            "stage": "1",
+            "event": "out",
+            "value": {
+                "type": "Response",
+                "text": "Response(status: 200, headers: array(1), body: array(3))",
+                "full": {
+                    "@": "Response",
+                    "status": 200,
+                    "headers": {
+                        "Content-Type": "application/json"
+                    },
+                    "body": {
+                        "first": "ada",
+                        "second": "alan",
+                        "sameDomain": false
+                    }
+                }
+            },
+            "ms": 0.968
+        }
+    ]
+}

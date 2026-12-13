@@ -1,0 +1,376 @@
+{
+    "format": "turnout.trace/1",
+    "id": "20261213-144923-110990-1786",
+    "pipeline": "Users API",
+    "version": "35cb610742c8",
+    "label": "POST /users/import",
+    "at": "2026-12-13T14:49:23+00:00",
+    "ms": 1.794,
+    "outcome": "value",
+    "failed": false,
+    "input": {
+        "type": "ServerRequest",
+        "text": "ServerRequest(method: \"POST\", path: \"/users/import\", headers: array(2), …)",
+        "full": {
+            "@": "ServerRequest",
+            "method": "POST",
+            "path": "/users/import",
+            "headers": {
+                "Content-Type": "application/json",
+                "Authorization": "***"
+            },
+            "body": {
+                "rows": "linus"
+            }
+        }
+    },
+    "result": {
+        "type": "Response",
+        "text": "Response(status: 422, headers: array(1), body: array(4))",
+        "full": {
+            "@": "Response",
+            "status": 422,
+            "headers": {
+                "Content-Type": "application/problem+json"
+            },
+            "body": {
+                "title": "Unprocessable Content",
+                "status": 422,
+                "detail": "The request is not what it should be: see errors, by field.",
+                "errors": {
+                    "rows": "The value given does not match `list<array{name?: string, email?: string}>`."
+                }
+            }
+        }
+    },
+    "events": [
+        {
+            "stage": "0",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"POST\", path: \"/users/import\", headers: array(2), …)",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "POST",
+                    "path": "/users/import",
+                    "headers": {
+                        "Content-Type": "application/json",
+                        "Authorization": "***"
+                    },
+                    "body": {
+                        "rows": "linus"
+                    }
+                }
+            },
+            "ms": 0.042
+        },
+        {
+            "stage": "0",
+            "event": "out",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"POST\", path: \"/users/import\", headers: array(2), …)",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "POST",
+                    "path": "/users/import",
+                    "headers": {
+                        "Content-Type": "application/json",
+                        "Authorization": "***"
+                    },
+                    "body": {
+                        "rows": "linus"
+                    }
+                }
+            },
+            "ms": 0.073
+        },
+        {
+            "stage": "1",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"POST\", path: \"/users/import\", headers: array(2), …)",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "POST",
+                    "path": "/users/import",
+                    "headers": {
+                        "Content-Type": "application/json",
+                        "Authorization": "***"
+                    },
+                    "body": {
+                        "rows": "linus"
+                    }
+                }
+            },
+            "ms": 0.101
+        },
+        {
+            "stage": "1.0.0",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"POST\", path: \"/users/import\", headers: array(2), …)",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "POST",
+                    "path": "/users/import",
+                    "headers": {
+                        "Content-Type": "application/json",
+                        "Authorization": "***"
+                    },
+                    "body": {
+                        "rows": "linus"
+                    }
+                }
+            },
+            "ms": 0.129
+        },
+        {
+            "stage": "1.0.0",
+            "event": "out",
+            "value": {
+                "type": "NotAccepted",
+                "error": true,
+                "text": "NotAccepted(reason: \"not POST /users\", because: null)",
+                "full": {
+                    "@": "NotAccepted",
+                    "reason": "not POST /users",
+                    "because": null
+                }
+            },
+            "ms": 0.147
+        },
+        {
+            "stage": "1.1.0",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"POST\", path: \"/users/import\", headers: array(2), …)",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "POST",
+                    "path": "/users/import",
+                    "headers": {
+                        "Content-Type": "application/json",
+                        "Authorization": "***"
+                    },
+                    "body": {
+                        "rows": "linus"
+                    }
+                }
+            },
+            "ms": 0.177
+        },
+        {
+            "stage": "1.1.0",
+            "event": "out",
+            "value": {
+                "type": "Matched",
+                "text": "Matched(request: ServerRequest(method: \"POST\", path: \"/users/import\", headers: array(2), …",
+                "full": {
+                    "@": "Matched",
+                    "request": {
+                        "@": "ServerRequest",
+                        "method": "POST",
+                        "path": "/users/import",
+                        "headers": {
+                            "Content-Type": "application/json",
+                            "Authorization": "***"
+                        },
+                        "body": {
+                            "rows": "linus"
+                        }
+                    },
+                    "route": "POST /users/import",
+                    "params": []
+                }
+            },
+            "ms": 0.215
+        },
+        {
+            "stage": "1.1.1",
+            "event": "in",
+            "value": {
+                "type": "Matched",
+                "text": "Matched(request: ServerRequest(method: \"POST\", path: \"/users/import\", headers: array(2), …",
+                "full": {
+                    "@": "Matched",
+                    "request": {
+                        "@": "ServerRequest",
+                        "method": "POST",
+                        "path": "/users/import",
+                        "headers": {
+                            "Content-Type": "application/json",
+                            "Authorization": "***"
+                        },
+                        "body": {
+                            "rows": "linus"
+                        }
+                    },
+                    "route": "POST /users/import",
+                    "params": []
+                }
+            },
+            "ms": 0.249
+        },
+        {
+            "stage": "1.1.1",
+            "event": "out",
+            "value": {
+                "type": "Authenticated",
+                "text": "Authenticated(user: User(id: UserId, name: UserName, email: EmailAddress), request: Serve…",
+                "full": {
+                    "@": "Authenticated",
+                    "user": {
+                        "@": "User",
+                        "id": {
+                            "@": "UserId"
+                        },
+                        "name": {
+                            "@": "UserName"
+                        },
+                        "email": {
+                            "@": "EmailAddress"
+                        }
+                    },
+                    "request": {
+                        "@": "ServerRequest",
+                        "method": "POST",
+                        "path": "/users/import",
+                        "headers": {
+                            "Content-Type": "application/json",
+                            "Authorization": "***"
+                        },
+                        "body": {
+                            "rows": "linus"
+                        }
+                    },
+                    "route": "POST /users/import",
+                    "params": []
+                }
+            },
+            "ms": 0.344
+        },
+        {
+            "stage": "1.1.2",
+            "event": "in",
+            "value": {
+                "type": "Authenticated",
+                "text": "Authenticated(user: User(id: UserId, name: UserName, email: EmailAddress), request: Serve…",
+                "full": {
+                    "@": "Authenticated",
+                    "user": {
+                        "@": "User",
+                        "id": {
+                            "@": "UserId"
+                        },
+                        "name": {
+                            "@": "UserName"
+                        },
+                        "email": {
+                            "@": "EmailAddress"
+                        }
+                    },
+                    "request": {
+                        "@": "ServerRequest",
+                        "method": "POST",
+                        "path": "/users/import",
+                        "headers": {
+                            "Content-Type": "application/json",
+                            "Authorization": "***"
+                        },
+                        "body": {
+                            "rows": "linus"
+                        }
+                    },
+                    "route": "POST /users/import",
+                    "params": []
+                }
+            },
+            "ms": 0.39
+        },
+        {
+            "stage": "1.1.2",
+            "event": "out",
+            "value": {
+                "type": "InvalidInput",
+                "error": true,
+                "text": "InvalidInput(errors: array(1))",
+                "full": {
+                    "@": "InvalidInput",
+                    "errors": {
+                        "rows": "The value given does not match `list<array{name?: string, email?: string}>`."
+                    }
+                }
+            },
+            "ms": 1.675
+        },
+        {
+            "stage": "1.1.7",
+            "event": "in",
+            "value": {
+                "type": "InvalidInput",
+                "error": true,
+                "text": "InvalidInput(errors: array(1))",
+                "full": {
+                    "@": "InvalidInput",
+                    "errors": {
+                        "rows": "The value given does not match `list<array{name?: string, email?: string}>`."
+                    }
+                }
+            },
+            "ms": 1.696
+        },
+        {
+            "stage": "1.1.7",
+            "event": "out",
+            "value": {
+                "type": "Response",
+                "text": "Response(status: 422, headers: array(1), body: array(4))",
+                "full": {
+                    "@": "Response",
+                    "status": 422,
+                    "headers": {
+                        "Content-Type": "application/problem+json"
+                    },
+                    "body": {
+                        "title": "Unprocessable Content",
+                        "status": 422,
+                        "detail": "The request is not what it should be: see errors, by field.",
+                        "errors": {
+                            "rows": "The value given does not match `list<array{name?: string, email?: string}>`."
+                        }
+                    }
+                }
+            },
+            "ms": 1.752
+        },
+        {
+            "stage": "1",
+            "event": "out",
+            "value": {
+                "type": "Response",
+                "text": "Response(status: 422, headers: array(1), body: array(4))",
+                "full": {
+                    "@": "Response",
+                    "status": 422,
+                    "headers": {
+                        "Content-Type": "application/problem+json"
+                    },
+                    "body": {
+                        "title": "Unprocessable Content",
+                        "status": 422,
+                        "detail": "The request is not what it should be: see errors, by field.",
+                        "errors": {
+                            "rows": "The value given does not match `list<array{name?: string, email?: string}>`."
+                        }
+                    }
+                }
+            },
+            "ms": 1.78
+        }
+    ]
+}

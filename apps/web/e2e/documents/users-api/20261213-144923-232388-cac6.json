@@ -1,0 +1,579 @@
+{
+    "format": "turnout.trace/1",
+    "id": "20261213-144923-232388-cac6",
+    "pipeline": "Users API",
+    "version": "35cb610742c8",
+    "label": "DELETE /users/{name}",
+    "at": "2026-12-13T14:49:23+00:00",
+    "ms": 1.251,
+    "outcome": "value",
+    "failed": false,
+    "input": {
+        "type": "ServerRequest",
+        "text": "ServerRequest(method: \"DELETE\", path: \"/users/alan\", headers: array(1))",
+        "full": {
+            "@": "ServerRequest",
+            "method": "DELETE",
+            "path": "/users/alan",
+            "headers": {
+                "Cookie": "***"
+            }
+        }
+    },
+    "result": {
+        "type": "Response",
+        "text": "Response(status: 403, headers: array(1), body: array(3))",
+        "full": {
+            "@": "Response",
+            "status": 403,
+            "headers": {
+                "Content-Type": "application/problem+json"
+            },
+            "body": {
+                "title": "Forbidden",
+                "status": 403,
+                "detail": "You can delete your own account only."
+            }
+        }
+    },
+    "events": [
+        {
+            "stage": "0",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"DELETE\", path: \"/users/alan\", headers: array(1))",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "DELETE",
+                    "path": "/users/alan",
+                    "headers": {
+                        "Cookie": "***"
+                    }
+                }
+            },
+            "ms": 0.078
+        },
+        {
+            "stage": "0",
+            "event": "out",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"DELETE\", path: \"/users/alan\", headers: array(1))",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "DELETE",
+                    "path": "/users/alan",
+                    "headers": {
+                        "Cookie": "***"
+                    }
+                }
+            },
+            "ms": 0.122
+        },
+        {
+            "stage": "1",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"DELETE\", path: \"/users/alan\", headers: array(1))",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "DELETE",
+                    "path": "/users/alan",
+                    "headers": {
+                        "Cookie": "***"
+                    }
+                }
+            },
+            "ms": 0.153
+        },
+        {
+            "stage": "1.0.0",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"DELETE\", path: \"/users/alan\", headers: array(1))",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "DELETE",
+                    "path": "/users/alan",
+                    "headers": {
+                        "Cookie": "***"
+                    }
+                }
+            },
+            "ms": 0.193
+        },
+        {
+            "stage": "1.0.0",
+            "event": "out",
+            "value": {
+                "type": "NotAccepted",
+                "error": true,
+                "text": "NotAccepted(reason: \"not POST /users\", because: null)",
+                "full": {
+                    "@": "NotAccepted",
+                    "reason": "not POST /users",
+                    "because": null
+                }
+            },
+            "ms": 0.226
+        },
+        {
+            "stage": "1.1.0",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"DELETE\", path: \"/users/alan\", headers: array(1))",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "DELETE",
+                    "path": "/users/alan",
+                    "headers": {
+                        "Cookie": "***"
+                    }
+                }
+            },
+            "ms": 0.272
+        },
+        {
+            "stage": "1.1.0",
+            "event": "out",
+            "value": {
+                "type": "NotAccepted",
+                "error": true,
+                "text": "NotAccepted(reason: \"not POST /users/import\", because: null)",
+                "full": {
+                    "@": "NotAccepted",
+                    "reason": "not POST /users/import",
+                    "because": null
+                }
+            },
+            "ms": 0.304
+        },
+        {
+            "stage": "1.2.0",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"DELETE\", path: \"/users/alan\", headers: array(1))",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "DELETE",
+                    "path": "/users/alan",
+                    "headers": {
+                        "Cookie": "***"
+                    }
+                }
+            },
+            "ms": 0.35
+        },
+        {
+            "stage": "1.2.0",
+            "event": "out",
+            "value": {
+                "type": "NotAccepted",
+                "error": true,
+                "text": "NotAccepted(reason: \"not GET /users\", because: null)",
+                "full": {
+                    "@": "NotAccepted",
+                    "reason": "not GET /users",
+                    "because": null
+                }
+            },
+            "ms": 0.38
+        },
+        {
+            "stage": "1.3.0",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"DELETE\", path: \"/users/alan\", headers: array(1))",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "DELETE",
+                    "path": "/users/alan",
+                    "headers": {
+                        "Cookie": "***"
+                    }
+                }
+            },
+            "ms": 0.425
+        },
+        {
+            "stage": "1.3.0",
+            "event": "out",
+            "value": {
+                "type": "NotAccepted",
+                "error": true,
+                "text": "NotAccepted(reason: \"not GET /users/{name}\", because: OtherMethod(allowed: \"GET\"))",
+                "full": {
+                    "@": "NotAccepted",
+                    "reason": "not GET /users/{name}",
+                    "because": {
+                        "@": "OtherMethod",
+                        "allowed": "GET"
+                    }
+                }
+            },
+            "ms": 0.463
+        },
+        {
+            "stage": "1.4.0",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"DELETE\", path: \"/users/alan\", headers: array(1))",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "DELETE",
+                    "path": "/users/alan",
+                    "headers": {
+                        "Cookie": "***"
+                    }
+                }
+            },
+            "ms": 0.494
+        },
+        {
+            "stage": "1.4.0",
+            "event": "out",
+            "value": {
+                "type": "NotAccepted",
+                "error": true,
+                "text": "NotAccepted(reason: \"not GET /compare/{first}/{second}\", because: null)",
+                "full": {
+                    "@": "NotAccepted",
+                    "reason": "not GET /compare/{first}/{second}",
+                    "because": null
+                }
+            },
+            "ms": 0.523
+        },
+        {
+            "stage": "1.5.0",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"DELETE\", path: \"/users/alan\", headers: array(1))",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "DELETE",
+                    "path": "/users/alan",
+                    "headers": {
+                        "Cookie": "***"
+                    }
+                }
+            },
+            "ms": 0.564
+        },
+        {
+            "stage": "1.5.0",
+            "event": "out",
+            "value": {
+                "type": "Matched",
+                "text": "Matched(request: ServerRequest(method: \"DELETE\", path: \"/users/alan\", headers: array(1)),…",
+                "full": {
+                    "@": "Matched",
+                    "request": {
+                        "@": "ServerRequest",
+                        "method": "DELETE",
+                        "path": "/users/alan",
+                        "headers": {
+                            "Cookie": "***"
+                        }
+                    },
+                    "route": "DELETE /users/{name}",
+                    "params": {
+                        "name": "alan"
+                    }
+                }
+            },
+            "ms": 0.626
+        },
+        {
+            "stage": "1.5.1",
+            "event": "in",
+            "value": {
+                "type": "Matched",
+                "text": "Matched(request: ServerRequest(method: \"DELETE\", path: \"/users/alan\", headers: array(1)),…",
+                "full": {
+                    "@": "Matched",
+                    "request": {
+                        "@": "ServerRequest",
+                        "method": "DELETE",
+                        "path": "/users/alan",
+                        "headers": {
+                            "Cookie": "***"
+                        }
+                    },
+                    "route": "DELETE /users/{name}",
+                    "params": {
+                        "name": "alan"
+                    }
+                }
+            },
+            "ms": 0.684
+        },
+        {
+            "stage": "1.5.1",
+            "event": "out",
+            "value": {
+                "type": "Authenticated",
+                "text": "Authenticated(user: User(id: UserId, name: UserName, email: EmailAddress), request: Serve…",
+                "full": {
+                    "@": "Authenticated",
+                    "user": {
+                        "@": "User",
+                        "id": {
+                            "@": "UserId"
+                        },
+                        "name": {
+                            "@": "UserName"
+                        },
+                        "email": {
+                            "@": "EmailAddress"
+                        }
+                    },
+                    "request": {
+                        "@": "ServerRequest",
+                        "method": "DELETE",
+                        "path": "/users/alan",
+                        "headers": {
+                            "Cookie": "***"
+                        }
+                    },
+                    "route": "DELETE /users/{name}",
+                    "params": {
+                        "name": "alan"
+                    }
+                }
+            },
+            "ms": 0.809
+        },
+        {
+            "stage": "1.5.2",
+            "event": "in",
+            "value": {
+                "type": "Authenticated",
+                "text": "Authenticated(user: User(id: UserId, name: UserName, email: EmailAddress), request: Serve…",
+                "full": {
+                    "@": "Authenticated",
+                    "user": {
+                        "@": "User",
+                        "id": {
+                            "@": "UserId"
+                        },
+                        "name": {
+                            "@": "UserName"
+                        },
+                        "email": {
+                            "@": "EmailAddress"
+                        }
+                    },
+                    "request": {
+                        "@": "ServerRequest",
+                        "method": "DELETE",
+                        "path": "/users/alan",
+                        "headers": {
+                            "Cookie": "***"
+                        }
+                    },
+                    "route": "DELETE /users/{name}",
+                    "params": {
+                        "name": "alan"
+                    }
+                }
+            },
+            "ms": 0.886
+        },
+        {
+            "stage": "1.5.2",
+            "event": "out",
+            "value": {
+                "type": "DeleteAccount",
+                "text": "DeleteAccount(by: User(id: UserId, name: UserName, email: EmailAddress), name: \"alan\")",
+                "full": {
+                    "@": "DeleteAccount",
+                    "by": {
+                        "@": "User",
+                        "id": {
+                            "@": "UserId"
+                        },
+                        "name": {
+                            "@": "UserName"
+                        },
+                        "email": {
+                            "@": "EmailAddress"
+                        }
+                    },
+                    "name": "alan"
+                }
+            },
+            "ms": 0.926
+        },
+        {
+            "stage": "1.5.3",
+            "event": "in",
+            "value": {
+                "type": "DeleteAccount",
+                "text": "DeleteAccount(by: User(id: UserId, name: UserName, email: EmailAddress), name: \"alan\")",
+                "full": {
+                    "@": "DeleteAccount",
+                    "by": {
+                        "@": "User",
+                        "id": {
+                            "@": "UserId"
+                        },
+                        "name": {
+                            "@": "UserName"
+                        },
+                        "email": {
+                            "@": "EmailAddress"
+                        }
+                    },
+                    "name": "alan"
+                }
+            },
+            "ms": 0.966
+        },
+        {
+            "stage": "1.5.3.0.0",
+            "event": "in",
+            "value": {
+                "type": "DeleteAccount",
+                "text": "DeleteAccount(by: User(id: UserId, name: UserName, email: EmailAddress), name: \"alan\")",
+                "full": {
+                    "@": "DeleteAccount",
+                    "by": {
+                        "@": "User",
+                        "id": {
+                            "@": "UserId"
+                        },
+                        "name": {
+                            "@": "UserName"
+                        },
+                        "email": {
+                            "@": "EmailAddress"
+                        }
+                    },
+                    "name": "alan"
+                }
+            },
+            "ms": 1.007
+        },
+        {
+            "stage": "1.5.3.0.0",
+            "event": "out",
+            "value": {
+                "type": "NotYourAccount",
+                "error": true,
+                "text": "NotYourAccount(name: \"alan\")",
+                "full": {
+                    "@": "NotYourAccount",
+                    "name": "alan"
+                }
+            },
+            "ms": 1.03
+        },
+        {
+            "stage": "1.5.3",
+            "event": "out",
+            "value": {
+                "type": "NotYourAccount",
+                "error": true,
+                "text": "NotYourAccount(name: \"alan\")",
+                "full": {
+                    "@": "NotYourAccount",
+                    "name": "alan"
+                }
+            },
+            "ms": 1.046
+        },
+        {
+            "stage": "1.5.5",
+            "event": "in",
+            "value": {
+                "type": "NotYourAccount",
+                "error": true,
+                "text": "NotYourAccount(name: \"alan\")",
+                "full": {
+                    "@": "NotYourAccount",
+                    "name": "alan"
+                }
+            },
+            "ms": 1.069
+        },
+        {
+            "stage": "1.5.5",
+            "event": "out",
+            "value": {
+                "type": "NotAllowed",
+                "error": true,
+                "text": "NotAllowed(reason: \"You can delete your own account only.\")",
+                "full": {
+                    "@": "NotAllowed",
+                    "reason": "You can delete your own account only."
+                }
+            },
+            "ms": 1.089
+        },
+        {
+            "stage": "1.5.7",
+            "event": "in",
+            "value": {
+                "type": "NotAllowed",
+                "error": true,
+                "text": "NotAllowed(reason: \"You can delete your own account only.\")",
+                "full": {
+                    "@": "NotAllowed",
+                    "reason": "You can delete your own account only."
+                }
+            },
+            "ms": 1.113
+        },
+        {
+            "stage": "1.5.7",
+            "event": "out",
+            "value": {
+                "type": "Response",
+                "text": "Response(status: 403, headers: array(1), body: array(3))",
+                "full": {
+                    "@": "Response",
+                    "status": 403,
+                    "headers": {
+                        "Content-Type": "application/problem+json"
+                    },
+                    "body": {
+                        "title": "Forbidden",
+                        "status": 403,
+                        "detail": "You can delete your own account only."
+                    }
+                }
+            },
+            "ms": 1.183
+        },
+        {
+            "stage": "1",
+            "event": "out",
+            "value": {
+                "type": "Response",
+                "text": "Response(status: 403, headers: array(1), body: array(3))",
+                "full": {
+                    "@": "Response",
+                    "status": 403,
+                    "headers": {
+                        "Content-Type": "application/problem+json"
+                    },
+                    "body": {
+                        "title": "Forbidden",
+                        "status": 403,
+                        "detail": "You can delete your own account only."
+                    }
+                }
+            },
+            "ms": 1.228
+        }
+    ]
+}

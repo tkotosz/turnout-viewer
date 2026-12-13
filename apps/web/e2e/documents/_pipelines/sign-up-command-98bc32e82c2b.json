@@ -1,0 +1,702 @@
+{
+    "format": "turnout.pipeline/1",
+    "name": "Sign up command",
+    "version": "98bc32e82c2b",
+    "inputType": "SignUpInput",
+    "value": [
+        "Outcome"
+    ],
+    "errors": [],
+    "throws": "5",
+    "broken": false,
+    "stages": [
+        {
+            "id": "0",
+            "kind": "step",
+            "title": "ToNewUser",
+            "detail": "Turnout\\Demo\\Presentation\\Cli\\SignUp\\ToNewUser",
+            "inputType": "SignUpInput",
+            "value": [
+                "NewUser"
+            ],
+            "errors": [],
+            "routes": {},
+            "breaks": false,
+            "file": "src/Presentation/Cli/SignUp/ToNewUser.php",
+            "line": 17
+        },
+        {
+            "id": "1",
+            "kind": "pipeline",
+            "title": "Sign up",
+            "detail": "Turnout\\Demo\\Application\\SignUp\\SignUp",
+            "inputType": "NewUser",
+            "value": [
+                "User"
+            ],
+            "errors": [
+                "Invalid",
+                "UserAlreadyExists"
+            ],
+            "routes": {
+                "Invalid": "3",
+                "UserAlreadyExists": "4"
+            },
+            "breaks": true,
+            "file": "src/Application/SignUp/SignUp.php",
+            "line": 31,
+            "pipeline": {
+                "madeBy": "Turnout\\Demo\\Application\\SignUp\\SignUp",
+                "file": "src/Application/SignUp/SignUp.php",
+                "line": 31,
+                "name": "Sign up",
+                "inputType": "NewUser",
+                "value": [
+                    "User"
+                ],
+                "errors": [
+                    "Invalid",
+                    "UserAlreadyExists"
+                ],
+                "throws": null,
+                "broken": true,
+                "stages": [
+                    {
+                        "id": "1.0.0",
+                        "kind": "validateAll",
+                        "title": "validate all",
+                        "detail": "validate all",
+                        "inputType": "NewUser",
+                        "value": [
+                            "ValidSignUp"
+                        ],
+                        "errors": [
+                            "Invalid"
+                        ],
+                        "routes": {
+                            "Invalid": "out"
+                        },
+                        "breaks": true,
+                        "file": "src/Application/SignUp/SignUp.php",
+                        "line": 34,
+                        "parts": [
+                            {
+                                "name": "name",
+                                "inputType": "NewUser",
+                                "value": [
+                                    "UserName"
+                                ],
+                                "errors": [
+                                    "InvalidValue"
+                                ],
+                                "throws": null,
+                                "broken": false,
+                                "stages": [
+                                    {
+                                        "id": "1.0.0.name.0",
+                                        "kind": "step",
+                                        "title": "CheckName",
+                                        "detail": "Turnout\\Demo\\Application\\SignUp\\Component\\CheckName",
+                                        "inputType": "NewUser",
+                                        "value": [
+                                            "UserName"
+                                        ],
+                                        "errors": [
+                                            "InvalidValue"
+                                        ],
+                                        "routes": {
+                                            "InvalidValue": "out"
+                                        },
+                                        "breaks": false,
+                                        "file": "src/Application/SignUp/Component/CheckName.php",
+                                        "line": 16
+                                    }
+                                ]
+                            },
+                            {
+                                "name": "email",
+                                "inputType": "NewUser",
+                                "value": [
+                                    "EmailAddress"
+                                ],
+                                "errors": [
+                                    "InvalidValue"
+                                ],
+                                "throws": null,
+                                "broken": false,
+                                "stages": [
+                                    {
+                                        "id": "1.0.0.email.0",
+                                        "kind": "step",
+                                        "title": "CheckEmail",
+                                        "detail": "Turnout\\Demo\\Application\\SignUp\\Component\\CheckEmail",
+                                        "inputType": "NewUser",
+                                        "value": [
+                                            "EmailAddress"
+                                        ],
+                                        "errors": [
+                                            "InvalidValue"
+                                        ],
+                                        "routes": {
+                                            "InvalidValue": "out"
+                                        },
+                                        "breaks": false,
+                                        "file": "src/Application/SignUp/Component/CheckEmail.php",
+                                        "line": 16
+                                    }
+                                ]
+                            },
+                            {
+                                "name": "password",
+                                "inputType": "NewUser",
+                                "value": [
+                                    "string"
+                                ],
+                                "errors": [
+                                    "InvalidValue"
+                                ],
+                                "throws": null,
+                                "broken": false,
+                                "stages": [
+                                    {
+                                        "id": "1.0.0.password.0",
+                                        "kind": "step",
+                                        "title": "CheckPassword",
+                                        "detail": "Turnout\\Demo\\Application\\SignUp\\Component\\CheckPassword",
+                                        "inputType": "NewUser",
+                                        "value": [
+                                            "string"
+                                        ],
+                                        "errors": [
+                                            "InvalidValue"
+                                        ],
+                                        "routes": {
+                                            "InvalidValue": "out"
+                                        },
+                                        "breaks": false,
+                                        "file": "src/Application/SignUp/Component/CheckPassword.php",
+                                        "line": 15
+                                    }
+                                ]
+                            },
+                            {
+                                "name": "confirmPassword",
+                                "inputType": "NewUser",
+                                "value": [
+                                    "string"
+                                ],
+                                "errors": [
+                                    "InvalidValue"
+                                ],
+                                "throws": null,
+                                "broken": false,
+                                "stages": [
+                                    {
+                                        "id": "1.0.0.confirmPassword.0",
+                                        "kind": "step",
+                                        "title": "CheckConfirmation",
+                                        "detail": "Turnout\\Demo\\Application\\SignUp\\Component\\CheckConfirmation",
+                                        "inputType": "NewUser",
+                                        "value": [
+                                            "string"
+                                        ],
+                                        "errors": [
+                                            "InvalidValue"
+                                        ],
+                                        "routes": {
+                                            "InvalidValue": "out"
+                                        },
+                                        "breaks": false,
+                                        "file": "src/Application/SignUp/Component/CheckConfirmation.php",
+                                        "line": 15
+                                    }
+                                ]
+                            },
+                            {
+                                "name": "terms",
+                                "inputType": "NewUser",
+                                "value": [
+                                    "bool"
+                                ],
+                                "errors": [
+                                    "InvalidValue"
+                                ],
+                                "throws": null,
+                                "broken": false,
+                                "stages": [
+                                    {
+                                        "id": "1.0.0.terms.0",
+                                        "kind": "step",
+                                        "title": "CheckTerms",
+                                        "detail": "Turnout\\Demo\\Application\\SignUp\\Component\\CheckTerms",
+                                        "inputType": "NewUser",
+                                        "value": [
+                                            "bool"
+                                        ],
+                                        "errors": [
+                                            "InvalidValue"
+                                        ],
+                                        "routes": {
+                                            "InvalidValue": "out"
+                                        },
+                                        "breaks": false,
+                                        "file": "src/Application/SignUp/Component/CheckTerms.php",
+                                        "line": 15
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        "id": "1.0.1",
+                        "kind": "step",
+                        "title": "NewAccount",
+                        "detail": "Turnout\\Demo\\Application\\SignUp\\Component\\NewAccount",
+                        "inputType": "ValidSignUp",
+                        "value": [
+                            "Account"
+                        ],
+                        "errors": [],
+                        "routes": {},
+                        "breaks": true,
+                        "file": "src/Application/SignUp/Component/NewAccount.php",
+                        "line": 19
+                    },
+                    {
+                        "id": "1.0.2",
+                        "kind": "step",
+                        "title": "SaveAccount",
+                        "detail": "Turnout\\Demo\\Application\\SignUp\\Component\\SaveAccount",
+                        "inputType": "Account",
+                        "value": [
+                            "User"
+                        ],
+                        "errors": [
+                            "UserAlreadyExists"
+                        ],
+                        "routes": {
+                            "UserAlreadyExists": "1.0.3"
+                        },
+                        "breaks": true,
+                        "file": "src/Application/SignUp/Component/SaveAccount.php",
+                        "line": 20
+                    },
+                    {
+                        "id": "1.0.3",
+                        "kind": "handler",
+                        "title": "Note a conflict",
+                        "detail": "Turnout\\Demo\\Application\\Shared\\Component\\NoteConflict",
+                        "inputType": "UserAlreadyExists",
+                        "value": [],
+                        "errors": [
+                            "UserAlreadyExists"
+                        ],
+                        "routes": {
+                            "UserAlreadyExists": "out"
+                        },
+                        "breaks": false,
+                        "file": "src/Application/Shared/Component/NoteConflict.php",
+                        "line": 19,
+                        "pipeline": {
+                            "madeBy": "Turnout\\Demo\\Application\\Shared\\Component\\NoteConflict",
+                            "file": "src/Application/Shared/Component/NoteConflict.php",
+                            "line": 19,
+                            "name": "Note a conflict",
+                            "inputType": "UserAlreadyExists",
+                            "value": [
+                                "UserAlreadyExists"
+                            ],
+                            "errors": [
+                                "UserAlreadyExists"
+                            ],
+                            "throws": null,
+                            "broken": false,
+                            "stages": [
+                                {
+                                    "id": "1.0.3.0.0",
+                                    "kind": "tee",
+                                    "title": "LogConflict",
+                                    "detail": "Turnout\\Demo\\Application\\Shared\\Component\\LogConflict",
+                                    "inputType": "UserAlreadyExists",
+                                    "value": [
+                                        "UserAlreadyExists"
+                                    ],
+                                    "errors": [
+                                        "LogUnavailable"
+                                    ],
+                                    "routes": {
+                                        "LogUnavailable": "1.0.3.0.1"
+                                    },
+                                    "breaks": false,
+                                    "file": "src/Application/Shared/Component/LogConflict.php",
+                                    "line": 24
+                                },
+                                {
+                                    "id": "1.0.3.0.1",
+                                    "kind": "handler",
+                                    "title": "ConflictWithoutLog",
+                                    "detail": "Turnout\\Demo\\Application\\Shared\\Component\\ConflictWithoutLog",
+                                    "inputType": "LogUnavailable",
+                                    "value": [],
+                                    "errors": [
+                                        "UserAlreadyExists"
+                                    ],
+                                    "routes": {
+                                        "UserAlreadyExists": "out"
+                                    },
+                                    "breaks": false,
+                                    "file": "src/Application/Shared/Component/ConflictWithoutLog.php",
+                                    "line": 15,
+                                    "takes": [
+                                        "LogUnavailable"
+                                    ]
+                                }
+                            ]
+                        },
+                        "takes": [
+                            "UserAlreadyExists"
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "id": "2",
+            "kind": "step",
+            "title": "SaySignedUp",
+            "detail": "Turnout\\Demo\\Presentation\\Cli\\SignUp\\SaySignedUp",
+            "inputType": "User",
+            "value": [
+                "Outcome"
+            ],
+            "errors": [],
+            "routes": {},
+            "breaks": false,
+            "file": "src/Presentation/Cli/SignUp/SaySignedUp.php",
+            "line": 15
+        },
+        {
+            "id": "3",
+            "kind": "handler",
+            "title": "ReportProblems",
+            "detail": "Turnout\\Demo\\Presentation\\Cli\\SignUp\\ReportProblems",
+            "inputType": "Invalid<InvalidValue>",
+            "value": [
+                "Outcome"
+            ],
+            "errors": [],
+            "routes": {},
+            "breaks": false,
+            "file": "src/Presentation/Cli/SignUp/ReportProblems.php",
+            "line": 17,
+            "takes": [
+                "Invalid"
+            ]
+        },
+        {
+            "id": "4",
+            "kind": "handler",
+            "title": "AnswerTaken",
+            "detail": "Turnout\\Demo\\Presentation\\Cli\\Answer\\AnswerTaken",
+            "inputType": "UserAlreadyExists",
+            "value": [
+                "Outcome"
+            ],
+            "errors": [],
+            "routes": {},
+            "breaks": false,
+            "file": "src/Presentation/Cli/Answer/AnswerTaken.php",
+            "line": 15,
+            "takes": [
+                "UserAlreadyExists"
+            ]
+        },
+        {
+            "id": "5",
+            "kind": "handler",
+            "title": "Something broke",
+            "detail": "Turnout\\Console\\SomethingBroke",
+            "inputType": "BrokenPipe",
+            "value": [
+                "Outcome"
+            ],
+            "errors": [],
+            "routes": {},
+            "breaks": false,
+            "file": "vendor/tkotosz/turnout/src/Console/SomethingBroke.php",
+            "line": 18,
+            "takes": [
+                "BrokenPipe"
+            ]
+        }
+    ],
+    "types": {
+        "Account": {
+            "name": "Turnout\\Demo\\Application\\SignUp\\Data\\Account",
+            "kind": "class",
+            "file": "src/Application/SignUp/Data/Account.php",
+            "line": 11,
+            "summary": "A user to keep, with the password they chose.",
+            "fields": [
+                {
+                    "name": "user",
+                    "type": "User"
+                },
+                {
+                    "name": "password",
+                    "type": "string"
+                }
+            ]
+        },
+        "BrokenPipe": {
+            "name": "Turnout\\Pipeline\\BrokenPipe",
+            "kind": "class",
+            "file": "vendor/tkotosz/turnout-pipeline/src/BrokenPipe.php",
+            "line": 18,
+            "summary": "What an exception thrown by a step, tee or error handler becomes: a domain error on the error track, holding the exception and where it came from (`$step`: its class, its function, or the closure's file and line; `$name`: the name it was given, if any), so nothing escapes a pipeline unhandled.",
+            "fields": [
+                {
+                    "name": "exception",
+                    "type": "Throwable"
+                },
+                {
+                    "name": "step",
+                    "type": "string"
+                },
+                {
+                    "name": "name",
+                    "type": "?string"
+                },
+                {
+                    "name": "hint",
+                    "type": "?string"
+                }
+            ]
+        },
+        "EmailAddress": {
+            "name": "Turnout\\Demo\\Domain\\EmailAddress",
+            "kind": "class",
+            "file": "src/Domain/EmailAddress.php",
+            "line": 10,
+            "summary": "An email address: with an @, at least."
+        },
+        "Invalid": {
+            "name": "Turnout\\Pipeline\\Invalid",
+            "kind": "class",
+            "file": "vendor/tkotosz/turnout-pipeline/src/Invalid.php",
+            "line": 18,
+            "summary": "What `Pipeline::validateAll()` and `Pipeline::validateEach()` give when anything failed: one domain error holding every problem, by where it came from: the part's name, or the item's position.",
+            "fields": [
+                {
+                    "name": "errors",
+                    "type": "non-empty-array<array-key, TErr>"
+                }
+            ]
+        },
+        "InvalidValue": {
+            "name": "Turnout\\Demo\\Domain\\InvalidValue",
+            "kind": "class",
+            "file": "src/Domain/InvalidValue.php",
+            "line": 11,
+            "summary": "A value that is not right, and what it should be, to tell the person: \"at least 2 characters\".",
+            "fields": [
+                {
+                    "name": "what",
+                    "type": "string"
+                }
+            ]
+        },
+        "LogUnavailable": {
+            "name": "Turnout\\Demo\\Application\\Shared\\Error\\LogUnavailable",
+            "kind": "class",
+            "file": "src/Application/Shared/Error/LogUnavailable.php",
+            "line": 12,
+            "summary": "The conflict could not be logged: it holds the conflict, so it can still be answered.",
+            "fields": [
+                {
+                    "name": "conflict",
+                    "type": "UserAlreadyExists"
+                },
+                {
+                    "name": "why",
+                    "type": "string"
+                }
+            ]
+        },
+        "NewUser": {
+            "name": "Turnout\\Demo\\Application\\SignUp\\Data\\NewUser",
+            "kind": "class",
+            "file": "src/Application/SignUp/Data/NewUser.php",
+            "line": 10,
+            "summary": "A sign-up as given, not checked yet: every field a string, one not given empty.",
+            "fields": [
+                {
+                    "name": "name",
+                    "type": "string"
+                },
+                {
+                    "name": "email",
+                    "type": "string"
+                },
+                {
+                    "name": "password",
+                    "type": "string"
+                },
+                {
+                    "name": "confirmPassword",
+                    "type": "string"
+                },
+                {
+                    "name": "terms",
+                    "type": "string"
+                }
+            ]
+        },
+        "NoneAccepted": {
+            "name": "Turnout\\Pipeline\\NoneAccepted",
+            "kind": "class",
+            "file": "vendor/tkotosz/turnout-pipeline/src/NoneAccepted.php",
+            "line": 10,
+            "summary": "No pipeline of a `Pipeline::choose()` took the input: what each gave instead, in order.",
+            "fields": [
+                {
+                    "name": "declined",
+                    "type": "list<NotAccepted>"
+                }
+            ]
+        },
+        "NotAccepted": {
+            "name": "Turnout\\Pipeline\\NotAccepted",
+            "kind": "class",
+            "file": "vendor/tkotosz/turnout-pipeline/src/NotAccepted.php",
+            "line": 16,
+            "summary": "What a guard step returns when a pipeline does not take its input: `Pipeline::choose()` tries the next one.",
+            "fields": [
+                {
+                    "name": "reason",
+                    "type": "string"
+                },
+                {
+                    "name": "because",
+                    "type": "?object"
+                }
+            ]
+        },
+        "Outcome": {
+            "name": "Turnout\\Console\\Outcome",
+            "kind": "class",
+            "file": "vendor/tkotosz/turnout/src/Console/Outcome.php",
+            "line": 15,
+            "summary": "What a console command's pipeline gives back: the exit code and the messages to write, in order.",
+            "fields": [
+                {
+                    "name": "code",
+                    "type": "int"
+                },
+                {
+                    "name": "messages",
+                    "type": "list<Message>"
+                }
+            ]
+        },
+        "SignUpInput": {
+            "name": "Turnout\\Demo\\Presentation\\Cli\\SignUp\\SignUpInput",
+            "kind": "class",
+            "file": "src/Presentation/Cli/SignUp/SignUpInput.php",
+            "line": 16,
+            "summary": "`users:sign-up <name> <email> [<password>] [--terms]`, as an object; the password asked for, hidden, when it was not typed.",
+            "fields": [
+                {
+                    "name": "name",
+                    "type": "string"
+                },
+                {
+                    "name": "email",
+                    "type": "string"
+                },
+                {
+                    "name": "password",
+                    "type": "string"
+                },
+                {
+                    "name": "terms",
+                    "type": "bool"
+                }
+            ]
+        },
+        "User": {
+            "name": "Turnout\\Demo\\Domain\\User",
+            "kind": "class",
+            "file": "src/Domain/User.php",
+            "line": 10,
+            "summary": "A user: an id, a name, unique, and an email address, unique too.",
+            "fields": [
+                {
+                    "name": "id",
+                    "type": "UserId"
+                },
+                {
+                    "name": "name",
+                    "type": "UserName"
+                },
+                {
+                    "name": "email",
+                    "type": "EmailAddress"
+                }
+            ]
+        },
+        "UserAlreadyExists": {
+            "name": "Turnout\\Demo\\Domain\\UserAlreadyExists",
+            "kind": "class",
+            "file": "src/Domain/UserAlreadyExists.php",
+            "line": 11,
+            "summary": "A user with this name or email address is kept already.",
+            "fields": [
+                {
+                    "name": "field",
+                    "type": "'name'|'email'"
+                },
+                {
+                    "name": "value",
+                    "type": "string"
+                }
+            ]
+        },
+        "UserName": {
+            "name": "Turnout\\Demo\\Domain\\UserName",
+            "kind": "class",
+            "file": "src/Domain/UserName.php",
+            "line": 10,
+            "summary": "A user's name: at least 2 characters."
+        },
+        "ValidSignUp": {
+            "name": "Turnout\\Demo\\Application\\SignUp\\Data\\ValidSignUp",
+            "kind": "class",
+            "file": "src/Application/SignUp/Data/ValidSignUp.php",
+            "line": 16,
+            "summary": "A sign-up whose every field passed its check: what the checks gave, by field (`validateAll`'s `into`).",
+            "fields": [
+                {
+                    "name": "name",
+                    "type": "UserName"
+                },
+                {
+                    "name": "email",
+                    "type": "EmailAddress"
+                },
+                {
+                    "name": "password",
+                    "type": "string"
+                },
+                {
+                    "name": "confirmPassword",
+                    "type": "string"
+                },
+                {
+                    "name": "terms",
+                    "type": "bool"
+                }
+            ]
+        }
+    }
+}

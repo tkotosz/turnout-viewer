@@ -5,6 +5,9 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  # Weekly run, to notice when a new PHP, PHPUnit or PHPStan release breaks something
+  schedule:
+    - cron: '0 1 * * 6'
 
 permissions:
   contents: read
@@ -14,30 +17,105 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+# The job names are the required checks of the "CI must pass" ruleset: rename a job or change
+# the matrix, and update the ruleset with it.
 jobs:
-  checks:
+  tests:
+    name: PHP ${{ matrix.php }}${{ matrix.lowest && ', lowest dependencies' || '' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # every PHP version composer.json allows (>=8.4)
+          - { php: '8.4' }
+          - { php: '8.5' }
+          - { php: '8.6' }
+          # the lowest versions of the dependencies composer.json allows
+          - { php: '8.4', lowest: true }
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+          tools: composer:v2
+
+      - name: Validate composer.json
+        run: composer validate --strict
+
+      - name: Install dependencies
+        run: composer update --no-interaction --no-progress ${{ matrix.lowest && '--prefer-lowest' || '' }}
+
+      - name: Run the tests
+        run: vendor/bin/phpunit
+
+      - name: Run PHPStan (level max)
+        run: vendor/bin/phpstan analyse --no-progress
+
+  style:
+    name: Code style
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+          tools: composer:v2
+
+      - name: Install dependencies
+        run: composer update --no-interaction --no-progress
+
+      # PSR-12 (phpcs.xml.dist); vendor/bin/phpcbf fixes what it reports
+      - name: Run PHP_CodeSniffer
+        run: vendor/bin/phpcs
+
+  mutation:
+    name: Mutation testing
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: pcov
+          tools: composer:v2, infection
+
+      - name: Install dependencies
+        run: composer update --no-interaction --no-progress
+
+      - name: Run Infection (the share of covered mutants caught set in infection.json5)
+        run: infection --threads=max --no-progress --show-mutations
+
+  web:
     name: Types, lint, formatting, unit tests
     runs-on: ubuntu-24.04
     timeout-minutes: 10
-    defaults:
-      run:
-        working-directory: viewer
     steps:
       - uses: actions/checkout@v7
-        with:
-          path: viewer
 
-      # the JSON Schemas the server checks documents against, and the types they give (beside it)
-      - uses: actions/checkout@v7
+      # the types generated from the JSON Schemas come with the Composer package tkotosz/turnout-schemas
+      - uses: shivammathur/setup-php@v2
         with:
-          repository: ${{ github.repository_owner }}/turnout-schemas
-          path: schemas
+          php-version: '8.4'
+          coverage: none
+          tools: composer:v2
+
+      - name: Install the PHP dependencies
+        run: composer update --no-interaction --no-progress
 
       - uses: actions/setup-node@v7
         with:
-          node-version: 26
+          # the exact version: the committed build is checked byte for byte against a new one
+          node-version: '26.10.0'
           cache: npm
-          cache-dependency-path: viewer/package-lock.json
 
       - name: Install dependencies
         run: npm ci
@@ -45,45 +123,37 @@ jobs:
       - name: Check
         run: npm run check
 
-      - name: Build
-        run: npm run build
+  build:
+    name: The build is up to date
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26.10.0'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # dist/ is what the package serves: built from apps/ and packages/ and committed with them
+      - name: Build, and compare with the committed dist/
+        run: |
+          npm run build
+          if [ -n "$(git status --porcelain -- dist)" ]; then
+            git status --short -- dist
+            echo "::error::dist/ is not the build of this source: run npm run build and commit dist/"
+            exit 1
+          fi
 
   e2e:
-    name: In a browser, started on the demo's documents
+    name: In a browser, on the demo's documents
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      # side by side, as on a developer's machine: viewer/, the demo writing the documents in demo/, and
-      # the packages it takes from beside it until published (the library, the PHPStan extensions)
       - uses: actions/checkout@v7
-        with:
-          path: viewer
-
-      # a private repository needs a token with read access
-      - uses: actions/checkout@v7
-        with:
-          repository: ${{ github.repository_owner }}/turnout-pipeline
-          path: pipeline
-
-      - uses: actions/checkout@v7
-        with:
-          repository: ${{ github.repository_owner }}/turnout-demo
-          path: demo
-
-      - uses: actions/checkout@v7
-        with:
-          repository: ${{ github.repository_owner }}/turnout-phpstan
-          path: phpstan-extension
-
-      - uses: actions/checkout@v7
-        with:
-          repository: tkotosz/phpstan-no-throw # a package of its own (tkotosz/), not Turnout's
-          path: phpstan-no-throw
-
-      - uses: actions/checkout@v7
-        with:
-          repository: ${{ github.repository_owner }}/turnout-schemas
-          path: schemas
 
       - uses: shivammathur/setup-php@v2
         with:
@@ -91,25 +161,21 @@ jobs:
           coverage: none
           tools: composer:v2
 
-      - name: Install the demo's dependencies
-        working-directory: demo
-        run: composer install --no-interaction --no-progress
+      - name: Install the PHP dependencies
+        run: composer update --no-interaction --no-progress
 
       - uses: actions/setup-node@v7
         with:
-          node-version: 26
+          node-version: '26.10.0'
           cache: npm
-          cache-dependency-path: viewer/package-lock.json
 
       - name: Install dependencies and the browser
-        working-directory: viewer
         run: |
           npm ci
           npx playwright install --with-deps chromium
 
-      # built, started on the documents the demo writes, and driven in Chromium
+      # bin/turnout-viewer started on the committed documents, and driven in Chromium
       - name: End-to-end checks
-        working-directory: viewer
         run: |
           npm run build
           npm run e2e

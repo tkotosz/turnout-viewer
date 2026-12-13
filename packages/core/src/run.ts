@@ -446,3 +446,15 @@ function idsIn(pipeline: Pipeline): string[] {
     ...[...(stage.pipeline ? [stage.pipeline] : []), ...(stage.choices ?? []), ...(stage.parts ?? [])].flatMap(idsIn),
   ]);
 }
+
+/**
+ * Whether a run went through the version of the pipeline shown: a run recorded on another version
+ * names stages that may no longer be where they were. Either side without a version (written
+ * before versions) is taken as the same.
+ */
+export function sameVersion(
+  run: { version?: string | undefined },
+  pipeline: { version?: string | undefined },
+): boolean {
+  return run.version === undefined || pipeline.version === undefined || run.version === pipeline.version;
+}

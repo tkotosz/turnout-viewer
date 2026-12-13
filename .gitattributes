@@ -1,0 +1,25 @@
+# Left out of the package: Composer installs what `git archive` gives (dist/, src/, bin/,
+# composer.json, README.md, LICENSE). The TypeScript source and the tests stay in the repository.
+/.github             export-ignore
+/apps                export-ignore
+/docs                export-ignore
+/packages            export-ignore
+/tests               export-ignore
+/.gitattributes      export-ignore
+/.gitignore          export-ignore
+/.prettierignore     export-ignore
+/.prettierrc.json    export-ignore
+/AGENTS.md           export-ignore
+/eslint.config.js    export-ignore
+/infection.json5     export-ignore
+/package.json        export-ignore
+/package-lock.json   export-ignore
+/phpcs.xml.dist      export-ignore
+/phpstan.dist.neon   export-ignore
+/phpunit.xml.dist    export-ignore
+/tsconfig.base.json  export-ignore
+/tsconfig.json       export-ignore
+
+# the build, made from apps/ and packages/ (npm run build): folded in GitHub's diffs
+/dist/**             linguist-generated
+/apps/web/e2e/documents/** linguist-generated

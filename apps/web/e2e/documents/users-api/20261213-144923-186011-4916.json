@@ -1,0 +1,555 @@
+{
+    "format": "turnout.trace/1",
+    "id": "20261213-144923-186011-4916",
+    "pipeline": "Users API",
+    "version": "35cb610742c8",
+    "label": "GET /users",
+    "at": "2026-12-13T14:49:23+00:00",
+    "ms": 1.671,
+    "outcome": "value",
+    "failed": false,
+    "input": {
+        "type": "ServerRequest",
+        "text": "ServerRequest(method: \"GET\", path: \"/users\", headers: array(1))",
+        "full": {
+            "@": "ServerRequest",
+            "method": "GET",
+            "path": "/users",
+            "headers": {
+                "Accept": "text/csv"
+            }
+        }
+    },
+    "result": {
+        "type": "Response",
+        "text": "Response(status: 200, headers: array(2), body: \"name,url\nada,/users/ada\nalan,/users/ala…\")",
+        "full": {
+            "@": "Response",
+            "status": 200,
+            "headers": {
+                "Content-Type": "text/csv; charset=utf-8",
+                "Vary": "Accept"
+            },
+            "body": "name,url\nada,/users/ada\nalan,/users/alan\n"
+        }
+    },
+    "events": [
+        {
+            "stage": "0",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"GET\", path: \"/users\", headers: array(1))",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "GET",
+                    "path": "/users",
+                    "headers": {
+                        "Accept": "text/csv"
+                    }
+                }
+            },
+            "ms": 0.092
+        },
+        {
+            "stage": "0",
+            "event": "out",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"GET\", path: \"/users\", headers: array(1))",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "GET",
+                    "path": "/users",
+                    "headers": {
+                        "Accept": "text/csv"
+                    }
+                }
+            },
+            "ms": 0.145
+        },
+        {
+            "stage": "1",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"GET\", path: \"/users\", headers: array(1))",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "GET",
+                    "path": "/users",
+                    "headers": {
+                        "Accept": "text/csv"
+                    }
+                }
+            },
+            "ms": 0.212
+        },
+        {
+            "stage": "1.0.0",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"GET\", path: \"/users\", headers: array(1))",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "GET",
+                    "path": "/users",
+                    "headers": {
+                        "Accept": "text/csv"
+                    }
+                }
+            },
+            "ms": 0.265
+        },
+        {
+            "stage": "1.0.0",
+            "event": "out",
+            "value": {
+                "type": "NotAccepted",
+                "error": true,
+                "text": "NotAccepted(reason: \"not POST /users\", because: OtherMethod(allowed: \"POST\"))",
+                "full": {
+                    "@": "NotAccepted",
+                    "reason": "not POST /users",
+                    "because": {
+                        "@": "OtherMethod",
+                        "allowed": "POST"
+                    }
+                }
+            },
+            "ms": 0.305
+        },
+        {
+            "stage": "1.1.0",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"GET\", path: \"/users\", headers: array(1))",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "GET",
+                    "path": "/users",
+                    "headers": {
+                        "Accept": "text/csv"
+                    }
+                }
+            },
+            "ms": 0.361
+        },
+        {
+            "stage": "1.1.0",
+            "event": "out",
+            "value": {
+                "type": "NotAccepted",
+                "error": true,
+                "text": "NotAccepted(reason: \"not POST /users/import\", because: null)",
+                "full": {
+                    "@": "NotAccepted",
+                    "reason": "not POST /users/import",
+                    "because": null
+                }
+            },
+            "ms": 0.405
+        },
+        {
+            "stage": "1.2.0",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"GET\", path: \"/users\", headers: array(1))",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "GET",
+                    "path": "/users",
+                    "headers": {
+                        "Accept": "text/csv"
+                    }
+                }
+            },
+            "ms": 0.474
+        },
+        {
+            "stage": "1.2.0",
+            "event": "out",
+            "value": {
+                "type": "Matched",
+                "text": "Matched(request: ServerRequest(method: \"GET\", path: \"/users\", headers: array(1)), route: …",
+                "full": {
+                    "@": "Matched",
+                    "request": {
+                        "@": "ServerRequest",
+                        "method": "GET",
+                        "path": "/users",
+                        "headers": {
+                            "Accept": "text/csv"
+                        }
+                    },
+                    "route": "GET /users",
+                    "params": []
+                }
+            },
+            "ms": 0.547
+        },
+        {
+            "stage": "1.2.1",
+            "event": "in",
+            "value": {
+                "type": "Matched",
+                "text": "Matched(request: ServerRequest(method: \"GET\", path: \"/users\", headers: array(1)), route: …",
+                "full": {
+                    "@": "Matched",
+                    "request": {
+                        "@": "ServerRequest",
+                        "method": "GET",
+                        "path": "/users",
+                        "headers": {
+                            "Accept": "text/csv"
+                        }
+                    },
+                    "route": "GET /users",
+                    "params": []
+                }
+            },
+            "ms": 0.641
+        },
+        {
+            "stage": "1.2.1",
+            "event": "out",
+            "value": {
+                "type": "Negotiated",
+                "text": "Negotiated(value: Matched(request: ServerRequest, route: \"GET /users\", params: list(0)), …",
+                "full": {
+                    "@": "Negotiated",
+                    "value": {
+                        "@": "Matched",
+                        "request": {
+                            "@": "ServerRequest",
+                            "method": "GET",
+                            "path": "/users",
+                            "headers": {
+                                "Accept": "text/csv"
+                            }
+                        },
+                        "route": "GET /users",
+                        "params": []
+                    },
+                    "type": "text/csv"
+                }
+            },
+            "ms": 0.785
+        },
+        {
+            "stage": "1.2.2",
+            "event": "in",
+            "value": {
+                "type": "Negotiated",
+                "text": "Negotiated(value: Matched(request: ServerRequest, route: \"GET /users\", params: list(0)), …",
+                "full": {
+                    "@": "Negotiated",
+                    "value": {
+                        "@": "Matched",
+                        "request": {
+                            "@": "ServerRequest",
+                            "method": "GET",
+                            "path": "/users",
+                            "headers": {
+                                "Accept": "text/csv"
+                            }
+                        },
+                        "route": "GET /users",
+                        "params": []
+                    },
+                    "type": "text/csv"
+                }
+            },
+            "ms": 0.865
+        },
+        {
+            "stage": "1.2.2.type.0",
+            "event": "in",
+            "value": {
+                "type": "Negotiated",
+                "text": "Negotiated(value: Matched(request: ServerRequest, route: \"GET /users\", params: list(0)), …",
+                "full": {
+                    "@": "Negotiated",
+                    "value": {
+                        "@": "Matched",
+                        "request": {
+                            "@": "ServerRequest",
+                            "method": "GET",
+                            "path": "/users",
+                            "headers": {
+                                "Accept": "text/csv"
+                            }
+                        },
+                        "route": "GET /users",
+                        "params": []
+                    },
+                    "type": "text/csv"
+                }
+            },
+            "ms": 0.933
+        },
+        {
+            "stage": "1.2.2.type.0",
+            "event": "out",
+            "value": {
+                "type": "string",
+                "text": "\"text/csv\"",
+                "full": "text/csv"
+            },
+            "ms": 0.949
+        },
+        {
+            "stage": "1.2.2.users.0",
+            "event": "in",
+            "value": {
+                "type": "Negotiated",
+                "text": "Negotiated(value: Matched(request: ServerRequest, route: \"GET /users\", params: list(0)), …",
+                "full": {
+                    "@": "Negotiated",
+                    "value": {
+                        "@": "Matched",
+                        "request": {
+                            "@": "ServerRequest",
+                            "method": "GET",
+                            "path": "/users",
+                            "headers": {
+                                "Accept": "text/csv"
+                            }
+                        },
+                        "route": "GET /users",
+                        "params": []
+                    },
+                    "type": "text/csv"
+                }
+            },
+            "ms": 1.013
+        },
+        {
+            "stage": "1.2.2.users.0",
+            "event": "out",
+            "value": {
+                "type": "PageOfUsers",
+                "text": "PageOfUsers(page: 1, perPage: 20)",
+                "full": {
+                    "@": "PageOfUsers",
+                    "page": 1,
+                    "perPage": 20
+                }
+            },
+            "ms": 1.056
+        },
+        {
+            "stage": "1.2.2.users.1",
+            "event": "in",
+            "value": {
+                "type": "PageOfUsers",
+                "text": "PageOfUsers(page: 1, perPage: 20)",
+                "full": {
+                    "@": "PageOfUsers",
+                    "page": 1,
+                    "perPage": 20
+                }
+            },
+            "ms": 1.091
+        },
+        {
+            "stage": "1.2.2.users.1.0.0",
+            "event": "in",
+            "value": {
+                "type": "PageOfUsers",
+                "text": "PageOfUsers(page: 1, perPage: 20)",
+                "full": {
+                    "@": "PageOfUsers",
+                    "page": 1,
+                    "perPage": 20
+                }
+            },
+            "ms": 1.134
+        },
+        {
+            "stage": "1.2.2.users.1.0.0",
+            "event": "out",
+            "value": {
+                "type": "Listing",
+                "text": "Listing(users: list(2), page: 1, pages: 1)",
+                "full": {
+                    "@": "Listing",
+                    "users": [
+                        {
+                            "@": "ListedUser",
+                            "name": "ada",
+                            "email": "ada@example.com"
+                        },
+                        {
+                            "@": "ListedUser",
+                            "name": "alan",
+                            "email": "alan@example.org"
+                        }
+                    ],
+                    "page": 1,
+                    "pages": 1
+                }
+            },
+            "ms": 1.269
+        },
+        {
+            "stage": "1.2.2.users.1.0.1",
+            "event": "in",
+            "value": {
+                "type": "Listing",
+                "text": "Listing(users: list(2), page: 1, pages: 1)",
+                "full": {
+                    "@": "Listing",
+                    "users": [
+                        {
+                            "@": "ListedUser",
+                            "name": "ada",
+                            "email": "ada@example.com"
+                        },
+                        {
+                            "@": "ListedUser",
+                            "name": "alan",
+                            "email": "alan@example.org"
+                        }
+                    ],
+                    "page": 1,
+                    "pages": 1
+                }
+            },
+            "ms": 1.32
+        },
+        {
+            "stage": "1.2.2.users.1.0.1",
+            "event": "out",
+            "value": {
+                "type": "null",
+                "text": "null",
+                "full": null
+            },
+            "ms": 1.339
+        },
+        {
+            "stage": "1.2.2.users.1",
+            "event": "out",
+            "value": {
+                "type": "Listing",
+                "text": "Listing(users: list(2), page: 1, pages: 1)",
+                "full": {
+                    "@": "Listing",
+                    "users": [
+                        {
+                            "@": "ListedUser",
+                            "name": "ada",
+                            "email": "ada@example.com"
+                        },
+                        {
+                            "@": "ListedUser",
+                            "name": "alan",
+                            "email": "alan@example.org"
+                        }
+                    ],
+                    "page": 1,
+                    "pages": 1
+                }
+            },
+            "ms": 1.377
+        },
+        {
+            "stage": "1.2.2",
+            "event": "out",
+            "value": {
+                "type": "array(2)",
+                "text": "array(2)",
+                "full": {
+                    "type": "text/csv",
+                    "users": {
+                        "@": "Listing",
+                        "users": [
+                            {
+                                "@": "ListedUser",
+                                "name": "ada",
+                                "email": "ada@example.com"
+                            },
+                            {
+                                "@": "ListedUser",
+                                "name": "alan",
+                                "email": "alan@example.org"
+                            }
+                        ],
+                        "page": 1,
+                        "pages": 1
+                    }
+                }
+            },
+            "ms": 1.41
+        },
+        {
+            "stage": "1.2.3",
+            "event": "in",
+            "value": {
+                "type": "array(2)",
+                "text": "array(2)",
+                "full": {
+                    "type": "text/csv",
+                    "users": {
+                        "@": "Listing",
+                        "users": [
+                            {
+                                "@": "ListedUser",
+                                "name": "ada",
+                                "email": "ada@example.com"
+                            },
+                            {
+                                "@": "ListedUser",
+                                "name": "alan",
+                                "email": "alan@example.org"
+                            }
+                        ],
+                        "page": 1,
+                        "pages": 1
+                    }
+                }
+            },
+            "ms": 1.5
+        },
+        {
+            "stage": "1.2.3",
+            "event": "out",
+            "value": {
+                "type": "Response",
+                "text": "Response(status: 200, headers: array(2), body: \"name,url\nada,/users/ada\nalan,/users/ala…\")",
+                "full": {
+                    "@": "Response",
+                    "status": 200,
+                    "headers": {
+                        "Content-Type": "text/csv; charset=utf-8",
+                        "Vary": "Accept"
+                    },
+                    "body": "name,url\nada,/users/ada\nalan,/users/alan\n"
+                }
+            },
+            "ms": 1.611
+        },
+        {
+            "stage": "1",
+            "event": "out",
+            "value": {
+                "type": "Response",
+                "text": "Response(status: 200, headers: array(2), body: \"name,url\nada,/users/ada\nalan,/users/ala…\")",
+                "full": {
+                    "@": "Response",
+                    "status": 200,
+                    "headers": {
+                        "Content-Type": "text/csv; charset=utf-8",
+                        "Vary": "Accept"
+                    },
+                    "body": "name,url\nada,/users/ada\nalan,/users/alan\n"
+                }
+            },
+            "ms": 1.649
+        }
+    ]
+}

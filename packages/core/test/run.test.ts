@@ -10,6 +10,7 @@ import {
   type Pipeline,
   pipelineBoard,
   pretty,
+  sameVersion,
   progressOf,
   runOn,
   shown,
@@ -356,5 +357,14 @@ describe('a step that asks', () => {
     const running = runOn(deleting, upTo(trace, at)).get(deleteMatches().id);
 
     expect(running && tag(running)).toBe('running');
+  });
+});
+
+describe('the version a run ran on', () => {
+  it('replays a run only on the version of the pipeline it ran on', () => {
+    expect(sameVersion({ version: 'v2' }, { version: 'v2' })).toBe(true);
+    expect(sameVersion({ version: 'v1' }, { version: 'v2' })).toBe(false);
+    // written before versions: taken as the same
+    expect(sameVersion({}, { version: 'v2' })).toBe(true);
   });
 });

@@ -1,0 +1,555 @@
+{
+    "format": "turnout.trace/1",
+    "id": "20261213-144923-164457-e405",
+    "pipeline": "Users API",
+    "version": "35cb610742c8",
+    "label": "GET /users",
+    "at": "2026-12-13T14:49:23+00:00",
+    "ms": 1.089,
+    "outcome": "value",
+    "failed": false,
+    "input": {
+        "type": "ServerRequest",
+        "text": "ServerRequest(method: \"GET\", path: \"/users\")",
+        "full": {
+            "@": "ServerRequest",
+            "method": "GET",
+            "path": "/users"
+        }
+    },
+    "result": {
+        "type": "Response",
+        "text": "Response(status: 200, headers: array(2), body: array(3))",
+        "full": {
+            "@": "Response",
+            "status": 200,
+            "headers": {
+                "Content-Type": "application/json",
+                "Vary": "Accept"
+            },
+            "body": {
+                "users": [
+                    {
+                        "name": "ada",
+                        "url": "/users/ada"
+                    },
+                    {
+                        "name": "alan",
+                        "url": "/users/alan"
+                    }
+                ],
+                "page": 1,
+                "pages": 1
+            }
+        }
+    },
+    "events": [
+        {
+            "stage": "0",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"GET\", path: \"/users\")",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "GET",
+                    "path": "/users"
+                }
+            },
+            "ms": 0.133
+        },
+        {
+            "stage": "0",
+            "event": "out",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"GET\", path: \"/users\")",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "GET",
+                    "path": "/users"
+                }
+            },
+            "ms": 0.159
+        },
+        {
+            "stage": "1",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"GET\", path: \"/users\")",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "GET",
+                    "path": "/users"
+                }
+            },
+            "ms": 0.181
+        },
+        {
+            "stage": "1.0.0",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"GET\", path: \"/users\")",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "GET",
+                    "path": "/users"
+                }
+            },
+            "ms": 0.201
+        },
+        {
+            "stage": "1.0.0",
+            "event": "out",
+            "value": {
+                "type": "NotAccepted",
+                "error": true,
+                "text": "NotAccepted(reason: \"not POST /users\", because: OtherMethod(allowed: \"POST\"))",
+                "full": {
+                    "@": "NotAccepted",
+                    "reason": "not POST /users",
+                    "because": {
+                        "@": "OtherMethod",
+                        "allowed": "POST"
+                    }
+                }
+            },
+            "ms": 0.226
+        },
+        {
+            "stage": "1.1.0",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"GET\", path: \"/users\")",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "GET",
+                    "path": "/users"
+                }
+            },
+            "ms": 0.25
+        },
+        {
+            "stage": "1.1.0",
+            "event": "out",
+            "value": {
+                "type": "NotAccepted",
+                "error": true,
+                "text": "NotAccepted(reason: \"not POST /users/import\", because: null)",
+                "full": {
+                    "@": "NotAccepted",
+                    "reason": "not POST /users/import",
+                    "because": null
+                }
+            },
+            "ms": 0.266
+        },
+        {
+            "stage": "1.2.0",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"GET\", path: \"/users\")",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "GET",
+                    "path": "/users"
+                }
+            },
+            "ms": 0.288
+        },
+        {
+            "stage": "1.2.0",
+            "event": "out",
+            "value": {
+                "type": "Matched",
+                "text": "Matched(request: ServerRequest(method: \"GET\", path: \"/users\"), route: \"GET /users\", param…",
+                "full": {
+                    "@": "Matched",
+                    "request": {
+                        "@": "ServerRequest",
+                        "method": "GET",
+                        "path": "/users"
+                    },
+                    "route": "GET /users",
+                    "params": []
+                }
+            },
+            "ms": 0.317
+        },
+        {
+            "stage": "1.2.1",
+            "event": "in",
+            "value": {
+                "type": "Matched",
+                "text": "Matched(request: ServerRequest(method: \"GET\", path: \"/users\"), route: \"GET /users\", param…",
+                "full": {
+                    "@": "Matched",
+                    "request": {
+                        "@": "ServerRequest",
+                        "method": "GET",
+                        "path": "/users"
+                    },
+                    "route": "GET /users",
+                    "params": []
+                }
+            },
+            "ms": 0.345
+        },
+        {
+            "stage": "1.2.1",
+            "event": "out",
+            "value": {
+                "type": "Negotiated",
+                "text": "Negotiated(value: Matched(request: ServerRequest, route: \"GET /users\", params: list(0)), …",
+                "full": {
+                    "@": "Negotiated",
+                    "value": {
+                        "@": "Matched",
+                        "request": {
+                            "@": "ServerRequest",
+                            "method": "GET",
+                            "path": "/users"
+                        },
+                        "route": "GET /users",
+                        "params": []
+                    },
+                    "type": "application/json"
+                }
+            },
+            "ms": 0.575
+        },
+        {
+            "stage": "1.2.2",
+            "event": "in",
+            "value": {
+                "type": "Negotiated",
+                "text": "Negotiated(value: Matched(request: ServerRequest, route: \"GET /users\", params: list(0)), …",
+                "full": {
+                    "@": "Negotiated",
+                    "value": {
+                        "@": "Matched",
+                        "request": {
+                            "@": "ServerRequest",
+                            "method": "GET",
+                            "path": "/users"
+                        },
+                        "route": "GET /users",
+                        "params": []
+                    },
+                    "type": "application/json"
+                }
+            },
+            "ms": 0.609
+        },
+        {
+            "stage": "1.2.2.type.0",
+            "event": "in",
+            "value": {
+                "type": "Negotiated",
+                "text": "Negotiated(value: Matched(request: ServerRequest, route: \"GET /users\", params: list(0)), …",
+                "full": {
+                    "@": "Negotiated",
+                    "value": {
+                        "@": "Matched",
+                        "request": {
+                            "@": "ServerRequest",
+                            "method": "GET",
+                            "path": "/users"
+                        },
+                        "route": "GET /users",
+                        "params": []
+                    },
+                    "type": "application/json"
+                }
+            },
+            "ms": 0.638
+        },
+        {
+            "stage": "1.2.2.type.0",
+            "event": "out",
+            "value": {
+                "type": "string",
+                "text": "\"application/json\"",
+                "full": "application/json"
+            },
+            "ms": 0.647
+        },
+        {
+            "stage": "1.2.2.users.0",
+            "event": "in",
+            "value": {
+                "type": "Negotiated",
+                "text": "Negotiated(value: Matched(request: ServerRequest, route: \"GET /users\", params: list(0)), …",
+                "full": {
+                    "@": "Negotiated",
+                    "value": {
+                        "@": "Matched",
+                        "request": {
+                            "@": "ServerRequest",
+                            "method": "GET",
+                            "path": "/users"
+                        },
+                        "route": "GET /users",
+                        "params": []
+                    },
+                    "type": "application/json"
+                }
+            },
+            "ms": 0.675
+        },
+        {
+            "stage": "1.2.2.users.0",
+            "event": "out",
+            "value": {
+                "type": "PageOfUsers",
+                "text": "PageOfUsers(page: 1, perPage: 20)",
+                "full": {
+                    "@": "PageOfUsers",
+                    "page": 1,
+                    "perPage": 20
+                }
+            },
+            "ms": 0.723
+        },
+        {
+            "stage": "1.2.2.users.1",
+            "event": "in",
+            "value": {
+                "type": "PageOfUsers",
+                "text": "PageOfUsers(page: 1, perPage: 20)",
+                "full": {
+                    "@": "PageOfUsers",
+                    "page": 1,
+                    "perPage": 20
+                }
+            },
+            "ms": 0.738
+        },
+        {
+            "stage": "1.2.2.users.1.0.0",
+            "event": "in",
+            "value": {
+                "type": "PageOfUsers",
+                "text": "PageOfUsers(page: 1, perPage: 20)",
+                "full": {
+                    "@": "PageOfUsers",
+                    "page": 1,
+                    "perPage": 20
+                }
+            },
+            "ms": 0.754
+        },
+        {
+            "stage": "1.2.2.users.1.0.0",
+            "event": "out",
+            "value": {
+                "type": "Listing",
+                "text": "Listing(users: list(2), page: 1, pages: 1)",
+                "full": {
+                    "@": "Listing",
+                    "users": [
+                        {
+                            "@": "ListedUser",
+                            "name": "ada",
+                            "email": "ada@example.com"
+                        },
+                        {
+                            "@": "ListedUser",
+                            "name": "alan",
+                            "email": "alan@example.org"
+                        }
+                    ],
+                    "page": 1,
+                    "pages": 1
+                }
+            },
+            "ms": 0.883
+        },
+        {
+            "stage": "1.2.2.users.1.0.1",
+            "event": "in",
+            "value": {
+                "type": "Listing",
+                "text": "Listing(users: list(2), page: 1, pages: 1)",
+                "full": {
+                    "@": "Listing",
+                    "users": [
+                        {
+                            "@": "ListedUser",
+                            "name": "ada",
+                            "email": "ada@example.com"
+                        },
+                        {
+                            "@": "ListedUser",
+                            "name": "alan",
+                            "email": "alan@example.org"
+                        }
+                    ],
+                    "page": 1,
+                    "pages": 1
+                }
+            },
+            "ms": 0.909
+        },
+        {
+            "stage": "1.2.2.users.1.0.1",
+            "event": "out",
+            "value": {
+                "type": "null",
+                "text": "null",
+                "full": null
+            },
+            "ms": 0.921
+        },
+        {
+            "stage": "1.2.2.users.1",
+            "event": "out",
+            "value": {
+                "type": "Listing",
+                "text": "Listing(users: list(2), page: 1, pages: 1)",
+                "full": {
+                    "@": "Listing",
+                    "users": [
+                        {
+                            "@": "ListedUser",
+                            "name": "ada",
+                            "email": "ada@example.com"
+                        },
+                        {
+                            "@": "ListedUser",
+                            "name": "alan",
+                            "email": "alan@example.org"
+                        }
+                    ],
+                    "page": 1,
+                    "pages": 1
+                }
+            },
+            "ms": 0.941
+        },
+        {
+            "stage": "1.2.2",
+            "event": "out",
+            "value": {
+                "type": "array(2)",
+                "text": "array(2)",
+                "full": {
+                    "type": "application/json",
+                    "users": {
+                        "@": "Listing",
+                        "users": [
+                            {
+                                "@": "ListedUser",
+                                "name": "ada",
+                                "email": "ada@example.com"
+                            },
+                            {
+                                "@": "ListedUser",
+                                "name": "alan",
+                                "email": "alan@example.org"
+                            }
+                        ],
+                        "page": 1,
+                        "pages": 1
+                    }
+                }
+            },
+            "ms": 0.958
+        },
+        {
+            "stage": "1.2.3",
+            "event": "in",
+            "value": {
+                "type": "array(2)",
+                "text": "array(2)",
+                "full": {
+                    "type": "application/json",
+                    "users": {
+                        "@": "Listing",
+                        "users": [
+                            {
+                                "@": "ListedUser",
+                                "name": "ada",
+                                "email": "ada@example.com"
+                            },
+                            {
+                                "@": "ListedUser",
+                                "name": "alan",
+                                "email": "alan@example.org"
+                            }
+                        ],
+                        "page": 1,
+                        "pages": 1
+                    }
+                }
+            },
+            "ms": 0.977
+        },
+        {
+            "stage": "1.2.3",
+            "event": "out",
+            "value": {
+                "type": "Response",
+                "text": "Response(status: 200, headers: array(2), body: array(3))",
+                "full": {
+                    "@": "Response",
+                    "status": 200,
+                    "headers": {
+                        "Content-Type": "application/json",
+                        "Vary": "Accept"
+                    },
+                    "body": {
+                        "users": [
+                            {
+                                "name": "ada",
+                                "url": "/users/ada"
+                            },
+                            {
+                                "name": "alan",
+                                "url": "/users/alan"
+                            }
+                        ],
+                        "page": 1,
+                        "pages": 1
+                    }
+                }
+            },
+            "ms": 1.039
+        },
+        {
+            "stage": "1",
+            "event": "out",
+            "value": {
+                "type": "Response",
+                "text": "Response(status: 200, headers: array(2), body: array(3))",
+                "full": {
+                    "@": "Response",
+                    "status": 200,
+                    "headers": {
+                        "Content-Type": "application/json",
+                        "Vary": "Accept"
+                    },
+                    "body": {
+                        "users": [
+                            {
+                                "name": "ada",
+                                "url": "/users/ada"
+                            },
+                            {
+                                "name": "alan",
+                                "url": "/users/alan"
+                            }
+                        ],
+                        "page": 1,
+                        "pages": 1
+                    }
+                }
+            },
+            "ms": 1.072
+        }
+    ]
+}
