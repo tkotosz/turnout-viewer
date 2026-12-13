@@ -438,6 +438,21 @@ try {
     'a run whose version is not among the files is not replayed, and says so',
   );
   await page.click('.replay .close');
+  // a run kept whose document its schema does not accept: it says why
+  writeFileSync(
+    join(documents, 'users-api', '20200101-000000-000000-0003.json'),
+    JSON.stringify({ ...nowhere, id: '20200101-000000-000000-0003', outcome: 'maybe' }),
+  );
+  await page.goto(`http://127.0.0.1:${port}/Users%20API?run=20200101-000000-000000-0003`);
+  await page.waitForSelector('.replay.missing');
+  check(
+    (await page.locator('.replay.missing').textContent()).includes(
+      "can't be read: not a valid turnout.trace/1 document: /outcome",
+    ),
+    'a run whose document its schema does not accept is not replayed, and says why',
+  );
+  await page.click('.replay .close');
+  rmSync(join(documents, 'users-api', '20200101-000000-000000-0003.json'));
   rmSync(earlier);
   rmSync(join(documents, 'users-api', '20200101-000000-000000-0001.json'));
   rmSync(join(documents, 'users-api', '20200101-000000-000000-0002.json'));

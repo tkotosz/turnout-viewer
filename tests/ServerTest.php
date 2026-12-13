@@ -64,6 +64,7 @@ final class ServerTest extends TestCase
         self::assertEquals($viewer, $server->answer('/Users API/choose-the-endpoint', []));
         self::assertEquals($viewer, $server->answer('/assets', []));
         self::assertEquals($viewer, $server->answer('/../' . basename($this->dist) . '-secret.txt', []));
+        self::assertEquals($viewer, $server->answer("/assets/app.js\0.png", []));
     }
 
     public function testServesThisPackagesBuildByDefault(): void

@@ -25,13 +25,23 @@ import { when } from './time.ts';
 
 type Loaded<T> = { state: 'loading' } | { state: 'failed'; error: string } | { state: 'ready'; data: T };
 
+/** What the server answered instead: its status, and what it said. */
+class Refused extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message);
+  }
+}
+
 async function fetchJson<T>(url: string): Promise<T> {
   const response = await fetch(url);
   const body: unknown = await response.json();
   if (!response.ok) {
     const error =
       typeof body === 'object' && body !== null && 'error' in body ? String(body.error) : response.statusText;
-    throw new Error(error);
+    throw new Refused(error, response.status);
   }
 
   return body as T;
@@ -155,8 +165,11 @@ export function App() {
   /** the pipeline picked, as exported, with the name it was loaded for */
   const [exported, setExported] = useState<Loaded<Pipeline> & { name?: string }>({ state: 'loading' });
   const [runs, setRuns] = useState<Run[]>([]);
-  /** the run in the address, loaded (null: it is not kept here), with the address it was loaded for */
-  const [loadedRun, setLoadedRun] = useState<{ of: string; trace: Trace | null } | null>(null);
+  /**
+   * the run in the address, loaded (null: it is not kept here, or its document can't be read: why),
+   * with the address it was loaded for
+   */
+  const [loadedRun, setLoadedRun] = useState<{ of: string; trace: Trace | null; unreadable?: string } | null>(null);
   /** the pipeline of the version a run ran on, when not the newest (null: not among the documents), with the address it was loaded for */
   const [runBoard, setRunBoard] = useState<{ of: string; pipeline: Pipeline | null } | null>(null);
   /** runs that came in while the viewer was open, shown as new for a moment */
@@ -266,7 +279,14 @@ export function App() {
     let current = true;
     fetchJson<Trace>(`/api/run?name=${encodeURIComponent(picked)}&id=${encodeURIComponent(place.run)}`).then(
       (loaded) => current && setLoadedRun({ of: runAddress, trace: loaded }),
-      () => current && setLoadedRun({ of: runAddress, trace: null }),
+      (error: unknown) =>
+        current &&
+        setLoadedRun({
+          of: runAddress,
+          trace: null,
+          // kept, but its document is not one its schema accepts
+          ...(error instanceof Refused && error.status === 422 ? { unreadable: error.message } : {}),
+        }),
     );
 
     return () => {
@@ -438,7 +458,9 @@ export function App() {
         <nav className="replay missing" aria-label="The run replayed">
           <span className="cursor">
             {runMissing
-              ? 'The run in this address is not kept here (it was recorded elsewhere, or pruned).'
+              ? loadedRun.unreadable !== undefined
+                ? `The run in this address can't be read: ${loadedRun.unreadable}.`
+                : 'The run in this address is not kept here (it was recorded elsewhere, or pruned).'
               : 'This run was recorded on another version of the pipeline, whose document is not among the files: it is not replayed on this one.'}
           </span>
           <button className="close" onClick={stopReplay}>
