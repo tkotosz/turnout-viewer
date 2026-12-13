@@ -1,0 +1,16 @@
+{
+    // Mutation testing: `infection` changes src/ in small ways and checks that a test fails.
+    // When mutants are left that no test can tell apart, say here why.
+    "source": {
+        "directories": ["src"]
+    },
+    "mutators": {
+        "@default": true,
+        // SchemaCheck asks the validator for one error more than it tells, to know there are
+        // more: asking for two more tells the same
+        "IncrementInteger": {
+            "ignore": ["Turnout\\Viewer\\SchemaCheck::__construct"]
+        }
+    },
+    "minCoveredMsi": 95
+}

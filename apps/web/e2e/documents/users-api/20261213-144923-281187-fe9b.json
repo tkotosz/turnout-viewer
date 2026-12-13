@@ -1,0 +1,565 @@
+{
+    "format": "turnout.trace/1",
+    "id": "20261213-144923-281187-fe9b",
+    "pipeline": "Users API",
+    "version": "35cb610742c8",
+    "label": "POST /users",
+    "at": "2026-12-13T14:49:23+00:00",
+    "ms": 0.962,
+    "outcome": "value",
+    "failed": true,
+    "input": {
+        "type": "ServerRequest",
+        "text": "ServerRequest(method: \"POST\", path: \"/users\", headers: array(1), …)",
+        "full": {
+            "@": "ServerRequest",
+            "method": "POST",
+            "path": "/users",
+            "headers": {
+                "Content-Type": "application/x-www-form-urlencoded"
+            },
+            "body": {
+                "name": "linus",
+                "email": "linus@example.com",
+                "password": "***",
+                "confirmPassword": "***",
+                "terms": "yes"
+            }
+        }
+    },
+    "result": {
+        "type": "Response",
+        "text": "Response(status: 500, headers: array(1), body: array(2))",
+        "full": {
+            "@": "Response",
+            "status": 500,
+            "headers": {
+                "Content-Type": "application/problem+json"
+            },
+            "body": {
+                "title": "Something broke",
+                "status": 500
+            }
+        }
+    },
+    "events": [
+        {
+            "stage": "0",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"POST\", path: \"/users\", headers: array(1), …)",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "POST",
+                    "path": "/users",
+                    "headers": {
+                        "Content-Type": "application/x-www-form-urlencoded"
+                    },
+                    "body": {
+                        "name": "linus",
+                        "email": "linus@example.com",
+                        "password": "***",
+                        "confirmPassword": "***",
+                        "terms": "yes"
+                    }
+                }
+            },
+            "ms": 0.052
+        },
+        {
+            "stage": "0",
+            "event": "out",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"POST\", path: \"/users\", headers: array(1), …)",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "POST",
+                    "path": "/users",
+                    "headers": {
+                        "Content-Type": "application/x-www-form-urlencoded"
+                    },
+                    "body": {
+                        "name": "linus",
+                        "email": "linus@example.com",
+                        "password": "***",
+                        "confirmPassword": "***",
+                        "terms": "yes"
+                    }
+                }
+            },
+            "ms": 0.084
+        },
+        {
+            "stage": "1",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"POST\", path: \"/users\", headers: array(1), …)",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "POST",
+                    "path": "/users",
+                    "headers": {
+                        "Content-Type": "application/x-www-form-urlencoded"
+                    },
+                    "body": {
+                        "name": "linus",
+                        "email": "linus@example.com",
+                        "password": "***",
+                        "confirmPassword": "***",
+                        "terms": "yes"
+                    }
+                }
+            },
+            "ms": 0.114
+        },
+        {
+            "stage": "1.0.0",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"POST\", path: \"/users\", headers: array(1), …)",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "POST",
+                    "path": "/users",
+                    "headers": {
+                        "Content-Type": "application/x-www-form-urlencoded"
+                    },
+                    "body": {
+                        "name": "linus",
+                        "email": "linus@example.com",
+                        "password": "***",
+                        "confirmPassword": "***",
+                        "terms": "yes"
+                    }
+                }
+            },
+            "ms": 0.141
+        },
+        {
+            "stage": "1.0.0",
+            "event": "out",
+            "value": {
+                "type": "Matched",
+                "text": "Matched(request: ServerRequest(method: \"POST\", path: \"/users\", headers: array(1), …), rou…",
+                "full": {
+                    "@": "Matched",
+                    "request": {
+                        "@": "ServerRequest",
+                        "method": "POST",
+                        "path": "/users",
+                        "headers": {
+                            "Content-Type": "application/x-www-form-urlencoded"
+                        },
+                        "body": {
+                            "name": "linus",
+                            "email": "linus@example.com",
+                            "password": "***",
+                            "confirmPassword": "***",
+                            "terms": "yes"
+                        }
+                    },
+                    "route": "POST /users",
+                    "params": []
+                }
+            },
+            "ms": 0.181
+        },
+        {
+            "stage": "1.0.1",
+            "event": "in",
+            "value": {
+                "type": "Matched",
+                "text": "Matched(request: ServerRequest(method: \"POST\", path: \"/users\", headers: array(1), …), rou…",
+                "full": {
+                    "@": "Matched",
+                    "request": {
+                        "@": "ServerRequest",
+                        "method": "POST",
+                        "path": "/users",
+                        "headers": {
+                            "Content-Type": "application/x-www-form-urlencoded"
+                        },
+                        "body": {
+                            "name": "linus",
+                            "email": "linus@example.com",
+                            "password": "***",
+                            "confirmPassword": "***",
+                            "terms": "yes"
+                        }
+                    },
+                    "route": "POST /users",
+                    "params": []
+                }
+            },
+            "ms": 0.216
+        },
+        {
+            "stage": "1.0.1",
+            "event": "out",
+            "value": {
+                "type": "NewUser",
+                "text": "NewUser(name: \"linus\", email: \"linus@example.com\", password: ***, …)",
+                "full": {
+                    "@": "NewUser",
+                    "name": "linus",
+                    "email": "linus@example.com",
+                    "password": "***",
+                    "confirmPassword": "***",
+                    "terms": "yes"
+                }
+            },
+            "ms": 0.575
+        },
+        {
+            "stage": "1.0.2",
+            "event": "in",
+            "value": {
+                "type": "NewUser",
+                "text": "NewUser(name: \"linus\", email: \"linus@example.com\", password: ***, …)",
+                "full": {
+                    "@": "NewUser",
+                    "name": "linus",
+                    "email": "linus@example.com",
+                    "password": "***",
+                    "confirmPassword": "***",
+                    "terms": "yes"
+                }
+            },
+            "ms": 0.611
+        },
+        {
+            "stage": "1.0.2.0.0",
+            "event": "in",
+            "value": {
+                "type": "NewUser",
+                "text": "NewUser(name: \"linus\", email: \"linus@example.com\", password: ***, …)",
+                "full": {
+                    "@": "NewUser",
+                    "name": "linus",
+                    "email": "linus@example.com",
+                    "password": "***",
+                    "confirmPassword": "***",
+                    "terms": "yes"
+                }
+            },
+            "ms": 0.633
+        },
+        {
+            "stage": "1.0.2.0.0.name.0",
+            "event": "in",
+            "value": {
+                "type": "NewUser",
+                "text": "NewUser(name: \"linus\", email: \"linus@example.com\", password: ***, …)",
+                "full": {
+                    "@": "NewUser",
+                    "name": "linus",
+                    "email": "linus@example.com",
+                    "password": "***",
+                    "confirmPassword": "***",
+                    "terms": "yes"
+                }
+            },
+            "ms": 0.655
+        },
+        {
+            "stage": "1.0.2.0.0.name.0",
+            "event": "out",
+            "value": {
+                "type": "UserName",
+                "text": "UserName",
+                "full": {
+                    "@": "UserName"
+                }
+            },
+            "ms": 0.669
+        },
+        {
+            "stage": "1.0.2.0.0.email.0",
+            "event": "in",
+            "value": {
+                "type": "NewUser",
+                "text": "NewUser(name: \"linus\", email: \"linus@example.com\", password: ***, …)",
+                "full": {
+                    "@": "NewUser",
+                    "name": "linus",
+                    "email": "linus@example.com",
+                    "password": "***",
+                    "confirmPassword": "***",
+                    "terms": "yes"
+                }
+            },
+            "ms": 0.689
+        },
+        {
+            "stage": "1.0.2.0.0.email.0",
+            "event": "out",
+            "value": {
+                "type": "EmailAddress",
+                "text": "EmailAddress",
+                "full": {
+                    "@": "EmailAddress"
+                }
+            },
+            "ms": 0.701
+        },
+        {
+            "stage": "1.0.2.0.0.password.0",
+            "event": "in",
+            "value": {
+                "type": "NewUser",
+                "text": "***",
+                "full": "***"
+            },
+            "ms": 0.71
+        },
+        {
+            "stage": "1.0.2.0.0.password.0",
+            "event": "out",
+            "value": {
+                "type": "string",
+                "text": "***",
+                "full": "***"
+            },
+            "ms": 0.717
+        },
+        {
+            "stage": "1.0.2.0.0.confirmPassword.0",
+            "event": "in",
+            "value": {
+                "type": "NewUser",
+                "text": "***",
+                "full": "***"
+            },
+            "ms": 0.726
+        },
+        {
+            "stage": "1.0.2.0.0.confirmPassword.0",
+            "event": "out",
+            "value": {
+                "type": "string",
+                "text": "***",
+                "full": "***"
+            },
+            "ms": 0.732
+        },
+        {
+            "stage": "1.0.2.0.0.terms.0",
+            "event": "in",
+            "value": {
+                "type": "NewUser",
+                "text": "NewUser(name: \"linus\", email: \"linus@example.com\", password: ***, …)",
+                "full": {
+                    "@": "NewUser",
+                    "name": "linus",
+                    "email": "linus@example.com",
+                    "password": "***",
+                    "confirmPassword": "***",
+                    "terms": "yes"
+                }
+            },
+            "ms": 0.751
+        },
+        {
+            "stage": "1.0.2.0.0.terms.0",
+            "event": "out",
+            "value": {
+                "type": "bool",
+                "text": "true",
+                "full": true
+            },
+            "ms": 0.761
+        },
+        {
+            "stage": "1.0.2.0.0",
+            "event": "out",
+            "value": {
+                "type": "ValidSignUp",
+                "text": "ValidSignUp(name: UserName, email: EmailAddress, password: ***, …)",
+                "full": {
+                    "@": "ValidSignUp",
+                    "name": {
+                        "@": "UserName"
+                    },
+                    "email": {
+                        "@": "EmailAddress"
+                    },
+                    "password": "***",
+                    "confirmPassword": "***",
+                    "terms": true
+                }
+            },
+            "ms": 0.782
+        },
+        {
+            "stage": "1.0.2.0.1",
+            "event": "in",
+            "value": {
+                "type": "ValidSignUp",
+                "text": "ValidSignUp(name: UserName, email: EmailAddress, password: ***, …)",
+                "full": {
+                    "@": "ValidSignUp",
+                    "name": {
+                        "@": "UserName"
+                    },
+                    "email": {
+                        "@": "EmailAddress"
+                    },
+                    "password": "***",
+                    "confirmPassword": "***",
+                    "terms": true
+                }
+            },
+            "ms": 0.802
+        },
+        {
+            "stage": "1.0.2.0.1",
+            "event": "out",
+            "value": {
+                "type": "Account",
+                "text": "Account(user: User(id: UserId, name: UserName, email: EmailAddress), password: ***)",
+                "full": {
+                    "@": "Account",
+                    "user": {
+                        "@": "User",
+                        "id": {
+                            "@": "UserId"
+                        },
+                        "name": {
+                            "@": "UserName"
+                        },
+                        "email": {
+                            "@": "EmailAddress"
+                        }
+                    },
+                    "password": "***"
+                }
+            },
+            "ms": 0.83
+        },
+        {
+            "stage": "1.0.2.0.2",
+            "event": "in",
+            "value": {
+                "type": "Account",
+                "text": "Account(user: User(id: UserId, name: UserName, email: EmailAddress), password: ***)",
+                "full": {
+                    "@": "Account",
+                    "user": {
+                        "@": "User",
+                        "id": {
+                            "@": "UserId"
+                        },
+                        "name": {
+                            "@": "UserName"
+                        },
+                        "email": {
+                            "@": "EmailAddress"
+                        }
+                    },
+                    "password": "***"
+                }
+            },
+            "ms": 0.852
+        },
+        {
+            "stage": "1.0.2.0.2",
+            "event": "failed",
+            "value": {
+                "type": "RuntimeException",
+                "text": "the user store is down",
+                "full": {
+                    "@": "RuntimeException",
+                    "message": "the user store is down"
+                }
+            },
+            "ms": 0.865
+        },
+        {
+            "stage": "1.0.2",
+            "event": "out",
+            "value": {
+                "type": "BrokenPipe: RuntimeException",
+                "error": true,
+                "broken": true,
+                "text": "the user store is down",
+                "full": {
+                    "@": "BrokenPipe",
+                    "exception": {
+                        "@": "RuntimeException",
+                        "message": "the user store is down"
+                    },
+                    "step": "Turnout\\Demo\\Application\\SignUp\\Component\\SaveAccount",
+                    "name": null,
+                    "hint": null
+                }
+            },
+            "ms": 0.884
+        },
+        {
+            "stage": "1",
+            "event": "out",
+            "value": {
+                "type": "BrokenPipe: RuntimeException",
+                "error": true,
+                "broken": true,
+                "text": "the user store is down",
+                "full": {
+                    "@": "BrokenPipe",
+                    "exception": {
+                        "@": "RuntimeException",
+                        "message": "the user store is down"
+                    },
+                    "step": "Turnout\\Demo\\Application\\SignUp\\Component\\SaveAccount",
+                    "name": null,
+                    "hint": null
+                }
+            },
+            "ms": 0.896
+        },
+        {
+            "stage": "4",
+            "event": "in",
+            "value": {
+                "type": "BrokenPipe: RuntimeException",
+                "error": true,
+                "broken": true,
+                "text": "the user store is down",
+                "full": {
+                    "@": "BrokenPipe",
+                    "exception": {
+                        "@": "RuntimeException",
+                        "message": "the user store is down"
+                    },
+                    "step": "Turnout\\Demo\\Application\\SignUp\\Component\\SaveAccount",
+                    "name": null,
+                    "hint": null
+                }
+            },
+            "ms": 0.911
+        },
+        {
+            "stage": "4",
+            "event": "out",
+            "value": {
+                "type": "Response",
+                "text": "Response(status: 500, headers: array(1), body: array(2))",
+                "full": {
+                    "@": "Response",
+                    "status": 500,
+                    "headers": {
+                        "Content-Type": "application/problem+json"
+                    },
+                    "body": {
+                        "title": "Something broke",
+                        "status": 500
+                    }
+                }
+            },
+            "ms": 0.946
+        }
+    ]
+}

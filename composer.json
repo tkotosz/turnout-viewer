@@ -1,0 +1,48 @@
+{
+    "name": "tkotosz/turnout-viewer",
+    "description": "A read-only viewer for Turnout's typed two-track pipelines: each drawn as a railway, its recorded runs replayed on it",
+    "type": "library",
+    "keywords": [
+        "turnout",
+        "pipeline",
+        "railway-oriented-programming",
+        "viewer",
+        "tracing"
+    ],
+    "license": "MIT",
+    "require": {
+        "php": ">=8.4",
+        "opis/json-schema": "^2.6",
+        "thecodingmachine/safe": "^3.5",
+        "tkotosz/turnout-schemas": "^0.2"
+    },
+    "require-dev": {
+        "phpstan/phpstan": "^2.4",
+        "phpstan/phpstan-deprecation-rules": "^2.0",
+        "phpstan/phpstan-phpunit": "^2.1",
+        "phpstan/phpstan-strict-rules": "^2.1",
+        "phpunit/phpunit": "^13.5",
+        "slevomat/coding-standard": "^8.32",
+        "squizlabs/php_codesniffer": "^4.0",
+        "thecodingmachine/phpstan-safe-rule": "^1.5"
+    },
+    "autoload": {
+        "psr-4": {
+            "Turnout\\Viewer\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Turnout\\Viewer\\Tests\\": "tests/"
+        }
+    },
+    "bin": [
+        "bin/turnout-viewer"
+    ],
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "dealerdirect/phpcodesniffer-composer-installer": false
+        }
+    }
+}

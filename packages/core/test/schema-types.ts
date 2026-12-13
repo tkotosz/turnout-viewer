@@ -1,5 +1,5 @@
-// The viewer's own types against the ones generated from the JSON Schemas (@turnout/schemas):
-// checked by `tsc -b` (npm run check), nothing to run. A document the schema accepts is one the
+// The viewer's own types against the ones generated from the JSON Schemas (the Composer package
+// tkotosz/turnout-schemas): checked by `tsc -b` (npm run check), nothing to run. A document the schema accepts is one the
 // viewer reads; what the viewer gives on (a pipeline, a run) is what the schema describes.
 
 import type {

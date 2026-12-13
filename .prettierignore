@@ -1,5 +1,9 @@
 node_modules
 dist
+vendor
 package-lock.json
 packages/core/test/pipelines.json
 packages/core/test/runs
+apps/web/e2e/documents
+composer.json
+infection.json5

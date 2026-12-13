@@ -1,0 +1,655 @@
+{
+    "format": "turnout.trace/1",
+    "id": "20261213-144923-060157-774e",
+    "pipeline": "Users API",
+    "version": "35cb610742c8",
+    "label": "POST /users",
+    "at": "2026-12-13T14:49:23+00:00",
+    "ms": 8.145,
+    "outcome": "value",
+    "failed": false,
+    "input": {
+        "type": "ServerRequest",
+        "text": "ServerRequest(method: \"POST\", path: \"/users\", headers: array(1), …)",
+        "full": {
+            "@": "ServerRequest",
+            "method": "POST",
+            "path": "/users",
+            "headers": {
+                "Content-Type": "application/x-www-form-urlencoded"
+            },
+            "body": {
+                "name": "ada2",
+                "email": "ada@example.com",
+                "password": "***",
+                "confirmPassword": "***",
+                "terms": "yes"
+            }
+        }
+    },
+    "result": {
+        "type": "Response",
+        "text": "Response(status: 409, headers: array(1), body: array(3))",
+        "full": {
+            "@": "Response",
+            "status": 409,
+            "headers": {
+                "Content-Type": "application/problem+json"
+            },
+            "body": {
+                "title": "Email taken",
+                "status": 409,
+                "detail": "ada@example.com is taken."
+            }
+        }
+    },
+    "events": [
+        {
+            "stage": "0",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"POST\", path: \"/users\", headers: array(1), …)",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "POST",
+                    "path": "/users",
+                    "headers": {
+                        "Content-Type": "application/x-www-form-urlencoded"
+                    },
+                    "body": {
+                        "name": "ada2",
+                        "email": "ada@example.com",
+                        "password": "***",
+                        "confirmPassword": "***",
+                        "terms": "yes"
+                    }
+                }
+            },
+            "ms": 0.036
+        },
+        {
+            "stage": "0",
+            "event": "out",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"POST\", path: \"/users\", headers: array(1), …)",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "POST",
+                    "path": "/users",
+                    "headers": {
+                        "Content-Type": "application/x-www-form-urlencoded"
+                    },
+                    "body": {
+                        "name": "ada2",
+                        "email": "ada@example.com",
+                        "password": "***",
+                        "confirmPassword": "***",
+                        "terms": "yes"
+                    }
+                }
+            },
+            "ms": 0.064
+        },
+        {
+            "stage": "1",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"POST\", path: \"/users\", headers: array(1), …)",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "POST",
+                    "path": "/users",
+                    "headers": {
+                        "Content-Type": "application/x-www-form-urlencoded"
+                    },
+                    "body": {
+                        "name": "ada2",
+                        "email": "ada@example.com",
+                        "password": "***",
+                        "confirmPassword": "***",
+                        "terms": "yes"
+                    }
+                }
+            },
+            "ms": 0.09
+        },
+        {
+            "stage": "1.0.0",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"POST\", path: \"/users\", headers: array(1), …)",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "POST",
+                    "path": "/users",
+                    "headers": {
+                        "Content-Type": "application/x-www-form-urlencoded"
+                    },
+                    "body": {
+                        "name": "ada2",
+                        "email": "ada@example.com",
+                        "password": "***",
+                        "confirmPassword": "***",
+                        "terms": "yes"
+                    }
+                }
+            },
+            "ms": 0.115
+        },
+        {
+            "stage": "1.0.0",
+            "event": "out",
+            "value": {
+                "type": "Matched",
+                "text": "Matched(request: ServerRequest(method: \"POST\", path: \"/users\", headers: array(1), …), rou…",
+                "full": {
+                    "@": "Matched",
+                    "request": {
+                        "@": "ServerRequest",
+                        "method": "POST",
+                        "path": "/users",
+                        "headers": {
+                            "Content-Type": "application/x-www-form-urlencoded"
+                        },
+                        "body": {
+                            "name": "ada2",
+                            "email": "ada@example.com",
+                            "password": "***",
+                            "confirmPassword": "***",
+                            "terms": "yes"
+                        }
+                    },
+                    "route": "POST /users",
+                    "params": []
+                }
+            },
+            "ms": 0.152
+        },
+        {
+            "stage": "1.0.1",
+            "event": "in",
+            "value": {
+                "type": "Matched",
+                "text": "Matched(request: ServerRequest(method: \"POST\", path: \"/users\", headers: array(1), …), rou…",
+                "full": {
+                    "@": "Matched",
+                    "request": {
+                        "@": "ServerRequest",
+                        "method": "POST",
+                        "path": "/users",
+                        "headers": {
+                            "Content-Type": "application/x-www-form-urlencoded"
+                        },
+                        "body": {
+                            "name": "ada2",
+                            "email": "ada@example.com",
+                            "password": "***",
+                            "confirmPassword": "***",
+                            "terms": "yes"
+                        }
+                    },
+                    "route": "POST /users",
+                    "params": []
+                }
+            },
+            "ms": 0.185
+        },
+        {
+            "stage": "1.0.1",
+            "event": "out",
+            "value": {
+                "type": "NewUser",
+                "text": "NewUser(name: \"ada2\", email: \"ada@example.com\", password: ***, …)",
+                "full": {
+                    "@": "NewUser",
+                    "name": "ada2",
+                    "email": "ada@example.com",
+                    "password": "***",
+                    "confirmPassword": "***",
+                    "terms": "yes"
+                }
+            },
+            "ms": 0.491
+        },
+        {
+            "stage": "1.0.2",
+            "event": "in",
+            "value": {
+                "type": "NewUser",
+                "text": "NewUser(name: \"ada2\", email: \"ada@example.com\", password: ***, …)",
+                "full": {
+                    "@": "NewUser",
+                    "name": "ada2",
+                    "email": "ada@example.com",
+                    "password": "***",
+                    "confirmPassword": "***",
+                    "terms": "yes"
+                }
+            },
+            "ms": 0.51
+        },
+        {
+            "stage": "1.0.2.0.0",
+            "event": "in",
+            "value": {
+                "type": "NewUser",
+                "text": "NewUser(name: \"ada2\", email: \"ada@example.com\", password: ***, …)",
+                "full": {
+                    "@": "NewUser",
+                    "name": "ada2",
+                    "email": "ada@example.com",
+                    "password": "***",
+                    "confirmPassword": "***",
+                    "terms": "yes"
+                }
+            },
+            "ms": 0.531
+        },
+        {
+            "stage": "1.0.2.0.0.name.0",
+            "event": "in",
+            "value": {
+                "type": "NewUser",
+                "text": "NewUser(name: \"ada2\", email: \"ada@example.com\", password: ***, …)",
+                "full": {
+                    "@": "NewUser",
+                    "name": "ada2",
+                    "email": "ada@example.com",
+                    "password": "***",
+                    "confirmPassword": "***",
+                    "terms": "yes"
+                }
+            },
+            "ms": 0.552
+        },
+        {
+            "stage": "1.0.2.0.0.name.0",
+            "event": "out",
+            "value": {
+                "type": "UserName",
+                "text": "UserName",
+                "full": {
+                    "@": "UserName"
+                }
+            },
+            "ms": 0.564
+        },
+        {
+            "stage": "1.0.2.0.0.email.0",
+            "event": "in",
+            "value": {
+                "type": "NewUser",
+                "text": "NewUser(name: \"ada2\", email: \"ada@example.com\", password: ***, …)",
+                "full": {
+                    "@": "NewUser",
+                    "name": "ada2",
+                    "email": "ada@example.com",
+                    "password": "***",
+                    "confirmPassword": "***",
+                    "terms": "yes"
+                }
+            },
+            "ms": 0.583
+        },
+        {
+            "stage": "1.0.2.0.0.email.0",
+            "event": "out",
+            "value": {
+                "type": "EmailAddress",
+                "text": "EmailAddress",
+                "full": {
+                    "@": "EmailAddress"
+                }
+            },
+            "ms": 0.594
+        },
+        {
+            "stage": "1.0.2.0.0.password.0",
+            "event": "in",
+            "value": {
+                "type": "NewUser",
+                "text": "***",
+                "full": "***"
+            },
+            "ms": 0.603
+        },
+        {
+            "stage": "1.0.2.0.0.password.0",
+            "event": "out",
+            "value": {
+                "type": "string",
+                "text": "***",
+                "full": "***"
+            },
+            "ms": 0.609
+        },
+        {
+            "stage": "1.0.2.0.0.confirmPassword.0",
+            "event": "in",
+            "value": {
+                "type": "NewUser",
+                "text": "***",
+                "full": "***"
+            },
+            "ms": 0.617
+        },
+        {
+            "stage": "1.0.2.0.0.confirmPassword.0",
+            "event": "out",
+            "value": {
+                "type": "string",
+                "text": "***",
+                "full": "***"
+            },
+            "ms": 0.623
+        },
+        {
+            "stage": "1.0.2.0.0.terms.0",
+            "event": "in",
+            "value": {
+                "type": "NewUser",
+                "text": "NewUser(name: \"ada2\", email: \"ada@example.com\", password: ***, …)",
+                "full": {
+                    "@": "NewUser",
+                    "name": "ada2",
+                    "email": "ada@example.com",
+                    "password": "***",
+                    "confirmPassword": "***",
+                    "terms": "yes"
+                }
+            },
+            "ms": 0.641
+        },
+        {
+            "stage": "1.0.2.0.0.terms.0",
+            "event": "out",
+            "value": {
+                "type": "bool",
+                "text": "true",
+                "full": true
+            },
+            "ms": 0.651
+        },
+        {
+            "stage": "1.0.2.0.0",
+            "event": "out",
+            "value": {
+                "type": "ValidSignUp",
+                "text": "ValidSignUp(name: UserName, email: EmailAddress, password: ***, …)",
+                "full": {
+                    "@": "ValidSignUp",
+                    "name": {
+                        "@": "UserName"
+                    },
+                    "email": {
+                        "@": "EmailAddress"
+                    },
+                    "password": "***",
+                    "confirmPassword": "***",
+                    "terms": true
+                }
+            },
+            "ms": 0.67
+        },
+        {
+            "stage": "1.0.2.0.1",
+            "event": "in",
+            "value": {
+                "type": "ValidSignUp",
+                "text": "ValidSignUp(name: UserName, email: EmailAddress, password: ***, …)",
+                "full": {
+                    "@": "ValidSignUp",
+                    "name": {
+                        "@": "UserName"
+                    },
+                    "email": {
+                        "@": "EmailAddress"
+                    },
+                    "password": "***",
+                    "confirmPassword": "***",
+                    "terms": true
+                }
+            },
+            "ms": 0.69
+        },
+        {
+            "stage": "1.0.2.0.1",
+            "event": "out",
+            "value": {
+                "type": "Account",
+                "text": "Account(user: User(id: UserId, name: UserName, email: EmailAddress), password: ***)",
+                "full": {
+                    "@": "Account",
+                    "user": {
+                        "@": "User",
+                        "id": {
+                            "@": "UserId"
+                        },
+                        "name": {
+                            "@": "UserName"
+                        },
+                        "email": {
+                            "@": "EmailAddress"
+                        }
+                    },
+                    "password": "***"
+                }
+            },
+            "ms": 0.717
+        },
+        {
+            "stage": "1.0.2.0.2",
+            "event": "in",
+            "value": {
+                "type": "Account",
+                "text": "Account(user: User(id: UserId, name: UserName, email: EmailAddress), password: ***)",
+                "full": {
+                    "@": "Account",
+                    "user": {
+                        "@": "User",
+                        "id": {
+                            "@": "UserId"
+                        },
+                        "name": {
+                            "@": "UserName"
+                        },
+                        "email": {
+                            "@": "EmailAddress"
+                        }
+                    },
+                    "password": "***"
+                }
+            },
+            "ms": 0.737
+        },
+        {
+            "stage": "1.0.2.0.2",
+            "event": "out",
+            "value": {
+                "type": "UserAlreadyExists",
+                "error": true,
+                "text": "UserAlreadyExists(field: \"email\", value: \"ada@example.com\")",
+                "full": {
+                    "@": "UserAlreadyExists",
+                    "field": "email",
+                    "value": "ada@example.com"
+                }
+            },
+            "ms": 0.796
+        },
+        {
+            "stage": "1.0.2.0.3",
+            "event": "in",
+            "value": {
+                "type": "UserAlreadyExists",
+                "error": true,
+                "text": "UserAlreadyExists(field: \"email\", value: \"ada@example.com\")",
+                "full": {
+                    "@": "UserAlreadyExists",
+                    "field": "email",
+                    "value": "ada@example.com"
+                }
+            },
+            "ms": 0.813
+        },
+        {
+            "stage": "1.0.2.0.3.0.0",
+            "event": "in",
+            "value": {
+                "type": "UserAlreadyExists",
+                "error": true,
+                "text": "UserAlreadyExists(field: \"email\", value: \"ada@example.com\")",
+                "full": {
+                    "@": "UserAlreadyExists",
+                    "field": "email",
+                    "value": "ada@example.com"
+                }
+            },
+            "ms": 0.83
+        },
+        {
+            "stage": "1.0.2.0.3.0.0",
+            "event": "out",
+            "value": {
+                "type": "LogUnavailable",
+                "error": true,
+                "text": "LogUnavailable(conflict: UserAlreadyExists(field: \"email\", value: \"ada@example.com\"), why…",
+                "full": {
+                    "@": "LogUnavailable",
+                    "conflict": {
+                        "@": "UserAlreadyExists",
+                        "field": "email",
+                        "value": "ada@example.com"
+                    },
+                    "why": "the log is unavailable"
+                }
+            },
+            "ms": 7.935
+        },
+        {
+            "stage": "1.0.2.0.3.0.1",
+            "event": "in",
+            "value": {
+                "type": "LogUnavailable",
+                "error": true,
+                "text": "LogUnavailable(conflict: UserAlreadyExists(field: \"email\", value: \"ada@example.com\"), why…",
+                "full": {
+                    "@": "LogUnavailable",
+                    "conflict": {
+                        "@": "UserAlreadyExists",
+                        "field": "email",
+                        "value": "ada@example.com"
+                    },
+                    "why": "the log is unavailable"
+                }
+            },
+            "ms": 7.969
+        },
+        {
+            "stage": "1.0.2.0.3.0.1",
+            "event": "out",
+            "value": {
+                "type": "UserAlreadyExists",
+                "error": true,
+                "text": "UserAlreadyExists(field: \"email\", value: \"ada@example.com\")",
+                "full": {
+                    "@": "UserAlreadyExists",
+                    "field": "email",
+                    "value": "ada@example.com"
+                }
+            },
+            "ms": 7.986
+        },
+        {
+            "stage": "1.0.2.0.3",
+            "event": "out",
+            "value": {
+                "type": "UserAlreadyExists",
+                "error": true,
+                "text": "UserAlreadyExists(field: \"email\", value: \"ada@example.com\")",
+                "full": {
+                    "@": "UserAlreadyExists",
+                    "field": "email",
+                    "value": "ada@example.com"
+                }
+            },
+            "ms": 8
+        },
+        {
+            "stage": "1.0.2",
+            "event": "out",
+            "value": {
+                "type": "UserAlreadyExists",
+                "error": true,
+                "text": "UserAlreadyExists(field: \"email\", value: \"ada@example.com\")",
+                "full": {
+                    "@": "UserAlreadyExists",
+                    "field": "email",
+                    "value": "ada@example.com"
+                }
+            },
+            "ms": 8.012
+        },
+        {
+            "stage": "1.0.5",
+            "event": "in",
+            "value": {
+                "type": "UserAlreadyExists",
+                "error": true,
+                "text": "UserAlreadyExists(field: \"email\", value: \"ada@example.com\")",
+                "full": {
+                    "@": "UserAlreadyExists",
+                    "field": "email",
+                    "value": "ada@example.com"
+                }
+            },
+            "ms": 8.028
+        },
+        {
+            "stage": "1.0.5",
+            "event": "out",
+            "value": {
+                "type": "Response",
+                "text": "Response(status: 409, headers: array(1), body: array(3))",
+                "full": {
+                    "@": "Response",
+                    "status": 409,
+                    "headers": {
+                        "Content-Type": "application/problem+json"
+                    },
+                    "body": {
+                        "title": "Email taken",
+                        "status": 409,
+                        "detail": "ada@example.com is taken."
+                    }
+                }
+            },
+            "ms": 8.094
+        },
+        {
+            "stage": "1",
+            "event": "out",
+            "value": {
+                "type": "Response",
+                "text": "Response(status: 409, headers: array(1), body: array(3))",
+                "full": {
+                    "@": "Response",
+                    "status": 409,
+                    "headers": {
+                        "Content-Type": "application/problem+json"
+                    },
+                    "body": {
+                        "title": "Email taken",
+                        "status": 409,
+                        "detail": "ada@example.com is taken."
+                    }
+                }
+            },
+            "ms": 8.12
+        }
+    ]
+}

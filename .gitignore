@@ -1,3 +1,7 @@
 node_modules/
-dist/
+apps/*/dist/
 *.tsbuildinfo
+/vendor/
+/composer.lock
+/.phpunit.cache/
+/infection.log

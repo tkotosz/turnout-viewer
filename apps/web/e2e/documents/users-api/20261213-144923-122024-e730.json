@@ -1,0 +1,284 @@
+{
+    "format": "turnout.trace/1",
+    "id": "20261213-144923-122024-e730",
+    "pipeline": "Users API",
+    "version": "35cb610742c8",
+    "label": "POST /users/import",
+    "at": "2026-12-13T14:49:23+00:00",
+    "ms": 0.362,
+    "outcome": "value",
+    "failed": false,
+    "input": {
+        "type": "ServerRequest",
+        "text": "ServerRequest(method: \"POST\", path: \"/users/import\", headers: array(1), …)",
+        "full": {
+            "@": "ServerRequest",
+            "method": "POST",
+            "path": "/users/import",
+            "headers": {
+                "Content-Type": "application/json"
+            },
+            "body": {
+                "rows": []
+            }
+        }
+    },
+    "result": {
+        "type": "Response",
+        "text": "Response(status: 401, headers: array(2), body: array(3))",
+        "full": {
+            "@": "Response",
+            "status": 401,
+            "headers": {
+                "Content-Type": "application/problem+json",
+                "WWW-Authenticate": "Bearer"
+            },
+            "body": {
+                "title": "Unauthorized",
+                "status": 401,
+                "detail": "Sign in, or send a bearer token."
+            }
+        }
+    },
+    "events": [
+        {
+            "stage": "0",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"POST\", path: \"/users/import\", headers: array(1), …)",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "POST",
+                    "path": "/users/import",
+                    "headers": {
+                        "Content-Type": "application/json"
+                    },
+                    "body": {
+                        "rows": []
+                    }
+                }
+            },
+            "ms": 0.04
+        },
+        {
+            "stage": "0",
+            "event": "out",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"POST\", path: \"/users/import\", headers: array(1), …)",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "POST",
+                    "path": "/users/import",
+                    "headers": {
+                        "Content-Type": "application/json"
+                    },
+                    "body": {
+                        "rows": []
+                    }
+                }
+            },
+            "ms": 0.069
+        },
+        {
+            "stage": "1",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"POST\", path: \"/users/import\", headers: array(1), …)",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "POST",
+                    "path": "/users/import",
+                    "headers": {
+                        "Content-Type": "application/json"
+                    },
+                    "body": {
+                        "rows": []
+                    }
+                }
+            },
+            "ms": 0.097
+        },
+        {
+            "stage": "1.0.0",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"POST\", path: \"/users/import\", headers: array(1), …)",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "POST",
+                    "path": "/users/import",
+                    "headers": {
+                        "Content-Type": "application/json"
+                    },
+                    "body": {
+                        "rows": []
+                    }
+                }
+            },
+            "ms": 0.128
+        },
+        {
+            "stage": "1.0.0",
+            "event": "out",
+            "value": {
+                "type": "NotAccepted",
+                "error": true,
+                "text": "NotAccepted(reason: \"not POST /users\", because: null)",
+                "full": {
+                    "@": "NotAccepted",
+                    "reason": "not POST /users",
+                    "because": null
+                }
+            },
+            "ms": 0.146
+        },
+        {
+            "stage": "1.1.0",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"POST\", path: \"/users/import\", headers: array(1), …)",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "POST",
+                    "path": "/users/import",
+                    "headers": {
+                        "Content-Type": "application/json"
+                    },
+                    "body": {
+                        "rows": []
+                    }
+                }
+            },
+            "ms": 0.175
+        },
+        {
+            "stage": "1.1.0",
+            "event": "out",
+            "value": {
+                "type": "Matched",
+                "text": "Matched(request: ServerRequest(method: \"POST\", path: \"/users/import\", headers: array(1), …",
+                "full": {
+                    "@": "Matched",
+                    "request": {
+                        "@": "ServerRequest",
+                        "method": "POST",
+                        "path": "/users/import",
+                        "headers": {
+                            "Content-Type": "application/json"
+                        },
+                        "body": {
+                            "rows": []
+                        }
+                    },
+                    "route": "POST /users/import",
+                    "params": []
+                }
+            },
+            "ms": 0.213
+        },
+        {
+            "stage": "1.1.1",
+            "event": "in",
+            "value": {
+                "type": "Matched",
+                "text": "Matched(request: ServerRequest(method: \"POST\", path: \"/users/import\", headers: array(1), …",
+                "full": {
+                    "@": "Matched",
+                    "request": {
+                        "@": "ServerRequest",
+                        "method": "POST",
+                        "path": "/users/import",
+                        "headers": {
+                            "Content-Type": "application/json"
+                        },
+                        "body": {
+                            "rows": []
+                        }
+                    },
+                    "route": "POST /users/import",
+                    "params": []
+                }
+            },
+            "ms": 0.247
+        },
+        {
+            "stage": "1.1.1",
+            "event": "out",
+            "value": {
+                "type": "Unauthenticated",
+                "error": true,
+                "text": "Unauthenticated(reason: \"Sign in, or send a bearer token.\", challenge: \"Bearer\")",
+                "full": {
+                    "@": "Unauthenticated",
+                    "reason": "Sign in, or send a bearer token.",
+                    "challenge": "Bearer"
+                }
+            },
+            "ms": 0.265
+        },
+        {
+            "stage": "1.1.9",
+            "event": "in",
+            "value": {
+                "type": "Unauthenticated",
+                "error": true,
+                "text": "Unauthenticated(reason: \"Sign in, or send a bearer token.\", challenge: \"Bearer\")",
+                "full": {
+                    "@": "Unauthenticated",
+                    "reason": "Sign in, or send a bearer token.",
+                    "challenge": "Bearer"
+                }
+            },
+            "ms": 0.282
+        },
+        {
+            "stage": "1.1.9",
+            "event": "out",
+            "value": {
+                "type": "Response",
+                "text": "Response(status: 401, headers: array(2), body: array(3))",
+                "full": {
+                    "@": "Response",
+                    "status": 401,
+                    "headers": {
+                        "Content-Type": "application/problem+json",
+                        "WWW-Authenticate": "Bearer"
+                    },
+                    "body": {
+                        "title": "Unauthorized",
+                        "status": 401,
+                        "detail": "Sign in, or send a bearer token."
+                    }
+                }
+            },
+            "ms": 0.328
+        },
+        {
+            "stage": "1",
+            "event": "out",
+            "value": {
+                "type": "Response",
+                "text": "Response(status: 401, headers: array(2), body: array(3))",
+                "full": {
+                    "@": "Response",
+                    "status": 401,
+                    "headers": {
+                        "Content-Type": "application/problem+json",
+                        "WWW-Authenticate": "Bearer"
+                    },
+                    "body": {
+                        "title": "Unauthorized",
+                        "status": 401,
+                        "detail": "Sign in, or send a bearer token."
+                    }
+                }
+            },
+            "ms": 0.352
+        }
+    ]
+}

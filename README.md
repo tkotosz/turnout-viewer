@@ -1,5 +1,9 @@
 # Turnout viewer
 
+[![License](https://poser.pugx.org/tkotosz/turnout-viewer/license)](https://packagist.org/packages/tkotosz/turnout-viewer)
+[![Latest Stable Version](https://poser.pugx.org/tkotosz/turnout-viewer/version)](https://packagist.org/packages/tkotosz/turnout-viewer)
+[![CI](https://github.com/tkotosz/turnout-viewer/actions/workflows/ci.yml/badge.svg)](https://github.com/tkotosz/turnout-viewer/actions/workflows/ci.yml)
+
 A read-only viewer for Turnout's typed two-track pipelines: each pipeline drawn as a railway of
 chips, the value rail and the error rail running through every one, and its recorded runs
 replayed on it. Nothing on it can be edited; the code is the source.
@@ -8,14 +12,21 @@ It draws documents the library (`tkotosz/turnout-pipeline`) gives: a pipeline (`
 from `PipelineExport::of()`) and a run (`turnout.trace/1`, from the `Recorder`). Where they come
 from does not matter: each says what it is.
 
-## Starting it
+## Installing and starting it
+
+A Composer package, for development: its build comes with it, served by PHP's built-in server, so
+no Node is needed.
 
 ```sh
-npm install
-npm start -- <folder or file> …          # then open http://127.0.0.1:8070
-npm start -- --port 8071 var/pipelines var/traces
-npm start -- --editor vscode --root ../demo ../demo/var/traces   # a step's file opens in VS Code
+composer require --dev tkotosz/turnout-viewer
+vendor/bin/turnout-viewer <folder or file> …          # then open http://127.0.0.1:8070
+vendor/bin/turnout-viewer --port 8071 var/pipelines var/traces
+vendor/bin/turnout-viewer --editor vscode --root . var/traces   # a step's file opens in VS Code
 ```
+
+It stops with Ctrl+C. An application on Turnout's web framework (`tkotosz/turnout`) starts it with
+`vendor/bin/turnout view` instead: on the application's pipelines, exported fresh on every request,
+and the runs it keeps.
 
 The documents give where each step is written relative to their project
 (`src/Application/SignUp/Component/SaveAccount.php`), never from the machine's root. Given an editor
@@ -27,16 +38,17 @@ links. Another editor is given as its address, with `{path}` (the file's whole p
 
 It reads every `.json` file under the folders given (every level), again on each request: documents
 written while it is open come in by themselves. Files that are not Turnout documents, or of a
-format it does not read, are skipped, and the terminal says which and why; so is a document its
-format's JSON Schema (`@turnout/schemas`, beside the viewer until published) does not accept,
-with the first things wrong with it. A pipeline written in
+format it does not read, are skipped, and the terminal says which and why. A pipeline or a run is
+checked against its format's JSON Schema (`tkotosz/turnout-schemas`) when it is opened: one the
+schema does not accept is not shown, and the terminal says the first things wrong with it. A
+pipeline written in
 several versions is shown in its newest (the file changed last); a run recorded on another
 version is replayed on the board of the version it ran on, when that version's document is among
 the files (its stages may no longer be where they are in the newest), and only listed otherwise.
 
-To try it, the demo application (`../demo`) writes its pipelines (the application and a console
-command) and a few runs:
-`(cd ../demo && php write.php /tmp/demo) && npm start -- /tmp/demo`.
+To try it, in this repository: `composer install`, then
+`bin/turnout-viewer apps/web/e2e/documents`: the pipelines of a demo application (a small users
+API and two console commands) and a few runs of each.
 
 ## Reading a board
 
@@ -138,31 +150,45 @@ answered, the handlers before and after it did not run.
 
 ## Its parts
 
-- `packages/core`: the formats (`format.ts`, `run.ts`), the documents given sorted out
-  (`library.ts`: pipelines by name and version, runs, files skipped), checked against the
-  generated schema types (`test/schema-types.ts`, by `tsc`), and a pipeline (or a
-  construct stepped into) turned into a board (`board.ts`): every chip a two-track function, each
-  rail labeled with what it carries there, laid out in fixed rows.
+- `src/`, `bin/`: the PHP package. `bin/turnout-viewer` starts PHP's built-in server with
+  `bin/router.php`, which hands the request to the `Server`: the build's files, and what the app
+  asks (`api/pipelines`, `api/pipeline?name=…[&version=…]`, `api/runs?name=…`,
+  `api/run?name=…&id=…`, `api/editor`), answered from `Documents` (`Folders`: the `.json` files
+  under the paths given) sorted out by the `Library` (pipelines by name and version, runs, files
+  skipped), the document given checked by `SchemaCheck`. A tool given its documents another way
+  (the framework's `turnout view`: exported on the spot) implements `Documents` and serves its own
+  `Server` from a router of its own.
+- `dist/`: the app's build, committed: what the package serves.
+- `packages/core`: the formats (`format.ts`, `run.ts`), checked against the types generated from
+  the JSON Schemas (`test/schema-types.ts`, by `tsc`), and a pipeline (or a construct stepped into)
+  turned into a board (`board.ts`): every chip a two-track function, each rail labeled with what it
+  carries there, laid out in fixed rows.
 - `apps/web`: the React app: the pipelines listed, the board drawn, a panel for the chip selected,
-  stepping inside on a double click, a breadcrumb back (Esc), runs replayed. It asks
-  `api/pipelines` (their names), `api/pipeline?name=…` (one), `api/runs?name=…` and
-  `api/run?name=…&id=…`.
-- `apps/server`: the small Node server answering those from the documents given (each checked
-  against its schema with ajv, `schemas.ts`), and serving the app's build. Node runs it as it is
-  (its types stripped).
+  stepping inside on a double click, a breadcrumb back (Esc), runs replayed.
 
 ## Developing it
 
 ```sh
+composer install   # the PHP package's dependencies, and the schemas' TypeScript types (tkotosz/turnout-schemas)
 npm install
 npm run check      # types, lint, formatting, unit tests
-npm run build      # the app's build, in apps/web/dist
-npm run serve -- <folder> …   # the server alone, on the build as it is
+npm run build      # the app's build, in dist/: commit it with the change to the source
+npm run serve -- <folder> …   # bin/turnout-viewer, on the build as it is
+npm start -- <folder> …       # built first
 npm run dev        # Vite, with hot reload; /api goes to `npm run serve` on port 8070
-npm run e2e        # the built viewer in Chromium, started on documents the demo (../demo) writes; a screenshot folder as argument
-npm run e2e -- --docs   # the same, writing the docs' pictures: this README's (docs/images) and the library's (../pipeline/docs/images)
-npm run ship       # the build copied into ../turnout/dist/viewer, which `vendor/bin/turnout view` serves
+npm run e2e        # the built viewer in Chromium, on apps/web/e2e/documents; a screenshot folder as argument
+npm run e2e -- --docs   # the same, writing the docs' pictures: this README's (docs/images) and the
+                        # library's (../pipeline/docs/images, the library beside this repository)
+npm run e2e:documents   # apps/web/e2e/documents written again by the demo application (../demo)
+
+vendor/bin/phpunit           # the PHP package's tests
+vendor/bin/phpstan analyse   # level max
+vendor/bin/phpcs             # code style (PSR-12, classes imported with use); vendor/bin/phpcbf fixes it
+infection                    # mutation testing (PHP 8.4 with pcov)
 ```
+
+CI builds the app again and fails when `dist/` differs from the build of the source: the Node
+version is pinned there for that (`.github/workflows/ci.yml`).
 
 The unit tests read `packages/core/test/pipelines.json` and the runs in `packages/core/test/runs`,
 written from the demo application with the library. After changing the formats or the demo:

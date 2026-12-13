@@ -1,0 +1,43 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+// The viewer, served by PHP's built-in server on folders of documents, until Ctrl+C:
+//   vendor/bin/turnout-viewer [--port 8070] [--editor vscode|zed|phpstorm|<address>] [--root <project>] <folder or file> …
+
+use Turnout\Viewer\Foreground;
+use Turnout\Viewer\Options;
+
+use function Safe\fwrite;
+use function Safe\getcwd;
+use function Safe\putenv;
+
+// installed, Composer's bin proxy says where its autoloader is; in this repository, its own
+$autoload = is_string($GLOBALS['_composer_autoload_path'] ?? null)
+    ? $GLOBALS['_composer_autoload_path']
+    : dirname(__DIR__) . '/vendor/autoload.php';
+require $autoload;
+
+/** @var list<string> $arguments */
+$arguments = array_slice(is_array($_SERVER['argv'] ?? null) ? $_SERVER['argv'] : [], 1);
+if (array_intersect($arguments, ['-h', '--help']) !== []) {
+    echo Options::USAGE, "\n";
+    exit(0);
+}
+$options = Options::parse($arguments, (string) getenv('TURNOUT_EDITOR'), getcwd());
+if (is_string($options)) {
+    fwrite(STDERR, "turnout-viewer: $options\n\n" . Options::USAGE . "\n");
+    exit(2);
+}
+if ($options->paths === []) {
+    fwrite(STDERR, "No folders given: nothing to show. Start it on folders of documents: turnout-viewer <folder> …\n");
+}
+
+// what the router (bin/router.php) serves, in its environment
+putenv("TURNOUT_VIEWER_AUTOLOAD=$autoload");
+putenv('TURNOUT_VIEWER_PATHS=' . json_encode($options->paths, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES));
+putenv('TURNOUT_VIEWER_EDITOR=' . ($options->editorLink ?? ''));
+echo "The viewer, on http://127.0.0.1:$options->port (Ctrl+C to stop)\n";
+
+exit(Foreground::run([PHP_BINARY, '-q', '-S', "127.0.0.1:$options->port", __DIR__ . '/router.php']));

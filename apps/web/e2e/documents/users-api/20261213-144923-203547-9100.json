@@ -1,0 +1,346 @@
+{
+    "format": "turnout.trace/1",
+    "id": "20261213-144923-203547-9100",
+    "pipeline": "Users API",
+    "version": "35cb610742c8",
+    "label": "GET /users/{name}",
+    "at": "2026-12-13T14:49:23+00:00",
+    "ms": 1.006,
+    "outcome": "value",
+    "failed": false,
+    "input": {
+        "type": "ServerRequest",
+        "text": "ServerRequest(method: \"GET\", path: \"/users/bob\")",
+        "full": {
+            "@": "ServerRequest",
+            "method": "GET",
+            "path": "/users/bob"
+        }
+    },
+    "result": {
+        "type": "Response",
+        "text": "Response(status: 404, headers: array(1), body: array(3))",
+        "full": {
+            "@": "Response",
+            "status": 404,
+            "headers": {
+                "Content-Type": "application/problem+json"
+            },
+            "body": {
+                "title": "No such user",
+                "status": 404,
+                "detail": "There is no user named bob."
+            }
+        }
+    },
+    "events": [
+        {
+            "stage": "0",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"GET\", path: \"/users/bob\")",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "GET",
+                    "path": "/users/bob"
+                }
+            },
+            "ms": 0.048
+        },
+        {
+            "stage": "0",
+            "event": "out",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"GET\", path: \"/users/bob\")",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "GET",
+                    "path": "/users/bob"
+                }
+            },
+            "ms": 0.085
+        },
+        {
+            "stage": "1",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"GET\", path: \"/users/bob\")",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "GET",
+                    "path": "/users/bob"
+                }
+            },
+            "ms": 0.107
+        },
+        {
+            "stage": "1.0.0",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"GET\", path: \"/users/bob\")",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "GET",
+                    "path": "/users/bob"
+                }
+            },
+            "ms": 0.128
+        },
+        {
+            "stage": "1.0.0",
+            "event": "out",
+            "value": {
+                "type": "NotAccepted",
+                "error": true,
+                "text": "NotAccepted(reason: \"not POST /users\", because: null)",
+                "full": {
+                    "@": "NotAccepted",
+                    "reason": "not POST /users",
+                    "because": null
+                }
+            },
+            "ms": 0.147
+        },
+        {
+            "stage": "1.1.0",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"GET\", path: \"/users/bob\")",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "GET",
+                    "path": "/users/bob"
+                }
+            },
+            "ms": 0.171
+        },
+        {
+            "stage": "1.1.0",
+            "event": "out",
+            "value": {
+                "type": "NotAccepted",
+                "error": true,
+                "text": "NotAccepted(reason: \"not POST /users/import\", because: null)",
+                "full": {
+                    "@": "NotAccepted",
+                    "reason": "not POST /users/import",
+                    "because": null
+                }
+            },
+            "ms": 0.189
+        },
+        {
+            "stage": "1.2.0",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"GET\", path: \"/users/bob\")",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "GET",
+                    "path": "/users/bob"
+                }
+            },
+            "ms": 0.211
+        },
+        {
+            "stage": "1.2.0",
+            "event": "out",
+            "value": {
+                "type": "NotAccepted",
+                "error": true,
+                "text": "NotAccepted(reason: \"not GET /users\", because: null)",
+                "full": {
+                    "@": "NotAccepted",
+                    "reason": "not GET /users",
+                    "because": null
+                }
+            },
+            "ms": 0.232
+        },
+        {
+            "stage": "1.3.0",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"GET\", path: \"/users/bob\")",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "GET",
+                    "path": "/users/bob"
+                }
+            },
+            "ms": 0.282
+        },
+        {
+            "stage": "1.3.0",
+            "event": "out",
+            "value": {
+                "type": "Matched",
+                "text": "Matched(request: ServerRequest(method: \"GET\", path: \"/users/bob\"), route: \"GET /users/{na…",
+                "full": {
+                    "@": "Matched",
+                    "request": {
+                        "@": "ServerRequest",
+                        "method": "GET",
+                        "path": "/users/bob"
+                    },
+                    "route": "GET /users/{name}",
+                    "params": {
+                        "name": "bob"
+                    }
+                }
+            },
+            "ms": 0.313
+        },
+        {
+            "stage": "1.3.1",
+            "event": "in",
+            "value": {
+                "type": "Matched",
+                "text": "Matched(request: ServerRequest(method: \"GET\", path: \"/users/bob\"), route: \"GET /users/{na…",
+                "full": {
+                    "@": "Matched",
+                    "request": {
+                        "@": "ServerRequest",
+                        "method": "GET",
+                        "path": "/users/bob"
+                    },
+                    "route": "GET /users/{name}",
+                    "params": {
+                        "name": "bob"
+                    }
+                }
+            },
+            "ms": 0.341
+        },
+        {
+            "stage": "1.3.1",
+            "event": "out",
+            "value": {
+                "type": "UserByName",
+                "text": "UserByName(name: \"bob\")",
+                "full": {
+                    "@": "UserByName",
+                    "name": "bob"
+                }
+            },
+            "ms": 0.77
+        },
+        {
+            "stage": "1.3.2",
+            "event": "in",
+            "value": {
+                "type": "UserByName",
+                "text": "UserByName(name: \"bob\")",
+                "full": {
+                    "@": "UserByName",
+                    "name": "bob"
+                }
+            },
+            "ms": 0.785
+        },
+        {
+            "stage": "1.3.2.0.0",
+            "event": "in",
+            "value": {
+                "type": "UserByName",
+                "text": "UserByName(name: \"bob\")",
+                "full": {
+                    "@": "UserByName",
+                    "name": "bob"
+                }
+            },
+            "ms": 0.798
+        },
+        {
+            "stage": "1.3.2.0.0",
+            "event": "out",
+            "value": {
+                "type": "UserNotFound",
+                "error": true,
+                "text": "UserNotFound(name: \"bob\")",
+                "full": {
+                    "@": "UserNotFound",
+                    "name": "bob"
+                }
+            },
+            "ms": 0.859
+        },
+        {
+            "stage": "1.3.2",
+            "event": "out",
+            "value": {
+                "type": "UserNotFound",
+                "error": true,
+                "text": "UserNotFound(name: \"bob\")",
+                "full": {
+                    "@": "UserNotFound",
+                    "name": "bob"
+                }
+            },
+            "ms": 0.869
+        },
+        {
+            "stage": "1.3.4",
+            "event": "in",
+            "value": {
+                "type": "UserNotFound",
+                "error": true,
+                "text": "UserNotFound(name: \"bob\")",
+                "full": {
+                    "@": "UserNotFound",
+                    "name": "bob"
+                }
+            },
+            "ms": 0.898
+        },
+        {
+            "stage": "1.3.4",
+            "event": "out",
+            "value": {
+                "type": "Response",
+                "text": "Response(status: 404, headers: array(1), body: array(3))",
+                "full": {
+                    "@": "Response",
+                    "status": 404,
+                    "headers": {
+                        "Content-Type": "application/problem+json"
+                    },
+                    "body": {
+                        "title": "No such user",
+                        "status": 404,
+                        "detail": "There is no user named bob."
+                    }
+                }
+            },
+            "ms": 0.95
+        },
+        {
+            "stage": "1",
+            "event": "out",
+            "value": {
+                "type": "Response",
+                "text": "Response(status: 404, headers: array(1), body: array(3))",
+                "full": {
+                    "@": "Response",
+                    "status": 404,
+                    "headers": {
+                        "Content-Type": "application/problem+json"
+                    },
+                    "body": {
+                        "title": "No such user",
+                        "status": 404,
+                        "detail": "There is no user named bob."
+                    }
+                }
+            },
+            "ms": 0.976
+        }
+    ]
+}

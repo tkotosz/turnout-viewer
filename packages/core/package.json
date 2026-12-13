@@ -7,8 +7,5 @@
       "source": "./src/index.ts",
       "default": "./src/index.ts"
     }
-  },
-  "devDependencies": {
-    "@turnout/schemas": "file:../../../schemas"
   }
 }

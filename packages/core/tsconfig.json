@@ -5,7 +5,11 @@
     "emitDeclarationOnly": true,
     "noEmit": false,
     "outDir": "../../node_modules/.tsbuild/core",
-    "types": ["node"]
+    "types": ["node"],
+    // the types generated from the JSON Schemas, from the Composer package (composer install)
+    "paths": {
+      "@turnout/schemas/types": ["../../vendor/tkotosz/turnout-schemas/types/index.d.ts"]
+    }
   },
   "include": ["src", "test"]
 }

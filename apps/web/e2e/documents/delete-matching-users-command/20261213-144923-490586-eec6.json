@@ -1,0 +1,289 @@
+{
+    "format": "turnout.trace/1",
+    "id": "20261213-144923-490586-eec6",
+    "pipeline": "Delete matching users command",
+    "version": "f0a9195e6c2c",
+    "label": "users:delete-matching",
+    "at": "2026-12-13T14:49:23+00:00",
+    "ms": 1.104,
+    "outcome": "value",
+    "failed": false,
+    "input": {
+        "type": "DeleteMatchingUsersInput",
+        "text": "DeleteMatchingUsersInput(prefix: \"a\")",
+        "full": {
+            "@": "DeleteMatchingUsersInput",
+            "prefix": "a"
+        }
+    },
+    "result": {
+        "type": "Outcome",
+        "text": "Outcome(code: 0, messages: list(1))",
+        "full": {
+            "@": "Outcome",
+            "code": 0,
+            "messages": [
+                {
+                    "@": "Message",
+                    "tone": {
+                        "@": "Tone",
+                        "name": "Success",
+                        "value": "success"
+                    },
+                    "lines": [
+                        "Deleted 2 users: ada, alan"
+                    ]
+                }
+            ]
+        }
+    },
+    "events": [
+        {
+            "stage": "0",
+            "event": "in",
+            "value": {
+                "type": "DeleteMatchingUsersInput",
+                "text": "DeleteMatchingUsersInput(prefix: \"a\")",
+                "full": {
+                    "@": "DeleteMatchingUsersInput",
+                    "prefix": "a"
+                }
+            },
+            "ms": 0.017
+        },
+        {
+            "stage": "0",
+            "event": "out",
+            "value": {
+                "type": "DeleteMatching",
+                "text": "DeleteMatching(prefix: \"a\")",
+                "full": {
+                    "@": "DeleteMatching",
+                    "prefix": "a"
+                }
+            },
+            "ms": 0.029
+        },
+        {
+            "stage": "1",
+            "event": "in",
+            "value": {
+                "type": "DeleteMatching",
+                "text": "DeleteMatching(prefix: \"a\")",
+                "full": {
+                    "@": "DeleteMatching",
+                    "prefix": "a"
+                }
+            },
+            "ms": 0.038
+        },
+        {
+            "stage": "1.0.0",
+            "event": "in",
+            "value": {
+                "type": "DeleteMatching",
+                "text": "DeleteMatching(prefix: \"a\")",
+                "full": {
+                    "@": "DeleteMatching",
+                    "prefix": "a"
+                }
+            },
+            "ms": 0.05
+        },
+        {
+            "stage": "1.0.0",
+            "event": "out",
+            "value": {
+                "type": "Matches",
+                "text": "Matches(users: list(2))",
+                "full": {
+                    "@": "Matches",
+                    "users": [
+                        {
+                            "@": "User",
+                            "id": {
+                                "@": "UserId"
+                            },
+                            "name": {
+                                "@": "UserName"
+                            },
+                            "email": {
+                                "@": "EmailAddress"
+                            }
+                        },
+                        {
+                            "@": "User",
+                            "id": {
+                                "@": "UserId"
+                            },
+                            "name": {
+                                "@": "UserName"
+                            },
+                            "email": {
+                                "@": "EmailAddress"
+                            }
+                        }
+                    ]
+                }
+            },
+            "ms": 0.127
+        },
+        {
+            "stage": "1.0.1",
+            "event": "in",
+            "value": {
+                "type": "Matches",
+                "text": "Matches(users: list(2))",
+                "full": {
+                    "@": "Matches",
+                    "users": [
+                        {
+                            "@": "User",
+                            "id": {
+                                "@": "UserId"
+                            },
+                            "name": {
+                                "@": "UserName"
+                            },
+                            "email": {
+                                "@": "EmailAddress"
+                            }
+                        },
+                        {
+                            "@": "User",
+                            "id": {
+                                "@": "UserId"
+                            },
+                            "name": {
+                                "@": "UserName"
+                            },
+                            "email": {
+                                "@": "EmailAddress"
+                            }
+                        }
+                    ]
+                }
+            },
+            "ms": 0.148
+        },
+        {
+            "stage": "1.0.1",
+            "event": "asked",
+            "value": {
+                "type": "ConfirmDeletion",
+                "text": "ConfirmDeletion(names: list(2), ids: list(2))",
+                "full": {
+                    "@": "ConfirmDeletion",
+                    "names": [
+                        "ada",
+                        "alan"
+                    ],
+                    "ids": [
+                        "4ba06277-23a7-4c8d-9c93-50ef5572784e",
+                        "3548e970-162d-4a62-b74c-d1f39a1c92bc"
+                    ]
+                }
+            },
+            "answer": {
+                "type": "bool",
+                "text": "true",
+                "full": true
+            },
+            "ms": 0.187
+        },
+        {
+            "stage": "1.0.1",
+            "event": "progress",
+            "value": {
+                "type": "Progress",
+                "text": "Progress(done: 2, total: 2, label: \"Deleting users\")",
+                "full": {
+                    "@": "Progress",
+                    "done": 2,
+                    "total": 2,
+                    "label": "Deleting users"
+                }
+            },
+            "progress": {
+                "done": 2,
+                "total": 2,
+                "label": "Deleting users"
+            },
+            "ms": 1.026
+        },
+        {
+            "stage": "1.0.1",
+            "event": "out",
+            "value": {
+                "type": "DeletedUsers",
+                "text": "DeletedUsers(names: list(2))",
+                "full": {
+                    "@": "DeletedUsers",
+                    "names": [
+                        "ada",
+                        "alan"
+                    ]
+                }
+            },
+            "ms": 1.056
+        },
+        {
+            "stage": "1",
+            "event": "out",
+            "value": {
+                "type": "DeletedUsers",
+                "text": "DeletedUsers(names: list(2))",
+                "full": {
+                    "@": "DeletedUsers",
+                    "names": [
+                        "ada",
+                        "alan"
+                    ]
+                }
+            },
+            "ms": 1.067
+        },
+        {
+            "stage": "2",
+            "event": "in",
+            "value": {
+                "type": "DeletedUsers",
+                "text": "DeletedUsers(names: list(2))",
+                "full": {
+                    "@": "DeletedUsers",
+                    "names": [
+                        "ada",
+                        "alan"
+                    ]
+                }
+            },
+            "ms": 1.077
+        },
+        {
+            "stage": "2",
+            "event": "out",
+            "value": {
+                "type": "Outcome",
+                "text": "Outcome(code: 0, messages: list(1))",
+                "full": {
+                    "@": "Outcome",
+                    "code": 0,
+                    "messages": [
+                        {
+                            "@": "Message",
+                            "tone": {
+                                "@": "Tone",
+                                "name": "Success",
+                                "value": "success"
+                            },
+                            "lines": [
+                                "Deleted 2 users: ada, alan"
+                            ]
+                        }
+                    ]
+                }
+            },
+            "ms": 1.096
+        }
+    ]
+}

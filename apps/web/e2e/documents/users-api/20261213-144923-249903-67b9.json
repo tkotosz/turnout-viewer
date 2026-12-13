@@ -1,0 +1,444 @@
+{
+    "format": "turnout.trace/1",
+    "id": "20261213-144923-249903-67b9",
+    "pipeline": "Users API",
+    "version": "35cb610742c8",
+    "label": "DELETE /session",
+    "at": "2026-12-13T14:49:23+00:00",
+    "ms": 0.628,
+    "outcome": "value",
+    "failed": false,
+    "input": {
+        "type": "ServerRequest",
+        "text": "ServerRequest(method: \"DELETE\", path: \"/session\", headers: array(1))",
+        "full": {
+            "@": "ServerRequest",
+            "method": "DELETE",
+            "path": "/session",
+            "headers": {
+                "Cookie": "***"
+            }
+        }
+    },
+    "result": {
+        "type": "Response",
+        "text": "Response(status: 204, headers: array(1))",
+        "full": {
+            "@": "Response",
+            "status": 204,
+            "headers": {
+                "Set-Cookie": "***"
+            }
+        }
+    },
+    "events": [
+        {
+            "stage": "0",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"DELETE\", path: \"/session\", headers: array(1))",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "DELETE",
+                    "path": "/session",
+                    "headers": {
+                        "Cookie": "***"
+                    }
+                }
+            },
+            "ms": 0.047
+        },
+        {
+            "stage": "0",
+            "event": "out",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"DELETE\", path: \"/session\", headers: array(1))",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "DELETE",
+                    "path": "/session",
+                    "headers": {
+                        "Cookie": "***"
+                    }
+                }
+            },
+            "ms": 0.075
+        },
+        {
+            "stage": "1",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"DELETE\", path: \"/session\", headers: array(1))",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "DELETE",
+                    "path": "/session",
+                    "headers": {
+                        "Cookie": "***"
+                    }
+                }
+            },
+            "ms": 0.099
+        },
+        {
+            "stage": "1.0.0",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"DELETE\", path: \"/session\", headers: array(1))",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "DELETE",
+                    "path": "/session",
+                    "headers": {
+                        "Cookie": "***"
+                    }
+                }
+            },
+            "ms": 0.123
+        },
+        {
+            "stage": "1.0.0",
+            "event": "out",
+            "value": {
+                "type": "NotAccepted",
+                "error": true,
+                "text": "NotAccepted(reason: \"not POST /users\", because: null)",
+                "full": {
+                    "@": "NotAccepted",
+                    "reason": "not POST /users",
+                    "because": null
+                }
+            },
+            "ms": 0.143
+        },
+        {
+            "stage": "1.1.0",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"DELETE\", path: \"/session\", headers: array(1))",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "DELETE",
+                    "path": "/session",
+                    "headers": {
+                        "Cookie": "***"
+                    }
+                }
+            },
+            "ms": 0.17
+        },
+        {
+            "stage": "1.1.0",
+            "event": "out",
+            "value": {
+                "type": "NotAccepted",
+                "error": true,
+                "text": "NotAccepted(reason: \"not POST /users/import\", because: null)",
+                "full": {
+                    "@": "NotAccepted",
+                    "reason": "not POST /users/import",
+                    "because": null
+                }
+            },
+            "ms": 0.186
+        },
+        {
+            "stage": "1.2.0",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"DELETE\", path: \"/session\", headers: array(1))",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "DELETE",
+                    "path": "/session",
+                    "headers": {
+                        "Cookie": "***"
+                    }
+                }
+            },
+            "ms": 0.212
+        },
+        {
+            "stage": "1.2.0",
+            "event": "out",
+            "value": {
+                "type": "NotAccepted",
+                "error": true,
+                "text": "NotAccepted(reason: \"not GET /users\", because: null)",
+                "full": {
+                    "@": "NotAccepted",
+                    "reason": "not GET /users",
+                    "because": null
+                }
+            },
+            "ms": 0.228
+        },
+        {
+            "stage": "1.3.0",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"DELETE\", path: \"/session\", headers: array(1))",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "DELETE",
+                    "path": "/session",
+                    "headers": {
+                        "Cookie": "***"
+                    }
+                }
+            },
+            "ms": 0.252
+        },
+        {
+            "stage": "1.3.0",
+            "event": "out",
+            "value": {
+                "type": "NotAccepted",
+                "error": true,
+                "text": "NotAccepted(reason: \"not GET /users/{name}\", because: null)",
+                "full": {
+                    "@": "NotAccepted",
+                    "reason": "not GET /users/{name}",
+                    "because": null
+                }
+            },
+            "ms": 0.268
+        },
+        {
+            "stage": "1.4.0",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"DELETE\", path: \"/session\", headers: array(1))",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "DELETE",
+                    "path": "/session",
+                    "headers": {
+                        "Cookie": "***"
+                    }
+                }
+            },
+            "ms": 0.293
+        },
+        {
+            "stage": "1.4.0",
+            "event": "out",
+            "value": {
+                "type": "NotAccepted",
+                "error": true,
+                "text": "NotAccepted(reason: \"not GET /compare/{first}/{second}\", because: null)",
+                "full": {
+                    "@": "NotAccepted",
+                    "reason": "not GET /compare/{first}/{second}",
+                    "because": null
+                }
+            },
+            "ms": 0.308
+        },
+        {
+            "stage": "1.5.0",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"DELETE\", path: \"/session\", headers: array(1))",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "DELETE",
+                    "path": "/session",
+                    "headers": {
+                        "Cookie": "***"
+                    }
+                }
+            },
+            "ms": 0.333
+        },
+        {
+            "stage": "1.5.0",
+            "event": "out",
+            "value": {
+                "type": "NotAccepted",
+                "error": true,
+                "text": "NotAccepted(reason: \"not DELETE /users/{name}\", because: null)",
+                "full": {
+                    "@": "NotAccepted",
+                    "reason": "not DELETE /users/{name}",
+                    "because": null
+                }
+            },
+            "ms": 0.347
+        },
+        {
+            "stage": "1.6.0",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"DELETE\", path: \"/session\", headers: array(1))",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "DELETE",
+                    "path": "/session",
+                    "headers": {
+                        "Cookie": "***"
+                    }
+                }
+            },
+            "ms": 0.372
+        },
+        {
+            "stage": "1.6.0",
+            "event": "out",
+            "value": {
+                "type": "NotAccepted",
+                "error": true,
+                "text": "NotAccepted(reason: \"not POST /users/delete-matching\", because: null)",
+                "full": {
+                    "@": "NotAccepted",
+                    "reason": "not POST /users/delete-matching",
+                    "because": null
+                }
+            },
+            "ms": 0.388
+        },
+        {
+            "stage": "1.7.0",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "***",
+                "full": "***"
+            },
+            "ms": 0.398
+        },
+        {
+            "stage": "1.7.0",
+            "event": "out",
+            "value": {
+                "type": "NotAccepted",
+                "error": true,
+                "text": "***",
+                "full": "***"
+            },
+            "ms": 0.407
+        },
+        {
+            "stage": "1.8.0",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "***",
+                "full": "***"
+            },
+            "ms": 0.416
+        },
+        {
+            "stage": "1.8.0",
+            "event": "out",
+            "value": {
+                "type": "Matched",
+                "text": "***",
+                "full": "***"
+            },
+            "ms": 0.423
+        },
+        {
+            "stage": "1.8.1",
+            "event": "in",
+            "value": {
+                "type": "Matched",
+                "text": "Matched(request: ServerRequest(method: \"DELETE\", path: \"/session\", headers: array(1)), ro…",
+                "full": {
+                    "@": "Matched",
+                    "request": {
+                        "@": "ServerRequest",
+                        "method": "DELETE",
+                        "path": "/session",
+                        "headers": {
+                            "Cookie": "***"
+                        }
+                    },
+                    "route": "DELETE /session",
+                    "params": []
+                }
+            },
+            "ms": 0.457
+        },
+        {
+            "stage": "1.8.1",
+            "event": "out",
+            "value": {
+                "type": "Authenticated",
+                "text": "Authenticated(user: User(id: UserId, name: UserName, email: EmailAddress), request: Serve…",
+                "full": {
+                    "@": "Authenticated",
+                    "user": {
+                        "@": "User",
+                        "id": {
+                            "@": "UserId"
+                        },
+                        "name": {
+                            "@": "UserName"
+                        },
+                        "email": {
+                            "@": "EmailAddress"
+                        }
+                    },
+                    "request": {
+                        "@": "ServerRequest",
+                        "method": "DELETE",
+                        "path": "/session",
+                        "headers": {
+                            "Cookie": "***"
+                        }
+                    },
+                    "route": "DELETE /session",
+                    "params": []
+                }
+            },
+            "ms": 0.556
+        },
+        {
+            "stage": "1.8.2",
+            "event": "in",
+            "value": {
+                "type": "Authenticated",
+                "text": "***",
+                "full": "***"
+            },
+            "ms": 0.566
+        },
+        {
+            "stage": "1.8.2",
+            "event": "out",
+            "value": {
+                "type": "Response",
+                "text": "***",
+                "full": "***"
+            },
+            "ms": 0.587
+        },
+        {
+            "stage": "1",
+            "event": "out",
+            "value": {
+                "type": "Response",
+                "text": "Response(status: 204, headers: array(1))",
+                "full": {
+                    "@": "Response",
+                    "status": 204,
+                    "headers": {
+                        "Set-Cookie": "***"
+                    }
+                }
+            },
+            "ms": 0.612
+        }
+    ]
+}

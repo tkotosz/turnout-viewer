@@ -1,0 +1,362 @@
+{
+    "format": "turnout.trace/1",
+    "id": "20261213-144923-487982-bf07",
+    "pipeline": "Sign up command",
+    "version": "98bc32e82c2b",
+    "label": "users:sign-up",
+    "at": "2026-12-13T14:49:23+00:00",
+    "ms": 0.274,
+    "outcome": "value",
+    "failed": false,
+    "input": {
+        "type": "SignUpInput",
+        "text": "SignUpInput(name: \"x\", email: \"nope\", password: ***, …)",
+        "full": {
+            "@": "SignUpInput",
+            "name": "x",
+            "email": "nope",
+            "password": "***",
+            "terms": false
+        }
+    },
+    "result": {
+        "type": "Outcome",
+        "text": "Outcome(code: 2, messages: list(1))",
+        "full": {
+            "@": "Outcome",
+            "code": 2,
+            "messages": [
+                {
+                    "@": "Message",
+                    "tone": {
+                        "@": "Tone",
+                        "name": "Error",
+                        "value": "error"
+                    },
+                    "lines": [
+                        "name: at least 2 characters",
+                        "email: an email address, with an @",
+                        "password: at least 8 characters",
+                        "terms: accepted"
+                    ]
+                }
+            ]
+        }
+    },
+    "events": [
+        {
+            "stage": "0",
+            "event": "in",
+            "value": {
+                "type": "SignUpInput",
+                "text": "SignUpInput(name: \"x\", email: \"nope\", password: ***, …)",
+                "full": {
+                    "@": "SignUpInput",
+                    "name": "x",
+                    "email": "nope",
+                    "password": "***",
+                    "terms": false
+                }
+            },
+            "ms": 0.024
+        },
+        {
+            "stage": "0",
+            "event": "out",
+            "value": {
+                "type": "NewUser",
+                "text": "NewUser(name: \"x\", email: \"nope\", password: ***, …)",
+                "full": {
+                    "@": "NewUser",
+                    "name": "x",
+                    "email": "nope",
+                    "password": "***",
+                    "confirmPassword": "***",
+                    "terms": ""
+                }
+            },
+            "ms": 0.041
+        },
+        {
+            "stage": "1",
+            "event": "in",
+            "value": {
+                "type": "NewUser",
+                "text": "NewUser(name: \"x\", email: \"nope\", password: ***, …)",
+                "full": {
+                    "@": "NewUser",
+                    "name": "x",
+                    "email": "nope",
+                    "password": "***",
+                    "confirmPassword": "***",
+                    "terms": ""
+                }
+            },
+            "ms": 0.056
+        },
+        {
+            "stage": "1.0.0",
+            "event": "in",
+            "value": {
+                "type": "NewUser",
+                "text": "NewUser(name: \"x\", email: \"nope\", password: ***, …)",
+                "full": {
+                    "@": "NewUser",
+                    "name": "x",
+                    "email": "nope",
+                    "password": "***",
+                    "confirmPassword": "***",
+                    "terms": ""
+                }
+            },
+            "ms": 0.08
+        },
+        {
+            "stage": "1.0.0.name.0",
+            "event": "in",
+            "value": {
+                "type": "NewUser",
+                "text": "NewUser(name: \"x\", email: \"nope\", password: ***, …)",
+                "full": {
+                    "@": "NewUser",
+                    "name": "x",
+                    "email": "nope",
+                    "password": "***",
+                    "confirmPassword": "***",
+                    "terms": ""
+                }
+            },
+            "ms": 0.098
+        },
+        {
+            "stage": "1.0.0.name.0",
+            "event": "out",
+            "value": {
+                "type": "InvalidValue",
+                "error": true,
+                "text": "InvalidValue(what: \"at least 2 characters\")",
+                "full": {
+                    "@": "InvalidValue",
+                    "what": "at least 2 characters"
+                }
+            },
+            "ms": 0.112
+        },
+        {
+            "stage": "1.0.0.email.0",
+            "event": "in",
+            "value": {
+                "type": "NewUser",
+                "text": "NewUser(name: \"x\", email: \"nope\", password: ***, …)",
+                "full": {
+                    "@": "NewUser",
+                    "name": "x",
+                    "email": "nope",
+                    "password": "***",
+                    "confirmPassword": "***",
+                    "terms": ""
+                }
+            },
+            "ms": 0.129
+        },
+        {
+            "stage": "1.0.0.email.0",
+            "event": "out",
+            "value": {
+                "type": "InvalidValue",
+                "error": true,
+                "text": "InvalidValue(what: \"an email address, with an @\")",
+                "full": {
+                    "@": "InvalidValue",
+                    "what": "an email address, with an @"
+                }
+            },
+            "ms": 0.141
+        },
+        {
+            "stage": "1.0.0.password.0",
+            "event": "in",
+            "value": {
+                "type": "NewUser",
+                "text": "***",
+                "full": "***"
+            },
+            "ms": 0.148
+        },
+        {
+            "stage": "1.0.0.password.0",
+            "event": "out",
+            "value": {
+                "type": "InvalidValue",
+                "error": true,
+                "text": "***",
+                "full": "***"
+            },
+            "ms": 0.153
+        },
+        {
+            "stage": "1.0.0.confirmPassword.0",
+            "event": "in",
+            "value": {
+                "type": "NewUser",
+                "text": "***",
+                "full": "***"
+            },
+            "ms": 0.159
+        },
+        {
+            "stage": "1.0.0.confirmPassword.0",
+            "event": "out",
+            "value": {
+                "type": "string",
+                "text": "***",
+                "full": "***"
+            },
+            "ms": 0.164
+        },
+        {
+            "stage": "1.0.0.terms.0",
+            "event": "in",
+            "value": {
+                "type": "NewUser",
+                "text": "NewUser(name: \"x\", email: \"nope\", password: ***, …)",
+                "full": {
+                    "@": "NewUser",
+                    "name": "x",
+                    "email": "nope",
+                    "password": "***",
+                    "confirmPassword": "***",
+                    "terms": ""
+                }
+            },
+            "ms": 0.18
+        },
+        {
+            "stage": "1.0.0.terms.0",
+            "event": "out",
+            "value": {
+                "type": "InvalidValue",
+                "error": true,
+                "text": "InvalidValue(what: \"accepted\")",
+                "full": {
+                    "@": "InvalidValue",
+                    "what": "accepted"
+                }
+            },
+            "ms": 0.192
+        },
+        {
+            "stage": "1.0.0",
+            "event": "out",
+            "value": {
+                "type": "Invalid",
+                "error": true,
+                "text": "Invalid(errors: array(4))",
+                "full": {
+                    "@": "Invalid",
+                    "errors": {
+                        "name": {
+                            "@": "InvalidValue",
+                            "what": "at least 2 characters"
+                        },
+                        "email": {
+                            "@": "InvalidValue",
+                            "what": "an email address, with an @"
+                        },
+                        "password": "***",
+                        "terms": {
+                            "@": "InvalidValue",
+                            "what": "accepted"
+                        }
+                    }
+                }
+            },
+            "ms": 0.21
+        },
+        {
+            "stage": "1",
+            "event": "out",
+            "value": {
+                "type": "Invalid",
+                "error": true,
+                "text": "Invalid(errors: array(4))",
+                "full": {
+                    "@": "Invalid",
+                    "errors": {
+                        "name": {
+                            "@": "InvalidValue",
+                            "what": "at least 2 characters"
+                        },
+                        "email": {
+                            "@": "InvalidValue",
+                            "what": "an email address, with an @"
+                        },
+                        "password": "***",
+                        "terms": {
+                            "@": "InvalidValue",
+                            "what": "accepted"
+                        }
+                    }
+                }
+            },
+            "ms": 0.228
+        },
+        {
+            "stage": "3",
+            "event": "in",
+            "value": {
+                "type": "Invalid",
+                "error": true,
+                "text": "Invalid(errors: array(4))",
+                "full": {
+                    "@": "Invalid",
+                    "errors": {
+                        "name": {
+                            "@": "InvalidValue",
+                            "what": "at least 2 characters"
+                        },
+                        "email": {
+                            "@": "InvalidValue",
+                            "what": "an email address, with an @"
+                        },
+                        "password": "***",
+                        "terms": {
+                            "@": "InvalidValue",
+                            "what": "accepted"
+                        }
+                    }
+                }
+            },
+            "ms": 0.244
+        },
+        {
+            "stage": "3",
+            "event": "out",
+            "value": {
+                "type": "Outcome",
+                "text": "Outcome(code: 2, messages: list(1))",
+                "full": {
+                    "@": "Outcome",
+                    "code": 2,
+                    "messages": [
+                        {
+                            "@": "Message",
+                            "tone": {
+                                "@": "Tone",
+                                "name": "Error",
+                                "value": "error"
+                            },
+                            "lines": [
+                                "name: at least 2 characters",
+                                "email: an email address, with an @",
+                                "password: at least 8 characters",
+                                "terms: accepted"
+                            ]
+                        }
+                    ]
+                }
+            },
+            "ms": 0.264
+        }
+    ]
+}

@@ -1,0 +1,507 @@
+{
+    "format": "turnout.trace/1",
+    "id": "20261213-144923-071870-6568",
+    "pipeline": "Users API",
+    "version": "35cb610742c8",
+    "label": "POST /users",
+    "at": "2026-12-13T14:49:23+00:00",
+    "ms": 0.803,
+    "outcome": "value",
+    "failed": false,
+    "input": {
+        "type": "ServerRequest",
+        "text": "ServerRequest(method: \"POST\", path: \"/users\", headers: array(1), …)",
+        "full": {
+            "@": "ServerRequest",
+            "method": "POST",
+            "path": "/users",
+            "headers": {
+                "Content-Type": "application/x-www-form-urlencoded"
+            },
+            "body": {
+                "name": "x",
+                "email": "nope"
+            }
+        }
+    },
+    "result": {
+        "type": "Response",
+        "text": "Response(status: 422, headers: array(1), body: array(3))",
+        "full": {
+            "@": "Response",
+            "status": 422,
+            "headers": {
+                "Content-Type": "application/problem+json"
+            },
+            "body": {
+                "title": "Invalid sign-up",
+                "status": 422,
+                "errors": {
+                    "name": "at least 2 characters",
+                    "email": "an email address, with an @",
+                    "password": "***",
+                    "terms": "accepted"
+                }
+            }
+        }
+    },
+    "events": [
+        {
+            "stage": "0",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"POST\", path: \"/users\", headers: array(1), …)",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "POST",
+                    "path": "/users",
+                    "headers": {
+                        "Content-Type": "application/x-www-form-urlencoded"
+                    },
+                    "body": {
+                        "name": "x",
+                        "email": "nope"
+                    }
+                }
+            },
+            "ms": 0.038
+        },
+        {
+            "stage": "0",
+            "event": "out",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"POST\", path: \"/users\", headers: array(1), …)",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "POST",
+                    "path": "/users",
+                    "headers": {
+                        "Content-Type": "application/x-www-form-urlencoded"
+                    },
+                    "body": {
+                        "name": "x",
+                        "email": "nope"
+                    }
+                }
+            },
+            "ms": 0.064
+        },
+        {
+            "stage": "1",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"POST\", path: \"/users\", headers: array(1), …)",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "POST",
+                    "path": "/users",
+                    "headers": {
+                        "Content-Type": "application/x-www-form-urlencoded"
+                    },
+                    "body": {
+                        "name": "x",
+                        "email": "nope"
+                    }
+                }
+            },
+            "ms": 0.088
+        },
+        {
+            "stage": "1.0.0",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"POST\", path: \"/users\", headers: array(1), …)",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "POST",
+                    "path": "/users",
+                    "headers": {
+                        "Content-Type": "application/x-www-form-urlencoded"
+                    },
+                    "body": {
+                        "name": "x",
+                        "email": "nope"
+                    }
+                }
+            },
+            "ms": 0.111
+        },
+        {
+            "stage": "1.0.0",
+            "event": "out",
+            "value": {
+                "type": "Matched",
+                "text": "Matched(request: ServerRequest(method: \"POST\", path: \"/users\", headers: array(1), …), rou…",
+                "full": {
+                    "@": "Matched",
+                    "request": {
+                        "@": "ServerRequest",
+                        "method": "POST",
+                        "path": "/users",
+                        "headers": {
+                            "Content-Type": "application/x-www-form-urlencoded"
+                        },
+                        "body": {
+                            "name": "x",
+                            "email": "nope"
+                        }
+                    },
+                    "route": "POST /users",
+                    "params": []
+                }
+            },
+            "ms": 0.146
+        },
+        {
+            "stage": "1.0.1",
+            "event": "in",
+            "value": {
+                "type": "Matched",
+                "text": "Matched(request: ServerRequest(method: \"POST\", path: \"/users\", headers: array(1), …), rou…",
+                "full": {
+                    "@": "Matched",
+                    "request": {
+                        "@": "ServerRequest",
+                        "method": "POST",
+                        "path": "/users",
+                        "headers": {
+                            "Content-Type": "application/x-www-form-urlencoded"
+                        },
+                        "body": {
+                            "name": "x",
+                            "email": "nope"
+                        }
+                    },
+                    "route": "POST /users",
+                    "params": []
+                }
+            },
+            "ms": 0.177
+        },
+        {
+            "stage": "1.0.1",
+            "event": "out",
+            "value": {
+                "type": "NewUser",
+                "text": "NewUser(name: \"x\", email: \"nope\", password: ***, …)",
+                "full": {
+                    "@": "NewUser",
+                    "name": "x",
+                    "email": "nope",
+                    "password": "***",
+                    "confirmPassword": "***",
+                    "terms": ""
+                }
+            },
+            "ms": 0.477
+        },
+        {
+            "stage": "1.0.2",
+            "event": "in",
+            "value": {
+                "type": "NewUser",
+                "text": "NewUser(name: \"x\", email: \"nope\", password: ***, …)",
+                "full": {
+                    "@": "NewUser",
+                    "name": "x",
+                    "email": "nope",
+                    "password": "***",
+                    "confirmPassword": "***",
+                    "terms": ""
+                }
+            },
+            "ms": 0.496
+        },
+        {
+            "stage": "1.0.2.0.0",
+            "event": "in",
+            "value": {
+                "type": "NewUser",
+                "text": "NewUser(name: \"x\", email: \"nope\", password: ***, …)",
+                "full": {
+                    "@": "NewUser",
+                    "name": "x",
+                    "email": "nope",
+                    "password": "***",
+                    "confirmPassword": "***",
+                    "terms": ""
+                }
+            },
+            "ms": 0.517
+        },
+        {
+            "stage": "1.0.2.0.0.name.0",
+            "event": "in",
+            "value": {
+                "type": "NewUser",
+                "text": "NewUser(name: \"x\", email: \"nope\", password: ***, …)",
+                "full": {
+                    "@": "NewUser",
+                    "name": "x",
+                    "email": "nope",
+                    "password": "***",
+                    "confirmPassword": "***",
+                    "terms": ""
+                }
+            },
+            "ms": 0.537
+        },
+        {
+            "stage": "1.0.2.0.0.name.0",
+            "event": "out",
+            "value": {
+                "type": "InvalidValue",
+                "error": true,
+                "text": "InvalidValue(what: \"at least 2 characters\")",
+                "full": {
+                    "@": "InvalidValue",
+                    "what": "at least 2 characters"
+                }
+            },
+            "ms": 0.552
+        },
+        {
+            "stage": "1.0.2.0.0.email.0",
+            "event": "in",
+            "value": {
+                "type": "NewUser",
+                "text": "NewUser(name: \"x\", email: \"nope\", password: ***, …)",
+                "full": {
+                    "@": "NewUser",
+                    "name": "x",
+                    "email": "nope",
+                    "password": "***",
+                    "confirmPassword": "***",
+                    "terms": ""
+                }
+            },
+            "ms": 0.571
+        },
+        {
+            "stage": "1.0.2.0.0.email.0",
+            "event": "out",
+            "value": {
+                "type": "InvalidValue",
+                "error": true,
+                "text": "InvalidValue(what: \"an email address, with an @\")",
+                "full": {
+                    "@": "InvalidValue",
+                    "what": "an email address, with an @"
+                }
+            },
+            "ms": 0.584
+        },
+        {
+            "stage": "1.0.2.0.0.password.0",
+            "event": "in",
+            "value": {
+                "type": "NewUser",
+                "text": "***",
+                "full": "***"
+            },
+            "ms": 0.593
+        },
+        {
+            "stage": "1.0.2.0.0.password.0",
+            "event": "out",
+            "value": {
+                "type": "InvalidValue",
+                "error": true,
+                "text": "***",
+                "full": "***"
+            },
+            "ms": 0.6
+        },
+        {
+            "stage": "1.0.2.0.0.confirmPassword.0",
+            "event": "in",
+            "value": {
+                "type": "NewUser",
+                "text": "***",
+                "full": "***"
+            },
+            "ms": 0.607
+        },
+        {
+            "stage": "1.0.2.0.0.confirmPassword.0",
+            "event": "out",
+            "value": {
+                "type": "string",
+                "text": "***",
+                "full": "***"
+            },
+            "ms": 0.614
+        },
+        {
+            "stage": "1.0.2.0.0.terms.0",
+            "event": "in",
+            "value": {
+                "type": "NewUser",
+                "text": "NewUser(name: \"x\", email: \"nope\", password: ***, …)",
+                "full": {
+                    "@": "NewUser",
+                    "name": "x",
+                    "email": "nope",
+                    "password": "***",
+                    "confirmPassword": "***",
+                    "terms": ""
+                }
+            },
+            "ms": 0.633
+        },
+        {
+            "stage": "1.0.2.0.0.terms.0",
+            "event": "out",
+            "value": {
+                "type": "InvalidValue",
+                "error": true,
+                "text": "InvalidValue(what: \"accepted\")",
+                "full": {
+                    "@": "InvalidValue",
+                    "what": "accepted"
+                }
+            },
+            "ms": 0.645
+        },
+        {
+            "stage": "1.0.2.0.0",
+            "event": "out",
+            "value": {
+                "type": "Invalid",
+                "error": true,
+                "text": "Invalid(errors: array(4))",
+                "full": {
+                    "@": "Invalid",
+                    "errors": {
+                        "name": {
+                            "@": "InvalidValue",
+                            "what": "at least 2 characters"
+                        },
+                        "email": {
+                            "@": "InvalidValue",
+                            "what": "an email address, with an @"
+                        },
+                        "password": "***",
+                        "terms": {
+                            "@": "InvalidValue",
+                            "what": "accepted"
+                        }
+                    }
+                }
+            },
+            "ms": 0.666
+        },
+        {
+            "stage": "1.0.2",
+            "event": "out",
+            "value": {
+                "type": "Invalid",
+                "error": true,
+                "text": "Invalid(errors: array(4))",
+                "full": {
+                    "@": "Invalid",
+                    "errors": {
+                        "name": {
+                            "@": "InvalidValue",
+                            "what": "at least 2 characters"
+                        },
+                        "email": {
+                            "@": "InvalidValue",
+                            "what": "an email address, with an @"
+                        },
+                        "password": "***",
+                        "terms": {
+                            "@": "InvalidValue",
+                            "what": "accepted"
+                        }
+                    }
+                }
+            },
+            "ms": 0.685
+        },
+        {
+            "stage": "1.0.4",
+            "event": "in",
+            "value": {
+                "type": "Invalid",
+                "error": true,
+                "text": "Invalid(errors: array(4))",
+                "full": {
+                    "@": "Invalid",
+                    "errors": {
+                        "name": {
+                            "@": "InvalidValue",
+                            "what": "at least 2 characters"
+                        },
+                        "email": {
+                            "@": "InvalidValue",
+                            "what": "an email address, with an @"
+                        },
+                        "password": "***",
+                        "terms": {
+                            "@": "InvalidValue",
+                            "what": "accepted"
+                        }
+                    }
+                }
+            },
+            "ms": 0.703
+        },
+        {
+            "stage": "1.0.4",
+            "event": "out",
+            "value": {
+                "type": "Response",
+                "text": "Response(status: 422, headers: array(1), body: array(3))",
+                "full": {
+                    "@": "Response",
+                    "status": 422,
+                    "headers": {
+                        "Content-Type": "application/problem+json"
+                    },
+                    "body": {
+                        "title": "Invalid sign-up",
+                        "status": 422,
+                        "errors": {
+                            "name": "at least 2 characters",
+                            "email": "an email address, with an @",
+                            "password": "***",
+                            "terms": "accepted"
+                        }
+                    }
+                }
+            },
+            "ms": 0.761
+        },
+        {
+            "stage": "1",
+            "event": "out",
+            "value": {
+                "type": "Response",
+                "text": "Response(status: 422, headers: array(1), body: array(3))",
+                "full": {
+                    "@": "Response",
+                    "status": 422,
+                    "headers": {
+                        "Content-Type": "application/problem+json"
+                    },
+                    "body": {
+                        "title": "Invalid sign-up",
+                        "status": 422,
+                        "errors": {
+                            "name": "at least 2 characters",
+                            "email": "an email address, with an @",
+                            "password": "***",
+                            "terms": "accepted"
+                        }
+                    }
+                }
+            },
+            "ms": 0.79
+        }
+    ]
+}

@@ -1,12 +1,14 @@
-// The viewer in a real browser, its server started on the documents the demo application (../demo)
-// writes: the pipelines listed, the board drawn, constructs stepped into, every error wire ending at
-// a handler (or leaving the board), Esc going back, runs replayed, new runs coming in.
+// The viewer in a real browser, its server (bin/turnout-viewer) started on the documents the demo
+// application writes (committed in e2e/documents/, written again by `npm run e2e:documents`): the
+// pipelines listed, the board drawn, constructs stepped into, every error wire ending at a handler
+// (or leaving the board), Esc going back, runs replayed, new runs coming in.
 //   npm run build && npm run e2e [-- <folder for screenshots>]
 //   npm run e2e -- --docs        the pictures of the docs: the demo application's (example-…, in
 //                                the library's docs/images and this repository's), and every
-//                                library docs snippet marked `<!-- Viewer: -->` (../pipeline/docs/images)
+//                                library docs snippet marked `<!-- Viewer: -->` (../pipeline/docs/images):
+//                                the library beside the viewer needed
 import { execFileSync, spawn } from 'node:child_process';
-import { mkdtempSync, readdirSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createServer } from 'node:net';
@@ -14,10 +16,11 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
 const viewer = fileURLToPath(new URL('../../../', import.meta.url));
-const server = join(viewer, 'apps/server/src/server.ts');
-// the library beside it (its docs' snippets), and the application writing the documents shown
+const server = join(viewer, 'bin/turnout-viewer');
+// the library beside it (its docs' snippets): for --docs only
 const pipeline = fileURLToPath(new URL('../../../../pipeline/', import.meta.url));
-const demo = fileURLToPath(new URL('../../../../demo/', import.meta.url));
+// the folder the demo's documents give their files from, for the editor's links (none needed here)
+const demo = '/work/demo';
 // a folder for screenshots; with --docs, the docs' pictures, named as the docs use them
 const docs = process.argv[2] === '--docs';
 const shots = docs ? (process.argv[3] ?? join(pipeline, 'docs/images')) : process.argv[2];
@@ -38,10 +41,10 @@ const freePort = () =>
     });
   });
 const port = await freePort();
-// the demo's pipeline and runs, as documents in a folder of their own
+// the demo's pipelines and runs, copied into a folder of their own (the run changes and adds documents)
 const documents = mkdtempSync(join(tmpdir(), 'turnout-e2e-documents-'));
-execFileSync('php', ['write.php', documents], { cwd: demo, stdio: 'ignore' });
-const served = spawn('node', [server, '--port', String(port), documents], {
+cpSync(fileURLToPath(new URL('./documents/', import.meta.url)), documents, { recursive: true });
+const served = spawn('php', [server, '--port', String(port), documents], {
   stdio: 'ignore',
   // its own process group, stopped as one
   detached: true,
@@ -182,7 +185,9 @@ try {
   check((await page.locator('.panel .file-link').count()) === 0, 'no editor given: no links');
   await shoot('3-create');
   check(
-    (await page.locator('.panel .routes').textContent()).includes('A user with this name or email address is kept already.'),
+    (await page.locator('.panel .routes').textContent()).includes(
+      'A user with this name or email address is kept already.',
+    ),
     "an error says what it is: its doc comment's first sentence",
   );
   await page
@@ -531,14 +536,19 @@ try {
 
   // live: a run recorded while the viewer is open comes in by itself
   const before = await page.locator('.run').count();
-  execFileSync('php', ['write.php', documents], { cwd: demo, stdio: 'ignore' });
+  const recorded = readdirSync(join(documents, 'users-api'))[0];
+  const run = JSON.parse(readFileSync(join(documents, 'users-api', recorded), 'utf8'));
+  writeFileSync(
+    join(documents, 'users-api', 'just-now.json'),
+    JSON.stringify({ ...run, id: '29991231-235959-000000-0001' }),
+  );
   await page.waitForFunction((count) => document.querySelectorAll('.run').length > count, before, { timeout: 10000 });
   check(true, 'runs recorded while the viewer is open come in by themselves');
 
   // started with an editor and the project's folder: a step's file is a link opening it there
   const editorPort = await freePort();
   const withEditor = spawn(
-    'node',
+    'php',
     [server, '--port', String(editorPort), '--editor', 'zed', '--root', demo, documents],
     {
       stdio: 'ignore',
@@ -561,8 +571,7 @@ try {
     await linked.waitForSelector('.panel .file-link');
     const href = await linked.locator('.panel .file-link').getAttribute('href');
     check(
-      href !== null &&
-        href.startsWith(`zed://file${demo.replace(/\/$/, '')}/src/Application/SignUp/Component/SaveAccount.php:`),
+      href !== null && href.startsWith(`zed://file${demo}/src/Application/SignUp/Component/SaveAccount.php:`),
       'an editor given: the file is a link opening it at its line',
     );
   } finally {
@@ -587,7 +596,7 @@ async function drawTheDocsSnippets() {
   execFileSync('php', ['tests/docs-snippets.php'], { cwd: pipeline, stdio: 'inherit' });
   const list = JSON.parse(readFileSync(join(pipeline, 'var/docs/shots.json'), 'utf8'));
   const docsPort = await freePort();
-  const docsServer = spawn('node', [server, '--port', String(docsPort), join(pipeline, 'var/docs/pipelines')], {
+  const docsServer = spawn('php', [server, '--port', String(docsPort), join(pipeline, 'var/docs/pipelines')], {
     stdio: 'ignore',
     detached: true,
   });
