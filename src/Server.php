@@ -8,6 +8,7 @@ use Safe\Exceptions\FilesystemException;
 use Safe\Exceptions\UrlException;
 use stdClass;
 use Throwable;
+use ValueError;
 
 use function Safe\file_get_contents;
 use function Safe\file_put_contents;
@@ -142,7 +143,8 @@ final readonly class Server
             $wanted = realpath($dist . $path);
             // anything not a file of the build is the viewer
             $file = str_starts_with($wanted, "$dist/") && is_file($wanted) ? $wanted : "$dist/index.html";
-        } catch (FilesystemException) {
+        } catch (FilesystemException | ValueError) {
+            // not there, or not a path (a null byte in it)
             $file = "$this->dist/index.html";
         }
         if (!is_file($file)) {
