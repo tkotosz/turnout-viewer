@@ -22,6 +22,7 @@ composer require --dev tkotosz/turnout-viewer
 vendor/bin/turnout-viewer <folder or file> …          # then open http://127.0.0.1:8070
 vendor/bin/turnout-viewer --port 8071 var/pipelines var/traces
 vendor/bin/turnout-viewer --editor vscode --root . var/traces   # a step's file opens in VS Code
+vendor/bin/turnout-viewer var/traces --examples var/examples     # and the examples the tests kept (below)
 ```
 
 It stops with Ctrl+C. An application on Turnout's web framework (`tkotosz/turnout`) starts it with
@@ -148,14 +149,31 @@ answered, the handlers before and after it did not run.
 
 ![The demo's run for a path no route takes, replayed](docs/images/example-run.png)
 
+## Example runs
+
+An example run is a run the tests kept: a test sets a known state, runs a pipeline on a chosen
+input, and the run is kept, labeled with the test's title (a Behat scenario's:
+`Visit › Each visit is counted`). It shows how the pipeline carries one example of a rule, on test
+data; it is not something that happened. Examples are told apart by the folder they are in: a
+folder given with `--examples` (as many times as needed) holds examples, every other folder runs
+that happened. The documents are the same (`turnout.trace/1`): a run copied out of a folder of
+examples is an ordinary run.
+
+In the list of runs, the examples come under a heading of their own, **Examples**, below the runs
+that happened, each marked `example`, in the order the tests ran them. One is replayed like any
+run; the bar says **Replaying an example**. A file under both kinds of folder (`var`, and
+`--examples var/examples`) is read once, as an example.
+
 ## Its parts
 
 - `src/`, `bin/`: the PHP package. `bin/turnout-viewer` starts PHP's built-in server with
   `bin/router.php`, which hands the request to the `Server`: the build's files, and what the app
   asks (`api/pipelines`, `api/pipeline?name=…[&version=…]`, `api/runs?name=…`,
   `api/run?name=…&id=…`, `api/editor`), answered from `Documents` (`Folders`: the `.json` files
-  under the paths given) sorted out by the `Library` (pipelines by name and version, runs, files
-  skipped), the document given checked by `SchemaCheck`. A tool given its documents another way
+  under the paths given, and under the folders of examples as examples:
+  `new Folders($paths, $examples)`) sorted out by the `Library` (pipelines by name and version,
+  runs, each saying whether it is an example, files skipped), the document given checked by
+  `SchemaCheck`. A `Document` made with `example: true` is an example. A tool given its documents another way
   (the framework's `turnout view`: exported on the spot) implements `Documents` and serves its own
   `Server` from a router of its own.
 - `dist/`: the app's build, committed: what the package serves.
