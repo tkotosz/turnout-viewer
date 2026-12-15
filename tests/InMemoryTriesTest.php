@@ -31,9 +31,10 @@ final class InMemoryTriesTest extends TestCase
     {
         $kept = [new Document('/r/1.json', 0, Given::trace('20261208-000001-000000-aaaa', 'Visit', 'v1'))];
         $tries = new InMemoryTries(self::steps(), [], $kept);
-        $steps = "Given \"ada lovelace\" has visited 2 times\nAnd bob has visited -1 times\nWhen ada visits\n"
+        // a text block's lines are not steps, even when they read like one
+        $steps = "Given \"ada lovelace\" has visited 2 times\nAnd bob has visited -1 times\nWhen 'ada' visits\n"
             . "Then the visits are:\n  | name | visits |\n  | ada  | 3      |\n"
-            . "When someone writes:\n  \"\"\"\n  Given nothing\n  \"\"\"";
+            . "When someone writes:\n  \"\"\"\nGiven nothing\n  \"\"\"";
 
         self::assertEquals(
             new TryResult(true, "1 scenario (1 passed)\n5 steps (5 passed)\n", $kept),
