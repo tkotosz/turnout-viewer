@@ -6,28 +6,33 @@ namespace Turnout\Viewer;
 
 /**
  * What `turnout-viewer` was started with:
- * `[--port 8070] [--editor vscode|zed|phpstorm|<address>] [--root <project>] <folder or file> …`.
+ * `[--port 8070] [--editor vscode|zed|phpstorm|<address>] [--root <project>] [--examples <folder>]…
+ * <folder or file> …`.
  */
 final readonly class Options
 {
     public const string USAGE = <<<'TEXT'
         Usage: turnout-viewer [--port 8070] [--editor vscode|zed|phpstorm|<address>] [--root <project>]
-                              <folder or file> …
+                              [--examples <folder>]… <folder or file> …
 
         Serves the viewer on http://127.0.0.1:<port>, on every .json document under the folders (and
-        the files) given, read again on every request. With an editor (--editor, or TURNOUT_EDITOR)
-        and the project's folder (--root), a step's file is a link opening it there; an address gives
-        {path} (needing --root) or {file}, and {line}.
+        the files) given, read again on every request. The runs under a folder given with --examples
+        (any number of times) are examples: runs the tests kept, listed apart from the runs that
+        happened. With an editor (--editor, or TURNOUT_EDITOR) and the project's folder (--root), a
+        step's file is a link opening it there; an address gives {path} (needing --root) or {file},
+        and {line}.
         TEXT;
 
     /**
      * @param list<string> $paths the folders and files to read, whole paths
      * @param ?string $editorLink the address opening a file in the editor, or null for none
+     * @param list<string> $examples the folders of examples (runs the tests kept) to read, whole paths
      */
     private function __construct(
         public int $port,
         public array $paths,
         public ?string $editorLink,
+        public array $examples,
     ) {
     }
 
@@ -42,9 +47,10 @@ final readonly class Options
         $port = 8070;
         $root = '';
         $paths = [];
+        $examples = [];
         for ($index = 0; $index < count($arguments); $index++) {
             $argument = $arguments[$index];
-            if ($argument === '--port' || $argument === '--editor' || $argument === '--root') {
+            if (in_array($argument, ['--port', '--editor', '--root', '--examples'], true)) {
                 $value = $arguments[++$index] ?? null;
                 if ($value === null) {
                     return "$argument takes a value";
@@ -56,6 +62,8 @@ final readonly class Options
                     }
                 } elseif ($argument === '--editor') {
                     $editor = $value;
+                } elseif ($argument === '--examples') {
+                    $examples[] = self::whole($value, $folder);
                 } else {
                     $root = self::whole($value, $folder);
                 }
@@ -71,7 +79,7 @@ final readonly class Options
                 . 'one with {path}, or a known editor, needs --root <project>';
         }
 
-        return new self($port, $paths, $link);
+        return new self($port, $paths, $link, $examples);
     }
 
     /** The path made whole from the folder it is relative to, `.` and `..` resolved (as written: no links followed). */

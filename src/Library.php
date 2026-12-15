@@ -8,7 +8,8 @@ use stdClass;
 
 /**
  * The documents the viewer was given, sorted out: the pipelines (`turnout.pipeline/1`), by name
- * and version, and the runs (`turnout.trace/1`). Each document says what it is, so where the
+ * and version, and the runs (`turnout.trace/1`), each saying whether it is an example (a run the
+ * tests kept, from a folder of examples) or one that happened. Each document says what it is, so where the
  * files are, and how they are named, does not matter. One that is not one of them, or not of the
  * shape the viewer needs, is skipped, with the reason. Only that shape is looked at here: checking
  * every document against its JSON Schema on every request is too slow for a folder of runs (the
@@ -22,7 +23,7 @@ final readonly class Library
     /**
      * @param array<string, list<array{version: string, modified: int, file: string, document: stdClass}>> $pipelines
      *     every version of every pipeline, by name; the newest first
-     * @param list<stdClass> $traces the runs, newest first
+     * @param list<array{trace: stdClass, example: bool}> $traces the runs, newest first
      * @param list<array{file: string, reason: string}> $skipped
      */
     private function __construct(
@@ -54,7 +55,7 @@ final readonly class Library
                     'document' => $document,
                 ];
             } elseif ($document !== null && $format === self::TRACE) {
-                $traces[] = $document;
+                $traces[] = ['trace' => $document, 'example' => $read->example];
             } else {
                 $skipped[] = ['file' => $read->file, 'reason' => self::reasonFor($format)];
             }
@@ -71,7 +72,7 @@ final readonly class Library
             $sorted[$name] = $versions;
         }
         // newest first: a trace's id starts with the time it was recorded
-        usort($traces, static fn (stdClass $a, stdClass $b): int => self::id($b) <=> self::id($a));
+        usort($traces, static fn (array $a, array $b): int => self::id($b['trace']) <=> self::id($a['trace']));
 
         return new self($sorted, $traces, $skipped);
     }
@@ -101,15 +102,16 @@ final readonly class Library
     }
 
     /**
-     * The runs of a pipeline, newest first, as the list shows them: their events left out, and
-     * whether the version each ran on is among the documents (it can be replayed on it).
+     * The runs of a pipeline, newest first, as the list shows them: their events left out, whether
+     * the version each ran on is among the documents (it can be replayed on it), and whether it is
+     * an example.
      *
      * @return list<array<string, mixed>>
      */
     public function runs(string $name): array
     {
         $runs = [];
-        foreach ($this->traces as $trace) {
+        foreach ($this->traces as ['trace' => $trace, 'example' => $example]) {
             if (($trace->pipeline ?? null) !== $name) {
                 continue;
             }
@@ -121,6 +123,7 @@ final readonly class Library
             }
             $version = $trace->version ?? null;
             $run['versionKept'] = !is_string($version) || $this->pipeline($name, $version) !== null;
+            $run['example'] = $example;
             $runs[] = $run;
         }
 
@@ -130,7 +133,7 @@ final readonly class Library
     /** One run of a pipeline, with its events. */
     public function trace(string $name, string $id): ?stdClass
     {
-        foreach ($this->traces as $trace) {
+        foreach ($this->traces as ['trace' => $trace]) {
             if (($trace->pipeline ?? null) === $name && self::id($trace) === $id) {
                 return $trace;
             }

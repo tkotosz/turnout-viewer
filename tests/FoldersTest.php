@@ -94,6 +94,53 @@ final class FoldersTest extends TestCase
         self::assertSame([], $data->stages);
     }
 
+    public function testGivesTheDocumentsUnderAFolderOfExamplesAsExamples(): void
+    {
+        mkdir("$this->folder/examples/visit", recursive: true);
+        file_put_contents("$this->folder/traces.json", '{"format":"turnout.trace/1"}');
+        file_put_contents("$this->folder/examples/visit/one.json", '{"format":"turnout.trace/1"}');
+        file_put_contents("$this->folder/examples-not.json", '{"format":"turnout.trace/1"}');
+
+        $read = self::byFile(new Folders([$this->folder], ["$this->folder/examples/"])->documents());
+
+        self::assertSame(
+            [
+                "$this->folder/examples-not.json" => false,
+                "$this->folder/examples/visit/one.json" => true,
+                "$this->folder/traces.json" => false,
+            ],
+            array_map(static fn (Document $document): bool => $document->example, $read),
+        );
+        $file = self::byFile(new Folders([$this->folder], ["$this->folder/traces.json"])->documents());
+        self::assertTrue($file["$this->folder/traces.json"]->example);
+        self::assertFalse($file["$this->folder/examples-not.json"]->example);
+    }
+
+    public function testGivesAFileHeldByTwoFoldersGivenOnce(): void
+    {
+        file_put_contents("$this->folder/deep/one.json", '{"format":"turnout.trace/1"}');
+
+        $folders = new Folders([$this->folder, "$this->folder/deep", "$this->folder/deep/one.json"]);
+        $files = [];
+        foreach ($folders->documents() as $document) {
+            $files[] = $document->file;
+        }
+
+        self::assertSame(["$this->folder/deep/one.json"], $files);
+    }
+
+    public function testGivesAnExampleItCannotReadAsAnExampleWithNoData(): void
+    {
+        file_put_contents("$this->folder/deep/half.json", '{"format":"turnout.tr');
+
+        $read = self::byFile(new Folders([], ["$this->folder/deep"])->documents());
+
+        self::assertEquals(
+            ["$this->folder/deep/half.json" => new Document("$this->folder/deep/half.json", 0, null, true)],
+            $read,
+        );
+    }
+
     /**
      * @param iterable<Document> $documents
      * @return array<string, Document> by file, sorted
