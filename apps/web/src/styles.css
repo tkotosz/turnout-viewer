@@ -14,6 +14,8 @@
   --accent: #4d8dff;
   --accent-soft: rgb(77 141 255 / 0.18);
   --bad: #e5544b;
+  /* an example: a run the tests kept, not one that happened */
+  --example: #d9a441;
 
   --board: #121417;
   --grid: rgb(255 255 255 / 0.035);
@@ -861,6 +863,23 @@ code {
   color: #f08a83;
 }
 
+/* the examples: runs the tests kept, listed apart from the runs that happened */
+.runs.examples h3 {
+  color: var(--example);
+}
+
+.runs.examples .hint {
+  margin: 0 0 6px;
+}
+
+.example-tag {
+  padding: 0 5px;
+  border: 1px solid color-mix(in srgb, var(--example) 55%, transparent);
+  border-radius: 7px;
+  font-size: 10.5px;
+  color: var(--example);
+}
+
 /* runs that came in while the viewer was open */
 .runs li.fresh .run {
   animation: fresh 3s ease-out;
@@ -899,6 +918,10 @@ code {
   letter-spacing: 0.06em;
   color: var(--board);
   background: var(--accent);
+}
+
+.replay .replaying.example {
+  background: var(--example);
 }
 
 .replay.missing .cursor {

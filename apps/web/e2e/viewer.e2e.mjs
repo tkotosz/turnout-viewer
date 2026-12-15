@@ -1,14 +1,15 @@
 // The viewer in a real browser, its server (bin/turnout-viewer) started on the documents the demo
 // application writes (committed in e2e/documents/, written again by `npm run e2e:documents`): the
 // pipelines listed, the board drawn, constructs stepped into, every error wire ending at a handler
-// (or leaving the board), Esc going back, runs replayed, new runs coming in.
+// (or leaving the board), Esc going back, runs replayed, new runs coming in, examples listed apart.
 //   npm run build && npm run e2e [-- <folder for screenshots>]
+//   TURNOUT_E2E_PORTS=18300 npm run e2e   its servers on 18300 and the ports after it, not on any free one
 //   npm run e2e -- --docs        the pictures of the docs: the demo application's (example-…, in
 //                                the library's docs/images and this repository's), and every
 //                                library docs snippet marked `<!-- Viewer: -->` (../pipeline/docs/images):
 //                                the library beside the viewer needed
 import { execFileSync, spawn } from 'node:child_process';
-import { cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createServer } from 'node:net';
@@ -33,18 +34,25 @@ const DOCS_NAMES = {
   '4-validate': [viewerImages, 'example-validate-all'],
 };
 
+// the ports its servers listen on: from TURNOUT_E2E_PORTS on when given (a range kept for it on a
+// machine others use), any free one otherwise
+let nextPort = Number(process.env.TURNOUT_E2E_PORTS ?? 0);
 const freePort = () =>
-  new Promise((resolve) => {
-    const probe = createServer().listen(0, '127.0.0.1', () => {
-      const { port } = probe.address();
-      probe.close(() => resolve(port));
-    });
-  });
+  nextPort > 0
+    ? Promise.resolve(nextPort++)
+    : new Promise((resolve) => {
+        const probe = createServer().listen(0, '127.0.0.1', () => {
+          const { port } = probe.address();
+          probe.close(() => resolve(port));
+        });
+      });
 const port = await freePort();
 // the demo's pipelines and runs, copied into a folder of their own (the run changes and adds documents)
 const documents = mkdtempSync(join(tmpdir(), 'turnout-e2e-documents-'));
 cpSync(fileURLToPath(new URL('./documents/', import.meta.url)), documents, { recursive: true });
-const served = spawn('php', [server, '--port', String(port), documents], {
+// a folder of examples, empty until the run writes examples into it
+const examples = mkdtempSync(join(tmpdir(), 'turnout-e2e-examples-'));
+const served = spawn('php', [server, '--port', String(port), '--examples', examples, documents], {
   stdio: 'ignore',
   // its own process group, stopped as one
   detached: true,
@@ -560,6 +568,42 @@ try {
   await page.waitForFunction((count) => document.querySelectorAll('.run').length > count, before, { timeout: 10000 });
   check(true, 'runs recorded while the viewer is open come in by themselves');
 
+  // examples: runs the tests kept, labeled with their scenarios, listed apart from the runs that happened
+  const happened = await page.locator('.run').count();
+  const listing = readdirSync(join(documents, 'users-api'))
+    .map((file) => JSON.parse(readFileSync(join(documents, 'users-api', file), 'utf8')))
+    .find((run) => run.label === 'GET /users');
+  const example = (run, id, label) => {
+    mkdirSync(join(examples, 'users-api'), { recursive: true });
+    writeFileSync(join(examples, 'users-api', `${id}.json`), JSON.stringify({ ...run, id, label }));
+  };
+  example(nowhere, '20261215-100000-000001-e001', 'Routes › A path no route takes is not found');
+  example(listing, '20261215-100000-000002-e002', 'Listing users › Every user is listed');
+  await page.waitForSelector('.runs.examples .run');
+  await page.waitForFunction(() => document.querySelectorAll('.runs.examples .run').length === 2, null, {
+    timeout: 10000,
+  });
+  check(
+    (await page.locator('.runs:not(.examples) .run').count()) === happened &&
+      (await page.locator('.runs.examples .run .example-tag').count()) === 2,
+    'examples are listed under a heading of their own, each marked; the runs that happened stay as they were',
+  );
+  check(
+    (await page.locator('.runs.examples .run-result').allTextContents()).join() ===
+      'Routes › A path no route takes is not found,Listing users › Every user is listed',
+    'examples are listed in the order the tests ran them, labeled with their scenarios',
+  );
+  await page.locator('.runs.examples .run', { hasText: 'A path no route takes' }).click();
+  await page.waitForSelector('.replay .replaying.example');
+  check(
+    (await page.locator('.replay').textContent()).includes('Replaying an example') &&
+      (await page.locator('[data-chip="Choose the endpoint"] .run-tag').getAttribute('data-badge')) ===
+        '✖ NoneAccepted',
+    'an example is replayed like any run, the bar saying it is an example',
+  );
+  await shoot('12-examples');
+  await page.click('text=Stop replaying');
+
   // started with an editor and the project's folder: a step's file is a link opening it there
   const editorPort = await freePort();
   const withEditor = spawn(
@@ -596,6 +640,7 @@ try {
   await browser.close();
   process.kill(-served.pid);
   rmSync(documents, { recursive: true, force: true });
+  rmSync(examples, { recursive: true, force: true });
 }
 if (docs) {
   await drawTheDocsSnippets();
