@@ -2,7 +2,8 @@
 // application writes (committed in e2e/documents/, written again by `npm run e2e:documents`): the
 // pipelines listed, the board drawn, constructs stepped into, every error wire ending at a handler
 // (or leaving the board), Esc going back, runs replayed, new runs coming in, examples listed apart,
-// and a scenario tried (a server given InMemoryTries, e2e/tries-router.php).
+// a scenario tried (a server given InMemoryTries, e2e/tries-router.php), and a piece of code run in
+// the scratchpad (a server given InMemoryScratchpad, e2e/scratch-router.php).
 //   npm run build && npm run e2e [-- <folder for screenshots>]
 //   TURNOUT_E2E_PORTS=18300 npm run e2e   its servers on 18300 and the ports after it, not on any free one
 //   npm run e2e -- --docs        the pictures of the docs: the demo application's (example-…, in
@@ -12,7 +13,7 @@
 import { execFileSync, spawn } from 'node:child_process';
 import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { createServer } from 'node:net';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
@@ -604,9 +605,14 @@ try {
   );
   await shoot('12-examples');
   check((await page.locator('.try-toggle').count()) === 0, 'a viewer started without tries has no Try button');
+  check(
+    (await page.locator('.scratch-toggle').count()) === 0,
+    'a viewer started without a scratchpad has no Scratchpad button',
+  );
   await page.click('text=Stop replaying');
 
   await tryAScenario();
+  await runAPieceOfCode();
 
   // started with an editor and the project's folder: a step's file is a link opening it there
   const editorPort = await freePort();
@@ -736,7 +742,7 @@ async function tryAScenario() {
     await page.waitForSelector('.replay .replaying.try');
     check(
       (await page.locator('.try-output').textContent()).includes('1 scenario (1 passed)') &&
-        (await page.locator('.try-runs .run').count()) === 1 &&
+        (await page.locator('.try .kept-runs .run').count()) === 1 &&
         (await page.locator('.replay').textContent()).includes('Replaying a try') &&
         (await page.locator('[data-chip="ToNewUser"] .run-tag').count()) === 1,
       "a try run: Behat's output under the steps, its run replayed on its board",
@@ -782,6 +788,174 @@ async function tryAScenario() {
     process.kill(-triesServer.pid);
     rmSync(triesExamples, { recursive: true, force: true });
     rmSync(tried, { recursive: true, force: true });
+  }
+}
+/**
+ * The viewer given a scratchpad (InMemoryScratchpad, in e2e/scratch-router.php): a piece of code
+ * run with a services file, its result shown in a sandboxed frame (var-dumper's, folding), what it
+ * printed, its run replayed; one that throws; a piece saved and picked up again.
+ */
+async function runAPieceOfCode() {
+  const scratchPort = await freePort();
+  const kept = mkdtempSync(join(tmpdir(), 'turnout-e2e-kept-'));
+  const pieces = join(mkdtempSync(join(tmpdir(), 'turnout-e2e-pieces-')), 'pieces.json');
+  writeFileSync(pieces, JSON.stringify({ users: '$container->get(Users::class)->all()' }));
+  const signUps = join(documents, 'sign-up-command');
+  const signedUp = JSON.parse(readFileSync(join(signUps, readdirSync(signUps).sort()[0]), 'utf8'));
+  // what the piece of code keeps: a run of the sign-up command
+  writeFileSync(
+    join(kept, 'kept.json'),
+    JSON.stringify({ ...signedUp, id: '20261216-000000-000003-5c01', label: 'Scratch' }),
+  );
+  const scratchServer = spawn(
+    'php',
+    ['-S', `127.0.0.1:${scratchPort}`, join(viewer, 'apps/web/e2e/scratch-router.php')],
+    {
+      stdio: 'ignore',
+      detached: true,
+      env: {
+        ...process.env,
+        TURNOUT_VIEWER_PATHS: JSON.stringify([documents]),
+        TURNOUT_E2E_KEPT: kept,
+        TURNOUT_E2E_PIECES: pieces,
+      },
+    },
+  );
+  const context = await browser.newContext({ viewport: { width: 1500, height: 860 } });
+  try {
+    const page = await context.newPage();
+    page.on('pageerror', (error) => failures.push(`page error: ${error.message}`));
+    for (let tries = 0; ; tries++) {
+      try {
+        await page.goto(`http://127.0.0.1:${scratchPort}/Sign%20up%20command`);
+        break;
+      } catch (error) {
+        if (tries > 50) throw error;
+        await new Promise((resolve) => setTimeout(resolve, 100));
+      }
+    }
+    await page.waitForSelector('[data-chip="ToNewUser"]');
+    await page.waitForSelector('.scratch-toggle');
+    check((await page.locator('.try-toggle').count()) === 0, 'a viewer given a scratchpad only has no Try button');
+    await page.click('.scratch-toggle');
+    await page.waitForSelector('.scratch .cm-content');
+    check(
+      (await page.locator('.scratch-services option').allTextContents()).join() ===
+        'none: the container as the application boots it,tests/services.php,config/services.demo-data.php',
+      'the scratchpad offers no services file, and those the tool lists',
+    );
+    check(
+      (await page.locator('.scratch-pieces .piece-name').allTextContents()).join() === 'users',
+      'the pieces of code saved are listed',
+    );
+
+    const code = '$pipelines->run(SignUpCommand::class, $grace)';
+    await page.selectOption('.scratch-services select', 'tests/services.php');
+    await page.click('.scratch .cm-content');
+    await page.keyboard.insertText(code);
+    const [request] = await Promise.all([
+      page.waitForRequest((r) => r.url().endsWith('/api/scratch') && r.method() === 'POST'),
+      page.keyboard.press('Control+Enter'),
+    ]);
+    check(
+      JSON.stringify(request.postDataJSON()) === JSON.stringify({ code, services: 'tests/services.php' }) &&
+        request.headers()['content-type'] === 'application/json',
+      'Ctrl+Enter runs the code, with the services file picked, as JSON',
+    );
+    await page.waitForSelector('.scratch-result .scratch-dump');
+    await page.waitForSelector('.replay .replaying.scratch');
+    check(
+      (await page.locator('.scratch-output').textContent()) === 'signed up grace\n' &&
+        (await page.locator('.scratch .kept-runs .run').count()) === 1 &&
+        (await page.locator('.replay').textContent()).includes('Replaying from the scratchpad') &&
+        (await page.locator('[data-chip="ToNewUser"] .run-tag').count()) === 1,
+      'what it printed shows under the code, and the run it kept is replayed on its board',
+    );
+    const frame = page.frameLocator('.scratch-dump');
+    await frame.locator('.sf-dump').waitFor();
+    check(
+      (await page.locator('.scratch-dump').getAttribute('sandbox')) === 'allow-scripts' &&
+        (await frame.locator('.sf-dump').textContent()).includes('grace@example.com'),
+      'the result is var-dumper’s HTML, in a frame sandboxed to run scripts only',
+    );
+    const reach = await page
+      .frames()
+      .find((f) => f !== page.mainFrame())
+      .evaluate(async () => {
+        let parentPage;
+        try {
+          parentPage = window.parent.document.title;
+        } catch {
+          parentPage = 'out of reach';
+        }
+        const server = await fetch('/api/scratch/services').then(
+          () => 'reached',
+          () => 'out of reach',
+        );
+
+        return `${parentPage}, ${server}`;
+      });
+    check(
+      reach === 'out of reach, out of reach',
+      "the result's frame reaches neither the viewer's page nor the server",
+    );
+    const deep = frame.locator('samp[data-depth="2"]').first();
+    const before = await deep.getAttribute('class');
+    await deep.locator('xpath=preceding-sibling::*[contains(@class, "sf-dump-toggle")][1]').click();
+    const after = await deep.getAttribute('class');
+    check(before !== after, "var-dumper's own script folds and unfolds the values in the frame");
+    const box = await page.locator('.scratch-dump').boundingBox();
+    const shown = await frame.locator('body').evaluate((body) => body.getBoundingClientRect().height);
+    check(
+      box !== null && Math.abs(box.height - 2 - shown) <= 20,
+      `the frame is as tall as the result (${box?.height} for ${shown})`,
+    );
+    if (shots && !docs) {
+      await page.screenshot({ path: `${shots}/viewer-14-scratchpad.png` });
+    }
+
+    await page.fill('.scratch-name', 'sign-up-grace');
+    await page.click('.scratch-save');
+    await page.waitForFunction(
+      () => document.querySelector('.scratch-pieces .piece-name')?.textContent === 'sign-up-grace',
+    );
+    check(
+      (await page.locator('.scratch-pieces .piece-name').allTextContents()).join() === 'sign-up-grace,users',
+      'a piece of code is saved under its name, listed first',
+    );
+
+    await page.click('.scratch .cm-content');
+    await page.keyboard.press('Control+A');
+    await page.keyboard.insertText('nope()');
+    await page.click('.scratch-run');
+    await page.waitForSelector('.scratch-thrown');
+    check(
+      (await page.locator('.scratch-thrown').textContent()) === '✖ Error Call to undefined function nope()scratch:1' &&
+        (await page.locator('.scratch-dump').count()) === 0,
+      'a piece of code that throws says what it threw, and where',
+    );
+
+    await page.locator('.scratch-pieces button', { hasText: 'sign-up-grace' }).click();
+    await page.waitForFunction(
+      (wanted) => document.querySelector('.scratch .cm-content')?.textContent === wanted,
+      code,
+    );
+    check(
+      (await page.locator('.scratch-name').inputValue()) === 'sign-up-grace',
+      'a piece saved is picked up again: its code in the editor, under its name',
+    );
+    await page.reload();
+    await page.waitForSelector('.scratch .cm-content');
+    check(
+      (await page.locator('.scratch .cm-content').textContent()) === code &&
+        (await page.locator('.scratch-services select').inputValue()) === 'tests/services.php',
+      'the scratchpad stays open with its code and its services file when the page is reloaded',
+    );
+  } finally {
+    await context.close();
+    process.kill(-scratchServer.pid);
+    rmSync(kept, { recursive: true, force: true });
+    rmSync(dirname(pieces), { recursive: true, force: true });
   }
 }
 if (docs) {
