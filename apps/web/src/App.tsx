@@ -21,6 +21,7 @@ import {
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { BoardView } from './BoardView.tsx';
 import { Panel } from './Panel.tsx';
+import { TryPanel, useTries } from './Try.tsx';
 import { when } from './time.ts';
 
 type Loaded<T> = { state: 'loading' } | { state: 'failed'; error: string } | { state: 'ready'; data: T };
@@ -174,6 +175,8 @@ export function App() {
   const [runBoard, setRunBoard] = useState<{ of: string; pipeline: Pipeline | null } | null>(null);
   /** runs that came in while the viewer was open, shown as new for a moment */
   const [fresh, setFresh] = useState<Set<string>>(new Set());
+  /** trying a scenario, when the server offers it */
+  const tries = useTries();
 
   /** Goes somewhere: a new entry in the history, or (for a chip picked, a step) the same one. */
   const go = useCallback(
@@ -272,8 +275,12 @@ export function App() {
 
   // the run in the address
   const runAddress = picked === null || place.run === null ? null : `${picked}/${place.run}`;
+  // a run the last try kept: the try gave it, it is not among the documents
+  const triedTrace =
+    tries.result?.runs.find((run) => run.pipeline === picked && run.id === place.run && place.run !== null) ?? null;
+  const tried = triedTrace !== null;
   useEffect(() => {
-    if (picked === null || place.run === null || runAddress === null) {
+    if (picked === null || place.run === null || runAddress === null || tried) {
       return;
     }
     let current = true;
@@ -292,10 +299,10 @@ export function App() {
     return () => {
       current = false;
     };
-  }, [picked, place.run, runAddress]);
-  const loadedTrace = loadedRun !== null && loadedRun.of === runAddress ? loadedRun.trace : null;
+  }, [picked, place.run, runAddress, tried]);
+  const loadedTrace = triedTrace ?? (loadedRun !== null && loadedRun.of === runAddress ? loadedRun.trace : null);
   // a link from someone else's machine, or a run pruned since
-  const runMissing = loadedRun !== null && loadedRun.of === runAddress && loadedRun.trace === null;
+  const runMissing = !tried && loadedRun !== null && loadedRun.of === runAddress && loadedRun.trace === null;
   const loaded = exported.name === picked ? exported : ({ state: 'loading' } as const);
   const newest = loaded.state === 'ready' ? loaded.data : null;
   // a run recorded on another version of the pipeline names stages that may no longer be where
@@ -303,8 +310,13 @@ export function App() {
   // documents; not at all otherwise
   const runOtherVersion = loadedTrace !== null && newest !== null && !sameVersion(loadedTrace, newest);
   const otherVersion = runOtherVersion ? loadedTrace.version : undefined;
+  // the version a try's run ran on, when the try gave it
+  const triedBoard =
+    otherVersion === undefined || !tried
+      ? null
+      : (tries.result?.pipelines.find((its) => its.name === picked && its.version === otherVersion) ?? null);
   useEffect(() => {
-    if (picked === null || runAddress === null || otherVersion === undefined) {
+    if (picked === null || runAddress === null || otherVersion === undefined || triedBoard !== null) {
       return;
     }
     let current = true;
@@ -319,8 +331,13 @@ export function App() {
     return () => {
       current = false;
     };
-  }, [picked, runAddress, otherVersion]);
-  const itsVersion = runOtherVersion && runBoard !== null && runBoard.of === runAddress ? runBoard : null;
+  }, [picked, runAddress, otherVersion, triedBoard]);
+  const itsVersion =
+    triedBoard !== null
+      ? { of: runAddress, pipeline: triedBoard }
+      : runOtherVersion && runBoard !== null && runBoard.of === runAddress
+        ? runBoard
+        : null;
   const runVersionMissing = itsVersion !== null && itsVersion.pipeline === null;
   const pipeline = itsVersion?.pipeline ?? newest;
   const trace = runOtherVersion && itsVersion?.pipeline == null ? null : loadedTrace;
@@ -371,6 +388,19 @@ export function App() {
     go({ ...place, path: (along?.keys ?? []).slice(0, to), chip: null, wire: null });
   };
   const replay = (id: string): void => go({ ...place, run: id, step: null }, 'replace');
+  // a try's run: on the top board of its pipeline
+  const replayTried = (run: Trace): void =>
+    go({ pipeline: run.pipeline, path: [], chip: null, wire: null, run: run.id, step: null });
+  // when a try ends, its last run is replayed: the When's, as a try's Givens set the state and its
+  // Thens are usually left out
+  const runTry = (): void => {
+    void tries.run().then((result) => {
+      const last = result?.runs[result.runs.length - 1];
+      if (last !== undefined) {
+        replayTried(last);
+      }
+    });
+  };
   const stopReplay = (): void => go({ ...place, run: null, step: null }, 'replace');
   const wholeRun = (): void => go({ ...place, step: null }, 'replace');
 
@@ -389,7 +419,11 @@ export function App() {
   const depth = boards.length;
   useEffect(() => {
     const onKey = (event: KeyboardEvent): void => {
-      if (event.key !== 'Escape') {
+      // Esc in a field (the Try panel's) is the field's
+      if (
+        event.key !== 'Escape' ||
+        (event.target instanceof Element && event.target.closest('input, textarea, select'))
+      ) {
         return;
       }
       if (selected !== null || pickedWire !== null) {
@@ -444,6 +478,15 @@ export function App() {
         >
           <input type="checkbox" checked={withBroken} disabled={runBroke} onChange={toggleBroken} />⚡ BrokenPipe
         </label>
+        {tries.offered === true && (
+          <button
+            className={`try-toggle ${tries.open ? 'picked' : ''}`}
+            onClick={() => tries.show(!tries.open)}
+            title="Try a scenario: steps the tests define, run as the tests run, its runs replayed here"
+          >
+            Try
+          </button>
+        )}
       </header>
       {board !== undefined && (
         <nav className="crumbs" aria-label="Where you are">
@@ -473,7 +516,11 @@ export function App() {
       {trace !== null && (
         <nav className="replay" aria-label="The run replayed">
           <b>
-            {replayingExample ? (
+            {tried ? (
+              <>
+                <span className="replaying try">Replaying a try</span> {trace.label ?? 'a run'} ·{' '}
+              </>
+            ) : replayingExample ? (
               <>
                 <span className="replaying example">Replaying an example</span> {trace.label ?? 'a run'} ·{' '}
               </>
@@ -491,6 +538,15 @@ export function App() {
             >
               on its version, {trace.version}
             </em>
+          )}
+          {replayingExample && tries.offered === true && trace.label != null && (
+            <button
+              className="try-from-here"
+              onClick={() => void tries.fromExample(trace.label ?? '')}
+              title="The Try panel filled from this example's scenario, its Thens left out: change a value, a step, and run"
+            >
+              Try from here
+            </button>
           )}
           <button onClick={() => step(cursor === null ? 0 : cursor - 1)} aria-label="Previous step">
             ◀
@@ -538,6 +594,14 @@ export function App() {
         </nav>
       )}
       <main className="work">
+        {tries.offered === true && tries.open && (
+          <TryPanel
+            tries={tries}
+            replaying={tried ? (trace?.id ?? null) : null}
+            onRun={runTry}
+            onReplay={replayTried}
+          />
+        )}
         <div className="stage">
           {loaded.state === 'failed' && <p className="empty problem">{loaded.error}</p>}
           {loaded.state === 'loading' && <p className="empty">Loading…</p>}

@@ -10,7 +10,15 @@ use stdClass;
 use Turnout\Viewer\Answer;
 use Turnout\Viewer\Document;
 use Turnout\Viewer\Documents;
+use Turnout\Viewer\InMemoryTries;
+use Turnout\Viewer\Placeholder;
+use Turnout\Viewer\ScenarioStep;
 use Turnout\Viewer\Server;
+use Turnout\Viewer\StepArgument;
+use Turnout\Viewer\StepDefinition;
+use Turnout\Viewer\StepKeyword;
+use Turnout\Viewer\Tries;
+use Turnout\Viewer\TryResult;
 
 use function Safe\file_get_contents;
 use function Safe\file_put_contents;
@@ -202,6 +210,226 @@ final class ServerTest extends TestCase
             Answer::json(500, ['error' => 'the disk is gone']),
             new Server($failing)->answer('/api/pipelines', []),
         );
+    }
+
+    public function testHasNoTriesWhenStartedWithout(): void
+    {
+        $server = new Server(new Given([]));
+        $none = Answer::json(404, ['error' => 'no tries: this viewer was started without them']);
+
+        self::assertEquals($none, $server->answer('/api/try/steps', []));
+        self::assertEquals($none, $server->answer('/api/try/scenario', ['title' => 'Visit › Counted']));
+        self::assertEquals($none, $server->answer('/api/try', [], 'POST', 'When ada visits'));
+    }
+
+    public function testGivesTheStepsATryPicksFrom(): void
+    {
+        $server = new Server(new Given([]), tries: new InMemoryTries(self::steps()));
+
+        self::assertSame(
+            [
+                [
+                    'keyword' => 'Given',
+                    'pattern' => ':name has visited :times times',
+                    'parts' => [
+                        ['placeholder' => 'name', 'turnip' => true],
+                        ['text' => ' has visited '],
+                        ['placeholder' => 'times', 'turnip' => true],
+                        ['text' => ' times'],
+                    ],
+                    'argument' => null,
+                ],
+                [
+                    'keyword' => 'Then',
+                    'pattern' => '/^the visits of (\w+) are:$/',
+                    'parts' => [
+                        ['text' => 'the visits of '],
+                        ['placeholder' => '1', 'turnip' => false],
+                        ['text' => ' are:'],
+                    ],
+                    'argument' => 'table',
+                ],
+            ],
+            self::json($server->answer('/api/try/steps', [])),
+        );
+    }
+
+    public function testGivesTheStepsOfAScenarioByItsTitle(): void
+    {
+        [$visited, $visits] = self::steps();
+        $server = new Server(new Given([]), tries: new InMemoryTries(self::steps(), [
+            'Visit › Counted (name: "ada")' => [
+                new ScenarioStep(StepKeyword::Given, 'ada has visited 2 times', $visited, ['ada', '2']),
+                new ScenarioStep(StepKeyword::When, 'ada leaves', null),
+                new ScenarioStep(StepKeyword::Then, 'the visits of ada are:', $visits, ['ada'], "| 3 |\n| 4 |"),
+            ],
+        ]));
+
+        $definitions = self::json($server->answer('/api/try/steps', []));
+        self::assertIsArray($definitions);
+        self::assertSame(
+            [
+                [
+                    'keyword' => 'Given',
+                    'text' => 'ada has visited 2 times',
+                    'definition' => $definitions[0],
+                    'values' => ['ada', '2'],
+                    'argument' => null,
+                ],
+                ['keyword' => 'When', 'text' => 'ada leaves', 'definition' => null, 'values' => [], 'argument' => null],
+                [
+                    'keyword' => 'Then',
+                    'text' => 'the visits of ada are:',
+                    'definition' => $definitions[1],
+                    'values' => ['ada'],
+                    'argument' => "| 3 |\n| 4 |",
+                ],
+            ],
+            self::json($server->answer('/api/try/scenario', ['title' => 'Visit › Counted (name: "ada")'])),
+        );
+        self::assertEquals(
+            Answer::json(404, ['error' => 'no scenario titled "Visit › Nothing"']),
+            $server->answer('/api/try/scenario', ['title' => 'Visit › Nothing']),
+        );
+        self::assertEquals(
+            Answer::json(404, ['error' => 'no scenario titled ""']),
+            $server->answer('/api/try/scenario', ['title' => ['Visit › Counted (name: "ada")']]),
+        );
+    }
+
+    public function testRunsATryGivingItsRunsInTheOrderTheyRanAndThePipelinesTheyRanOn(): void
+    {
+        $pipeline = Given::fixture('pipelines.json')->{'Users API'};
+        self::assertInstanceOf(stdClass::class, $pipeline);
+        $created = Given::fixture('runs/created.json');
+        $conflict = Given::fixture('runs/conflict.json');
+        $broken = Given::fixture('runs/list.json');
+        $broken->outcome = 'maybe';
+        // a run of a pipeline the try did not give
+        $elsewhere = clone $created;
+        $elsewhere->id = '20261211-231909-000000-ffff';
+        $elsewhere->pipeline = 'Orders';
+        $tries = new InMemoryTries(self::steps(), [], [
+            new Document('/t/conflict.json', 0, $conflict),
+            new Document('/t/_pipelines/users.json', 0, $pipeline),
+            new Document('/t/created.json', 0, $created),
+            new Document('/t/list.json', 0, $broken),
+            new Document('/t/orders.json', 0, $elsewhere),
+            new Document('/t/notes.json', 0, Given::object(['hello' => 1])),
+        ]);
+        $server = new Server(new Given([]), terminal: $this->terminal, tries: $tries);
+
+        $answer = $server->answer('/api/try', [], 'POST', 'Given ada has visited 2 times');
+
+        self::assertSame(['Given ada has visited 2 times'], $tries->tried());
+        self::assertSame(200, $answer->status);
+        self::assertJsonStringEqualsJsonString(
+            json_encode([
+                'passed' => true,
+                'output' => "1 scenario (1 passed)\n1 steps (1 passed)\n",
+                'runs' => [$created, $conflict, $elsewhere],
+                'pipelines' => [$pipeline],
+            ]),
+            $answer->body,
+        );
+        self::assertSame(
+            "skipped /t/notes.json: not a Turnout document (no format)\n"
+                . "not a valid turnout.trace/1 document: /outcome The data should match one item from enum\n",
+            file_get_contents($this->terminal),
+        );
+    }
+
+    public function testLeavesOutAPipelineOfATryItsSchemaDoesNotAccept(): void
+    {
+        $pipeline = Given::fixture('pipelines.json')->{'Users API'};
+        self::assertInstanceOf(stdClass::class, $pipeline);
+        $pipeline->broken = 'sometimes';
+        $tries = new InMemoryTries(self::steps(), [], [
+            new Document('/t/_pipelines/users.json', 0, $pipeline),
+            new Document('/t/created.json', 0, Given::fixture('runs/created.json')),
+        ]);
+        $server = new Server(new Given([]), terminal: $this->terminal, tries: $tries);
+
+        $answer = self::json($server->answer('/api/try', [], 'POST', 'Given ada has visited 2 times'));
+
+        self::assertIsArray($answer);
+        self::assertIsArray($answer['runs']);
+        self::assertCount(1, $answer['runs']);
+        self::assertSame([], $answer['pipelines']);
+        self::assertStringStartsWith(
+            'not a valid turnout.pipeline/1 document: /broken',
+            file_get_contents($this->terminal),
+        );
+    }
+
+    public function testATryThatFailsSaysSo(): void
+    {
+        $server = new Server(new Given([]), tries: new InMemoryTries(self::steps()));
+
+        self::assertSame(
+            [
+                'passed' => false,
+                'output' => "1 scenario (1 undefined)\n1 steps (1 undefined)\n\nundefined: When ada leaves\n",
+                'runs' => [],
+                'pipelines' => [],
+            ],
+            self::json($server->answer('/api/try', [], 'POST', 'When ada leaves')),
+        );
+    }
+
+    public function testATryIsRunWithPostOnly(): void
+    {
+        $tries = new InMemoryTries(self::steps());
+        $server = new Server(new Given([]), tries: $tries);
+
+        self::assertEquals(
+            Answer::json(405, ['error' => 'a try is run with POST, its steps the body']),
+            $server->answer('/api/try', [], 'GET', 'Given ada has visited 2 times'),
+        );
+        self::assertSame([], $tries->tried());
+    }
+
+    public function testSaysWhatWentWrongTrying(): void
+    {
+        $failing = new class implements Tries {
+            public function steps(): array
+            {
+                throw new RuntimeException('no behat');
+            }
+
+            public function scenario(string $title): ?array
+            {
+                throw new RuntimeException('no features');
+            }
+
+            public function run(string $steps): TryResult
+            {
+                throw new RuntimeException('no process');
+            }
+        };
+        $server = new Server(new Given([]), tries: $failing);
+
+        self::assertEquals(Answer::json(500, ['error' => 'no behat']), $server->answer('/api/try/steps', []));
+        self::assertEquals(Answer::json(500, ['error' => 'no features']), $server->answer('/api/try/scenario', []));
+        self::assertEquals(Answer::json(500, ['error' => 'no process']), $server->answer('/api/try', [], 'POST'));
+    }
+
+    /** @return list<StepDefinition> */
+    private static function steps(): array
+    {
+        return [
+            new StepDefinition(
+                StepKeyword::Given,
+                ':name has visited :times times',
+                [new Placeholder('name', true), ' has visited ', new Placeholder('times', true), ' times'],
+            ),
+            new StepDefinition(
+                StepKeyword::Then,
+                '/^the visits of (\w+) are:$/',
+                ['the visits of ', new Placeholder('1'), ' are:'],
+                StepArgument::Table,
+            ),
+        ];
     }
 
     private static function server(): Server

@@ -130,6 +130,12 @@ final readonly class Library
         return $runs;
     }
 
+    /** @return list<stdClass> every run, of every pipeline, newest first */
+    public function traces(): array
+    {
+        return array_map(static fn (array $known): stdClass => $known['trace'], $this->traces);
+    }
+
     /** One run of a pipeline, with its events. */
     public function trace(string $name, string $id): ?stdClass
     {

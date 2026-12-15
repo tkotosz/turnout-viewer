@@ -42,6 +42,22 @@ final class LibraryTest extends TestCase
         self::assertNull($library->trace('Words', '20261208-000009-000000-none'));
     }
 
+    public function testGivesEveryRunOfEveryPipelineNewestFirst(): void
+    {
+        $library = Library::of([
+            new Document('/p/words.json', 0, Given::pipeline('Words', 'v1')),
+            new Document('/t/1.json', 0, Given::trace('20261208-000001-000000-aaaa', 'Words', 'v1')),
+            new Document('/t/3.json', 0, Given::trace('20261208-000003-000000-cccc', 'Other', 'v9')),
+            new Document('/t/2.json', 0, Given::trace('20261208-000002-000000-bbbb', 'Words', 'v1')),
+        ]);
+
+        self::assertSame(
+            ['20261208-000003-000000-cccc', '20261208-000002-000000-bbbb', '20261208-000001-000000-aaaa'],
+            array_map(static fn (object $trace): mixed => $trace->id ?? null, $library->traces()),
+        );
+        self::assertSame([], Library::of([])->traces());
+    }
+
     public function testOfTwoVersionsChangedInTheSameSecondShowsTheFileNamedLast(): void
     {
         $library = Library::of([

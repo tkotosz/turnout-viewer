@@ -16,6 +16,7 @@ parameters:
         - tests
         - bin/router.php
         - bin/turnout-viewer
+        - apps/web/e2e/tries-router.php
     strictRules:
         disallowedShortTernary: false
     ignoreErrors:

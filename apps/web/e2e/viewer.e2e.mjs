@@ -1,7 +1,8 @@
 // The viewer in a real browser, its server (bin/turnout-viewer) started on the documents the demo
 // application writes (committed in e2e/documents/, written again by `npm run e2e:documents`): the
 // pipelines listed, the board drawn, constructs stepped into, every error wire ending at a handler
-// (or leaving the board), Esc going back, runs replayed, new runs coming in, examples listed apart.
+// (or leaving the board), Esc going back, runs replayed, new runs coming in, examples listed apart,
+// and a scenario tried (a server given InMemoryTries, e2e/tries-router.php).
 //   npm run build && npm run e2e [-- <folder for screenshots>]
 //   TURNOUT_E2E_PORTS=18300 npm run e2e   its servers on 18300 and the ports after it, not on any free one
 //   npm run e2e -- --docs        the pictures of the docs: the demo application's (example-…, in
@@ -602,7 +603,10 @@ try {
     'an example is replayed like any run, the bar saying it is an example',
   );
   await shoot('12-examples');
+  check((await page.locator('.try-toggle').count()) === 0, 'a viewer started without tries has no Try button');
   await page.click('text=Stop replaying');
+
+  await tryAScenario();
 
   // started with an editor and the project's folder: a step's file is a link opening it there
   const editorPort = await freePort();
@@ -641,6 +645,144 @@ try {
   process.kill(-served.pid);
   rmSync(documents, { recursive: true, force: true });
   rmSync(examples, { recursive: true, force: true });
+}
+
+/**
+ * The viewer given tries (InMemoryTries, in e2e/tries-router.php): a scenario put together from the
+ * steps defined, run, its run replayed; copied as a scenario; and a try filled from an example.
+ */
+async function tryAScenario() {
+  const triesPort = await freePort();
+  const triesExamples = mkdtempSync(join(tmpdir(), 'turnout-e2e-tries-examples-'));
+  const tried = mkdtempSync(join(tmpdir(), 'turnout-e2e-tried-'));
+  const signUps = join(documents, 'sign-up-command');
+  const signedUp = JSON.parse(readFileSync(join(signUps, readdirSync(signUps).sort()[0]), 'utf8'));
+  // what a try keeps: a run labeled with the try's title
+  writeFileSync(
+    join(tried, 'tried.json'),
+    JSON.stringify({ ...signedUp, id: '20261216-000000-000001-a001', label: 'Try 1' }),
+  );
+  // an example of the scenario the tries know
+  writeFileSync(
+    join(triesExamples, 'example.json'),
+    JSON.stringify({ ...signedUp, id: '20261216-000000-000002-e001', label: 'Sign up › A new user signs up' }),
+  );
+  const triesServer = spawn('php', ['-S', `127.0.0.1:${triesPort}`, join(viewer, 'apps/web/e2e/tries-router.php')], {
+    stdio: 'ignore',
+    detached: true,
+    env: {
+      ...process.env,
+      TURNOUT_VIEWER_PATHS: JSON.stringify([documents]),
+      TURNOUT_VIEWER_EXAMPLES: JSON.stringify([triesExamples]),
+      TURNOUT_E2E_TRIED: tried,
+    },
+  });
+  const context = await browser.newContext({
+    viewport: { width: 1500, height: 860 },
+    permissions: ['clipboard-read', 'clipboard-write'],
+  });
+  try {
+    const page = await context.newPage();
+    page.on('pageerror', (error) => failures.push(`page error: ${error.message}`));
+    for (let tries = 0; ; tries++) {
+      try {
+        await page.goto(`http://127.0.0.1:${triesPort}/Sign%20up%20command`);
+        break;
+      } catch (error) {
+        if (tries > 50) throw error;
+        await new Promise((resolve) => setTimeout(resolve, 100));
+      }
+    }
+    await page.waitForSelector('[data-chip="ToNewUser"]');
+    await page.waitForSelector('.try-toggle');
+    await page.click('.try-toggle');
+    await page.waitForSelector('.try');
+    await page.waitForFunction(() => document.querySelectorAll('.try-add option').length > 1);
+    const options = await page
+      .locator('.try-add optgroup')
+      .evaluateAll((groups) => groups.map((group) => `${group.label}: ${group.querySelectorAll('option').length}`));
+    check(options.join() === 'Given: 2,When: 2,Then: 2', 'the Try panel offers the steps the tests define, by keyword');
+
+    const add = (label) => page.selectOption('.try-add', { label });
+    const field = (step, name) => page.locator('.try-step').nth(step).locator(`input[aria-label="${name}"]`);
+    await add('Given :name has an account with the email :email and the password :password');
+    await field(0, 'name').fill('ada');
+    await field(0, 'email').fill('ada@example.com');
+    await field(0, 'password').fill('analytical engine');
+    await add('When :name signs up with the email :email and the password :password');
+    await field(1, 'name').fill('grace');
+    await field(1, 'email').fill('grace@example.com');
+    await field(1, 'password').fill('correct horse');
+    const gherkin = () => page.locator('.try-gherkin').textContent();
+    check(
+      (await gherkin()) ===
+        'Given ada has an account with the email "ada@example.com" and the password "analytical engine"\n' +
+          'When grace signs up with the email "grace@example.com" and the password "correct horse"',
+      'each placeholder is a field; the Gherkin is written under the steps, values quoted when they need it',
+    );
+    await add('Given these users have accounts: (a table)');
+    await page.locator('.try-step').nth(2).locator('textarea').fill('| name | email |\n| bob | bob@example.com |');
+    await page.locator('.try-step').nth(2).getByRole('button', { name: 'Move up' }).click();
+    check(
+      (await gherkin()).split('\n').slice(1, 4).join('\n') ===
+        'And these users have accounts:\n  | name | email |\n  | bob | bob@example.com |',
+      'a table step takes its rows in a text area, and a step moves up',
+    );
+    await page.locator('.try-step').nth(1).getByRole('button', { name: 'Remove' }).click();
+    check((await page.locator('.try-step').count()) === 2, 'a step is removed');
+
+    await page.click('.try-run');
+    await page.waitForSelector('.try-result.passed');
+    await page.waitForSelector('.replay .replaying.try');
+    check(
+      (await page.locator('.try-output').textContent()).includes('1 scenario (1 passed)') &&
+        (await page.locator('.try-runs .run').count()) === 1 &&
+        (await page.locator('.replay').textContent()).includes('Replaying a try') &&
+        (await page.locator('[data-chip="ToNewUser"] .run-tag').count()) === 1,
+      "a try run: Behat's output under the steps, its run replayed on its board",
+    );
+    if (shots && !docs) {
+      await page.screenshot({ path: `${shots}/viewer-13-try.png` });
+    }
+
+    await page.fill('.try-title input', 'Grace signs up beside ada');
+    await page.click('.try-copy');
+    await page.waitForSelector('.try-copied');
+    check(
+      (await page.evaluate(() => navigator.clipboard.readText())) ===
+        '  Scenario: Grace signs up beside ada\n' +
+          '    Given ada has an account with the email "ada@example.com" and the password "analytical engine"\n' +
+          '    When grace signs up with the email "grace@example.com" and the password "correct horse"\n',
+      'Copy as scenario: the try as a scenario, indented for a feature file',
+    );
+
+    // from an example: its scenario's steps, the Thens left out
+    await page.click('text=Clear');
+    await page.locator('.runs.examples .run', { hasText: 'A new user signs up' }).click();
+    await page.waitForSelector('.try-from-here');
+    await page.click('.try-from-here');
+    await page.waitForFunction(() => document.querySelectorAll('.try-step').length === 2);
+    check(
+      (await gherkin()) ===
+        'Given ada has an account with the email "ada@example.com" and the password "analytical engine"\n' +
+          'When grace signs up with the email "grace@example.com" and the password "correct horse"' &&
+        (await field(1, 'email').inputValue()) === 'grace@example.com' &&
+        (await page.locator('.try-title input').inputValue()) === 'A new user signs up' &&
+        (await page.locator('.try-note').textContent()).includes('its Thens left out'),
+      "Try from here: the panel filled from the example's scenario, its values in the fields, the Thens left out",
+    );
+    await page.reload();
+    await page.waitForSelector('.try-step');
+    check(
+      (await page.locator('.try-step').count()) === 2,
+      'the Try panel stays open with its steps when the page is reloaded',
+    );
+  } finally {
+    await context.close();
+    process.kill(-triesServer.pid);
+    rmSync(triesExamples, { recursive: true, force: true });
+    rmSync(tried, { recursive: true, force: true });
+  }
 }
 if (docs) {
   await drawTheDocsSnippets();

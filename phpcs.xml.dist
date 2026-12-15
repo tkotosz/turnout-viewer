@@ -9,6 +9,7 @@
     <file>src</file>
     <file>tests</file>
     <file>bin</file>
+    <file>apps/web/e2e/tries-router.php</file>
 
     <arg name="colors"/>
     <arg value="sp"/>
