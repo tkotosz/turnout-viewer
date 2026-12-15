@@ -17,6 +17,21 @@ final class OptionsTest extends TestCase
         self::assertSame(8070, $options->port);
         self::assertSame(['/work/app/var/traces'], $options->paths);
         self::assertNull($options->editorLink);
+        self::assertSame([], $options->examples);
+    }
+
+    public function testTakesFoldersOfExamplesAsManyAsGiven(): void
+    {
+        $options = Options::parse(
+            ['var/traces', '--examples', 'var/examples', '--examples', '/tmp/tries/'],
+            '',
+            '/work/app',
+        );
+
+        self::assertInstanceOf(Options::class, $options);
+        self::assertSame(['/work/app/var/traces'], $options->paths);
+        self::assertSame(['/work/app/var/examples', '/tmp/tries'], $options->examples);
+        self::assertSame('--examples takes a value', Options::parse(['var', '--examples'], '', '/'));
     }
 
     public function testTakesAPortAnEditorTheProjectAndSeveralPathsWholeOrRelative(): void

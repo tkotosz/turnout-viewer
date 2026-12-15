@@ -108,9 +108,29 @@ final class LibraryTest extends TestCase
                 'result' => Given::object(['type' => 'string']),
                 'version' => 'v1',
                 'versionKept' => false,
+                'example' => false,
             ]],
             $library->runs('Words'),
         );
+    }
+
+    public function testSaysWhichRunsAreExamples(): void
+    {
+        $library = Library::of([
+            new Document('/t/1.json', 0, Given::trace('20261208-000001-000000-aaaa', 'Words', 'v1')),
+            new Document('/e/2.json', 0, Given::trace('20261208-000002-000000-bbbb', 'Words', 'v1'), example: true),
+            new Document('/e/3.json', 0, Given::trace('20261208-000003-000000-cccc', 'Words', 'v1'), example: true),
+        ]);
+
+        self::assertSame(
+            [
+                ['20261208-000003-000000-cccc', true],
+                ['20261208-000002-000000-bbbb', true],
+                ['20261208-000001-000000-aaaa', false],
+            ],
+            array_map(static fn (array $run): array => [$run['id'], $run['example']], $library->runs('Words')),
+        );
+        self::assertSame('20261208-000002-000000-bbbb', $library->trace('Words', '20261208-000002-000000-bbbb')?->id);
     }
 
     public function testNamesThePipelinesInAlphabeticalOrderWhateverTheirCase(): void

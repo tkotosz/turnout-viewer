@@ -22,7 +22,7 @@ use function Safe\realpath;
  *
  * - GET /api/pipelines: the pipelines' names;
  * - GET /api/pipeline?name=…: one, its newest version, or …&version=…: the one asked for;
- * - GET /api/runs?name=…: its runs, newest first;
+ * - GET /api/runs?name=…: its runs, newest first, each saying whether it is an example;
  * - GET /api/run?name=…&id=…: one, with its events;
  * - GET /api/editor: the address opening a step's file in the editor, or null.
  *

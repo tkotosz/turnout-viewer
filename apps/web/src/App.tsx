@@ -327,6 +327,8 @@ export function App() {
 
   // the boards: the pipeline's, with or without BrokenPipe (always with it for a run where something broke)
   const runBroke = trace !== null && broke(trace);
+  // an example (a run the tests kept), as the list of runs says
+  const replayingExample = trace !== null && runs.some((run) => run.id === trace.id && run.example === true);
   const withBroken = brokenShown || runBroke;
   const top = useMemo(
     () => (pipeline === null ? null : pipelineBoard(withBroken ? pipeline : withoutBroken(pipeline))),
@@ -471,7 +473,15 @@ export function App() {
       {trace !== null && (
         <nav className="replay" aria-label="The run replayed">
           <b>
-            <span className="replaying">Replaying</span> {trace.label ?? 'a run'} · {when(trace.at)} ·{' '}
+            {replayingExample ? (
+              <>
+                <span className="replaying example">Replaying an example</span> {trace.label ?? 'a run'} ·{' '}
+              </>
+            ) : (
+              <>
+                <span className="replaying">Replaying</span> {trace.label ?? 'a run'} · {when(trace.at)} ·{' '}
+              </>
+            )}
             {trace.failed ? 'failed' : trace.outcome} · {trace.ms} ms
           </b>
           {itsVersion?.pipeline != null && (

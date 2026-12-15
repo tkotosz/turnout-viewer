@@ -19,21 +19,47 @@ use function Safe\json_decode;
  * The documents in folders: every `.json` file under each folder given (every level), and each
  * file given itself. A file that can't be read, or isn't JSON (perhaps still being written), is
  * given with no data: the library skips it, and it is read again on the next request.
+ *
+ * The folders of examples hold the runs the tests kept: their documents are given as examples. A
+ * file under a folder of examples is one, even when a folder given with the others holds it too
+ * (`var` and `var/examples`), and a file is given once, however many of the folders hold it.
  */
 final readonly class Folders implements Documents
 {
-    /** @param list<string> $paths folders, or files */
-    public function __construct(private array $paths)
+    /** @var list<string> */
+    private array $examples;
+
+    /**
+     * @param list<string> $paths folders, or files
+     * @param list<string> $examples folders of examples (or files), read as the others are
+     */
+    public function __construct(private array $paths, array $examples = [])
     {
+        $this->examples = array_map(static fn (string $path): string => rtrim($path, '/'), $examples);
     }
 
     public function documents(): iterable
     {
-        foreach ($this->paths as $path) {
+        $given = [];
+        foreach ([...$this->examples, ...$this->paths] as $path) {
             foreach (self::jsonFiles($path) as $file) {
-                yield self::read($file);
+                if (!isset($given[$file])) {
+                    $given[$file] = true;
+                    yield self::read($file, $this->isExample($file));
+                }
             }
         }
+    }
+
+    private function isExample(string $file): bool
+    {
+        foreach ($this->examples as $examples) {
+            if ($file === $examples || str_starts_with($file, "$examples/")) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /** @return iterable<string> */
@@ -56,15 +82,15 @@ final readonly class Folders implements Documents
         }
     }
 
-    private static function read(string $file): Document
+    private static function read(string $file, bool $example): Document
     {
         if (!is_readable($file)) {
-            return new Document($file, 0, null);
+            return new Document($file, 0, null, $example);
         }
         try {
-            return new Document($file, filemtime($file), json_decode(file_get_contents($file)));
+            return new Document($file, filemtime($file), json_decode(file_get_contents($file)), $example);
         } catch (FilesystemException | JsonException) {
-            return new Document($file, 0, null);
+            return new Document($file, 0, null, $example);
         }
     }
 }

@@ -46,6 +46,11 @@ export interface Run {
   version?: string | undefined;
   /** whether the document of that version is among the files read (the run can be replayed on it) */
   versionKept?: boolean;
+  /**
+   * listed only: whether it is an example, a run the tests kept (from a folder given with
+   * `--examples`, labeled with the scenario's title), not one that happened
+   */
+  example?: boolean;
   /** what the application calls this run (`GET /users/ada`), if it gave a label */
   label?: string | null;
   at: string;
