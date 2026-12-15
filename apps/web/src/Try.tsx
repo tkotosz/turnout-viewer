@@ -13,23 +13,11 @@ import {
   type TryStep,
 } from '@turnout-viewer/core';
 import { useCallback, useEffect, useState } from 'react';
+import { openInAddress, setOpenInAddress } from './address.ts';
+import { answerOf } from './answer.ts';
+import { KeptRuns } from './KeptRuns.tsx';
 
 const KEYWORDS: StepKeyword[] = ['Given', 'When', 'Then'];
-
-/** What the server answered: its JSON, or its status and what it said was wrong. */
-async function answerOf<T>(
-  response: Response,
-): Promise<{ ok: true; data: T } | { ok: false; status: number; error: string }> {
-  const body: unknown = await response.json().catch(() => null);
-  if (!response.ok) {
-    const error =
-      typeof body === 'object' && body !== null && 'error' in body ? String(body.error) : response.statusText;
-
-    return { ok: false, status: response.status, error };
-  }
-
-  return { ok: true, data: body as T };
-}
 
 /** What a try keeps in this browser tab while it is open: a reload finds the panel as it was. */
 interface Kept {
@@ -54,22 +42,6 @@ function keptAtFirst(): Kept {
   return { steps: [], title: '', note: null, result: null };
 }
 
-/** Whether the address says the panel is open (`?try`), and saying so. */
-function openInAddress(): boolean {
-  return new URLSearchParams(window.location.search).has('try');
-}
-
-function setOpenInAddress(open: boolean): void {
-  const query = new URLSearchParams(window.location.search);
-  if (open) {
-    query.set('try', '');
-  } else {
-    query.delete('try');
-  }
-  const search = query.toString().replace(/=(&|$)/g, '$1');
-  window.history.replaceState(null, '', `${window.location.pathname}${search === '' ? '' : `?${search}`}`);
-}
-
 /**
  * Trying a scenario, when the server offers it (started with `Tries`): the steps the tests define,
  * the try being put together, and how its last run went.
@@ -79,7 +51,7 @@ export function useTries() {
   const [offered, setOffered] = useState<boolean | null>(null);
   const [definitions, setDefinitions] = useState<StepDefinition[] | null>(null);
   const [definitionsError, setDefinitionsError] = useState<string | null>(null);
-  const [open, setOpen] = useState<boolean>(openInAddress);
+  const [open, setOpen] = useState<boolean>(() => openInAddress('try'));
   const [kept, setKept] = useState<Kept>(keptAtFirst);
   const [running, setRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -121,7 +93,7 @@ export function useTries() {
   useEffect(loadDefinitions, [loadDefinitions]);
 
   const show = (shown: boolean): void => {
-    setOpenInAddress(shown);
+    setOpenInAddress('try', shown);
     setOpen(shown);
     if (shown) {
       loadDefinitions();
@@ -339,28 +311,7 @@ export function TryPanel({
       {result !== null && (
         <section className={`try-result ${result.passed ? 'passed' : 'failed'}`}>
           <h3>{result.passed ? '✓ Passed' : '✖ Failed'}</h3>
-          {result.runs.length === 0 ? (
-            <p className="none">It kept no runs.</p>
-          ) : (
-            <ul className="try-runs">
-              {result.runs.map((run) => (
-                <li key={`${run.pipeline}/${run.id}`}>
-                  <button
-                    className={`run ${run.id === replaying ? 'picked' : ''} ${run.failed ? 'failed' : ''}`}
-                    onClick={() => onReplay(run)}
-                    title="Replay it on its board"
-                  >
-                    <span className="run-when">{run.pipeline}</span>
-                    <span className="run-outcome">
-                      {run.failed ? '✖ failed' : run.outcome === 'value' ? '✓' : run.outcome}
-                    </span>
-                    <span className="run-result">{run.label ?? <code>{run.result.type}</code>}</span>
-                    <span className="run-ms">{run.ms} ms</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
+          <KeptRuns runs={result.runs} replaying={replaying} onReplay={onReplay} />
           <h3>Behat's output</h3>
           <pre className="try-output">{result.output}</pre>
         </section>
