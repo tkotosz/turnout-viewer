@@ -5,7 +5,8 @@ See `README.md` for what it is, how to start it, and how to build and test it.
 - The viewer draws the documents the library gives (`turnout.pipeline/1`, `turnout.trace/1`) and
   does no type reasoning; a change to what is shown that needs knowledge of types belongs in the
   library's export (`Export\PipelineExport` in `tkotosz/turnout-pipeline`). Where the documents come
-  from is not its concern: `Documents` gives them (`Folders`, or a tool's own).
+  from is not its concern: `Documents` gives them (`Folders`, or a tool's own). It runs nothing
+  itself: trying a scenario is a tool's, given as `Tries` (none: no Try button).
 - It is a Composer package (`tkotosz/turnout-viewer`) carrying its build: `dist/` is committed, and
   CI fails when it is not the build of the source. A change to `apps/` or `packages/` (or to the npm
   dependencies) is committed with `npm run build`'s `dist/`.

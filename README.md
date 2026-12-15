@@ -164,12 +164,75 @@ that happened, each marked `example`, in the order the tests ran them. One is re
 run; the bar says **Replaying an example**. A file under both kinds of folder (`var`, and
 `--examples var/examples`) is read once, as an example.
 
+## Trying a scenario
+
+A viewer given `Tries` can also run something: a small scenario put together in the viewer, run
+exactly as the application's tests run (Behat, on the tests' in-memory adapters), and its runs
+replayed at once. The `Given` steps set the state, a `When` acts, `Then`s (if any) check. No HTTP,
+no network, no database. A tool that can run the application's tests gives the viewer its `Tries`
+(below); `vendor/bin/turnout-viewer` alone has none, shows no Try button, and only reads files.
+
+- **Try** at the top right opens the Try panel, on the left of the board.
+- **Add a step** picks a `Given`, `When` or `Then` from the steps the tests define (what
+  `behat -dl` lists): a try is never typed as free text, so it cannot hold a step the tests do not
+  define. Each placeholder (`:name`, `:email`) is a field of its own; a step taking a table or a
+  text block gets a text area (a table's rows as in a feature file: `| name | email |`).
+- **The steps** are listed in order, each moved up (↑) or down (↓), or removed (✕). The Gherkin
+  they make is shown under them, read only: a value that is not a word or a number is put in quotes
+  (`"ada@example.com"`), a keyword repeated is written `And`.
+- **Run** runs the try. When it ends, it says whether it passed, lists the runs it kept, and
+  replays the last one on its board (a try's `Given`s set the state, so its `When`'s run is
+  usually the last); a click replays another. The bar says **Replaying a try**. Behat's output
+  comes under the steps.
+- **Try from here**, in the bar when an example is replayed: the panel is filled with the steps of
+  the example's scenario (found by its label, `<Feature> › <Scenario>`; a scenario outline's row
+  with its values), each value in its field, the `Then`s left out. Change a name, a count, a step,
+  and run. A line no step defines is left out, and the panel says which.
+- **Copy as scenario** copies the try as a scenario, indented for a feature file, under the title
+  written in the panel. The viewer never writes into a feature file: it does not edit code.
+
+The panel and its last try are kept in the browser's tab: a reload finds them as they were.
+
+### Giving the viewer tries
+
+A tool implements `Tries` and gives it to the `Server` (as it gives its `Documents`):
+
+```php
+interface Tries
+{
+    /** @return list<StepDefinition> the step definitions of the application's tests */
+    public function steps(): array;
+
+    /** @return ?list<ScenarioStep> the steps of the scenario of a title, its Background's first; null: none */
+    public function scenario(string $title): ?array;
+
+    /** Runs a try: the steps of one scenario as Gherkin, without the Feature: and Scenario: lines. */
+    public function run(string $steps): TryResult;
+}
+
+new Server($documents, $editorLink, tries: $tries)->serve();
+```
+
+- A `StepDefinition` is a step a context defines: its `StepKeyword` (`Given`, `When`, `Then`), its
+  pattern as Behat lists it, the pattern split into `parts` (text as written, and `Placeholder`s:
+  a Turnip placeholder's value is put in quotes when it needs them, a regex group's is written as
+  it is), and the `StepArgument` it takes (`Table`, `Text`), if any.
+- A `ScenarioStep` is a line of a scenario: its keyword (an `And` takes the one before it), its
+  text, the definition it matches (null: none does), its values in the order of the placeholders,
+  and its table's rows or its text block's text.
+- A `TryResult` says whether the try passed, Behat's output, and the `Document`s it kept: its runs
+  (`turnout.trace/1`) and the pipelines they ran on (`turnout.pipeline/1`).
+
+`InMemoryTries` is one without Behat, for tests: the steps and the scenarios given, and a try
+passing (keeping the documents given) when its every line matches a step given.
+
 ## Its parts
 
 - `src/`, `bin/`: the PHP package. `bin/turnout-viewer` starts PHP's built-in server with
   `bin/router.php`, which hands the request to the `Server`: the build's files, and what the app
   asks (`api/pipelines`, `api/pipeline?name=…[&version=…]`, `api/runs?name=…`,
-  `api/run?name=…&id=…`, `api/editor`), answered from `Documents` (`Folders`: the `.json` files
+  `api/run?name=…&id=…`, `api/editor`, and given `Tries`: `api/try/steps`,
+  `api/try/scenario?title=…`, `POST api/try`), answered from `Documents` (`Folders`: the `.json` files
   under the paths given, and under the folders of examples as examples:
   `new Folders($paths, $examples)`) sorted out by the `Library` (pipelines by name and version,
   runs, each saying whether it is an example, files skipped), the document given checked by
@@ -181,8 +244,9 @@ run; the bar says **Replaying an example**. A file under both kinds of folder (`
   the JSON Schemas (`test/schema-types.ts`, by `tsc`), and a pipeline (or a construct stepped into)
   turned into a board (`board.ts`): every chip a two-track function, each rail labeled with what it
   carries there, laid out in fixed rows.
+- `packages/core/src/tries.ts`: a try's steps written as Gherkin, and a scenario's steps made a try.
 - `apps/web`: the React app: the pipelines listed, the board drawn, a panel for the chip selected,
-  stepping inside on a double click, a breadcrumb back (Esc), runs replayed.
+  stepping inside on a double click, a breadcrumb back (Esc), runs replayed, the Try panel.
 
 ## Developing it
 
@@ -194,7 +258,8 @@ npm run build      # the app's build, in dist/: commit it with the change to the
 npm run serve -- <folder> …   # bin/turnout-viewer, on the build as it is
 npm start -- <folder> …       # built first
 npm run dev        # Vite, with hot reload; /api goes to `npm run serve` on port 8070
-npm run e2e        # the built viewer in Chromium, on apps/web/e2e/documents; a screenshot folder as argument
+npm run e2e        # the built viewer in Chromium, on apps/web/e2e/documents (and given InMemoryTries:
+                   # apps/web/e2e/tries-router.php); a screenshot folder as argument
 npm run e2e -- --docs   # the same, writing the docs' pictures: this README's (docs/images) and the
                         # library's (../pipeline/docs/images, the library beside this repository)
 npm run e2e:documents   # apps/web/e2e/documents written again by the demo application (../demo)
