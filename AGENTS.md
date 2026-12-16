@@ -6,8 +6,7 @@ See `README.md` for what it is, how to start it, and how to build and test it.
   does no type reasoning; a change to what is shown that needs knowledge of types belongs in the
   library's export (`Export\PipelineExport` in `tkotosz/turnout-pipeline`). Where the documents come
   from is not its concern: `Documents` gives them (`Folders`, or a tool's own). It runs nothing
-  itself: trying a scenario is a tool's, given as `Tries` (none: no Try button), and so is running a
-  piece of code, given as a `Scratchpad` (none: no scratchpad).
+  itself: trying a scenario is a tool's, given as `Tries` (none: no Try button).
 - The planner (`apps/planner`, `src/Planner`, `vendor/bin/turnout-planner`) is the one part that
   writes code: a new pipeline's class, its new components' and new types', and its test stubs,
   once, never over a file that is there (the one file it adds to is a project's `behat.php`: a new

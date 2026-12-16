@@ -1,4 +1,4 @@
-/** Whether the address says a pane is open (`?try`, `?scratch`). */
+/** Whether the address says a pane is open (`?try`). */
 export function openInAddress(pane: string): boolean {
   return new URLSearchParams(window.location.search).has(pane);
 }

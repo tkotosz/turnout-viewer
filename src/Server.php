@@ -4,21 +4,14 @@ declare(strict_types=1);
 
 namespace Turnout\Viewer;
 
-use Closure;
 use Safe\Exceptions\FilesystemException;
-use Safe\Exceptions\JsonException;
 use Safe\Exceptions\UrlException;
 use stdClass;
 use Throwable;
-use ValueError;
 
 use function Safe\file_get_contents;
 use function Safe\file_put_contents;
-use function Safe\json_decode;
-use function Safe\json_encode;
 use function Safe\parse_url;
-use function Safe\preg_match;
-use function Safe\realpath;
 
 /**
  * The viewer, served by PHP's built-in server on the documents given: its build (`dist/`) for
@@ -40,37 +33,11 @@ use function Safe\realpath;
  *
  * Without them, these answer 404: the viewer shows no Try button.
  *
- * Given a `Scratchpad` (running a piece of code in the application), also:
- *
- * - GET /api/scratch/services: the services files that can be laid over the container;
- * - POST /api/scratch, `{"code": …, "services": …|null}`: the result as HTML, what it printed,
- *   what it threw (`{class, message, file, line}` or null), the runs it kept (oldest first) and the
- *   pipelines they ran on;
- * - GET /api/scratch/pieces: the pieces of code kept, the one saved last first;
- * - GET /api/scratch/piece?name=…: one, with its code;
- * - POST /api/scratch/piece, `{"name": …, "code": …}`: keeps it, answering the pieces kept.
- *
- * Without one, these answer 404: the viewer shows no scratchpad. With one, they answer only a
- * request made on 127.0.0.1 or localhost (the Host it names: not another name a page could point
- * at this machine), from the viewer's own page (an Origin, when sent, of the same address), and a
- * POST only with a JSON body (which another site's page cannot send without asking first): any
- * page open in the browser could otherwise run code on this machine.
- *
  * The documents are read again on every request. The one given (a pipeline, a run, a try's) is
  * checked against its format's JSON Schema; the lists only look at the shape the viewer needs.
  */
 final readonly class Server
 {
-    /** A piece of code's name: letters, digits, `.`, `_` and `-`, starting with a letter or a digit. */
-    public const string PIECE_NAME = '/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/D';
-
-    private const array SCRATCH = [
-        '/api/scratch',
-        '/api/scratch/services',
-        '/api/scratch/pieces',
-        '/api/scratch/piece',
-    ];
-
     private string $dist;
 
     /**
@@ -80,7 +47,6 @@ final readonly class Server
      * @param string $terminal where the server tells what it skipped and refused: the terminal it
      *     was started in
      * @param ?Tries $tries trying a scenario from the viewer; null: no tries, the viewer only reads
-     * @param ?Scratchpad $scratchpad running a piece of code from the viewer; null: no scratchpad
      */
     public function __construct(
         private Documents $documents,
@@ -88,7 +54,6 @@ final readonly class Server
         ?string $dist = null,
         private string $terminal = 'php://stderr',
         private ?Tries $tries = null,
-        private ?Scratchpad $scratchpad = null,
     ) {
         $this->dist = $dist ?? dirname(__DIR__) . '/dist';
     }
@@ -96,17 +61,10 @@ final readonly class Server
     /**
      * @param array<array-key, mixed> $query the request's query parameters
      * @param string $method the request's method
-     * @param string $body the request's body (a try's steps, a scratchpad's JSON)
-     * @param array<string, string> $headers the request's headers, by their names in lower case
-     *     (`host`, `origin`, `content-type`): the scratchpad answers only the viewer's own page
+     * @param string $body the request's body (a try's steps)
      */
-    public function answer(
-        string $path,
-        array $query,
-        string $method = 'GET',
-        string $body = '',
-        array $headers = [],
-    ): Answer {
+    public function answer(string $path, array $query, string $method = 'GET', string $body = ''): Answer
+    {
         if (!str_starts_with($path, '/api/')) {
             return $this->file($path);
         }
@@ -115,9 +73,6 @@ final readonly class Server
         }
         if (in_array($path, ['/api/try/steps', '/api/try/scenario', '/api/try'], true)) {
             return $this->try($path, $query, $method, $body);
-        }
-        if (in_array($path, self::SCRATCH, true)) {
-            return $this->scratch($path, $query, $method, $body, $headers);
         }
         $name = is_string($query['name'] ?? null) ? $query['name'] : '';
         try {
@@ -171,13 +126,7 @@ final readonly class Server
         } catch (FilesystemException) {
             $body = '';
         }
-        $answer = $this->answer(
-            rawurldecode(is_string($path) ? $path : '/'),
-            $_GET,
-            $method,
-            $body,
-            LocalPage::headers(),
-        );
+        $answer = $this->answer(rawurldecode(is_string($path) ? $path : '/'), $_GET, $method, $body);
         http_response_code($answer->status);
         header("Content-Type: $answer->contentType");
         echo $answer->body;
@@ -222,135 +171,7 @@ final readonly class Server
     }
 
     /**
-     * @param array<array-key, mixed> $query
-     * @param array<string, string> $headers
-     */
-    private function scratch(string $path, array $query, string $method, string $body, array $headers): Answer
-    {
-        $scratchpad = $this->scratchpad;
-        if ($scratchpad === null) {
-            return Answer::json(404, ['error' => 'no scratchpad: this viewer was started without one']);
-        }
-        $refused = LocalPage::refused($headers, 'the scratchpad', "the viewer's own page");
-        if ($refused !== null) {
-            return Answer::json(403, ['error' => $refused]);
-        }
-        // a piece of code is loaded with GET, kept with POST
-        $wanted = [
-            '/api/scratch' => 'POST',
-            '/api/scratch/services' => 'GET',
-            '/api/scratch/pieces' => 'GET',
-        ][$path] ?? null;
-        if ($wanted !== null && $method !== $wanted) {
-            return Answer::json(405, ['error' => "$path is asked for with $wanted"]);
-        }
-        if ($method !== 'POST') {
-            return self::answered(fn (): Answer => match ($path) {
-                '/api/scratch/services' => Answer::json(200, $scratchpad->servicesFiles()),
-                '/api/scratch/pieces' => $this->pieces($scratchpad),
-                default => $this->piece($scratchpad, is_string($query['name'] ?? null) ? $query['name'] : ''),
-            });
-        }
-        if (!str_starts_with(strtolower($headers['content-type'] ?? ''), 'application/json')) {
-            return Answer::json(415, ['error' => 'the scratchpad takes a JSON body (Content-Type: application/json)']);
-        }
-        try {
-            $data = json_decode($body, true);
-        } catch (JsonException) {
-            // PHP's own message changes from one version to the next
-            return Answer::json(400, ['error' => 'the body is not JSON']);
-        }
-        $data = is_array($data) ? $data : [];
-
-        return self::answered(fn (): Answer => $path === '/api/scratch'
-            ? $this->ranScratch($scratchpad, $data)
-            : $this->savedPiece($scratchpad, $data));
-    }
-
-    /**
-     * What the scratchpad answers, or what went wrong asking it (500).
-     *
-     * @param Closure(): Answer $asking
-     */
-    private static function answered(Closure $asking): Answer
-    {
-        try {
-            return $asking();
-        } catch (Throwable $exception) {
-            return Answer::json(500, ['error' => $exception->getMessage()]);
-        }
-    }
-
-    /** @param array<array-key, mixed> $data the code, and the services file laid over the container */
-    private function ranScratch(Scratchpad $scratchpad, array $data): Answer
-    {
-        $code = $data['code'] ?? null;
-        if (!is_string($code)) {
-            return Answer::json(422, ['error' => 'no code to run']);
-        }
-        $services = $data['services'] ?? null;
-        if (
-            $services !== null
-            && (!is_string($services) || !in_array($services, $scratchpad->servicesFiles(), true))
-        ) {
-            return Answer::json(422, [
-                'error' => 'not a services file the scratchpad offers: '
-                    . json_encode($services, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
-            ]);
-        }
-        $result = $scratchpad->run($code, $services);
-        $thrown = $result->thrown;
-
-        return Answer::json(200, [
-            'html' => $result->html,
-            'output' => $result->output,
-            'thrown' => $thrown === null ? null : [
-                'class' => $thrown->class,
-                'message' => $thrown->message,
-                'file' => $thrown->file,
-                'line' => $thrown->line,
-            ],
-            ...$this->kept($result->documents),
-        ]);
-    }
-
-    private function pieces(Scratchpad $scratchpad): Answer
-    {
-        return Answer::json(200, array_map(
-            static fn (ScratchPiece $piece): array => ['name' => $piece->name, 'saved' => $piece->saved],
-            $scratchpad->saved(),
-        ));
-    }
-
-    private function piece(Scratchpad $scratchpad, string $name): Answer
-    {
-        $code = preg_match(self::PIECE_NAME, $name) === 1 ? $scratchpad->load($name) : null;
-
-        return $code === null
-            ? Answer::json(404, ['error' => "no piece of code named \"$name\""])
-            : Answer::json(200, ['name' => $name, 'code' => $code]);
-    }
-
-    /** @param array<array-key, mixed> $data the piece's name and code */
-    private function savedPiece(Scratchpad $scratchpad, array $data): Answer
-    {
-        $name = $data['name'] ?? null;
-        $code = $data['code'] ?? null;
-        if (!is_string($name) || preg_match(self::PIECE_NAME, $name) !== 1) {
-            return Answer::json(422, [
-                'error' => 'a name is letters, digits, ".", "_", "-", starting with a letter or a digit, 64 at most',
-            ]);
-        }
-        if (!is_string($code)) {
-            return Answer::json(422, ['error' => 'no code to keep']);
-        }
-        $scratchpad->save($name, $code);
-
-        return $this->pieces($scratchpad);
-    }
-
-    /**
-     * The runs a try or a piece of code kept (oldest first: in the order they ran), and the
+     * The runs a try kept (oldest first: in the order they ran), and the
      * pipelines they ran on, when given; a document its schema does not accept is left out, and
      * the terminal says why.
      *

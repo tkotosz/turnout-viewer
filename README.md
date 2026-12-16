@@ -232,70 +232,6 @@ new Server($documents, $editorLink, tries: $tries)->serve();
 `InMemoryTries` is one without Behat, for tests: the steps and the scenarios given, and a try
 passing (keeping the documents given) when its every line matches a step given.
 
-## The scratchpad
-
-A viewer given a `Scratchpad` can run a piece of PHP in the application: the code typed beside the
-board, its result shown under it, and the runs it kept replayed at once. A tool that can run code
-in the application gives it (the framework's `turnout view`, in development);
-`vendor/bin/turnout-viewer` alone has none, and shows no Scratchpad button.
-
-- **Scratchpad** at the top right opens the pane, on the left of the board.
-- **The code** is typed as at the shell's prompt (no `<?php`), PHP highlighted. Each run is in a new
-  process: a change to the application's code is in the next run.
-- **Services laid over the container**: none (the container as the application boots it), or one of
-  the files the tool lists (`tests/services.php`: the tests' in-memory adapters).
-- **Run** (or Ctrl+Enter) runs it. Its result shows under the code as var-dumper shows it (values
-  folded and unfolded), then what it printed; when it threw, the exception's class, message, file
-  and line. The runs it kept are listed, and the last one replayed on its board; a click replays
-  another. The bar says **Replaying from the scratchpad**.
-- **Save** (or Ctrl+S) keeps the code under the name written beside it (letters, digits, `.`, `_`,
-  `-`); the pieces saved last are listed under **Saved pieces**, and a click picks one up again.
-
-The pane, its code and its last result are kept in the browser's tab: a reload finds them as they
-were.
-
-The result is the tool's HTML (var-dumper's `HtmlDumper`, with its own style and script), shown in
-an iframe sandboxed to run scripts only: var-dumper's script folds the values, and the frame has an
-origin of its own, so nothing in it reaches the viewer's page, its storage or the server. Its page
-lets nothing load (no requests, no images) but its inline style and scripts.
-
-### Giving the viewer a scratchpad
-
-A tool implements `Scratchpad` and gives it to the `Server`:
-
-```php
-interface Scratchpad
-{
-    /** @return list<string> the services files that can be laid over the container */
-    public function servicesFiles(): array;
-
-    /** Runs a piece of code (no `<?php`), with one of servicesFiles() laid over the container, or none. */
-    public function run(string $code, ?string $services): ScratchResult;
-
-    /** @return list<ScratchPiece> the pieces of code kept, the one saved last first */
-    public function saved(): array;
-
-    public function load(string $name): ?string;
-
-    public function save(string $name, string $code): void;
-}
-
-new Server($documents, $editorLink, scratchpad: $scratchpad)->serve();
-```
-
-- A `ScratchResult` is its result as HTML (null when it threw), what it printed, what it threw (a
-  `Thrown`: the exception's class, message, file and line) and the `Document`s it kept: its runs
-  (`turnout.trace/1`) and the pipelines they ran on (`turnout.pipeline/1`).
-- A `ScratchPiece` is a piece of code kept: its name, and when it was saved (a Unix time).
-- The server hands over only what it checked: a services file the scratchpad lists, a name of
-  letters, digits, `.`, `_` and `-` (`Server::PIECE_NAME`). And it answers only the viewer's own
-  page on 127.0.0.1 or localhost (the request's Host and Origin), a POST only with a JSON body:
-  another page open in the browser cannot run code through it.
-
-`InMemoryScratchpad` is one running nothing, for tests: the services files given, the result given
-for each piece of code (one it has none for throws a `LogicException`), and the pieces kept in
-memory.
-
 ## Planning a pipeline
 
 The package carries a second app, the planner: a new pipeline planned on the board before it is
@@ -311,10 +247,10 @@ vendor/bin/turnout-planner             # in the project's folder; then open http
 vendor/bin/turnout-planner --port 8072 ../shop
 ```
 
-It is for development: it listens on 127.0.0.1, answers only its own page (as the scratchpad does),
-and is refused in a project whose `APP_ENV` is `prod`. `APP_ENV` is read as a Turnout application
-reads it, kept simple: the environment's variable when it is set; otherwise the last `APP_ENV=`
-line of `.env`, then of `.env.local`; `prod` when there is a `.env` naming none. A project with no
+It is for development: it listens on 127.0.0.1, answers only its own page, and is refused in a
+project whose `APP_ENV` is `prod`. `APP_ENV` is read as a Turnout application reads it, kept
+simple: the environment's variable when it is set; otherwise the last `APP_ENV=` line of `.env`,
+then of `.env.local`; `prod` when there is a `.env` naming none. A project with no
 `.env` and no variable has no environments, and is planned in. A tool starting it on its project
 (the framework's `turnout plan`) calls `Turnout\Viewer\Planner\Planner::start($root, $port, $autoload)`.
 
@@ -431,8 +367,7 @@ final readonly class PrinterOffline implements DomainError
   `bin/router.php`, which hands the request to the `Server`: the build's files, and what the app
   asks (`api/pipelines`, `api/pipeline?name=…[&version=…]`, `api/runs?name=…`,
   `api/run?name=…&id=…`, `api/editor`; given `Tries`: `api/try/steps`,
-  `api/try/scenario?title=…`, `POST api/try`; given a `Scratchpad`: `api/scratch/services`,
-  `POST api/scratch`, `api/scratch/pieces`, `api/scratch/piece?name=…`, `POST api/scratch/piece`),
+  `api/try/scenario?title=…`, `POST api/try`),
   answered from `Documents` (`Folders`: the `.json` files
   under the paths given, and under the folders of examples as examples:
   `new Folders($paths, $examples)`) sorted out by the `Library` (pipelines by name and version,
@@ -446,10 +381,8 @@ final readonly class PrinterOffline implements DomainError
   turned into a board (`board.ts`): every chip a two-track function, each rail labeled with what it
   carries there, laid out in fixed rows.
 - `packages/core/src/tries.ts`: a try's steps written as Gherkin, and a scenario's steps made a try.
-- `packages/core/src/scratch.ts`: the page a scratchpad's result is shown in.
 - `apps/web`: the React app: the pipelines listed, the board drawn, a panel for the chip selected,
-  stepping inside on a double click, a breadcrumb back (Esc), runs replayed, the Try panel, the
-  scratchpad (its code editor, CodeMirror, a chunk of its own loaded when the pane opens).
+  stepping inside on a double click, a breadcrumb back (Esc), runs replayed, the Try panel.
 - `src/Planner`, `bin/turnout-planner`, `bin/planner-router.php`: the planner's server
   (`PlannerServer`, PHP's built-in server started by `Planner::start()`): the project (`Project`: its
   namespaces, its `APP_ENV`), the palette (`Palette`), the drafts (`Drafts`), a plan as the page
@@ -475,9 +408,8 @@ npm run dev        # Vite, with hot reload; /api goes to `npm run serve` on port
 npm run dev:planner   # the planner in Vite; /api goes to `php bin/turnout-planner <project>` on port 8071
 npm run e2e        # the built planner in Chromium, a plan made and generated on a copy of
                    # tests/Planner/project (npm run e2e:planner), then the built viewer, on
-                   # apps/web/e2e/documents (and given InMemoryTries: apps/web/e2e/tries-router.php;
-                   # InMemoryScratchpad: apps/web/e2e/scratch-router.php); a screenshot folder as
-                   # argument (npm run e2e:viewer for the viewer alone)
+                   # apps/web/e2e/documents (and given InMemoryTries: apps/web/e2e/tries-router.php);
+                   # a screenshot folder as argument (npm run e2e:viewer for the viewer alone)
 npm run e2e -- --docs   # the same, writing the docs' pictures: this README's (docs/images) and the
                         # library's (../pipeline/docs/images, the library beside this repository)
 npm run e2e:documents   # apps/web/e2e/documents written again by the demo application (../demo)

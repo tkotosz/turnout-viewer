@@ -7,9 +7,9 @@ namespace Turnout\Viewer;
 use function Safe\preg_match;
 
 /**
- * What a request PHP's built-in server is handling says about where it comes from: the tools that
- * run code or write files (the scratchpad, the planner) answer only their own page, on this
- * machine. Any page open in the browser could otherwise make them run code or write files.
+ * What a request PHP's built-in server is handling says about where it comes from: a tool that
+ * writes files (the planner) answers only its own page, on this machine. Any page open in the
+ * browser could otherwise make it write files.
  */
 final class LocalPage
 {
@@ -23,7 +23,7 @@ final class LocalPage
      * page (an Origin, when sent, of another address).
      *
      * @param array<string, string> $headers the request's headers, by their names in lower case
-     * @param string $tool what answers, as the reason names it (`the scratchpad`)
+     * @param string $tool what answers, as the reason names it (`the planner`)
      * @param string $page its page, as the reason names it (`the viewer's own page`)
      */
     public static function refused(array $headers, string $tool, string $page): ?string
