@@ -28,7 +28,8 @@ final class TypeTextTest extends TestCase
     public function testSplitsWhatAComponentGivesIntoItsValueAndItsDomainErrors(): void
     {
         $gives = 'Shop\\Domain\\Order|never|Shop\\Domain\\OutOfStock|'
-            . 'Turnout\\Pipeline\\Invalid<Shop\\Domain\\EmptyOrder>|Shop\\Domain\\StockProblem|Turnout\\Pipeline\\DomainError|list<Shop\\Domain\\OutOfStock>|Shop\\Nothing';
+            . 'Turnout\\Pipeline\\Invalid<Shop\\Domain\\EmptyOrder>|Shop\\Domain\\StockProblem|'
+            . 'Turnout\\Pipeline\\DomainError|list<Shop\\Domain\\OutOfStock>|Shop\\Nothing';
 
         self::assertSame(
             ['Shop\\Domain\\Order', 'list<Shop\\Domain\\OutOfStock>', 'Shop\\Nothing'],
