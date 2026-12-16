@@ -166,7 +166,8 @@ final readonly class Server
         return Answer::json(200, [
             'passed' => $result->passed,
             'output' => $result->output,
-            'steps' => array_map(static fn (StepOutcome $outcome): string => $outcome->value, $result->steps),
+            // each outcome as its value (a backed enum)
+            'steps' => $result->steps,
             ...$this->kept($result->documents),
         ]);
     }
