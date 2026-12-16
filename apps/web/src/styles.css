@@ -1358,3 +1358,13 @@ code {
 .piece-saved {
   color: var(--muted);
 }
+
+/* where the exception a stage threw was thrown */
+.thrown-at {
+  margin: 3px 0;
+  word-break: break-all;
+}
+
+.thrown-at code {
+  font-size: 11.5px;
+}

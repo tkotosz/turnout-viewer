@@ -14,8 +14,8 @@
         "php": ">=8.4",
         "opis/json-schema": "^2.6",
         "thecodingmachine/safe": "^3.5",
-        "tkotosz/turnout-pipeline": "^0.6",
-        "tkotosz/turnout-schemas": "^0.2"
+        "tkotosz/turnout-pipeline": "^0.6 || ^0.7",
+        "tkotosz/turnout-schemas": "^0.3"
     },
     "require-dev": {
         "phpstan/phpstan": "^2.4",

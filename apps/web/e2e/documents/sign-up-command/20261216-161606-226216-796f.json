@@ -1,11 +1,11 @@
 {
     "format": "turnout.trace/1",
-    "id": "20261213-144923-483943-363d",
+    "id": "20261216-161606-226216-796f",
     "pipeline": "Sign up command",
     "version": "98bc32e82c2b",
     "label": "users:sign-up",
-    "at": "2026-12-13T14:49:23+00:00",
-    "ms": 190.826,
+    "at": "2026-12-16T16:16:06+00:00",
+    "ms": 191.217,
     "outcome": "value",
     "failed": false,
     "input": {
@@ -21,7 +21,7 @@
     },
     "result": {
         "type": "Outcome",
-        "text": "Outcome(code: 0, messages: list(1))",
+        "text": "Outcome(code: 0, messages: list(1), table: null)",
         "full": {
             "@": "Outcome",
             "code": 0,
@@ -37,7 +37,8 @@
                         "Signed up grace <grace@example.com>."
                     ]
                 }
-            ]
+            ],
+            "table": null
         }
     },
     "events": [
@@ -55,7 +56,7 @@
                     "terms": true
                 }
             },
-            "ms": 0.029
+            "ms": 0.032
         },
         {
             "stage": "0",
@@ -72,7 +73,7 @@
                     "terms": "yes"
                 }
             },
-            "ms": 0.048
+            "ms": 0.051
         },
         {
             "stage": "1",
@@ -89,7 +90,7 @@
                     "terms": "yes"
                 }
             },
-            "ms": 0.063
+            "ms": 0.097
         },
         {
             "stage": "1.0.0",
@@ -106,7 +107,7 @@
                     "terms": "yes"
                 }
             },
-            "ms": 0.083
+            "ms": 0.132
         },
         {
             "stage": "1.0.0.name.0",
@@ -123,7 +124,7 @@
                     "terms": "yes"
                 }
             },
-            "ms": 0.102
+            "ms": 0.152
         },
         {
             "stage": "1.0.0.name.0",
@@ -135,7 +136,7 @@
                     "@": "UserName"
                 }
             },
-            "ms": 0.112
+            "ms": 0.163
         },
         {
             "stage": "1.0.0.email.0",
@@ -152,7 +153,7 @@
                     "terms": "yes"
                 }
             },
-            "ms": 0.13
+            "ms": 0.182
         },
         {
             "stage": "1.0.0.email.0",
@@ -164,7 +165,7 @@
                     "@": "EmailAddress"
                 }
             },
-            "ms": 0.14
+            "ms": 0.192
         },
         {
             "stage": "1.0.0.password.0",
@@ -174,7 +175,7 @@
                 "text": "***",
                 "full": "***"
             },
-            "ms": 0.147
+            "ms": 0.199
         },
         {
             "stage": "1.0.0.password.0",
@@ -184,7 +185,7 @@
                 "text": "***",
                 "full": "***"
             },
-            "ms": 0.152
+            "ms": 0.204
         },
         {
             "stage": "1.0.0.confirmPassword.0",
@@ -194,7 +195,7 @@
                 "text": "***",
                 "full": "***"
             },
-            "ms": 0.158
+            "ms": 0.211
         },
         {
             "stage": "1.0.0.confirmPassword.0",
@@ -204,7 +205,7 @@
                 "text": "***",
                 "full": "***"
             },
-            "ms": 0.163
+            "ms": 0.216
         },
         {
             "stage": "1.0.0.terms.0",
@@ -221,7 +222,7 @@
                     "terms": "yes"
                 }
             },
-            "ms": 0.18
+            "ms": 0.233
         },
         {
             "stage": "1.0.0.terms.0",
@@ -231,7 +232,7 @@
                 "text": "true",
                 "full": true
             },
-            "ms": 0.188
+            "ms": 0.241
         },
         {
             "stage": "1.0.0",
@@ -252,7 +253,7 @@
                     "terms": true
                 }
             },
-            "ms": 0.206
+            "ms": 0.26
         },
         {
             "stage": "1.0.1",
@@ -273,7 +274,7 @@
                     "terms": true
                 }
             },
-            "ms": 0.223
+            "ms": 0.279
         },
         {
             "stage": "1.0.1",
@@ -298,7 +299,7 @@
                     "password": "***"
                 }
             },
-            "ms": 0.252
+            "ms": 0.307
         },
         {
             "stage": "1.0.2",
@@ -323,7 +324,7 @@
                     "password": "***"
                 }
             },
-            "ms": 0.272
+            "ms": 0.327
         },
         {
             "stage": "1.0.2",
@@ -344,7 +345,7 @@
                     }
                 }
             },
-            "ms": 183.802
+            "ms": 190.917
         },
         {
             "stage": "1",
@@ -365,7 +366,7 @@
                     }
                 }
             },
-            "ms": 183.822
+            "ms": 190.939
         },
         {
             "stage": "2",
@@ -386,14 +387,14 @@
                     }
                 }
             },
-            "ms": 183.841
+            "ms": 190.961
         },
         {
             "stage": "2",
             "event": "out",
             "value": {
                 "type": "Outcome",
-                "text": "Outcome(code: 0, messages: list(1))",
+                "text": "Outcome(code: 0, messages: list(1), table: null)",
                 "full": {
                     "@": "Outcome",
                     "code": 0,
@@ -409,10 +410,11 @@
                                 "Signed up grace <grace@example.com>."
                             ]
                         }
-                    ]
+                    ],
+                    "table": null
                 }
             },
-            "ms": 190.802
+            "ms": 191.195
         }
     ]
 }

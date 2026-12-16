@@ -236,12 +236,16 @@
             "name": "Turnout\\Demo\\Presentation\\Cli\\DeleteMatchingUsers\\DeleteMatchingUsersInput",
             "kind": "class",
             "file": "src/Presentation/Cli/DeleteMatchingUsers/DeleteMatchingUsersInput.php",
-            "line": 11,
-            "summary": "`users:delete-matching <prefix>`: the start of the names to delete.",
+            "line": 12,
+            "summary": "`users:delete-matching <prefix> [--yes]`: the start of the names to delete, and deleting without asking.",
             "fields": [
                 {
                     "name": "prefix",
                     "type": "non-empty-string"
+                },
+                {
+                    "name": "yes",
+                    "type": "bool"
                 }
             ]
         },
@@ -348,8 +352,8 @@
             "name": "Turnout\\Console\\Outcome",
             "kind": "class",
             "file": "vendor/tkotosz/turnout/src/Console/Outcome.php",
-            "line": 15,
-            "summary": "What a console command's pipeline gives back: the exit code and the messages to write, in order.",
+            "line": 19,
+            "summary": "What a console command's pipeline gives back: the exit code, the messages to write, in order, and the data it gives, if any (a `Table`, written as `--format` says).",
             "fields": [
                 {
                     "name": "code",
@@ -358,6 +362,10 @@
                 {
                     "name": "messages",
                     "type": "list<Message>"
+                },
+                {
+                    "name": "table",
+                    "type": "?Table"
                 }
             ]
         },

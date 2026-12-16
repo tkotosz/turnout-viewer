@@ -1,13 +1,13 @@
 {
     "format": "turnout.trace/1",
-    "id": "20261213-144923-041221-41e2",
+    "id": "20261216-161606-202003-6250",
     "pipeline": "Users API",
     "version": "35cb610742c8",
     "label": "POST /users",
-    "at": "2026-12-13T14:49:23+00:00",
-    "ms": 181.163,
+    "at": "2026-12-16T16:16:06+00:00",
+    "ms": 0.978,
     "outcome": "value",
-    "failed": false,
+    "failed": true,
     "input": {
         "type": "ServerRequest",
         "text": "ServerRequest(method: \"POST\", path: \"/users\", headers: array(1), …)",
@@ -19,8 +19,8 @@
                 "Content-Type": "application/x-www-form-urlencoded"
             },
             "body": {
-                "name": "grace",
-                "email": "grace@example.com",
+                "name": "linus",
+                "email": "linus@example.com",
                 "password": "***",
                 "confirmPassword": "***",
                 "terms": "yes"
@@ -29,16 +29,16 @@
     },
     "result": {
         "type": "Response",
-        "text": "Response(status: 201, headers: array(1), body: array(2))",
+        "text": "Response(status: 500, headers: array(1), body: array(2))",
         "full": {
             "@": "Response",
-            "status": 201,
+            "status": 500,
             "headers": {
-                "Content-Type": "application/json"
+                "Content-Type": "application/problem+json"
             },
             "body": {
-                "name": "grace",
-                "email": "grace@example.com"
+                "title": "Something broke",
+                "status": 500
             }
         }
     },
@@ -57,15 +57,15 @@
                         "Content-Type": "application/x-www-form-urlencoded"
                     },
                     "body": {
-                        "name": "grace",
-                        "email": "grace@example.com",
+                        "name": "linus",
+                        "email": "linus@example.com",
                         "password": "***",
                         "confirmPassword": "***",
                         "terms": "yes"
                     }
                 }
             },
-            "ms": 0.043
+            "ms": 0.052
         },
         {
             "stage": "0",
@@ -81,15 +81,15 @@
                         "Content-Type": "application/x-www-form-urlencoded"
                     },
                     "body": {
-                        "name": "grace",
-                        "email": "grace@example.com",
+                        "name": "linus",
+                        "email": "linus@example.com",
                         "password": "***",
                         "confirmPassword": "***",
                         "terms": "yes"
                     }
                 }
             },
-            "ms": 0.073
+            "ms": 0.084
         },
         {
             "stage": "1",
@@ -105,15 +105,15 @@
                         "Content-Type": "application/x-www-form-urlencoded"
                     },
                     "body": {
-                        "name": "grace",
-                        "email": "grace@example.com",
+                        "name": "linus",
+                        "email": "linus@example.com",
                         "password": "***",
                         "confirmPassword": "***",
                         "terms": "yes"
                     }
                 }
             },
-            "ms": 0.1
+            "ms": 0.113
         },
         {
             "stage": "1.0.0",
@@ -129,15 +129,15 @@
                         "Content-Type": "application/x-www-form-urlencoded"
                     },
                     "body": {
-                        "name": "grace",
-                        "email": "grace@example.com",
+                        "name": "linus",
+                        "email": "linus@example.com",
                         "password": "***",
                         "confirmPassword": "***",
                         "terms": "yes"
                     }
                 }
             },
-            "ms": 0.126
+            "ms": 0.14
         },
         {
             "stage": "1.0.0",
@@ -155,8 +155,8 @@
                             "Content-Type": "application/x-www-form-urlencoded"
                         },
                         "body": {
-                            "name": "grace",
-                            "email": "grace@example.com",
+                            "name": "linus",
+                            "email": "linus@example.com",
                             "password": "***",
                             "confirmPassword": "***",
                             "terms": "yes"
@@ -166,7 +166,7 @@
                     "params": []
                 }
             },
-            "ms": 0.164
+            "ms": 0.181
         },
         {
             "stage": "1.0.1",
@@ -184,8 +184,8 @@
                             "Content-Type": "application/x-www-form-urlencoded"
                         },
                         "body": {
-                            "name": "grace",
-                            "email": "grace@example.com",
+                            "name": "linus",
+                            "email": "linus@example.com",
                             "password": "***",
                             "confirmPassword": "***",
                             "terms": "yes"
@@ -195,75 +195,75 @@
                     "params": []
                 }
             },
-            "ms": 0.197
+            "ms": 0.216
         },
         {
             "stage": "1.0.1",
             "event": "out",
             "value": {
                 "type": "NewUser",
-                "text": "NewUser(name: \"grace\", email: \"grace@example.com\", password: ***, …)",
+                "text": "NewUser(name: \"linus\", email: \"linus@example.com\", password: ***, …)",
                 "full": {
                     "@": "NewUser",
-                    "name": "grace",
-                    "email": "grace@example.com",
+                    "name": "linus",
+                    "email": "linus@example.com",
                     "password": "***",
                     "confirmPassword": "***",
                     "terms": "yes"
                 }
             },
-            "ms": 0.503
+            "ms": 0.573
         },
         {
             "stage": "1.0.2",
             "event": "in",
             "value": {
                 "type": "NewUser",
-                "text": "NewUser(name: \"grace\", email: \"grace@example.com\", password: ***, …)",
+                "text": "NewUser(name: \"linus\", email: \"linus@example.com\", password: ***, …)",
                 "full": {
                     "@": "NewUser",
-                    "name": "grace",
-                    "email": "grace@example.com",
+                    "name": "linus",
+                    "email": "linus@example.com",
                     "password": "***",
                     "confirmPassword": "***",
                     "terms": "yes"
                 }
             },
-            "ms": 0.523
+            "ms": 0.594
         },
         {
             "stage": "1.0.2.0.0",
             "event": "in",
             "value": {
                 "type": "NewUser",
-                "text": "NewUser(name: \"grace\", email: \"grace@example.com\", password: ***, …)",
+                "text": "NewUser(name: \"linus\", email: \"linus@example.com\", password: ***, …)",
                 "full": {
                     "@": "NewUser",
-                    "name": "grace",
-                    "email": "grace@example.com",
+                    "name": "linus",
+                    "email": "linus@example.com",
                     "password": "***",
                     "confirmPassword": "***",
                     "terms": "yes"
                 }
             },
-            "ms": 0.545
+            "ms": 0.616
         },
         {
             "stage": "1.0.2.0.0.name.0",
             "event": "in",
             "value": {
                 "type": "NewUser",
-                "text": "NewUser(name: \"grace\", email: \"grace@example.com\", password: ***, …)",
+                "text": "NewUser(name: \"linus\", email: \"linus@example.com\", password: ***, …)",
                 "full": {
                     "@": "NewUser",
-                    "name": "grace",
-                    "email": "grace@example.com",
+                    "name": "linus",
+                    "email": "linus@example.com",
                     "password": "***",
                     "confirmPassword": "***",
                     "terms": "yes"
                 }
             },
-            "ms": 0.822
+            "ms": 0.638
         },
         {
             "stage": "1.0.2.0.0.name.0",
@@ -275,24 +275,24 @@
                     "@": "UserName"
                 }
             },
-            "ms": 0.839
+            "ms": 0.651
         },
         {
             "stage": "1.0.2.0.0.email.0",
             "event": "in",
             "value": {
                 "type": "NewUser",
-                "text": "NewUser(name: \"grace\", email: \"grace@example.com\", password: ***, …)",
+                "text": "NewUser(name: \"linus\", email: \"linus@example.com\", password: ***, …)",
                 "full": {
                     "@": "NewUser",
-                    "name": "grace",
-                    "email": "grace@example.com",
+                    "name": "linus",
+                    "email": "linus@example.com",
                     "password": "***",
                     "confirmPassword": "***",
                     "terms": "yes"
                 }
             },
-            "ms": 0.861
+            "ms": 0.671
         },
         {
             "stage": "1.0.2.0.0.email.0",
@@ -304,7 +304,7 @@
                     "@": "EmailAddress"
                 }
             },
-            "ms": 0.874
+            "ms": 0.683
         },
         {
             "stage": "1.0.2.0.0.password.0",
@@ -314,7 +314,7 @@
                 "text": "***",
                 "full": "***"
             },
-            "ms": 0.883
+            "ms": 0.692
         },
         {
             "stage": "1.0.2.0.0.password.0",
@@ -324,7 +324,7 @@
                 "text": "***",
                 "full": "***"
             },
-            "ms": 0.891
+            "ms": 0.7
         },
         {
             "stage": "1.0.2.0.0.confirmPassword.0",
@@ -334,7 +334,7 @@
                 "text": "***",
                 "full": "***"
             },
-            "ms": 0.898
+            "ms": 0.708
         },
         {
             "stage": "1.0.2.0.0.confirmPassword.0",
@@ -344,24 +344,24 @@
                 "text": "***",
                 "full": "***"
             },
-            "ms": 0.905
+            "ms": 0.715
         },
         {
             "stage": "1.0.2.0.0.terms.0",
             "event": "in",
             "value": {
                 "type": "NewUser",
-                "text": "NewUser(name: \"grace\", email: \"grace@example.com\", password: ***, …)",
+                "text": "NewUser(name: \"linus\", email: \"linus@example.com\", password: ***, …)",
                 "full": {
                     "@": "NewUser",
-                    "name": "grace",
-                    "email": "grace@example.com",
+                    "name": "linus",
+                    "email": "linus@example.com",
                     "password": "***",
                     "confirmPassword": "***",
                     "terms": "yes"
                 }
             },
-            "ms": 0.923
+            "ms": 0.735
         },
         {
             "stage": "1.0.2.0.0.terms.0",
@@ -371,7 +371,7 @@
                 "text": "true",
                 "full": true
             },
-            "ms": 0.933
+            "ms": 0.745
         },
         {
             "stage": "1.0.2.0.0",
@@ -392,7 +392,7 @@
                     "terms": true
                 }
             },
-            "ms": 0.954
+            "ms": 0.766
         },
         {
             "stage": "1.0.2.0.1",
@@ -413,7 +413,7 @@
                     "terms": true
                 }
             },
-            "ms": 0.973
+            "ms": 0.787
         },
         {
             "stage": "1.0.2.0.1",
@@ -438,7 +438,7 @@
                     "password": "***"
                 }
             },
-            "ms": 1.005
+            "ms": 0.817
         },
         {
             "stage": "1.0.2.0.2",
@@ -463,110 +463,119 @@
                     "password": "***"
                 }
             },
-            "ms": 1.026
+            "ms": 0.839
         },
         {
             "stage": "1.0.2.0.2",
-            "event": "out",
+            "event": "failed",
             "value": {
-                "type": "User",
-                "text": "User(id: UserId, name: UserName, email: EmailAddress)",
+                "type": "RuntimeException",
+                "at": {
+                    "file": "src/Infrastructure/InMemoryUsers.php",
+                    "line": 105
+                },
+                "text": "the user store is down",
                 "full": {
-                    "@": "User",
-                    "id": {
-                        "@": "UserId"
-                    },
-                    "name": {
-                        "@": "UserName"
-                    },
-                    "email": {
-                        "@": "EmailAddress"
-                    }
+                    "@": "RuntimeException",
+                    "message": "the user store is down"
                 }
             },
-            "ms": 181.012
+            "ms": 0.872
         },
         {
             "stage": "1.0.2",
             "event": "out",
             "value": {
-                "type": "User",
-                "text": "User(id: UserId, name: UserName, email: EmailAddress)",
+                "type": "BrokenPipe: RuntimeException",
+                "error": true,
+                "broken": true,
+                "at": {
+                    "file": "src/Infrastructure/InMemoryUsers.php",
+                    "line": 105
+                },
+                "text": "the user store is down",
                 "full": {
-                    "@": "User",
-                    "id": {
-                        "@": "UserId"
+                    "@": "BrokenPipe",
+                    "exception": {
+                        "@": "RuntimeException",
+                        "message": "the user store is down"
                     },
-                    "name": {
-                        "@": "UserName"
-                    },
-                    "email": {
-                        "@": "EmailAddress"
-                    }
+                    "step": "Turnout\\Demo\\Application\\SignUp\\Component\\SaveAccount",
+                    "name": null,
+                    "hint": null
                 }
             },
-            "ms": 181.032
-        },
-        {
-            "stage": "1.0.3",
-            "event": "in",
-            "value": {
-                "type": "User",
-                "text": "User(id: UserId, name: UserName, email: EmailAddress)",
-                "full": {
-                    "@": "User",
-                    "id": {
-                        "@": "UserId"
-                    },
-                    "name": {
-                        "@": "UserName"
-                    },
-                    "email": {
-                        "@": "EmailAddress"
-                    }
-                }
-            },
-            "ms": 181.056
-        },
-        {
-            "stage": "1.0.3",
-            "event": "out",
-            "value": {
-                "type": "Response",
-                "text": "Response(status: 201, headers: array(1), body: array(2))",
-                "full": {
-                    "@": "Response",
-                    "status": 201,
-                    "headers": {
-                        "Content-Type": "application/json"
-                    },
-                    "body": {
-                        "name": "grace",
-                        "email": "grace@example.com"
-                    }
-                }
-            },
-            "ms": 181.115
+            "ms": 0.894
         },
         {
             "stage": "1",
             "event": "out",
             "value": {
+                "type": "BrokenPipe: RuntimeException",
+                "error": true,
+                "broken": true,
+                "at": {
+                    "file": "src/Infrastructure/InMemoryUsers.php",
+                    "line": 105
+                },
+                "text": "the user store is down",
+                "full": {
+                    "@": "BrokenPipe",
+                    "exception": {
+                        "@": "RuntimeException",
+                        "message": "the user store is down"
+                    },
+                    "step": "Turnout\\Demo\\Application\\SignUp\\Component\\SaveAccount",
+                    "name": null,
+                    "hint": null
+                }
+            },
+            "ms": 0.909
+        },
+        {
+            "stage": "4",
+            "event": "in",
+            "value": {
+                "type": "BrokenPipe: RuntimeException",
+                "error": true,
+                "broken": true,
+                "at": {
+                    "file": "src/Infrastructure/InMemoryUsers.php",
+                    "line": 105
+                },
+                "text": "the user store is down",
+                "full": {
+                    "@": "BrokenPipe",
+                    "exception": {
+                        "@": "RuntimeException",
+                        "message": "the user store is down"
+                    },
+                    "step": "Turnout\\Demo\\Application\\SignUp\\Component\\SaveAccount",
+                    "name": null,
+                    "hint": null
+                }
+            },
+            "ms": 0.925
+        },
+        {
+            "stage": "4",
+            "event": "out",
+            "value": {
                 "type": "Response",
-                "text": "Response(status: 201, headers: array(1), body: array(2))",
+                "text": "Response(status: 500, headers: array(1), body: array(2))",
                 "full": {
                     "@": "Response",
-                    "status": 201,
+                    "status": 500,
                     "headers": {
-                        "Content-Type": "application/json"
+                        "Content-Type": "application/problem+json"
                     },
                     "body": {
-                        "name": "grace",
-                        "email": "grace@example.com"
+                        "title": "Something broke",
+                        "status": 500
                     }
                 }
             },
-            "ms": 181.14
+            "ms": 0.963
         }
     ]
 }

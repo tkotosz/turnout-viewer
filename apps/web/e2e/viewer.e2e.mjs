@@ -666,6 +666,26 @@ try {
       href !== null && href.startsWith(`zed://file${demo}/src/Application/SignUp/Component/SaveAccount.php:`),
       'an editor given: the file is a link opening it at its line',
     );
+
+    // the run where the store was down replayed: the step that broke says where it was thrown
+    const apiRuns = join(documents, 'users-api');
+    const broke = readdirSync(apiRuns)
+      .map((file) => JSON.parse(readFileSync(join(apiRuns, file), 'utf8')))
+      .find((run) => run.events.some((event) => event.event === 'failed'));
+    await linked.goto(
+      `http://127.0.0.1:${editorPort}/Users%20API/choose-the-endpoint/sign-up-endpoint/sign-up?run=${broke.id}`,
+    );
+    await linked.waitForSelector('.replay');
+    await linked.click('[data-chip="SaveAccount"]');
+    await linked.waitForSelector('.this-run .thrown-at');
+    const thrown = linked.locator('.this-run .thrown-at');
+    const thrownHref = await thrown.locator('a').first().getAttribute('href');
+    check(
+      (await thrown.textContent()).includes('thrown at src/Infrastructure/InMemoryUsers.php:') &&
+        thrownHref !== null &&
+        thrownHref.startsWith(`zed://file${demo}/src/Infrastructure/InMemoryUsers.php:`),
+      'a step that threw: where the exception was thrown, a link opening it in the editor',
+    );
   } finally {
     process.kill(-withEditor.pid);
   }

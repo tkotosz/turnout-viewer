@@ -1,11 +1,11 @@
 {
     "format": "turnout.trace/1",
-    "id": "20261213-144923-071870-6568",
+    "id": "20261216-161606-015296-fdbb",
     "pipeline": "Users API",
     "version": "35cb610742c8",
     "label": "POST /users",
-    "at": "2026-12-13T14:49:23+00:00",
-    "ms": 0.803,
+    "at": "2026-12-16T16:16:06+00:00",
+    "ms": 1.226,
     "outcome": "value",
     "failed": false,
     "input": {
@@ -16,11 +16,14 @@
             "method": "POST",
             "path": "/users",
             "headers": {
-                "Content-Type": "application/x-www-form-urlencoded"
+                "Content-Type": "application/json"
             },
             "body": {
-                "name": "x",
-                "email": "nope"
+                "name": "linus",
+                "email": "linus@example.com",
+                "password": "***",
+                "confirmPassword": "***",
+                "terms": "yes"
             }
         }
     },
@@ -37,10 +40,7 @@
                 "title": "Invalid sign-up",
                 "status": 422,
                 "errors": {
-                    "name": "at least 2 characters",
-                    "email": "an email address, with an @",
-                    "password": "***",
-                    "terms": "accepted"
+                    "password": "***"
                 }
             }
         }
@@ -57,15 +57,18 @@
                     "method": "POST",
                     "path": "/users",
                     "headers": {
-                        "Content-Type": "application/x-www-form-urlencoded"
+                        "Content-Type": "application/json"
                     },
                     "body": {
-                        "name": "x",
-                        "email": "nope"
+                        "name": "linus",
+                        "email": "linus@example.com",
+                        "password": "***",
+                        "confirmPassword": "***",
+                        "terms": "yes"
                     }
                 }
             },
-            "ms": 0.038
+            "ms": 0.077
         },
         {
             "stage": "0",
@@ -78,15 +81,18 @@
                     "method": "POST",
                     "path": "/users",
                     "headers": {
-                        "Content-Type": "application/x-www-form-urlencoded"
+                        "Content-Type": "application/json"
                     },
                     "body": {
-                        "name": "x",
-                        "email": "nope"
+                        "name": "linus",
+                        "email": "linus@example.com",
+                        "password": "***",
+                        "confirmPassword": "***",
+                        "terms": "yes"
                     }
                 }
             },
-            "ms": 0.064
+            "ms": 0.118
         },
         {
             "stage": "1",
@@ -99,15 +105,18 @@
                     "method": "POST",
                     "path": "/users",
                     "headers": {
-                        "Content-Type": "application/x-www-form-urlencoded"
+                        "Content-Type": "application/json"
                     },
                     "body": {
-                        "name": "x",
-                        "email": "nope"
+                        "name": "linus",
+                        "email": "linus@example.com",
+                        "password": "***",
+                        "confirmPassword": "***",
+                        "terms": "yes"
                     }
                 }
             },
-            "ms": 0.088
+            "ms": 0.156
         },
         {
             "stage": "1.0.0",
@@ -120,15 +129,18 @@
                     "method": "POST",
                     "path": "/users",
                     "headers": {
-                        "Content-Type": "application/x-www-form-urlencoded"
+                        "Content-Type": "application/json"
                     },
                     "body": {
-                        "name": "x",
-                        "email": "nope"
+                        "name": "linus",
+                        "email": "linus@example.com",
+                        "password": "***",
+                        "confirmPassword": "***",
+                        "terms": "yes"
                     }
                 }
             },
-            "ms": 0.111
+            "ms": 0.205
         },
         {
             "stage": "1.0.0",
@@ -143,18 +155,21 @@
                         "method": "POST",
                         "path": "/users",
                         "headers": {
-                            "Content-Type": "application/x-www-form-urlencoded"
+                            "Content-Type": "application/json"
                         },
                         "body": {
-                            "name": "x",
-                            "email": "nope"
+                            "name": "linus",
+                            "email": "linus@example.com",
+                            "password": "***",
+                            "confirmPassword": "***",
+                            "terms": "yes"
                         }
                     },
                     "route": "POST /users",
                     "params": []
                 }
             },
-            "ms": 0.146
+            "ms": 0.276
         },
         {
             "stage": "1.0.1",
@@ -169,131 +184,130 @@
                         "method": "POST",
                         "path": "/users",
                         "headers": {
-                            "Content-Type": "application/x-www-form-urlencoded"
+                            "Content-Type": "application/json"
                         },
                         "body": {
-                            "name": "x",
-                            "email": "nope"
+                            "name": "linus",
+                            "email": "linus@example.com",
+                            "password": "***",
+                            "confirmPassword": "***",
+                            "terms": "yes"
                         }
                     },
                     "route": "POST /users",
                     "params": []
                 }
             },
-            "ms": 0.177
+            "ms": 0.344
         },
         {
             "stage": "1.0.1",
             "event": "out",
             "value": {
                 "type": "NewUser",
-                "text": "NewUser(name: \"x\", email: \"nope\", password: ***, …)",
+                "text": "NewUser(name: \"linus\", email: \"linus@example.com\", password: ***, …)",
                 "full": {
                     "@": "NewUser",
-                    "name": "x",
-                    "email": "nope",
+                    "name": "linus",
+                    "email": "linus@example.com",
                     "password": "***",
                     "confirmPassword": "***",
-                    "terms": ""
+                    "terms": "yes"
                 }
             },
-            "ms": 0.477
+            "ms": 0.775
         },
         {
             "stage": "1.0.2",
             "event": "in",
             "value": {
                 "type": "NewUser",
-                "text": "NewUser(name: \"x\", email: \"nope\", password: ***, …)",
+                "text": "NewUser(name: \"linus\", email: \"linus@example.com\", password: ***, …)",
                 "full": {
                     "@": "NewUser",
-                    "name": "x",
-                    "email": "nope",
+                    "name": "linus",
+                    "email": "linus@example.com",
                     "password": "***",
                     "confirmPassword": "***",
-                    "terms": ""
+                    "terms": "yes"
                 }
             },
-            "ms": 0.496
+            "ms": 0.799
         },
         {
             "stage": "1.0.2.0.0",
             "event": "in",
             "value": {
                 "type": "NewUser",
-                "text": "NewUser(name: \"x\", email: \"nope\", password: ***, …)",
+                "text": "NewUser(name: \"linus\", email: \"linus@example.com\", password: ***, …)",
                 "full": {
                     "@": "NewUser",
-                    "name": "x",
-                    "email": "nope",
+                    "name": "linus",
+                    "email": "linus@example.com",
                     "password": "***",
                     "confirmPassword": "***",
-                    "terms": ""
+                    "terms": "yes"
                 }
             },
-            "ms": 0.517
+            "ms": 0.823
         },
         {
             "stage": "1.0.2.0.0.name.0",
             "event": "in",
             "value": {
                 "type": "NewUser",
-                "text": "NewUser(name: \"x\", email: \"nope\", password: ***, …)",
+                "text": "NewUser(name: \"linus\", email: \"linus@example.com\", password: ***, …)",
                 "full": {
                     "@": "NewUser",
-                    "name": "x",
-                    "email": "nope",
+                    "name": "linus",
+                    "email": "linus@example.com",
                     "password": "***",
                     "confirmPassword": "***",
-                    "terms": ""
+                    "terms": "yes"
                 }
             },
-            "ms": 0.537
+            "ms": 0.846
         },
         {
             "stage": "1.0.2.0.0.name.0",
             "event": "out",
             "value": {
-                "type": "InvalidValue",
-                "error": true,
-                "text": "InvalidValue(what: \"at least 2 characters\")",
+                "type": "UserName",
+                "text": "UserName",
                 "full": {
-                    "@": "InvalidValue",
-                    "what": "at least 2 characters"
+                    "@": "UserName"
                 }
             },
-            "ms": 0.552
+            "ms": 0.861
         },
         {
             "stage": "1.0.2.0.0.email.0",
             "event": "in",
             "value": {
                 "type": "NewUser",
-                "text": "NewUser(name: \"x\", email: \"nope\", password: ***, …)",
+                "text": "NewUser(name: \"linus\", email: \"linus@example.com\", password: ***, …)",
                 "full": {
                     "@": "NewUser",
-                    "name": "x",
-                    "email": "nope",
+                    "name": "linus",
+                    "email": "linus@example.com",
                     "password": "***",
                     "confirmPassword": "***",
-                    "terms": ""
+                    "terms": "yes"
                 }
             },
-            "ms": 0.571
+            "ms": 0.897
         },
         {
             "stage": "1.0.2.0.0.email.0",
             "event": "out",
             "value": {
-                "type": "InvalidValue",
-                "error": true,
-                "text": "InvalidValue(what: \"an email address, with an @\")",
+                "type": "EmailAddress",
+                "text": "EmailAddress",
                 "full": {
-                    "@": "InvalidValue",
-                    "what": "an email address, with an @"
+                    "@": "EmailAddress"
                 }
             },
-            "ms": 0.584
+            "ms": 0.917
         },
         {
             "stage": "1.0.2.0.0.password.0",
@@ -303,7 +317,7 @@
                 "text": "***",
                 "full": "***"
             },
-            "ms": 0.593
+            "ms": 0.929
         },
         {
             "stage": "1.0.2.0.0.password.0",
@@ -314,7 +328,7 @@
                 "text": "***",
                 "full": "***"
             },
-            "ms": 0.6
+            "ms": 0.938
         },
         {
             "stage": "1.0.2.0.0.confirmPassword.0",
@@ -324,7 +338,7 @@
                 "text": "***",
                 "full": "***"
             },
-            "ms": 0.607
+            "ms": 0.947
         },
         {
             "stage": "1.0.2.0.0.confirmPassword.0",
@@ -334,38 +348,34 @@
                 "text": "***",
                 "full": "***"
             },
-            "ms": 0.614
+            "ms": 0.958
         },
         {
             "stage": "1.0.2.0.0.terms.0",
             "event": "in",
             "value": {
                 "type": "NewUser",
-                "text": "NewUser(name: \"x\", email: \"nope\", password: ***, …)",
+                "text": "NewUser(name: \"linus\", email: \"linus@example.com\", password: ***, …)",
                 "full": {
                     "@": "NewUser",
-                    "name": "x",
-                    "email": "nope",
+                    "name": "linus",
+                    "email": "linus@example.com",
                     "password": "***",
                     "confirmPassword": "***",
-                    "terms": ""
+                    "terms": "yes"
                 }
             },
-            "ms": 0.633
+            "ms": 1
         },
         {
             "stage": "1.0.2.0.0.terms.0",
             "event": "out",
             "value": {
-                "type": "InvalidValue",
-                "error": true,
-                "text": "InvalidValue(what: \"accepted\")",
-                "full": {
-                    "@": "InvalidValue",
-                    "what": "accepted"
-                }
+                "type": "bool",
+                "text": "true",
+                "full": true
             },
-            "ms": 0.645
+            "ms": 1.016
         },
         {
             "stage": "1.0.2.0.0",
@@ -373,27 +383,15 @@
             "value": {
                 "type": "Invalid",
                 "error": true,
-                "text": "Invalid(errors: array(4))",
+                "text": "Invalid(errors: array(1))",
                 "full": {
                     "@": "Invalid",
                     "errors": {
-                        "name": {
-                            "@": "InvalidValue",
-                            "what": "at least 2 characters"
-                        },
-                        "email": {
-                            "@": "InvalidValue",
-                            "what": "an email address, with an @"
-                        },
-                        "password": "***",
-                        "terms": {
-                            "@": "InvalidValue",
-                            "what": "accepted"
-                        }
+                        "password": "***"
                     }
                 }
             },
-            "ms": 0.666
+            "ms": 1.038
         },
         {
             "stage": "1.0.2",
@@ -401,27 +399,15 @@
             "value": {
                 "type": "Invalid",
                 "error": true,
-                "text": "Invalid(errors: array(4))",
+                "text": "Invalid(errors: array(1))",
                 "full": {
                     "@": "Invalid",
                     "errors": {
-                        "name": {
-                            "@": "InvalidValue",
-                            "what": "at least 2 characters"
-                        },
-                        "email": {
-                            "@": "InvalidValue",
-                            "what": "an email address, with an @"
-                        },
-                        "password": "***",
-                        "terms": {
-                            "@": "InvalidValue",
-                            "what": "accepted"
-                        }
+                        "password": "***"
                     }
                 }
             },
-            "ms": 0.685
+            "ms": 1.062
         },
         {
             "stage": "1.0.4",
@@ -429,27 +415,15 @@
             "value": {
                 "type": "Invalid",
                 "error": true,
-                "text": "Invalid(errors: array(4))",
+                "text": "Invalid(errors: array(1))",
                 "full": {
                     "@": "Invalid",
                     "errors": {
-                        "name": {
-                            "@": "InvalidValue",
-                            "what": "at least 2 characters"
-                        },
-                        "email": {
-                            "@": "InvalidValue",
-                            "what": "an email address, with an @"
-                        },
-                        "password": "***",
-                        "terms": {
-                            "@": "InvalidValue",
-                            "what": "accepted"
-                        }
+                        "password": "***"
                     }
                 }
             },
-            "ms": 0.703
+            "ms": 1.08
         },
         {
             "stage": "1.0.4",
@@ -467,15 +441,12 @@
                         "title": "Invalid sign-up",
                         "status": 422,
                         "errors": {
-                            "name": "at least 2 characters",
-                            "email": "an email address, with an @",
-                            "password": "***",
-                            "terms": "accepted"
+                            "password": "***"
                         }
                     }
                 }
             },
-            "ms": 0.761
+            "ms": 1.157
         },
         {
             "stage": "1",
@@ -493,15 +464,12 @@
                         "title": "Invalid sign-up",
                         "status": 422,
                         "errors": {
-                            "name": "at least 2 characters",
-                            "email": "an email address, with an @",
-                            "password": "***",
-                            "terms": "accepted"
+                            "password": "***"
                         }
                     }
                 }
             },
-            "ms": 0.79
+            "ms": 1.201
         }
     ]
 }

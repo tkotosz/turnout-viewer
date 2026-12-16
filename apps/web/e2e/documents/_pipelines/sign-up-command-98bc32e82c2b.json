@@ -586,8 +586,8 @@
             "name": "Turnout\\Console\\Outcome",
             "kind": "class",
             "file": "vendor/tkotosz/turnout/src/Console/Outcome.php",
-            "line": 15,
-            "summary": "What a console command's pipeline gives back: the exit code and the messages to write, in order.",
+            "line": 19,
+            "summary": "What a console command's pipeline gives back: the exit code, the messages to write, in order, and the data it gives, if any (a `Table`, written as `--format` says).",
             "fields": [
                 {
                     "name": "code",
@@ -596,6 +596,10 @@
                 {
                     "name": "messages",
                     "type": "list<Message>"
+                },
+                {
+                    "name": "table",
+                    "type": "?Table"
                 }
             ]
         },
