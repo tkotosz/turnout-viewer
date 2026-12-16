@@ -311,7 +311,17 @@ try {
   // a run replayed: the newest kept, a request for no page
   await page.locator('.crumbs button').first().click();
   await page.waitForSelector('.run');
-  check((await page.locator('.run').count()) === 18, 'the runs kept are listed');
+  check(
+    (await page.locator('.run').count()) === 10 &&
+      (await page.locator('.runs-all').textContent()) === 'Show all 18 runs' &&
+      (await page.locator('.runs h3').first().textContent()) === 'Runs 18',
+    'the newest runs kept are listed, the heading saying how many there are',
+  );
+  await page.click('.runs-all');
+  check(
+    (await page.locator('.run').count()) === 18 && (await page.locator('.runs-all').count()) === 0,
+    'every run kept is listed on Show all',
+  );
   check(
     (await page.locator('.run.failed').count()) === 1 &&
       (await page.locator('.run.failed').textContent()).includes('POST /users'),
@@ -437,6 +447,10 @@ try {
   await page.click('.replay .close');
   await page.waitForSelector('[data-chip="No such route"]');
   check(
+    (await page.locator('.run').count()) === 20 && (await page.locator('.runs-all').count()) === 0,
+    'a run picked further down than the newest (by its address) leaves every run listed',
+  );
+  check(
     (await page.locator('.run.other-version').count()) === 2 &&
       (await page.locator('.run.not-replayable').count()) === 1,
     'the runs of other versions are marked; the one whose version is not kept is not replayable',
@@ -494,6 +508,7 @@ try {
   await page.setViewportSize({ width: 1500, height: 860 });
 
   // a request's data in a run: a sign-up, its password masked
+  await page.click('.runs-all'); // the sign-up is one of the older runs
   await page.locator('.run', { hasText: 'POST /users' }).last().click();
   await page.waitForSelector('.replay');
   await page.click('[data-chip="Input"]');
@@ -560,15 +575,23 @@ try {
   await page.waitForSelector('[data-chip="Choose the endpoint"]');
 
   // live: a run recorded while the viewer is open comes in by itself
-  const before = await page.locator('.run').count();
+  // counted in the heading: the list shows the newest only
+  const before = Number((await page.locator('.runs h3').first().textContent()).replace('Runs ', ''));
   const recorded = readdirSync(join(documents, 'users-api'))[0];
   const run = JSON.parse(readFileSync(join(documents, 'users-api', recorded), 'utf8'));
   writeFileSync(
     join(documents, 'users-api', 'just-now.json'),
     JSON.stringify({ ...run, id: '29991231-235959-000000-0001' }),
   );
-  await page.waitForFunction((count) => document.querySelectorAll('.run').length > count, before, { timeout: 10000 });
-  check(true, 'runs recorded while the viewer is open come in by themselves');
+  await page.waitForFunction(
+    (count) => document.querySelector('.runs h3')?.textContent === `Runs ${count + 1}`,
+    before,
+    { timeout: 10000 },
+  );
+  check(
+    (await page.locator('.runs li').first().getAttribute('class')) === 'fresh',
+    'runs recorded while the viewer is open come in by themselves, at the top',
+  );
 
   // examples: runs the tests kept, labeled with their scenarios, listed apart from the runs that happened
   const happened = await page.locator('.run').count();

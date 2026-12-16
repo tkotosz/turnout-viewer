@@ -863,6 +863,26 @@ code {
   color: #f08a83;
 }
 
+/* how many runs a heading has */
+.runs-count {
+  margin-left: 4px;
+  font-weight: 400;
+}
+
+/* the rest of the runs that happened, below the newest */
+.runs-all {
+  margin: 4px 0 0;
+  padding: 3px 6px;
+  border: none;
+  background: none;
+  color: var(--accent);
+  font-size: 12px;
+}
+
+.runs-all:hover {
+  text-decoration: underline;
+}
+
 /* the examples: runs the tests kept, listed apart from the runs that happened */
 .runs.examples h3 {
   color: var(--example);
