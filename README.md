@@ -12,9 +12,6 @@ It draws documents the library (`tkotosz/turnout-pipeline`) gives: a pipeline (`
 from `PipelineExport::of()`) and a run (`turnout.trace/1`, from the `Recorder`). Where they come
 from does not matter: each says what it is.
 
-It also carries the planner ([Planning a pipeline](#planning-a-pipeline)): a new pipeline planned on
-the same board, then its code written once, `vendor/bin/turnout-planner`.
-
 ## Installing and starting it
 
 A Composer package, for development: its build comes with it, served by PHP's built-in server, so
@@ -232,135 +229,6 @@ new Server($documents, $editorLink, tries: $tries)->serve();
 `InMemoryTries` is one without Behat, for tests: the steps and the scenarios given, and a try
 passing (keeping the documents given) when its every line matches a step given.
 
-## Planning a pipeline
-
-The package carries a second app, the planner: a new pipeline planned on the board before it is
-written. Its steps are picked from the components the project has, new components are added by
-name and types where none fits, the constructs and the error handlers are placed on the rails, and
-**Generate** writes the code: the class making the pipeline, and an empty class for each new
-component. Implementing those is the developer's work; PHPStan and the tests take it from there.
-The planner writes code once and never edits it: once generated, the code is the pipeline, and the
-viewer shows it as it shows any other.
-
-```sh
-vendor/bin/turnout-planner             # in the project's folder; then open http://127.0.0.1:8071
-vendor/bin/turnout-planner --port 8072 ../shop
-```
-
-It is for development: it listens on 127.0.0.1, answers only its own page, and is refused in a
-project whose `APP_ENV` is `prod`. `APP_ENV` is read as a Turnout application reads it, kept
-simple: the environment's variable when it is set; otherwise the last `APP_ENV=` line of `.env`,
-then of `.env.local`; `prod` when there is a `.env` naming none. A project with no
-`.env` and no variable has no environments, and is planned in. A tool starting it on its project
-(the framework's `turnout plan`) calls `Turnout\Viewer\Planner\Planner::start($root, $port, $autoload)`.
-
-- **The palette**, on the left: the classes under the project's own namespaces (its
-  `composer.json`'s `autoload.psr-4`) with an `__invoke()`, grouped by namespace, with a filter (a
-  name or a type). Each is read as the library reads a class named in a pipeline
-  (`ComponentDescription`, `ComponentExport`): what it takes, the value it gives and its domain
-  errors (in red). A class whose `__invoke()` takes nothing and returns a `Pipeline` is a pipeline
-  (purple), read from its `@return Pipeline<In, Out, Errors>`. Nothing is made: no container, no
-  dependency. **Scan again** reads the classes again.
-- **A new plan** is given its name, the class it goes in (suggested from the name:
-  `Shop\Application\PlaceOrder\PlaceOrder`, written in the file its namespace gives) and the type it
-  takes. A plan is kept as a draft as it changes (`var/planner/<name>.json`, the planner's own
-  format), so an unfinished plan can be left and opened again from the list (or the address,
-  `?draft=<name>`), or discarded.
-- **On the board**, a click in the palette places a component after the chip picked (the Input: at
-  the start; nothing: at the end): as a step, a nested pipeline, or, when it takes domain errors
-  only, an error handler. The panel on the right adds a **new component**, or a **construct**
-  (`choose`, `all`, `validateAll`, `each`, `validateEach`, or a tee given a pipeline of its own),
-  started with one part taking what the rail carries there. Double-click a construct to step
-  inside: a choose's choices, an all's parts (each named, moved, removed, added), then each part's
-  steps, placed the same way. A stage picked is given a name (`pipe($step, 'Name')`), placed as a
-  step or a tee, moved, **replaced** (the next click in the palette), or removed; an all is given the
-  class its values are made **into**.
-- **The rails** are labeled as on the viewer's board, worked out in the browser as stages are
-  added: a step's value goes on, its errors join the error rail; a handler takes the errors its
-  input names (the class, a parent of it, an interface it implements; `DomainError` takes all) and
-  its value joins the value. A step whose input does not take the rail's value is marked on its chip
-  (⚠), and so is a handler that takes no error the rail carries. This guides; PHPStan has the last
-  word.
-- **A new type**, from the plan's panel ("New type…"): a data class or a domain error, its name, its
-  fields (a name and a type each, in order) and its namespace (the plan's `Data` or `Error`
-  namespace at first; the folder it goes in shown). From then on it is a class like the project's:
-  offered in every type field, a domain error among a new component's errors and on the error
-  rail. It is listed in the plan's panel, and can be removed while the plan names it nowhere.
-- **A new component** is given its name and kind (a step, a tee, an error handler), the type it
-  takes (the rail's value, or for a handler the errors on the rail, at first), the value it gives,
-  the domain errors it gives (the project's, or others written), whether it is `#[NoThrow]`, and
-  its namespace (the plan's `Component` namespace at first; the folder it goes in shown). It is
-  placed at once and listed in the palette, under **New in this plan**. Types are the project's
-  classes and PHP's own, written with their full names (`list<Shop\Domain\Item>`, `?string`).
-- **Test stubs**, written by Generate unless "Write test stubs" is unticked, as far as the project
-  allows them (the panel says which, and why not the others):
-  - for a use case (a class named as its namespace's last part, `Shop\Application\PlaceOrder\PlaceOrder`)
-    in a project with a `behat.php` and a `LastResult` in its tests' `Application` namespace (the
-    Turnout skeleton's layout): its feature (`features/place_order.feature`: a title, an empty
-    "Rules:", one scenario to fill) and its context (`<tests>\Application\PlaceOrderContext`), whose
-    `When` runs the use case on its input made from the step's words (`place order with :items`)
-    into `LastResult`, the context added to `behat.php`'s `withContexts(…)`. An input the words
-    cannot give (a class or a list among its parameters) is left to be made by hand: the step
-    throws until it is;
-  - for each new component, in a project with PHPUnit and a tests' namespace
-    (`autoload-dev.psr-4`): a unit test marked incomplete, in the tests' `Unit` namespace as the
-    component's (a last `Component` left out).
-- **Generate** writes the pipeline's class, each new component's that the plan places, each new
-  type's and the test stubs, and removes the draft. It never overwrites: when a class or a file is
-  there already, nothing is written and the panel says which. Then the project's own tools run on the new files, when it has them:
-  `vendor/bin/phpcbf` (with its PHPCS configuration), then `vendor/bin/phpstan analyse`. PHPStan's
-  errors are shown on the chips, by file and line (one in a new component's file on the chips
-  naming it); the files stay written for the developer to fix.
-
-What Generate writes, for a plan of two steps from the palette, a new one and a handler:
-
-```php
-final readonly class PlaceOrder
-{
-    /** @return Pipeline<NewOrder, Receipt, BrokenPipe> */
-    public function __invoke(): Pipeline
-    {
-        return Pipeline::for(NewOrder::class, 'Place order')
-            ->pipe(CheckItems::class)
-            ->pipe(ReserveStock::class, 'Reserve the stock')
-            ->pipe(WriteReceipt::class)
-            ->pipeError(AnswerProblem::class);
-    }
-}
-
-final readonly class WriteReceipt
-{
-    /** @throws LogicException not implemented yet */
-    public function __invoke(Order $order): Receipt
-    {
-        throw new LogicException('Not implemented yet');
-    }
-}
-```
-
-Each with its namespace and its imports, sorted. A type the native types cannot say is written in
-PHPDoc too (`@param list<Item> $items`). A component marked `#[NoThrow]` is written with the
-attribute: its stub's throw is then reported by PHPStan until it is written, which is the reminder.
-A pipeline's or a part's input that is not a class is written as a `Type` (`Type::string()`,
-`Type::listOf(Item::class)`, `Type::nullable(…)`).
-
-A new type is written as the project's own are, its fields promoted in a `#[NoThrow]` constructor:
-
-```php
-final readonly class Printed
-{
-    /** @param positive-int $copies */
-    #[NoThrow]
-    public function __construct(public Receipt $receipt, public int $copies)
-    {
-    }
-}
-
-final readonly class PrinterOffline implements DomainError
-{
-}
-```
-
 ## Its parts
 
 - `src/`, `bin/`: the PHP package. `bin/turnout-viewer` starts PHP's built-in server with
@@ -383,17 +251,6 @@ final readonly class PrinterOffline implements DomainError
 - `packages/core/src/tries.ts`: a try's steps written as Gherkin, and a scenario's steps made a try.
 - `apps/web`: the React app: the pipelines listed, the board drawn, a panel for the chip selected,
   stepping inside on a double click, a breadcrumb back (Esc), runs replayed, the Try panel.
-- `src/Planner`, `bin/turnout-planner`, `bin/planner-router.php`: the planner's server
-  (`PlannerServer`, PHP's built-in server started by `Planner::start()`): the project (`Project`: its
-  namespaces, its `APP_ENV`), the palette (`Palette`), the drafts (`Drafts`), a plan as the page
-  sends it (`Plan`, its new components and types) written as code (`Code`), with its test stubs
-  (`TestStubs`), by `Generator`, which runs the project's tools. It
-  answers `api/project`, `api/palette`, `api/drafts`, `api/draft?name=…`, `POST api/draft`,
-  `POST api/draft/remove` and `POST api/generate`.
-- `apps/planner`: the planner's React app, built into `dist/planner/`, drawing the viewer's board
-  (`packages/core`, and the web app's `BoardView` and styles): the palette, the panel's forms, the
-  draft's format and its editing (`draft.ts`), and the rails worked out as stages are added
-  (`rails.ts`).
 
 ## Developing it
 
@@ -405,11 +262,8 @@ npm run build      # the app's build, in dist/: commit it with the change to the
 npm run serve -- <folder> …   # bin/turnout-viewer, on the build as it is
 npm start -- <folder> …       # built first
 npm run dev        # Vite, with hot reload; /api goes to `npm run serve` on port 8070
-npm run dev:planner   # the planner in Vite; /api goes to `php bin/turnout-planner <project>` on port 8071
-npm run e2e        # the built planner in Chromium, a plan made and generated on a copy of
-                   # tests/Planner/project (npm run e2e:planner), then the built viewer, on
-                   # apps/web/e2e/documents (and given InMemoryTries: apps/web/e2e/tries-router.php);
-                   # a screenshot folder as argument (npm run e2e:viewer for the viewer alone)
+npm run e2e        # the built viewer in Chromium, on apps/web/e2e/documents (and given InMemoryTries:
+                   # apps/web/e2e/tries-router.php); a screenshot folder as argument
 npm run e2e -- --docs   # the same, writing the docs' pictures: this README's (docs/images) and the
                         # library's (../pipeline/docs/images, the library beside this repository)
 npm run e2e:documents   # apps/web/e2e/documents written again by the demo application (../demo)
