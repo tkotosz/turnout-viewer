@@ -24,6 +24,8 @@ final class CodeTest extends TestCase
 
     private const string BROKEN = 'Turnout\\Pipeline\\BrokenPipe';
 
+    private const string EMPTY = 'Shop\\Domain\\EmptyOrder';
+
     public static function setUpBeforeClass(): void
     {
         Shop::load();
@@ -93,6 +95,7 @@ final class CodeTest extends TestCase
                 new PlanPart('it\'s', 'array<string, bool>', []),
             ], 'Shop\\Domain\\Receipt'),
             new PlanStage('s7', 'tee', null, null, [new PlanPart('again', $order, [])]),
+            new PlanStage('s8', 'all', null, null, [new PlanPart('maybe', 'null|int', [])]),
         ], []);
 
         $written = Code::pipeline($plan, ['Shop\\Domain\\Receipt'], []);
@@ -121,7 +124,10 @@ final class CodeTest extends TestCase
                         ], Receipt::class))
                         ->tee(
                             Pipeline::for(Order::class, 'again'),
-                        );
+                        )
+                        ->pipe(Pipeline::all([
+                            'maybe' => Pipeline::for(Type::nullable(Type::int()), 'maybe'),
+                        ]));
                 }
             PHP, $written->code);
         self::assertStringContainsString(
@@ -133,7 +139,7 @@ final class CodeTest extends TestCase
             $written->code,
         );
         self::assertSame(
-            ['s1' => 20, 's2' => 22, 's3' => 24, 's4' => 28, 's5' => 32, 's6' => 34, 's7' => 37],
+            ['s1' => 20, 's2' => 22, 's3' => 24, 's4' => 28, 's5' => 32, 's6' => 34, 's7' => 37, 's8' => 40],
             $written->lines,
         );
     }
@@ -161,8 +167,12 @@ final class CodeTest extends TestCase
                     return Pipeline::for(NewOrder::class, 'Long');
                 }
             PHP, $written->code);
-        // a class of the file's own namespace needs no use
+        // a class of the file's own namespace needs no use; the others do
         self::assertStringNotContainsString('use Shop\\Domain\\Order;', $written->code);
+        self::assertStringContainsString(
+            "use Shop\\Application\\PlaceOrder\\Data\\NewOrder;\nuse Turnout\\Pipeline\\BrokenPipe;",
+            $written->code,
+        );
     }
 
     public function testRefusesAnInputTypeThatCannotBeWrittenForPipelineFor(): void
@@ -232,7 +242,7 @@ final class CodeTest extends TestCase
         ));
         $nothing = Code::component(new NewComponent('Shop\\Nothing', 'step', 'string', [], [], false));
         $logs = Code::component(
-            new NewComponent('Shop\\Logs', 'tee', self::ORDER, [], ['Shop\\Domain\\OutOfStock'], false),
+            new NewComponent('Shop\\Logs', 'tee', self::ORDER, [], ['Shop\\Domain\\OutOfStock', self::EMPTY], false),
         );
 
         self::assertStringContainsString(<<<'PHP'
@@ -259,6 +269,6 @@ final class CodeTest extends TestCase
             PHP, $step);
         self::assertStringContainsString('use Shop\\Domain\\Lost;', $step);
         self::assertStringContainsString('public function __invoke(string $value): void', $nothing);
-        self::assertStringContainsString('public function __invoke(Order $order): OutOfStock|null', $logs);
+        self::assertStringContainsString('public function __invoke(Order $order): OutOfStock|EmptyOrder|null', $logs);
     }
 }

@@ -178,8 +178,7 @@ final readonly class PlannerServer
 
         return Answer::json(200, [
             'components' => $palette->components,
-            // an object in JSON, also when empty
-            'classes' => (object) $palette->classes,
+            'classes' => $palette->classes,
             'skipped' => $palette->skipped,
         ]);
     }
@@ -232,13 +231,13 @@ final readonly class PlannerServer
             return Answer::json(409, ['error' => $generated]);
         }
         $this->drafts->remove($name);
+        $files = [];
+        foreach ($generated->files as $class => $file) {
+            $files[] = ['class' => $class, 'file' => $file];
+        }
 
         return Answer::json(200, [
-            'files' => array_map(
-                static fn (string $class, string $file): array => ['class' => $class, 'file' => $file],
-                array_keys($generated->files),
-                array_values($generated->files),
-            ),
+            'files' => $files,
             'tools' => $generated->tools,
             'problems' => array_map(
                 static fn (Problem $problem): array => [

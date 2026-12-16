@@ -121,7 +121,7 @@ final readonly class Palette
     }
 
     /**
-     * The class each PHP file under a folder declares by its namespace (PSR-4), sorted.
+     * The class each PHP file under a folder declares by its namespace (PSR-4).
      *
      * @return list<string>
      */
@@ -133,18 +133,16 @@ final readonly class Palette
         $classes = [];
         $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($folder, FilesystemIterator::SKIP_DOTS));
         foreach ($files as $file) {
-            if (!$file instanceof SplFileInfo || !$file->isFile() || $file->getExtension() !== 'php') {
-                continue;
-            }
-            $relative = substr($file->getPathname(), strlen($folder) + 1, -4);
-            $class = $prefix . str_replace('/', '\\', $relative);
-            if (preg_match(TypeText::CLASS_NAME, $class) === 1) {
-                $classes[] = $class;
+            if ($file instanceof SplFileInfo && $file->getExtension() === 'php') {
+                $classes[] = $prefix . str_replace('/', '\\', substr($file->getPathname(), strlen($folder) + 1, -4));
             }
         }
-        sort($classes);
 
-        return $classes;
+        // a file whose name is no class's (`my-functions.php`) is not looked into
+        return array_values(array_filter(
+            $classes,
+            static fn (string $class): bool => preg_match(TypeText::CLASS_NAME, $class) === 1,
+        ));
     }
 
     /**
@@ -215,7 +213,7 @@ final readonly class Palette
         return [
             'short' => $reflection->getShortName(),
             'kind' => $reflection->isInterface() ? 'interface' : ($reflection->isEnum() ? 'enum' : 'class'),
-            'ancestors' => array_values(array_unique($ancestors)),
+            'ancestors' => $ancestors,
             'error' => is_a($class, DomainError::class, true),
             'project' => $project,
         ];

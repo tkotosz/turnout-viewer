@@ -63,6 +63,13 @@ final class PlanTest extends TestCase
         self::assertSame(['Shop\\Check', 'Shop\\Make'], $plan->classesNamed());
     }
 
+    public function testReadsAPlanOfNoNewComponents(): void
+    {
+        $plan = Plan::of(['name' => 'P', 'class' => 'Shop\\P', 'inputType' => 'string', 'stages' => []]);
+
+        self::assertSame([], $plan->components);
+    }
+
     /** @return iterable<string, array{mixed, string}> */
     public static function wrong(): iterable
     {
@@ -83,6 +90,10 @@ final class PlanTest extends TestCase
             'the plan: inputType is not a type: "int */"',
         ];
         yield 'no stages' => [[...$plan, 'stages' => 'none'], 'the plan: no list stages'];
+        yield 'stages left out' => [
+            ['name' => 'P', 'class' => 'Shop\\P', 'inputType' => 'string'],
+            'the plan: no list stages',
+        ];
         yield 'a stage of no kind' => [$staged([...$stage, 'kind' => 'pipe']), 'the stage s1: no kind "pipe"'];
         yield 'a step holding pipelines' => [
             $staged([...$stage, 'parts' => [$part]]),
@@ -95,6 +106,22 @@ final class PlanTest extends TestCase
         yield 'a choose of nothing' => [
             $staged(['id' => 's1', 'kind' => 'choose', 'parts' => []]),
             'the stage s1: a choose names a class, or holds pipelines, as it does not',
+        ];
+        yield 'a handler holding pipelines' => [
+            $staged([...$stage, 'kind' => 'handler', 'parts' => [$part]]),
+            'the stage s1: a handler names a class, or holds pipelines, as it does not',
+        ];
+        yield 'a validateAll naming a class' => [
+            $staged([...$stage, 'kind' => 'validateAll', 'parts' => [$part]]),
+            'the stage s1: a validateAll names a class, or holds pipelines, as it does not',
+        ];
+        yield 'a validateEach of two' => [
+            $staged(['id' => 's1', 'kind' => 'validateEach', 'parts' => [$part, $part]]),
+            'the stage s1: a validateEach names a class, or holds pipelines, as it does not',
+        ];
+        yield 'an each naming a class' => [
+            $staged([...$stage, 'kind' => 'each', 'parts' => [$part]]),
+            'the stage s1: a each names a class, or holds pipelines, as it does not',
         ];
         yield 'an each of two' => [
             $staged(['id' => 's1', 'kind' => 'each', 'parts' => [$part, $part]]),

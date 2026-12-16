@@ -112,8 +112,8 @@ final class GeneratorTest extends TestCase
 
     public function testRunsTheProjectsCodeStyleFixerThenPhpstanOnTheNewFiles(): void
     {
+        // the project's code style: its phpcs.xml.dist
         mkdir("$this->root/vendor/bin", 0777, true);
-        file_put_contents("$this->root/phpcs.xml.dist", '<ruleset name="shop"><rule ref="PSR12"/></ruleset>');
         file_put_contents(
             "$this->root/vendor/bin/phpcbf",
             '<?php file_put_contents("fixed.txt", implode(" ", array_slice($argv, 1)));',
@@ -159,6 +159,7 @@ final class GeneratorTest extends TestCase
 
     public function testRunsNoCodeStyleFixerWithoutTheProjectsCodeStyle(): void
     {
+        Given::remove("$this->root/phpcs.xml.dist");
         mkdir("$this->root/vendor/bin", 0777, true);
         file_put_contents("$this->root/vendor/bin/phpcbf", '<?php file_put_contents("fixed.txt", "PEAR");');
 
@@ -167,6 +168,23 @@ final class GeneratorTest extends TestCase
         self::assertInstanceOf(Generated::class, $generated);
         self::assertSame([], $generated->tools);
         self::assertFileDoesNotExist("$this->root/fixed.txt");
+    }
+
+    public function testFindsTheProjectsCodeStyleByEachNamePhpcsReads(): void
+    {
+        Given::remove("$this->root/phpcs.xml.dist");
+        mkdir("$this->root/vendor/bin", 0777, true);
+        file_put_contents("$this->root/vendor/bin/phpcbf", '<?php');
+        $plan = static fn (string $name): Plan => new Plan($name, "Shop\\Application\\$name", 'string', [], []);
+
+        foreach (['phpcs.xml', '.phpcs.xml', '.phpcs.xml.dist'] as $index => $file) {
+            file_put_contents("$this->root/$file", '<ruleset name="shop"/>');
+            $generated = $this->generator()->generate($plan("Plan$index"), [], []);
+            Given::remove("$this->root/$file");
+
+            self::assertInstanceOf(Generated::class, $generated);
+            self::assertSame(['phpcbf'], $generated->tools, $file);
+        }
     }
 
     public function testSaysWhenPhpstanDidNotFinish(): void

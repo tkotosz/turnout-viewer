@@ -29,6 +29,7 @@ final class PaletteTest extends TestCase
                 'Shop\\Application\\PlaceOrder\\Component\\CheckItems',
                 'Shop\\Application\\PlaceOrder\\Component\\ReserveStock',
                 'Shop\\Application\\Shared\\AnswerProblem',
+                'Shop\\Application\\Shared\\StampOrder',
                 'Shop\\Application\\ShowOrder\\ShowOrder',
             ],
             array_column($palette->components, 'class'),
@@ -57,11 +58,20 @@ final class PaletteTest extends TestCase
         );
         self::assertTrue($reserveStock['breaks']);
         self::assertSame('Shop\\Domain\\EmptyOrder|Shop\\Domain\\OutOfStock', $answerProblem['inputType']);
+        self::assertArrayNotHasKey('effects', $answerProblem);
+    }
+
+    public function testReadsWhatAStepMarkedEffectsYieldsAndGives(): void
+    {
+        $stampOrder = Palette::of(self::project(Shop::ROOT))->components[3];
+
+        self::assertSame(['DateTimeImmutable'], $stampOrder['value']);
+        self::assertSame(['Turnout\\Pipeline\\Progress'], $stampOrder['effects'] ?? null);
     }
 
     public function testReadsAPipelineFromTheTypeItsClassDeclares(): void
     {
-        $showOrder = Palette::of(self::project(Shop::ROOT))->components[3];
+        $showOrder = Palette::of(self::project(Shop::ROOT))->components[4];
 
         self::assertSame('pipeline', $showOrder['kind']);
         self::assertSame('Application\\ShowOrder', $showOrder['group']);
@@ -79,12 +89,25 @@ final class PaletteTest extends TestCase
             [
                 'short' => 'OutOfStock',
                 'kind' => 'class',
-                'ancestors' => ['Turnout\\Pipeline\\DomainError'],
+                'ancestors' => ['Shop\\Domain\\StockProblem', 'Turnout\\Pipeline\\DomainError'],
                 'error' => true,
                 'project' => true,
             ],
             $classes['Shop\\Domain\\OutOfStock'],
         );
+        // named in a component's types: what it gives, what it yields
+        self::assertSame(
+            [
+                'short' => 'DateTimeImmutable',
+                'kind' => 'class',
+                'ancestors' => ['DateTimeInterface'],
+                'error' => false,
+                'project' => false,
+            ],
+            $classes['DateTimeImmutable'],
+        );
+        self::assertFalse($classes['Turnout\\Pipeline\\Progress']['project']);
+        self::assertArrayNotHasKey('Generator', $classes);
         // found by scanning, though it has no __invoke()
         self::assertFalse($classes['Shop\\Support\\Clock']['error']);
         // the library's errors, always

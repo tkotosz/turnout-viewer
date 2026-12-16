@@ -91,7 +91,7 @@ final class Code
         $gives = [...$component->value, ...$component->errors];
         if ($component->kind === 'tee') {
             // a tee's value goes on unchanged: it gives nothing, or a domain error
-            $gives = $component->errors === [] ? ['void'] : [...$component->errors, 'null'];
+            $gives = $component->errors === [] ? [] : [...$component->errors, 'null'];
         }
         $gives = $gives === [] ? ['void'] : $gives;
         $parameter = self::parameter($component, $input);
@@ -246,7 +246,7 @@ final class Code
         if (isset(self::ITERABLES[$base]) && preg_match('/^[^<]+<(.+)>$/', $part, $match) === 1) {
             // array<int, X>: the value is the last argument; a key other than array-key is left out
             $arguments = explode(',', $match[1] ?? '');
-            $item = trim($arguments[count($arguments) - 1]);
+            $item = $arguments[count($arguments) - 1];
 
             return $imports->name(Type::class) . '::' . self::ITERABLES[$base] . '(' . self::typeFor($imports, $item)
                 . ')';

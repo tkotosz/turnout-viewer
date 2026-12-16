@@ -72,7 +72,7 @@ final class TypeText
     }
 
     /** Whether a part of a type is a domain error (a generic one too: `Invalid<A>`). */
-    public static function isError(string $part): bool
+    private static function isError(string $part): bool
     {
         $base = self::base($part);
 

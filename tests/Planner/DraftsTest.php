@@ -57,12 +57,14 @@ final class DraftsTest extends TestCase
     public function testSortsDraftsSavedTogetherByName(): void
     {
         $drafts = new Drafts($this->folder);
-        $drafts->save('b', '{}');
-        $drafts->save('a', '{}');
-        touch("$this->folder/a.json", 1_800_000_000);
-        touch("$this->folder/b.json", 1_800_000_000);
+        foreach (['c', 'b', 'a', 'z'] as $name) {
+            $drafts->save($name, '{}');
+            touch("$this->folder/$name.json", 1_800_000_000);
+        }
+        touch("$this->folder/z.json", 1_900_000_000);
+        touch("$this->folder/a.json", 1_700_000_000);
 
-        self::assertSame(['a', 'b'], array_column($drafts->saved(), 'name'));
+        self::assertSame(['z', 'b', 'c', 'a'], array_column($drafts->saved(), 'name'));
     }
 
     public function testKeepsNoDraftOfAnotherName(): void

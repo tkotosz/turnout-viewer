@@ -60,7 +60,7 @@ final readonly class Generator
         foreach ($files as $class => $code) {
             $file = $this->project->root . '/' . $paths[$class];
             if (!is_dir(dirname($file))) {
-                mkdir(dirname($file), 0777, true);
+                mkdir(dirname($file), recursive: true);
             }
             file_put_contents($file, $code);
         }

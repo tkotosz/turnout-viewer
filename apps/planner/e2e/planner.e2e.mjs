@@ -82,6 +82,7 @@ try {
         'Shop\\Application\\PlaceOrder\\Component\\CheckItems',
         'Shop\\Application\\PlaceOrder\\Component\\ReserveStock',
         'Shop\\Application\\Shared\\AnswerProblem',
+        'Shop\\Application\\Shared\\StampOrder',
         'Shop\\Application\\ShowOrder\\ShowOrder',
       ].join(),
     "the palette lists the project's classes with an __invoke(), and not the one without",

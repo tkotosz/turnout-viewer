@@ -65,7 +65,7 @@ final readonly class Drafts
             throw new FilesystemException("$this->folder is not a folder: the drafts cannot be kept");
         }
         if (!is_dir($this->folder)) {
-            mkdir($this->folder, 0777, true);
+            mkdir($this->folder, recursive: true);
         }
         file_put_contents($file, $json);
     }

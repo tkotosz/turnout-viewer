@@ -88,6 +88,7 @@ final class PlannerServerTest extends TestCase
             $server->answer('/api/project', [], headers: [...self::LOCAL, 'origin' => 'http://evil.example.com']),
         );
         self::assertSame(200, $server->answer('/api/project', [], headers: ['host' => 'localhost:8071'])->status);
+        self::assertSame(403, $server->answer('/api/project', [], headers: ['host' => 'evil.localhost'])->status);
     }
 
     public function testAnswersNothingInAProjectInProduction(): void
@@ -111,7 +112,7 @@ final class PlannerServerTest extends TestCase
         $palette = self::json($server->answer('/api/palette', [], headers: self::LOCAL));
         self::assertIsArray($palette);
         self::assertIsArray($palette['components']);
-        self::assertCount(4, $palette['components']);
+        self::assertCount(5, $palette['components']);
         self::assertIsArray($palette['classes']);
         self::assertArrayHasKey('Shop\\Domain\\Order', $palette['classes']);
         self::assertSame([], $palette['skipped']);
@@ -149,7 +150,7 @@ final class PlannerServerTest extends TestCase
     public function testKeepsGivesAndRemovesDrafts(): void
     {
         $server = $this->server();
-        $draft = ['name' => 'Place order', 'class' => 'Shop\\Application\\PlaceOrder\\PlaceOrder'];
+        $draft = ['name' => 'Place an order: café/bar', 'class' => 'Shop\\Application\\PlaceOrder\\PlaceOrder'];
 
         $saved = self::json(self::post($server, '/api/draft', ['name' => 'place-order', 'draft' => $draft]));
         self::assertIsArray($saved);
@@ -160,9 +161,10 @@ final class PlannerServerTest extends TestCase
             self::json($server->answer('/api/draft', ['name' => 'place-order'], headers: self::LOCAL)),
         );
         self::assertStringContainsString(
-            "\n    \"name\": \"Place order\",\n",
+            "{\n    \"name\": \"Place an order: café/bar\",\n",
             file_get_contents("$this->root/var/planner/place-order.json"),
         );
+        self::assertStringEndsWith("\"\n}\n", file_get_contents("$this->root/var/planner/place-order.json"));
         self::assertEquals(
             Answer::json(404, ['error' => 'no draft named "nothing"']),
             $server->answer('/api/draft', ['name' => 'nothing'], headers: self::LOCAL),
@@ -189,6 +191,16 @@ final class PlannerServerTest extends TestCase
         self::assertEquals(
             Answer::json(415, ['error' => 'the planner takes a JSON body (Content-Type: application/json)']),
             $server->answer('/api/draft', [], 'POST', '{}', self::LOCAL),
+        );
+        self::assertSame(
+            200,
+            $server->answer(
+                '/api/draft/remove',
+                [],
+                'POST',
+                '{"name": "a"}',
+                [...self::LOCAL, 'content-type' => 'Application/JSON; charset=utf-8'],
+            )->status,
         );
         self::assertEquals(
             Answer::json(400, ['error' => 'the body is not JSON']),
@@ -253,8 +265,35 @@ final class PlannerServerTest extends TestCase
         );
         self::assertFileDoesNotExist("$this->root/var/planner/place-order.json");
 
-        $again = self::post($server, '/api/generate', ['name' => 'place-order', 'plan' => $plan]);
-        self::assertSame(409, $again->status);
+        self::assertEquals(
+            Answer::json(409, [
+                'error' => 'Shop\\Application\\PlaceOrder\\PlaceOrder is there already '
+                    . '(src/Application/PlaceOrder/PlaceOrder.php): '
+                    . 'the planner never overwrites code, so nothing was written',
+            ]),
+            self::post($server, '/api/generate', ['name' => 'place-order', 'plan' => $plan]),
+        );
+    }
+
+    public function testGivesPhpstansErrorsAndNoLinesForAPlanOfNoStages(): void
+    {
+        mkdir("$this->root/vendor/bin", 0777, true);
+        file_put_contents("$this->root/vendor/bin/phpstan", '<?php echo json_encode(["files" => ["'
+            . $this->root . '/src/Application/Empty.php" => ["messages" => [["message" => "odd", "line" => 3]]]]]);');
+        $plan = ['name' => 'Empty', 'class' => 'Shop\\Application\\Empty', 'inputType' => 'string', 'stages' => []];
+
+        $answer = self::post($this->server(), '/api/generate', ['name' => 'empty', 'plan' => $plan]);
+
+        self::assertStringContainsString('"lines":{}', $answer->body);
+        self::assertSame(
+            [
+                'files' => [['class' => 'Shop\\Application\\Empty', 'file' => 'src/Application/Empty.php']],
+                'tools' => ['phpstan'],
+                'problems' => [['file' => 'src/Application/Empty.php', 'line' => 3, 'message' => 'odd']],
+                'lines' => [],
+            ],
+            self::json($answer),
+        );
     }
 
     public function testSaysWhatWentWrongAnswering(): void
@@ -287,8 +326,9 @@ final class PlannerServerTest extends TestCase
         return $server->answer($path, [], 'POST', json_encode($data), self::POSTED);
     }
 
-    private static function json(Answer $answer): mixed
+    private static function json(Answer $answer, int $status = 200): mixed
     {
+        self::assertSame($status, $answer->status);
         self::assertSame('application/json', $answer->contentType);
 
         return json_decode($answer->body, true);

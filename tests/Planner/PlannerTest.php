@@ -17,6 +17,8 @@ final class PlannerTest extends TestCase
             Planner::options(['--port', '9000', 'app'], '/work/shop'),
         );
         self::assertSame(['port' => 8071, 'root' => '/elsewhere'], Planner::options(['/elsewhere'], '/work/shop'));
+        self::assertSame(1, Planner::options(['--port', '1'], '/work')['port'] ?? null);
+        self::assertSame(65535, Planner::options(['--port', '65535'], '/work')['port'] ?? null);
     }
 
     public function testSaysWhatIsWrongWithItsArguments(): void
