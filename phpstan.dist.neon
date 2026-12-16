@@ -16,13 +16,7 @@ parameters:
         - tests
         - bin/router.php
         - bin/turnout-viewer
-        - bin/turnout-planner
-        - bin/planner-router.php
         - apps/web/e2e/tries-router.php
-    excludePaths:
-        # a project the planner's tests plan pipelines in, checked with its own configuration
-        # (Turnout's extension) by the end-to-end run
-        - tests/Planner/project
     strictRules:
         disallowedShortTernary: false
     ignoreErrors:
@@ -32,10 +26,4 @@ parameters:
             identifier: theCodingMachineSafe.function
             message: '#^Function proc_open is unsafe to use#'
             path: src/Foreground.php
-            count: 1
-        # the same for the project's tools the planner runs (phpcbf, phpstan)
-        -
-            identifier: theCodingMachineSafe.function
-            message: '#^Function proc_open is unsafe to use#'
-            path: src/Planner/Generator.php
             count: 1

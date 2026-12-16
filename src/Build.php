@@ -11,7 +11,7 @@ use function Safe\file_get_contents;
 use function Safe\realpath;
 
 /**
- * An app's build (`dist/` for the viewer, `dist/planner/` for the planner), served: a file of it,
+ * An app's build (`dist/` for the viewer), served: a file of it,
  * and the app's page for every other address (its addresses are deep: /Users/choose/…).
  */
 final readonly class Build

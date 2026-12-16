@@ -1,6 +1,0 @@
-<?xml version="1.0"?>
-<!-- The fixture project's code style, as a project has it: the planner runs phpcbf with it. -->
-<ruleset name="shop">
-    <file>src</file>
-    <rule ref="PSR12"/>
-</ruleset>

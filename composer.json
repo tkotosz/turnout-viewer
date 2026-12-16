@@ -1,6 +1,6 @@
 {
     "name": "tkotosz/turnout-viewer",
-    "description": "A read-only viewer for Turnout's typed two-track pipelines: each drawn as a railway, its recorded runs replayed on it; and a planner writing a new pipeline's code from a board",
+    "description": "A read-only viewer for Turnout's typed two-track pipelines: each drawn as a railway, its recorded runs replayed on it",
     "type": "library",
     "keywords": [
         "turnout",
@@ -14,7 +14,6 @@
         "php": ">=8.4",
         "opis/json-schema": "^2.6",
         "thecodingmachine/safe": "^3.5",
-        "tkotosz/turnout-pipeline": "^0.6 || ^0.7",
         "tkotosz/turnout-schemas": "^0.3"
     },
     "require-dev": {
@@ -25,8 +24,7 @@
         "phpunit/phpunit": "^13.5",
         "slevomat/coding-standard": "^8.32",
         "squizlabs/php_codesniffer": "^4.0",
-        "thecodingmachine/phpstan-safe-rule": "^1.5",
-        "tkotosz/turnout-phpstan": "^0.4"
+        "thecodingmachine/phpstan-safe-rule": "^1.5"
     },
     "autoload": {
         "psr-4": {
@@ -39,7 +37,6 @@
         }
     },
     "bin": [
-        "bin/turnout-planner",
         "bin/turnout-viewer"
     ],
     "config": {
