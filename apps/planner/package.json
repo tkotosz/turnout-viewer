@@ -1,0 +1,14 @@
+{
+  "name": "@turnout-viewer/planner",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@turnout-viewer/core": "*",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}
