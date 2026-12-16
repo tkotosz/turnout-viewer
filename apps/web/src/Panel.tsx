@@ -520,10 +520,14 @@ function Exceptions({ chip }: { chip: Chip }) {
   return <span className="none">none: it throws nothing (NoThrow, checked by PHPStan)</span>;
 }
 
+/** How many of the runs that happened are listed before "Show all": the examples stay in sight. */
+const NEWEST_RUNS = 10;
+
 /**
  * The runs kept of the pipeline, newest first (new ones come in while the viewer is open): pick
- * one to replay. The examples (runs the tests kept) are listed apart, under the runs that happened,
- * in the order the tests ran them.
+ * one to replay. The newest few are listed, the rest on "Show all" (or when the run picked is one
+ * of them). The examples (runs the tests kept) are listed apart, under the runs that happened, in
+ * the order the tests ran them. Each heading says how many.
  */
 function Runs({
   runs,
@@ -538,6 +542,12 @@ function Runs({
   fresh: Set<string>;
   onReplay: (id: string) => void;
 }) {
+  const [all, setAll] = useState(false);
+  const picked = runs.filter((run) => run.example !== true).findIndex((run) => run.id === trace?.id);
+  // a run picked further down (by its address): every run listed, and still after its replay is closed
+  if (picked >= NEWEST_RUNS && !all) {
+    setAll(true);
+  }
   if (runs.length === 0) {
     return (
       <p className="hint runs-none">
@@ -550,18 +560,28 @@ function Runs({
   // oldest first: as the scenarios are written
   const examples = runs.filter((run) => run.example === true).reverse();
   const list = { version, trace, fresh, onReplay };
+  const shown = all || picked >= NEWEST_RUNS ? happened : happened.slice(0, NEWEST_RUNS);
 
   return (
     <>
       {happened.length > 0 && (
         <section className="runs">
-          <h3>Runs</h3>
-          <RunList runs={happened} {...list} />
+          <h3>
+            Runs <span className="runs-count">{happened.length}</span>
+          </h3>
+          <RunList runs={shown} {...list} />
+          {shown.length < happened.length && (
+            <button className="runs-all" onClick={() => setAll(true)}>
+              Show all {happened.length} runs
+            </button>
+          )}
         </section>
       )}
       {examples.length > 0 && (
         <section className="runs examples">
-          <h3>Examples</h3>
+          <h3>
+            Examples <span className="runs-count">{examples.length}</span>
+          </h3>
           <p className="hint">
             Runs the tests kept, each labeled with its scenario: test data, not things that happened.
           </p>
