@@ -14,6 +14,7 @@
         "php": ">=8.4",
         "opis/json-schema": "^2.6",
         "thecodingmachine/safe": "^3.5",
+        "tkotosz/turnout-pipeline": "^0.6",
         "tkotosz/turnout-schemas": "^0.2"
     },
     "require-dev": {
@@ -25,7 +26,8 @@
         "slevomat/coding-standard": "^8.32",
         "squizlabs/php_codesniffer": "^4.0",
         "symfony/var-dumper": "^8.2",
-        "thecodingmachine/phpstan-safe-rule": "^1.5"
+        "thecodingmachine/phpstan-safe-rule": "^1.5",
+        "tkotosz/turnout-phpstan": "^0.4"
     },
     "autoload": {
         "psr-4": {
@@ -38,6 +40,7 @@
         }
     },
     "bin": [
+        "bin/turnout-planner",
         "bin/turnout-viewer"
     ],
     "config": {
