@@ -12,11 +12,13 @@ import {
   type Level,
   namespaceOf,
   type NewComponent,
+  type NewType,
   nextId,
   type Palette,
   pipelineAt,
   slug,
   stageAt,
+  withNewTypes,
   withStage,
   withStages,
 } from './draft.ts';
@@ -25,6 +27,7 @@ import { type Placeable, PalettePane } from './PalettePane.tsx';
 import { Side } from './Side.tsx';
 import { BROKEN_PIPE, itemsOf, parts, planned, union } from './rails.ts';
 import { problemMarks, shownAt } from './shown.ts';
+import { TypeForm } from './TypeForm.tsx';
 
 /** The draft open: its file's name (`var/planner/<file>.json`) and the plan. */
 interface Open {
@@ -59,6 +62,7 @@ export function App() {
   const [selected, setSelected] = useState<string | null>(null);
   const [replacing, setReplacing] = useState<string | null>(null);
   const [form, setForm] = useState<FormAt | null>(null);
+  const [typeForm, setTypeForm] = useState(false);
   const [generating, setGenerating] = useState(false);
   const [generated, setGenerated] = useState<Generated | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
@@ -127,9 +131,14 @@ export function App() {
     setSaving('saving…');
   }, []);
 
+  // the project's classes and the plan's new types: what type fields offer and the rails know
+  const known = useMemo(
+    () => (palette === null || open === null ? palette : withNewTypes(palette, open.draft.types ?? [])),
+    [palette, open],
+  );
   const plannedNow = useMemo(
-    () => (open === null || palette === null ? null : planned(open.draft, palette)),
-    [open, palette],
+    () => (open === null || known === null ? null : planned(open.draft, known)),
+    [open, known],
   );
   const shown = useMemo(() => (plannedNow === null ? null : shownAt(plannedNow.pipeline, path)), [plannedNow, path]);
   const fromPhpstan = useMemo(
@@ -150,6 +159,7 @@ export function App() {
     setSelected(null);
     setReplacing(null);
     setForm(null);
+    setTypeForm(false);
   };
 
   useEffect(() => {
@@ -157,9 +167,10 @@ export function App() {
       if (event.key !== 'Escape' || (event.target instanceof HTMLElement && event.target.closest('input, select'))) {
         return;
       }
-      if (replacing !== null || form !== null) {
+      if (replacing !== null || form !== null || typeForm) {
         setReplacing(null);
         setForm(null);
+        setTypeForm(false);
       } else if (path.length > 0) {
         goTo(path.slice(0, -1));
       }
@@ -167,7 +178,7 @@ export function App() {
     window.addEventListener('keydown', onKey);
 
     return () => window.removeEventListener('keydown', onKey);
-  }, [path, replacing, form]);
+  }, [path, replacing, form, typeForm]);
 
   if (refused !== null) {
     return (
@@ -179,7 +190,7 @@ export function App() {
       </div>
     );
   }
-  if (project === null || palette === null) {
+  if (project === null || palette === null || known === null) {
     return <p className="empty">Loading…</p>;
   }
 
@@ -199,7 +210,7 @@ export function App() {
     }
     const until =
       after === undefined ? here.stages.length : after === null ? 0 : here.stages.findIndex((s) => s.id === after) + 1;
-    const worked = planned({ ...open.draft, inputType: here.inputType, stages: here.stages.slice(0, until) }, palette);
+    const worked = planned({ ...open.draft, inputType: here.inputType, stages: here.stages.slice(0, until) }, known);
 
     return { value: worked.value, errors: worked.errors };
   };
@@ -216,7 +227,7 @@ export function App() {
     }
 
     // a component taking domain errors only is a handler
-    return parts(component.inputType).every((type) => palette.classes[type]?.error === true) ? 'handler' : 'step';
+    return parts(component.inputType).every((type) => known.classes[type]?.error === true) ? 'handler' : 'step';
   };
   const pick = (component: Placeable): void => {
     if (open === null || generated !== null || here === null) {
@@ -251,6 +262,7 @@ export function App() {
     add({ id: nextId(open.draft), kind, parts: [{ name, inputType, stages: [] }] });
   };
   const openForm = (kind: ComponentKind): void => {
+    setTypeForm(false);
     const { value, errors } = railHere();
     setForm({
       path,
@@ -271,6 +283,20 @@ export function App() {
     setSelected(stage.id);
     setForm(null);
   };
+  const addType = (type: NewType): void => {
+    change((draft) => ({ ...draft, types: [...(draft.types ?? []), type] }));
+    setTypeForm(false);
+  };
+  const removeType = (name: string): void => {
+    change((draft) => ({ ...draft, types: (draft.types ?? []).filter((type) => type.class !== name) }));
+  };
+  /** A class there is already: the project's, or one of the plan's new components or types. */
+  const taken = (name: string): boolean =>
+    open !== null &&
+    (Object.hasOwn(known.classes, name) ||
+      Object.hasOwn(palette.classes, name) ||
+      open.draft.components.some((component) => component.class === name) ||
+      (open.draft.types ?? []).some((type) => type.class === name));
   const onOpen = (chip: Chip): void => {
     if (open === null) {
       return;
@@ -421,17 +447,24 @@ export function App() {
         </div>
         {open !== null && shown !== null && plannedNow !== null && (
           <aside className="panel side">
-            {form !== null ? (
+            {typeForm ? (
+              <TypeForm
+                planNamespace={namespaceOf(open.draft.class)}
+                classes={known.classes}
+                taken={taken}
+                namespaces={project.namespaces}
+                onCreate={addType}
+                onCancel={() => setTypeForm(false)}
+              />
+            ) : form !== null ? (
               <ComponentForm
                 start={{
                   kind: form.kind,
                   namespace: `${namespaceOf(open.draft.class)}\\Component`,
                   inputType: form.inputType,
                 }}
-                classes={palette.classes}
-                taken={(name) =>
-                  Object.hasOwn(palette.classes, name) || open.draft.components.some((c) => c.class === name)
-                }
+                classes={known.classes}
+                taken={taken}
                 namespaces={project.namespaces}
                 onCreate={created}
                 onCancel={() => setForm(null)}
@@ -444,7 +477,7 @@ export function App() {
                 planned={plannedNow}
                 marks={marks}
                 selected={selected}
-                palette={palette}
+                palette={known}
                 project={project}
                 generated={generated}
                 rest={fromPhpstan?.rest ?? []}
@@ -452,6 +485,11 @@ export function App() {
                 change={change}
                 addConstruct={addConstruct}
                 openForm={openForm}
+                openTypeForm={() => {
+                  setForm(null);
+                  setTypeForm(true);
+                }}
+                removeType={removeType}
                 onReplace={(id) => setReplacing(id)}
                 onSelect={setSelected}
                 goTo={goTo}

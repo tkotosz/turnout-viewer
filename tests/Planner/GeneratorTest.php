@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Turnout\Viewer\Tests\Planner;
 
 use PHPUnit\Framework\TestCase;
+use Turnout\Viewer\Planner\Field;
 use Turnout\Viewer\Planner\Generated;
 use Turnout\Viewer\Planner\Generator;
 use Turnout\Viewer\Planner\NewComponent;
+use Turnout\Viewer\Planner\NewType;
 use Turnout\Viewer\Planner\Plan;
 use Turnout\Viewer\Planner\PlanStage;
 use Turnout\Viewer\Planner\Problem;
@@ -69,6 +71,79 @@ final class GeneratorTest extends TestCase
         );
         // a new component no stage names is not written
         self::assertFileDoesNotExist("$this->root/src/Application/PlaceOrder/Component/Unused.php");
+    }
+
+    public function testWritesThePlansNewTypesAndItsTestStubs(): void
+    {
+        file_put_contents(
+            "$this->root/composer.json",
+            '{"autoload": {"psr-4": {"Shop\\\\": "src/"}}, "autoload-dev": {"psr-4": {"Shop\\\\Tests\\\\": "tests/"}}}',
+        );
+        file_put_contents("$this->root/behat.php", "<?php\n\nreturn new Config()->withContexts(\n    A::class,\n);\n");
+        mkdir("$this->root/tests/Application", 0777, true);
+        file_put_contents("$this->root/tests/Application/LastResult.php", '<?php');
+        mkdir("$this->root/vendor/bin", 0777, true);
+        file_put_contents("$this->root/vendor/bin/phpunit", '<?php');
+        file_put_contents(
+            "$this->root/vendor/bin/phpstan",
+            '<?php file_put_contents("checked.txt", implode(" ", array_slice($argv, 6)));',
+        );
+        $plan = self::plan();
+        $plan = new Plan($plan->name, $plan->class, $plan->inputType, $plan->stages, $plan->components, [
+            new NewType('Shop\\Application\\PlaceOrder\\Error\\Refused', 'error', [new Field('why', 'string')]),
+        ], true);
+
+        $generated = $this->generator()->generate($plan, [self::RECEIPT], []);
+
+        self::assertInstanceOf(Generated::class, $generated);
+        self::assertSame(
+            'src/Application/PlaceOrder/Error/Refused.php',
+            $generated->files['Shop\\Application\\PlaceOrder\\Error\\Refused'] ?? null,
+        );
+        self::assertStringContainsString(
+            'final readonly class Refused implements DomainError',
+            file_get_contents("$this->root/src/Application/PlaceOrder/Error/Refused.php"),
+        );
+        self::assertSame(
+            [
+                'features/place_order.feature',
+                'tests/Application/PlaceOrderContext.php',
+                'tests/Unit/Application/PlaceOrder/WriteReceiptTest.php',
+            ],
+            $generated->tests,
+        );
+        foreach ($generated->tests as $test) {
+            self::assertFileExists("$this->root/$test");
+        }
+        self::assertSame(["behat.php: the use case's context added to its contexts"], $generated->notes);
+        self::assertStringContainsString("    PlaceOrderContext::class,\n", file_get_contents("$this->root/behat.php"));
+        self::assertSame(
+            'src/Application/PlaceOrder/PlaceOrder.php src/Application/PlaceOrder/Component/WriteReceipt.php '
+                . 'src/Application/PlaceOrder/Error/Refused.php tests/Application/PlaceOrderContext.php '
+                . 'tests/Unit/Application/PlaceOrder/WriteReceiptTest.php',
+            file_get_contents("$this->root/checked.txt"),
+        );
+    }
+
+    public function testNeverWritesOverATestStubThatIsThere(): void
+    {
+        $plan = self::plan();
+        $plan = new Plan($plan->name, $plan->class, $plan->inputType, $plan->stages, $plan->components, [], true);
+        mkdir("$this->root/vendor/bin", 0777, true);
+        file_put_contents("$this->root/vendor/bin/phpunit", '<?php');
+        file_put_contents(
+            "$this->root/composer.json",
+            '{"autoload": {"psr-4": {"Shop\\\\": "src/"}}, "autoload-dev": {"psr-4": {"Shop\\\\Tests\\\\": "tests/"}}}',
+        );
+        mkdir("$this->root/tests/Unit/Application/PlaceOrder", 0777, true);
+        file_put_contents("$this->root/tests/Unit/Application/PlaceOrder/WriteReceiptTest.php", '<?php // mine');
+
+        self::assertSame(
+            'tests/Unit/Application/PlaceOrder/WriteReceiptTest.php is there already: the planner never overwrites a '
+                . 'file, so nothing was written',
+            $this->generator()->generate($plan, [], []),
+        );
+        self::assertFileDoesNotExist("$this->root/src/Application/PlaceOrder/PlaceOrder.php");
     }
 
     public function testNeverOverwritesWritingNothingWhenAClassIsThere(): void

@@ -4,14 +4,19 @@ import {
   type Draft,
   fileOf,
   inserted,
+  isNamed,
   moved,
+  names,
   nextId,
   pipelineAt,
   shortTypes,
   slug,
+  snakeCase,
   stageAt,
+  withNewTypes,
   withStages,
 } from '../src/draft.ts';
+import { planned } from '../src/rails.ts';
 
 const draft: Draft = {
   name: 'Place order',
@@ -78,5 +83,72 @@ describe('a draft', () => {
 
   it('shortens the classes a type names', () => {
     expect(shortTypes('list<Shop\\Domain\\Order>|\\Shop\\Lost')).toBe('list<Order>|Lost');
+  });
+
+  it('names a feature after its use case', () => {
+    expect(snakeCase('PlaceOrder')).toBe('place_order');
+    expect(snakeCase('Visit')).toBe('visit');
+  });
+});
+
+describe("a plan's new types", () => {
+  const types = [
+    { class: 'Shop\\Asked', kind: 'data' as const, fields: [{ name: 'who', type: 'string' }] },
+    { class: 'Shop\\Refused', kind: 'error' as const, fields: [{ name: 'asked', type: 'Shop\\Asked' }] },
+  ];
+
+  it("are classes like the project's: offered, a domain error known as one", () => {
+    const palette = { components: [], classes: {}, skipped: [] };
+    const known = withNewTypes(palette, types);
+
+    expect(known.classes['Shop\\Asked']).toEqual({
+      short: 'Asked',
+      kind: 'class',
+      ancestors: [],
+      error: false,
+      project: true,
+    });
+    expect(known.classes['Shop\\Refused']?.error).toBe(true);
+    expect(known.classes['Shop\\Refused']?.ancestors).toEqual(['Turnout\\Pipeline\\DomainError']);
+    expect(withNewTypes(palette, [])).toBe(palette);
+  });
+
+  it('join the error rail when a new component gives one', () => {
+    const plan = {
+      ...draft,
+      inputType: 'Shop\\Asked',
+      stages: [{ id: 's1', kind: 'step' as const, class: 'Shop\\Check' }],
+      components: [
+        {
+          class: 'Shop\\Check',
+          kind: 'step' as const,
+          inputType: 'Shop\\Asked',
+          value: ['Shop\\Asked'],
+          errors: ['Shop\\Refused'],
+          noThrow: true,
+        },
+      ],
+      types,
+    };
+
+    const worked = planned(plan, withNewTypes({ components: [], classes: {}, skipped: [] }, types));
+
+    expect(worked.value).toEqual(['Shop\\Asked']);
+    expect(worked.errors).toEqual(['Shop\\Refused']);
+  });
+
+  it('are named by a type that holds them, not by one whose name starts the same', () => {
+    expect(names('list<Shop\\Asked>|null', 'Shop\\Asked')).toBe(true);
+    expect(names('\\Shop\\Asked', 'Shop\\Asked')).toBe(true);
+    expect(names('Shop\\AskedAgain', 'Shop\\Asked')).toBe(false);
+  });
+
+  it('are in use while the plan names them anywhere but in their own definition', () => {
+    const plan = { ...draft, types };
+
+    expect(isNamed(plan, 'Shop\\Asked')).toBe(true);
+    expect(isNamed(plan, 'Shop\\Refused')).toBe(false);
+    expect(isNamed({ ...plan, inputType: 'list<Shop\\Refused>' }, 'Shop\\Refused')).toBe(true);
+    expect(isNamed(draft, 'Shop\\Reserve')).toBe(true);
   });
 });

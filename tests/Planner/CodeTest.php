@@ -6,8 +6,10 @@ namespace Turnout\Viewer\Tests\Planner;
 
 use PHPUnit\Framework\TestCase;
 use Turnout\Viewer\Planner\Code;
+use Turnout\Viewer\Planner\Field;
 use Turnout\Viewer\Planner\InvalidPlan;
 use Turnout\Viewer\Planner\NewComponent;
+use Turnout\Viewer\Planner\NewType;
 use Turnout\Viewer\Planner\Plan;
 use Turnout\Viewer\Planner\PlanPart;
 use Turnout\Viewer\Planner\PlanStage;
@@ -270,5 +272,78 @@ final class CodeTest extends TestCase
         self::assertStringContainsString('use Shop\\Domain\\Lost;', $step);
         self::assertStringContainsString('public function __invoke(string $value): void', $nothing);
         self::assertStringContainsString('public function __invoke(Order $order): OutOfStock|EmptyOrder|null', $logs);
+    }
+
+    public function testWritesANewDataClassItsFieldsPromotedInItsConstructor(): void
+    {
+        $written = Code::type(new NewType('Shop\\Application\\PlaceOrder\\Data\\Placed', 'data', [
+            new Field('order', self::ORDER),
+            new Field('lines', 'non-empty-list<Shop\\Domain\\Item>'),
+            new Field('note', '?string'),
+        ]));
+
+        self::assertSame(<<<'PHP'
+            <?php
+
+            declare(strict_types=1);
+
+            namespace Shop\Application\PlaceOrder\Data;
+
+            use Shop\Domain\Item;
+            use Shop\Domain\Order;
+            use Tkotosz\NoThrow\NoThrow;
+
+            final readonly class Placed
+            {
+                /** @param non-empty-list<Item> $lines */
+                #[NoThrow]
+                public function __construct(public Order $order, public array $lines, public ?string $note)
+                {
+                }
+            }
+
+            PHP, $written);
+    }
+
+    public function testWritesANewDomainErrorAndWrapsALongConstructor(): void
+    {
+        $error = Code::type(new NewType('Shop\\Application\\PlaceOrder\\Error\\OutOfItems', 'error', [
+            new Field('order', self::ORDER),
+            new Field('missingItems', 'list<Shop\\Domain\\Item>'),
+            new Field('alsoMissing', 'array<string, int>'),
+            new Field('whenAskedForTheThirdTime', 'string|int'),
+        ]));
+        $empty = Code::type(new NewType('Shop\\Domain\\Nothing', 'error', []));
+
+        self::assertSame(<<<'PHP'
+            <?php
+
+            declare(strict_types=1);
+
+            namespace Shop\Application\PlaceOrder\Error;
+
+            use Shop\Domain\Item;
+            use Shop\Domain\Order;
+            use Tkotosz\NoThrow\NoThrow;
+            use Turnout\Pipeline\DomainError;
+
+            final readonly class OutOfItems implements DomainError
+            {
+                /**
+                 * @param list<Item> $missingItems
+                 * @param array<string, int> $alsoMissing
+                 */
+                #[NoThrow]
+                public function __construct(
+                    public Order $order,
+                    public array $missingItems,
+                    public array $alsoMissing,
+                    public string|int $whenAskedForTheThirdTime,
+                ) {
+                }
+            }
+
+            PHP, $error);
+        self::assertStringEndsWith("final readonly class Nothing implements DomainError\n{\n}\n", $empty);
     }
 }

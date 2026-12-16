@@ -105,4 +105,24 @@ final class ProjectTest extends TestCase
         self::assertNull($project->environment());
         self::assertFalse($project->inProduction());
     }
+
+    public function testKnowsItsTestsNamespacesAndTheFilesOfTheirClasses(): void
+    {
+        file_put_contents(
+            "$this->root/composer.json",
+            '{"autoload": {"psr-4": {"Shop\\\\": "src/"}}, '
+                . '"autoload-dev": {"psr-4": {"Shop\\\\Tests\\\\": "tests/", "Shop\\\\Bench\\\\": "bench"}}}',
+        );
+        $project = Project::of($this->root);
+        $none = Project::of(Shop::ROOT);
+
+        self::assertInstanceOf(Project::class, $project);
+        self::assertSame('Shop\\Tests\\', $project->testsNamespace());
+        self::assertSame(['Shop\\Tests\\' => ['tests'], 'Shop\\Bench\\' => ['bench']], $project->testNamespaces);
+        self::assertSame('tests/Unit/OrderTest.php', $project->testFileOf('Shop\\Tests\\Unit\\OrderTest'));
+        self::assertNull($project->testFileOf('Shop\\Domain\\Order'));
+        self::assertSame('src/Domain/Order.php', $project->fileOf('Shop\\Domain\\Order'));
+        self::assertInstanceOf(Project::class, $none);
+        self::assertNull($none->testsNamespace());
+    }
 }

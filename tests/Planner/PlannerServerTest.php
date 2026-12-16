@@ -106,7 +106,11 @@ final class PlannerServerTest extends TestCase
         $server = $this->server();
 
         self::assertSame(
-            ['root' => $this->root, 'namespaces' => ['Shop\\' => ['src']]],
+            [
+                'root' => $this->root,
+                'namespaces' => ['Shop\\' => ['src']],
+                'tests' => ['namespace' => null, 'folders' => [], 'behat' => false, 'phpunit' => false],
+            ],
             self::json($server->answer('/api/project', [], headers: self::LOCAL)),
         );
         $palette = self::json($server->answer('/api/palette', [], headers: self::LOCAL));
@@ -256,6 +260,8 @@ final class PlannerServerTest extends TestCase
                 'tools' => [],
                 'problems' => [],
                 'lines' => ['s1' => 18],
+                'tests' => [],
+                'notes' => [],
             ],
             self::json($generated),
         );
@@ -291,6 +297,8 @@ final class PlannerServerTest extends TestCase
                 'tools' => ['phpstan'],
                 'problems' => [['file' => 'src/Application/Empty.php', 'line' => 3, 'message' => 'odd']],
                 'lines' => [],
+                'tests' => [],
+                'notes' => [],
             ],
             self::json($answer),
         );

@@ -3,7 +3,8 @@
 // packages (its autoloader, PHPStan and Turnout's extension, PHP_CodeSniffer): a plan put
 // together on the board (steps from the palette, a new component, a handler, a step that does not
 // fit marked and removed), kept as a draft and opened again, then generated: the files written,
-// and PHPStan and PHPCS finding nothing in them.
+// and PHPStan and PHPCS finding nothing in them; then a plan with new types (a data class, a domain
+// error) and test stubs (the project given a tests' namespace and PHPUnit, no Behat).
 //   npm run build && npm run e2e:planner [-- <folder for screenshots>]
 //   TURNOUT_E2E_PORTS=18300 npm run e2e:planner   its server on 18300, not on any free one
 import { execFileSync, spawn } from 'node:child_process';
@@ -40,6 +41,13 @@ writeFileSync(
 symlinkSync(join(vendor, 'tkotosz'), join(project, 'vendor/tkotosz'));
 symlinkSync(join(vendor, 'bin/phpstan'), join(project, 'vendor/bin/phpstan'));
 symlinkSync(join(vendor, 'bin/phpcbf'), join(project, 'vendor/bin/phpcbf'));
+symlinkSync(join(vendor, 'bin/phpunit'), join(project, 'vendor/bin/phpunit'));
+// its tests' namespace: unit test stubs are written there
+const composer = JSON.parse(readFileSync(join(project, 'composer.json'), 'utf8'));
+writeFileSync(
+  join(project, 'composer.json'),
+  JSON.stringify({ ...composer, 'autoload-dev': { 'psr-4': { 'Shop\\Tests\\': 'tests/' } } }, null, 4),
+);
 
 const served = spawn('php', [join(repository, 'bin/turnout-planner'), '--port', String(port), project], {
   stdio: 'ignore',
@@ -215,18 +223,51 @@ try {
   check(phpstan.totals.errors + phpstan.totals.file_errors === 0, 'the whole project passes PHPStan (level max)');
   let style = 'clean';
   try {
-    execFileSync('php', [join(vendor, 'bin/phpcs'), '-q', 'src'], { cwd: project, encoding: 'utf8' });
+    execFileSync('php', [join(vendor, 'bin/phpcs'), '-q', 'src', 'tests'], { cwd: project, encoding: 'utf8' });
   } catch (error) {
     style = error.stdout;
   }
   check(style === 'clean', `the project passes its code style (PSR-12)${style === 'clean' ? '' : `:\n${style}`}`);
 
-  // another plan: a construct stepped into, a new component marked NoThrow, PHPStan's error on its chip
+  check(
+    existsSync(join(project, 'tests/Unit/Application/PlaceOrder/WriteReceiptTest.php')) &&
+      generated.includes('No feature: the project has no behat.php'),
+    'a unit test stub for the new component; no feature, the project has no Behat, and the panel says so',
+  );
+
+  // another plan: new types, a construct stepped into, a new component marked NoThrow, PHPStan's error on its chip
   await page.click('.close-plan');
   await page.fill('input[name=new-name]', 'Print receipt');
   await page.fill('input[name=new-input]', 'Shop\\Domain\\Order');
   await page.click('text=Start planning');
   await page.waitForSelector('[data-chip="Input"]');
+  check(
+    (await page.locator('.test-stubs').textContent()).includes('No feature: the project has no behat.php'),
+    'the panel says which test stubs Generate writes, and why not the others',
+  );
+  await page.click('.new-type');
+  await page.fill('input[name=type-name]', 'Printed');
+  check(
+    (await page.locator('.type-form').textContent()).includes('src/Application/PrintReceipt/Data/Printed.php'),
+    "a new data class goes in the plan's Data folder",
+  );
+  await page.fill('input[name=field-name-0]', 'receipt');
+  await page.fill('input[name=field-type-0]', 'Shop\\Domain\\Receipt');
+  await page.click('.add-field');
+  await page.fill('input[name=field-name-1]', 'copies');
+  await page.fill('input[name=field-type-1]', 'positive-int');
+  await page.click('text=Add it');
+  await page.click('.new-type');
+  await page.fill('input[name=type-name]', 'PrinterOffline');
+  await page.check('input[name=type-kind] >> nth=1');
+  check(
+    (await page.locator('.type-form').textContent()).includes('src/Application/PrintReceipt/Error/PrinterOffline.php'),
+    "a new domain error goes in the plan's Error folder",
+  );
+  await page.fill('input[name=field-name-0]', '');
+  await page.click('text=Add it');
+  await page.waitForSelector('.new-types li[data-type$="PrinterOffline"]');
+  check((await page.locator('.new-types li').count()) === 2, "the new types are listed in the plan's panel");
   await page.click('.add-choose');
   await page.waitForSelector('[data-chip="choose"]');
   await page.dblclick('[data-chip="choose"]');
@@ -239,19 +280,38 @@ try {
   await page.waitForSelector('.crumbs b:text("choice1")');
   await page.click('.new-step');
   await page.fill('input[name=component-name]', 'PrintIt');
-  await page.fill('input[name=component-value]', 'Shop\\Domain\\Receipt');
+  await page.fill('input[name=component-value]', 'Shop\\Application\\PrintReceipt\\Data\\Printed');
+  await page.check('.component-form .errors label[title$="PrinterOffline"] input');
   await page.check('input[name=component-nothrow]');
   await page.click('text=Add it');
   await page.waitForSelector('[data-chip="PrintIt"]');
   await page.click('.crumbs button:text("Print receipt")');
   await page.waitForSelector('[data-chip="choose"]');
   check(
-    (await carried('choose', 'value')) === 'Receipt' && (await carried('choose', 'error')) === 'NoneAccepted',
-    "the choose gives its choice's value, and NoneAccepted",
+    (await carried('choose', 'value')) === 'Printed' &&
+      (await carried('choose', 'error')) === 'PrinterOffline, NoneAccepted',
+    "the choose gives its choice's value, and its errors: the new domain error known as one, and NoneAccepted",
+  );
+  check(
+    await page.locator('.new-types li[data-type$="Printed"] .remove-type').isDisabled(),
+    'a new type the plan names cannot be removed',
   );
   await saved();
   await page.click('.generate');
   await page.waitForSelector('.generated', { timeout: 120_000 });
+  const printed = readFileSync(join(project, 'src/Application/PrintReceipt/Data/Printed.php'), 'utf8');
+  check(
+    printed.includes('/** @param positive-int $copies */') &&
+      printed.includes('public function __construct(public Receipt $receipt, public int $copies)') &&
+      readFileSync(join(project, 'src/Application/PrintReceipt/Error/PrinterOffline.php'), 'utf8').includes(
+        'final readonly class PrinterOffline implements DomainError',
+      ),
+    'the new types are written: a data class of its fields, a domain error',
+  );
+  check(
+    existsSync(join(project, 'tests/Unit/Application/PrintReceipt/PrintItTest.php')),
+    "the new component's unit test stub is written",
+  );
   await page.dblclick('[data-chip="choose"]');
   await page.dblclick('[data-chip="choice1"]');
   await page.waitForSelector('[data-chip="PrintIt"] .chip-mark');

@@ -1,6 +1,7 @@
 import { OUT, type Pipeline, type Stage } from '@turnout-viewer/core';
 import {
   type ClassInfo,
+  DOMAIN_ERROR,
   type Draft,
   type DraftStage,
   type NewComponent,
@@ -18,7 +19,7 @@ import {
  * `DomainError` takes all) and its value joins the value. It guides: PHPStan has the last word.
  */
 
-export const DOMAIN_ERROR = 'Turnout\\Pipeline\\DomainError';
+export { DOMAIN_ERROR };
 export const BROKEN_PIPE = 'Turnout\\Pipeline\\BrokenPipe';
 export const NOT_ACCEPTED = 'Turnout\\Pipeline\\NotAccepted';
 export const NONE_ACCEPTED = 'Turnout\\Pipeline\\NoneAccepted';

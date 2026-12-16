@@ -52,6 +52,21 @@ export interface NewComponent {
   noThrow: boolean;
 }
 
+export type TypeKind = 'data' | 'error';
+
+/** A field of a new type: its name (`$name`, without the `$`) and its type. */
+export interface Field {
+  name: string;
+  type: string;
+}
+
+/** A type the plan adds, a data class or a domain error: its class is written by Generate. */
+export interface NewType {
+  class: string;
+  kind: TypeKind;
+  fields: Field[];
+}
+
 export type StageKind =
   'step' | 'tee' | 'handler' | 'pipeline' | 'choose' | 'all' | 'validateAll' | 'each' | 'validateEach';
 
@@ -88,6 +103,10 @@ export interface Draft {
   inputType: string;
   stages: DraftStage[];
   components: NewComponent[];
+  /** the new types it defines, each written by Generate */
+  types?: NewType[];
+  /** whether Generate writes its test stubs too (a use case's feature and context, unit tests) */
+  tests?: boolean;
 }
 
 /**
@@ -248,4 +267,62 @@ export function fileOf(name: string, namespaces: Record<string, string[]>): stri
   const path = `${name.slice(prefix.length).replaceAll('\\', '/')}.php`;
 
   return folder === '.' ? path : `${folder}/${path}`;
+}
+
+/** The interface every domain error implements. */
+export const DOMAIN_ERROR = 'Turnout\\Pipeline\\DomainError';
+
+/**
+ * The palette with the plan's new types among the project's classes: offered in every type field
+ * and known to the rails (a domain error is one).
+ */
+export function withNewTypes(palette: Palette, types: NewType[]): Palette {
+  if (types.length === 0) {
+    return palette;
+  }
+  const classes = { ...palette.classes };
+  for (const type of types) {
+    classes[type.class] = {
+      short: shortName(type.class),
+      kind: 'class',
+      ancestors: type.kind === 'error' ? [DOMAIN_ERROR] : [],
+      error: type.kind === 'error',
+      project: true,
+    };
+  }
+
+  return { ...palette, classes };
+}
+
+/** Whether a class is named in a type as written: `list<Shop\Order>` names `Shop\Order`, not `Shop\OrderLine`. */
+export function names(type: string, name: string): boolean {
+  return type.split(/[^A-Za-z0-9_\\]+/).some((part) => part.replace(/^\\/, '') === name);
+}
+
+/**
+ * Whether the draft names a class anywhere but in its own definition: a stage, a type a pipeline
+ * or a part takes, an all's into, a new component's types, a new type's fields.
+ */
+export function isNamed(draft: Draft, name: string): boolean {
+  const inStages = (stages: DraftStage[]): boolean =>
+    stages.some(
+      (stage) =>
+        stage.class === name ||
+        stage.into === name ||
+        (stage.parts ?? []).some((part) => names(part.inputType, name) || inStages(part.stages)),
+    );
+
+  return (
+    names(draft.inputType, name) ||
+    inStages(draft.stages) ||
+    draft.components.some((component) =>
+      [component.inputType, ...component.value, ...component.errors].some((type) => names(type, name)),
+    ) ||
+    (draft.types ?? []).some((type) => type.class !== name && type.fields.some((field) => names(field.type, name)))
+  );
+}
+
+/** `PlaceOrder` as `place_order`: a feature's file name, as the server names it. */
+export function snakeCase(name: string): string {
+  return name.replace(/(?<!^)[A-Z]/g, (letter) => `_${letter}`).toLowerCase();
 }

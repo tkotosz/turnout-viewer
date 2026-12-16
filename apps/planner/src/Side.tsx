@@ -8,10 +8,14 @@ import {
   fileOf,
   type Level,
   moved,
+  isNamed,
+  namespaceOf,
   type Palette,
   type Part,
   pipelineAt,
+  shortName,
   shortTypes,
+  snakeCase,
   stageAt,
   withStage,
   withStages,
@@ -50,6 +54,8 @@ export function Side({
   change,
   addConstruct,
   openForm,
+  openTypeForm,
+  removeType,
   onReplace,
   onSelect,
   goTo,
@@ -69,6 +75,8 @@ export function Side({
   change: (edit: (draft: Draft) => Draft) => void;
   addConstruct: (kind: Construct) => void;
   openForm: (kind: ComponentKind) => void;
+  openTypeForm: () => void;
+  removeType: (name: string) => void;
   onReplace: (id: string) => void;
   onSelect: (id: string | null) => void;
   goTo: (path: Level[]) => void;
@@ -162,6 +170,8 @@ export function Side({
                 palette={palette}
                 project={project}
                 edit={(edit) => change(edit)}
+                openTypeForm={openTypeForm}
+                removeType={removeType}
               />
             );
           })()}
@@ -198,6 +208,25 @@ function GeneratedSection({ generated, rest }: { generated: Generated; rest: Pro
           </li>
         ))}
       </ul>
+      {generated.tests.length > 0 && (
+        <>
+          <p>Test stubs:</p>
+          <ul className="written tests">
+            {generated.tests.map((file) => (
+              <li key={file}>
+                <code>{file}</code>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {generated.notes.length > 0 && (
+        <ul className="notes">
+          {generated.notes.map((note) => (
+            <li key={note}>{note}</li>
+          ))}
+        </ul>
+      )}
       <p className="tools">
         {generated.tools.length === 0
           ? 'The project has no phpcbf or PHPStan in vendor/bin: nothing was checked.'
@@ -236,6 +265,8 @@ function PlanSection({
   palette,
   project,
   edit,
+  openTypeForm,
+  removeType,
 }: {
   draft: Draft;
   planned: Planned;
@@ -243,7 +274,10 @@ function PlanSection({
   palette: Palette;
   project: Project;
   edit: (edit: (draft: Draft) => Draft) => void;
+  openTypeForm: () => void;
+  removeType: (name: string) => void;
 }) {
+  const types = draft.types ?? [];
   return (
     <section className="plan">
       <h2>{draft.name}</h2>
@@ -290,6 +324,105 @@ function PlanSection({
           <code>{shortTypes(planned.errors.join('|') || 'never')}</code>
         </dd>
       </dl>
+      {(editable || types.length > 0) && (
+        <section className="new-types">
+          <h3>New types in this plan</h3>
+          {types.length === 0 && <p className="hint">None yet: a data class or a domain error the plan needs.</p>}
+          <ul>
+            {types.map((type) => {
+              const inUse = isNamed(draft, type.class);
+
+              return (
+                <li key={type.class} data-type={type.class}>
+                  <span title={type.class}>
+                    <b className={type.kind === 'error' ? 'error-type' : undefined}>{shortName(type.class)}</b>
+                    {type.kind === 'error' ? ' (domain error)' : ''}
+                    {type.fields.length > 0 && (
+                      <code>
+                        {' '}
+                        ({type.fields.map((field) => `${shortTypes(field.type)} $${field.name}`).join(', ')})
+                      </code>
+                    )}
+                  </span>
+                  {editable && (
+                    <button
+                      className="remove-type"
+                      disabled={inUse}
+                      title={inUse ? 'The plan names it: take it out of the plan first' : 'Remove it'}
+                      onClick={() => removeType(type.class)}
+                    >
+                      Remove
+                    </button>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+          {editable && (
+            <button className="new-type" onClick={openTypeForm}>
+              New type…
+            </button>
+          )}
+        </section>
+      )}
+      <TestsSection draft={draft} project={project} editable={editable} edit={edit} />
+    </section>
+  );
+}
+
+/** Whether Generate writes the plan's test stubs, and which: what the project has allows them. */
+function TestsSection({
+  draft,
+  project,
+  editable,
+  edit,
+}: {
+  draft: Draft;
+  project: Project;
+  editable: boolean;
+  edit: (edit: (draft: Draft) => Draft) => void;
+}) {
+  const useCase = shortName(draft.class);
+  const isUseCase = useCase !== '' && useCase === shortName(namespaceOf(draft.class));
+  const tests = project.tests;
+  const context =
+    tests.namespace === null ? null : fileOf(`${tests.namespace}Application\\${useCase}Context`, tests.folders);
+  const feature = !isUseCase
+    ? `No feature: ${useCase} is not a use case (a class named as its namespace's last part).`
+    : !tests.behat
+      ? 'No feature: the project has no behat.php with a LastResult in its tests.'
+      : `features/${snakeCase(useCase)}.feature and ${context ?? 'its context'}, added to behat.php.`;
+  const unit =
+    draft.components.length === 0
+      ? null
+      : !tests.phpunit
+        ? 'No unit tests: the project has no PHPUnit.'
+        : tests.namespace === null
+          ? 'No unit tests: the project names no namespace for its tests.'
+          : 'A unit test for each new component, marked incomplete.';
+
+  return (
+    <section className="test-stubs">
+      <h3>Test stubs</h3>
+      <label className="check">
+        <input
+          type="checkbox"
+          name="plan-tests"
+          checked={draft.tests === true}
+          disabled={!editable}
+          onChange={(event) => {
+            const checked = event.target.checked;
+            edit((d) => ({ ...d, tests: checked }));
+          }}
+        />{' '}
+        Write test stubs
+      </label>
+      {draft.tests === true && (
+        <ul className="hint">
+          <li>{feature}</li>
+          {unit !== null && <li>{unit}</li>}
+        </ul>
+      )}
     </section>
   );
 }
