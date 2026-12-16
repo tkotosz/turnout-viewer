@@ -21,6 +21,7 @@ import {
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { BoardView } from './BoardView.tsx';
 import { Panel } from './Panel.tsx';
+import { ScratchPane, useScratchpad } from './Scratch.tsx';
 import { TryPanel, useTries } from './Try.tsx';
 import { when } from './time.ts';
 
@@ -177,6 +178,8 @@ export function App() {
   const [fresh, setFresh] = useState<Set<string>>(new Set());
   /** trying a scenario, when the server offers it */
   const tries = useTries();
+  /** running a piece of code, when the server offers it */
+  const scratch = useScratchpad();
 
   /** Goes somewhere: a new entry in the history, or (for a chip picked, a step) the same one. */
   const go = useCallback(
@@ -275,10 +278,13 @@ export function App() {
 
   // the run in the address
   const runAddress = picked === null || place.run === null ? null : `${picked}/${place.run}`;
-  // a run the last try kept: the try gave it, it is not among the documents
-  const triedTrace =
-    tries.result?.runs.find((run) => run.pipeline === picked && run.id === place.run && place.run !== null) ?? null;
+  // a run the last try or the last piece of code kept: they gave it, it is not among the documents
+  const keptOf = (result: { runs: Trace[] } | null): Trace | null =>
+    result?.runs.find((run) => run.pipeline === picked && run.id === place.run && place.run !== null) ?? null;
+  const triedTrace = keptOf(tries.result) ?? keptOf(scratch.result);
   const tried = triedTrace !== null;
+  /** what gave the run replayed, when it is not among the documents */
+  const keptBy = keptOf(tries.result) !== null ? 'try' : keptOf(scratch.result) !== null ? 'scratch' : null;
   useEffect(() => {
     if (picked === null || place.run === null || runAddress === null || tried) {
       return;
@@ -310,11 +316,13 @@ export function App() {
   // documents; not at all otherwise
   const runOtherVersion = loadedTrace !== null && newest !== null && !sameVersion(loadedTrace, newest);
   const otherVersion = runOtherVersion ? loadedTrace.version : undefined;
-  // the version a try's run ran on, when the try gave it
+  // the version a try's run (or a piece of code's) ran on, when the try gave it
   const triedBoard =
-    otherVersion === undefined || !tried
+    otherVersion === undefined || keptBy === null
       ? null
-      : (tries.result?.pipelines.find((its) => its.name === picked && its.version === otherVersion) ?? null);
+      : ((keptBy === 'try' ? tries.result : scratch.result)?.pipelines.find(
+          (its) => its.name === picked && its.version === otherVersion,
+        ) ?? null);
   useEffect(() => {
     if (picked === null || runAddress === null || otherVersion === undefined || triedBoard !== null) {
       return;
@@ -401,6 +409,15 @@ export function App() {
       }
     });
   };
+  // when a piece of code ends, its last run is replayed
+  const runScratch = (): void => {
+    void scratch.run().then((result) => {
+      const last = result?.runs[result.runs.length - 1];
+      if (last !== undefined) {
+        replayTried(last);
+      }
+    });
+  };
   const stopReplay = (): void => go({ ...place, run: null, step: null }, 'replace');
   const wholeRun = (): void => go({ ...place, step: null }, 'replace');
 
@@ -419,10 +436,10 @@ export function App() {
   const depth = boards.length;
   useEffect(() => {
     const onKey = (event: KeyboardEvent): void => {
-      // Esc in a field (the Try panel's) is the field's
+      // Esc in a field (the Try panel's, the scratchpad's code) is the field's
       if (
         event.key !== 'Escape' ||
-        (event.target instanceof Element && event.target.closest('input, textarea, select'))
+        (event.target instanceof Element && event.target.closest('input, textarea, select, .cm-editor'))
       ) {
         return;
       }
@@ -487,6 +504,15 @@ export function App() {
             Try
           </button>
         )}
+        {scratch.offered === true && (
+          <button
+            className={`scratch-toggle ${scratch.open ? 'picked' : ''}`}
+            onClick={() => scratch.show(!scratch.open)}
+            title="Scratchpad: a piece of PHP run in the application, its runs replayed here"
+          >
+            Scratchpad
+          </button>
+        )}
       </header>
       {board !== undefined && (
         <nav className="crumbs" aria-label="Where you are">
@@ -516,9 +542,13 @@ export function App() {
       {trace !== null && (
         <nav className="replay" aria-label="The run replayed">
           <b>
-            {tried ? (
+            {keptBy === 'try' ? (
               <>
                 <span className="replaying try">Replaying a try</span> {trace.label ?? 'a run'} ·{' '}
+              </>
+            ) : keptBy === 'scratch' ? (
+              <>
+                <span className="replaying scratch">Replaying from the scratchpad</span> {trace.label ?? 'a run'} ·{' '}
               </>
             ) : replayingExample ? (
               <>
@@ -597,8 +627,16 @@ export function App() {
         {tries.offered === true && tries.open && (
           <TryPanel
             tries={tries}
-            replaying={tried ? (trace?.id ?? null) : null}
+            replaying={keptBy === 'try' ? (trace?.id ?? null) : null}
             onRun={runTry}
+            onReplay={replayTried}
+          />
+        )}
+        {scratch.offered === true && scratch.open && (
+          <ScratchPane
+            scratch={scratch}
+            replaying={keptBy === 'scratch' ? (trace?.id ?? null) : null}
+            onRun={runScratch}
             onReplay={replayTried}
           />
         )}

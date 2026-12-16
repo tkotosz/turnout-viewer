@@ -10,6 +10,7 @@
     <file>tests</file>
     <file>bin</file>
     <file>apps/web/e2e/tries-router.php</file>
+    <file>apps/web/e2e/scratch-router.php</file>
 
     <arg name="colors"/>
     <arg value="sp"/>

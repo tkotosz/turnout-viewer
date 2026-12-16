@@ -7,6 +7,8 @@ export default defineConfig({
   plugins: [react()],
   // absolute: the viewer is served at the root, its addresses deep (/Users/choose/…)
   base: '/',
-  build: { outDir: '../../dist', emptyOutDir: true },
+  // the scratchpad's code editor (CodeMirror) is a chunk of its own, about 520 kB, loaded only when
+  // the scratchpad is opened
+  build: { outDir: '../../dist', emptyOutDir: true, chunkSizeWarningLimit: 600 },
   server: { proxy: { '/api': 'http://127.0.0.1:8070' } },
 });

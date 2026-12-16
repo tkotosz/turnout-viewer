@@ -950,7 +950,8 @@ code {
 
 /* ---- trying a scenario: the Try panel, on the left of the board ---- */
 
-.try-toggle {
+.try-toggle,
+.scratch-toggle {
   border: 1px solid var(--line-strong);
   background: var(--panel-raised);
   border-radius: 6px;
@@ -966,7 +967,8 @@ code {
   background: var(--tee);
 }
 
-.try {
+.try,
+.scratch {
   width: 400px;
   flex: none;
   overflow: auto;
@@ -975,18 +977,21 @@ code {
   border-right: 1px solid var(--line);
 }
 
-.try-head {
+.try-head,
+.scratch-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
 
-.try h2 {
+.try h2,
+.scratch h2 {
   margin: 0;
   font-size: 15px;
 }
 
-.try h3 {
+.try h3,
+.scratch h3 {
   margin: 16px 0 6px;
   font-size: 11px;
   font-weight: 600;
@@ -995,29 +1000,34 @@ code {
   letter-spacing: 0.06em;
 }
 
-.try p {
+.try p,
+.scratch p {
   color: var(--muted);
   line-height: 1.45;
 }
 
-.try button {
+.try button,
+.scratch button {
   border: 1px solid var(--line-strong);
   background: var(--panel-raised);
   border-radius: 6px;
   padding: 3px 10px;
 }
 
-.try button:disabled {
+.try button:disabled,
+.scratch button:disabled {
   opacity: 0.4;
   cursor: default;
 }
 
-.try button.primary {
+.try button.primary,
+.scratch button.primary {
   border-color: var(--tee);
   background: color-mix(in srgb, var(--tee) 40%, var(--panel));
 }
 
-.try-head .close {
+.try-head .close,
+.scratch-head .close {
   border: none;
   background: none;
   color: var(--muted);
@@ -1071,7 +1081,9 @@ code {
 
 .try input,
 .try textarea,
-.try select {
+.try select,
+.scratch input,
+.scratch select {
   font: inherit;
   color: var(--text);
   background: var(--board);
@@ -1153,27 +1165,176 @@ code {
   color: var(--bad);
 }
 
-.try-runs {
+.kept-runs {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.try .try-runs .run {
+.try .kept-runs .run,
+.scratch .kept-runs .run {
   border: 1px solid transparent;
   background: none;
 }
 
-.try .try-runs .run.picked {
+.try .kept-runs .run.picked,
+.scratch .kept-runs .run.picked {
   border-color: var(--accent);
   background: var(--panel-raised);
 }
 
 @media (max-width: 760px) {
-  .try {
+  .try,
+  .scratch {
     width: auto;
     height: 50vh;
     border-right: none;
     border-bottom: 1px solid var(--line);
   }
+}
+
+/* ---- the scratchpad: a piece of PHP run in the application, on the left of the board ---- */
+
+.scratch-toggle.picked {
+  border-color: var(--construct);
+  background: color-mix(in srgb, var(--construct) 30%, var(--panel));
+}
+
+.replay .replaying.scratch {
+  background: var(--construct);
+}
+
+.scratch {
+  width: clamp(380px, 34vw, 560px);
+}
+
+.scratch button.primary {
+  border-color: var(--construct);
+  background: color-mix(in srgb, var(--construct) 40%, var(--panel));
+}
+
+.scratch-services {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 10px;
+  color: var(--muted);
+}
+
+.scratch-services select {
+  padding: 4px;
+}
+
+.code-editor {
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.code-editor .cm-editor {
+  min-height: 140px;
+  max-height: 45vh;
+  font-size: 12.5px;
+}
+
+.code-editor .cm-scroller {
+  font-family: var(--mono);
+}
+
+.code-editor .cm-editor.cm-focused {
+  outline: none;
+}
+
+.scratch-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.scratch-actions .key {
+  color: var(--faint);
+  font-size: 11px;
+}
+
+.scratch-name {
+  flex: 1;
+  min-width: 0;
+  margin-left: auto;
+  padding: 3px 6px;
+  font-family: var(--mono);
+}
+
+.scratch .scratch-note {
+  color: var(--muted);
+}
+
+.scratch-thrown {
+  margin-top: 12px;
+  padding: 8px;
+  border-left: 3px solid var(--bad);
+  background: var(--panel-raised);
+  word-break: break-word;
+}
+
+.scratch-thrown b {
+  color: var(--bad);
+}
+
+.scratch-thrown .where {
+  margin-top: 4px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.scratch-dump {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #18171b;
+}
+
+.scratch-output {
+  margin: 0;
+  padding: 8px;
+  font-family: var(--mono);
+  font-size: 12px;
+  white-space: pre-wrap;
+  background: var(--board);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+.scratch-pieces {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.scratch .scratch-pieces button {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  border: 1px solid transparent;
+  background: none;
+  text-align: left;
+}
+
+.scratch .scratch-pieces button:hover {
+  background: var(--panel-raised);
+}
+
+.scratch .scratch-pieces button.picked {
+  border-color: var(--construct);
+}
+
+.piece-name {
+  font-family: var(--mono);
+}
+
+.piece-saved {
+  color: var(--muted);
 }
