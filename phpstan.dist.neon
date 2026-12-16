@@ -19,7 +19,6 @@ parameters:
         - bin/turnout-planner
         - bin/planner-router.php
         - apps/web/e2e/tries-router.php
-        - apps/web/e2e/scratch-router.php
     excludePaths:
         # a project the planner's tests plan pipelines in, checked with its own configuration
         # (Turnout's extension) by the end-to-end run
