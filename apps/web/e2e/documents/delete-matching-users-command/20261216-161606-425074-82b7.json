@@ -1,24 +1,25 @@
 {
     "format": "turnout.trace/1",
-    "id": "20261213-144923-490586-eec6",
+    "id": "20261216-161606-425074-82b7",
     "pipeline": "Delete matching users command",
     "version": "f0a9195e6c2c",
     "label": "users:delete-matching",
-    "at": "2026-12-13T14:49:23+00:00",
-    "ms": 1.104,
+    "at": "2026-12-16T16:16:06+00:00",
+    "ms": 1.502,
     "outcome": "value",
     "failed": false,
     "input": {
         "type": "DeleteMatchingUsersInput",
-        "text": "DeleteMatchingUsersInput(prefix: \"a\")",
+        "text": "DeleteMatchingUsersInput(prefix: \"a\", yes: true)",
         "full": {
             "@": "DeleteMatchingUsersInput",
-            "prefix": "a"
+            "prefix": "a",
+            "yes": true
         }
     },
     "result": {
         "type": "Outcome",
-        "text": "Outcome(code: 0, messages: list(1))",
+        "text": "Outcome(code: 0, messages: list(1), table: null)",
         "full": {
             "@": "Outcome",
             "code": 0,
@@ -34,7 +35,8 @@
                         "Deleted 2 users: ada, alan"
                     ]
                 }
-            ]
+            ],
+            "table": null
         }
     },
     "events": [
@@ -43,13 +45,14 @@
             "event": "in",
             "value": {
                 "type": "DeleteMatchingUsersInput",
-                "text": "DeleteMatchingUsersInput(prefix: \"a\")",
+                "text": "DeleteMatchingUsersInput(prefix: \"a\", yes: true)",
                 "full": {
                     "@": "DeleteMatchingUsersInput",
-                    "prefix": "a"
+                    "prefix": "a",
+                    "yes": true
                 }
             },
-            "ms": 0.017
+            "ms": 0.024
         },
         {
             "stage": "0",
@@ -62,7 +65,7 @@
                     "prefix": "a"
                 }
             },
-            "ms": 0.029
+            "ms": 0.036
         },
         {
             "stage": "1",
@@ -75,7 +78,7 @@
                     "prefix": "a"
                 }
             },
-            "ms": 0.038
+            "ms": 0.048
         },
         {
             "stage": "1.0.0",
@@ -88,7 +91,7 @@
                     "prefix": "a"
                 }
             },
-            "ms": 0.05
+            "ms": 0.06
         },
         {
             "stage": "1.0.0",
@@ -126,7 +129,7 @@
                     ]
                 }
             },
-            "ms": 0.127
+            "ms": 0.151
         },
         {
             "stage": "1.0.1",
@@ -164,7 +167,7 @@
                     ]
                 }
             },
-            "ms": 0.148
+            "ms": 0.2
         },
         {
             "stage": "1.0.1",
@@ -189,7 +192,7 @@
                 "text": "true",
                 "full": true
             },
-            "ms": 0.187
+            "ms": 0.271
         },
         {
             "stage": "1.0.1",
@@ -209,7 +212,7 @@
                 "total": 2,
                 "label": "Deleting users"
             },
-            "ms": 1.026
+            "ms": 1.409
         },
         {
             "stage": "1.0.1",
@@ -225,7 +228,7 @@
                     ]
                 }
             },
-            "ms": 1.056
+            "ms": 1.443
         },
         {
             "stage": "1",
@@ -241,7 +244,7 @@
                     ]
                 }
             },
-            "ms": 1.067
+            "ms": 1.456
         },
         {
             "stage": "2",
@@ -257,14 +260,14 @@
                     ]
                 }
             },
-            "ms": 1.077
+            "ms": 1.467
         },
         {
             "stage": "2",
             "event": "out",
             "value": {
                 "type": "Outcome",
-                "text": "Outcome(code: 0, messages: list(1))",
+                "text": "Outcome(code: 0, messages: list(1), table: null)",
                 "full": {
                     "@": "Outcome",
                     "code": 0,
@@ -280,10 +283,11 @@
                                 "Deleted 2 users: ada, alan"
                             ]
                         }
-                    ]
+                    ],
+                    "table": null
                 }
             },
-            "ms": 1.096
+            "ms": 1.492
         }
     ]
 }

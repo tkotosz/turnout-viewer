@@ -3,10 +3,12 @@ import {
   BROKEN,
   type Chip,
   type Located,
+  type Place,
   endOn,
   pretty,
   progressOf,
   type Run,
+  type ThrownPlace,
   sameVersion,
   shown,
   stagesOf,
@@ -680,11 +682,46 @@ function ThisRun({ chip, board, trace }: { chip: Chip; board: Board; trace: Trac
             {event.event === 'asked' && event.answer !== undefined && (
               <ValueLine label="answered" value={event.answer} />
             )}
+            {event.event === 'failed' && event.value.at !== undefined && <ThrownAt at={event.value.at} />}
           </li>
         ))}
       </ul>
       {events.length > 40 && <p className="none">and {events.length - 40} more</p>}
     </section>
+  );
+}
+
+/**
+ * Where the exception a stage threw was thrown, and, thrown in an installed package, where the
+ * project's own code called into it: each a link opening the editor when one is set.
+ */
+function ThrownAt({ at }: { at: ThrownPlace }) {
+  const { editor } = useContext(TypeTable);
+
+  return (
+    <p className="thrown-at">
+      <span className="event-ms">thrown at</span> <PlaceLink place={at} editor={editor} />
+      {at.from !== undefined && (
+        <>
+          {' '}
+          <span className="event-ms">from</span> <PlaceLink place={at.from} editor={editor} />
+        </>
+      )}
+    </p>
+  );
+}
+
+function PlaceLink({ place, editor }: { place: Place; editor: string | null }) {
+  const text = <code>{`${place.file}:${place.line}`}</code>;
+  if (editor === null) {
+    return text;
+  }
+  const link = editor.replaceAll('{file}', encodeURI(place.file)).replaceAll('{line}', String(place.line));
+
+  return (
+    <a className="file-link" href={link} title="Open in the editor">
+      {text}
+    </a>
   );
 }
 

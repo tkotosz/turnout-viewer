@@ -1,11 +1,11 @@
 {
     "format": "turnout.trace/1",
-    "id": "20261213-144923-122024-e730",
+    "id": "20261216-161606-065589-8e87",
     "pipeline": "Users API",
     "version": "35cb610742c8",
     "label": "POST /users/import",
-    "at": "2026-12-13T14:49:23+00:00",
-    "ms": 0.362,
+    "at": "2026-12-16T16:16:06+00:00",
+    "ms": 0.476,
     "outcome": "value",
     "failed": false,
     "input": {
@@ -59,7 +59,7 @@
                     }
                 }
             },
-            "ms": 0.04
+            "ms": 0.062
         },
         {
             "stage": "0",
@@ -79,30 +79,10 @@
                     }
                 }
             },
-            "ms": 0.069
+            "ms": 0.096
         },
         {
             "stage": "1",
-            "event": "in",
-            "value": {
-                "type": "ServerRequest",
-                "text": "ServerRequest(method: \"POST\", path: \"/users/import\", headers: array(1), …)",
-                "full": {
-                    "@": "ServerRequest",
-                    "method": "POST",
-                    "path": "/users/import",
-                    "headers": {
-                        "Content-Type": "application/json"
-                    },
-                    "body": {
-                        "rows": []
-                    }
-                }
-            },
-            "ms": 0.097
-        },
-        {
-            "stage": "1.0.0",
             "event": "in",
             "value": {
                 "type": "ServerRequest",
@@ -123,6 +103,26 @@
         },
         {
             "stage": "1.0.0",
+            "event": "in",
+            "value": {
+                "type": "ServerRequest",
+                "text": "ServerRequest(method: \"POST\", path: \"/users/import\", headers: array(1), …)",
+                "full": {
+                    "@": "ServerRequest",
+                    "method": "POST",
+                    "path": "/users/import",
+                    "headers": {
+                        "Content-Type": "application/json"
+                    },
+                    "body": {
+                        "rows": []
+                    }
+                }
+            },
+            "ms": 0.158
+        },
+        {
+            "stage": "1.0.0",
             "event": "out",
             "value": {
                 "type": "NotAccepted",
@@ -134,7 +134,7 @@
                     "because": null
                 }
             },
-            "ms": 0.146
+            "ms": 0.179
         },
         {
             "stage": "1.1.0",
@@ -154,7 +154,7 @@
                     }
                 }
             },
-            "ms": 0.175
+            "ms": 0.212
         },
         {
             "stage": "1.1.0",
@@ -179,7 +179,7 @@
                     "params": []
                 }
             },
-            "ms": 0.213
+            "ms": 0.253
         },
         {
             "stage": "1.1.1",
@@ -204,7 +204,7 @@
                     "params": []
                 }
             },
-            "ms": 0.247
+            "ms": 0.29
         },
         {
             "stage": "1.1.1",
@@ -219,7 +219,7 @@
                     "challenge": "Bearer"
                 }
             },
-            "ms": 0.265
+            "ms": 0.311
         },
         {
             "stage": "1.1.9",
@@ -234,7 +234,7 @@
                     "challenge": "Bearer"
                 }
             },
-            "ms": 0.282
+            "ms": 0.33
         },
         {
             "stage": "1.1.9",
@@ -256,7 +256,7 @@
                     }
                 }
             },
-            "ms": 0.328
+            "ms": 0.395
         },
         {
             "stage": "1",
@@ -278,7 +278,7 @@
                     }
                 }
             },
-            "ms": 0.352
+            "ms": 0.462
         }
     ]
 }

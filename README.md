@@ -142,7 +142,10 @@ SaveAccount gives UserAlreadyExists(…)` (the breadcrumb above it says where). 
 - **Click a chip** to see what it took and gave in this run; the Input and Output say what came in
   and what went out. A value kept opens to all of it: every field, nested ones indented. A
   request shows its method, path, headers and body, a response its status, headers and body;
-  secrets (a password, a token, the `Authorization` header) come masked as `***`.
+  secrets (a password, a token, the `Authorization` header) come masked as `***`. A step that
+  threw says where the exception was thrown (`thrown at src/Infrastructure/Users.php:42`), and,
+  thrown in an installed package, where the project's code called into it (`from …`): links
+  opening the editor when one is given.
 - **Stop replaying** with its button, or Esc on the top board.
 - **A run in a link** is replayed when it is among the documents given here; otherwise the viewer
   says so. A run recorded on another version of the pipeline is not replayed on this one.

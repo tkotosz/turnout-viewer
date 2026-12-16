@@ -15,10 +15,26 @@ export interface Value {
   error?: true;
   /** a BrokenPipe: an exception, turned into an error */
   broken?: true;
+  /**
+   * an exception, or a BrokenPipe: where it was thrown (relative to the project, when the run was
+   * kept with its root); thrown in an installed package, `from`: where the project's code called it
+   */
+  at?: ThrownPlace;
   /** the value itself, short: only when the application kept values */
   text?: string;
   /** the whole value as data (an object as `{"@": class, field: …}`): only when values are kept */
   full?: unknown;
+}
+
+/** A place in the code: a file and a line. */
+export interface Place {
+  file: string;
+  line: number;
+}
+
+/** Where an exception was thrown; thrown in an installed package, where the project's own code called into it. */
+export interface ThrownPlace extends Place {
+  from?: Place;
 }
 
 export interface TraceEvent {
