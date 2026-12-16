@@ -61,14 +61,6 @@ use function Safe\realpath;
  */
 final readonly class Server
 {
-    private const array TYPES = [
-        'html' => 'text/html',
-        'js' => 'text/javascript',
-        'css' => 'text/css',
-        'svg' => 'image/svg+xml',
-        'json' => 'application/json',
-    ];
-
     /** A piece of code's name: letters, digits, `.`, `_` and `-`, starting with a letter or a digit. */
     public const string PIECE_NAME = '/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/D';
 
@@ -179,7 +171,13 @@ final readonly class Server
         } catch (FilesystemException) {
             $body = '';
         }
-        $answer = $this->answer(rawurldecode(is_string($path) ? $path : '/'), $_GET, $method, $body, self::headers());
+        $answer = $this->answer(
+            rawurldecode(is_string($path) ? $path : '/'),
+            $_GET,
+            $method,
+            $body,
+            LocalPage::headers(),
+        );
         http_response_code($answer->status);
         header("Content-Type: $answer->contentType");
         echo $answer->body;
@@ -233,7 +231,7 @@ final readonly class Server
         if ($scratchpad === null) {
             return Answer::json(404, ['error' => 'no scratchpad: this viewer was started without one']);
         }
-        $refused = self::refused($headers);
+        $refused = LocalPage::refused($headers, 'the scratchpad', "the viewer's own page");
         if ($refused !== null) {
             return Answer::json(403, ['error' => $refused]);
         }
@@ -281,26 +279,6 @@ final readonly class Server
         } catch (Throwable $exception) {
             return Answer::json(500, ['error' => $exception->getMessage()]);
         }
-    }
-
-    /**
-     * Why the scratchpad does not answer a request, if it does not: one not made on 127.0.0.1 or
-     * localhost, or not from the viewer's own page.
-     *
-     * @param array<string, string> $headers
-     */
-    private static function refused(array $headers): ?string
-    {
-        $host = $headers['host'] ?? '';
-        if (preg_match('/^(127\.0\.0\.1|localhost|\[::1\])(:\d+)?$/', $host) !== 1) {
-            return 'the scratchpad answers only on 127.0.0.1 or localhost';
-        }
-        $origin = $headers['origin'] ?? null;
-        if ($origin !== null && $origin !== "http://$host") {
-            return "the scratchpad answers only the viewer's own page";
-        }
-
-        return null;
     }
 
     /** @param array<array-key, mixed> $data the code, and the services file laid over the container */
@@ -407,26 +385,6 @@ final readonly class Server
     }
 
     /**
-     * The headers of the request PHP's built-in server is handling, by their names in lower case.
-     *
-     * @return array<string, string>
-     */
-    private static function headers(): array
-    {
-        $headers = [];
-        foreach ($_SERVER as $key => $value) {
-            if (is_string($key) && is_string($value) && str_starts_with($key, 'HTTP_')) {
-                $headers[strtolower(str_replace('_', '-', substr($key, 5)))] = $value;
-            }
-        }
-        if (is_string($_SERVER['CONTENT_TYPE'] ?? null)) {
-            $headers['content-type'] = $_SERVER['CONTENT_TYPE'];
-        }
-
-        return $headers;
-    }
-
-    /**
      * Whether its format's JSON Schema accepts a document; the terminal says why not.
      *
      * @param Library::PIPELINE|Library::TRACE $format
@@ -489,25 +447,7 @@ final readonly class Server
 
     private function file(string $path): Answer
     {
-        try {
-            $dist = realpath($this->dist);
-            $wanted = realpath($dist . $path);
-            // anything not a file of the build is the viewer
-            $file = str_starts_with($wanted, "$dist/") && is_file($wanted) ? $wanted : "$dist/index.html";
-        } catch (FilesystemException | ValueError) {
-            // not there, or not a path (a null byte in it)
-            $file = "$this->dist/index.html";
-        }
-        if (!is_file($file)) {
-            return new Answer(503, 'text/plain', "The viewer is not built: npm run build\n");
-        }
-        try {
-            $body = file_get_contents($file);
-        } catch (FilesystemException $exception) {
-            return new Answer(500, 'text/plain', $exception->getMessage() . "\n");
-        }
-
-        return new Answer(200, self::TYPES[pathinfo($file, PATHINFO_EXTENSION)] ?? 'application/octet-stream', $body);
+        return new Build($this->dist, 'The viewer')->file($path);
     }
 
     /** A line on the terminal the server was started in. */

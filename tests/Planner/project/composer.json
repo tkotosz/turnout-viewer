@@ -1,0 +1,14 @@
+{
+    "name": "fixture/shop",
+    "description": "A small project the planner's tests plan pipelines in",
+    "type": "project",
+    "license": "MIT",
+    "require": {
+        "tkotosz/turnout-pipeline": "^0.6"
+    },
+    "autoload": {
+        "psr-4": {
+            "Shop\\": "src/"
+        }
+    }
+}

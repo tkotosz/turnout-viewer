@@ -62,7 +62,7 @@ function curve(from: Point, to: Point): string {
 /**
  * A board drawn: chips where the board puts them, rails from chip to chip. It can be moved (drag
  * the board) and zoomed (the wheel); nothing on it can be edited. A click selects a chip, a double
- * click steps into one that opens.
+ * click steps into one that opens. The planner marks chips with what is wrong with them (`marks`).
  */
 export function BoardView({
   board,
@@ -75,8 +75,11 @@ export function BoardView({
   stepping,
   pickedWire,
   onPickWire,
+  marks,
 }: {
   board: Board;
+  /** what is wrong with a chip, by its id: shown on it (the planner's) */
+  marks?: Map<string, string[]>;
   selected: Chip | null;
   onSelect: (chip: Chip | null) => void;
   /** the rail segment picked (its label or, in a replay, its value clicked) */
@@ -202,6 +205,7 @@ export function BoardView({
             ran={ran === null ? undefined : (ran.get(chip.id) ?? null)}
             current={current === chip.id}
             stepping={stepping}
+            marks={marks?.get(chip.id) ?? []}
           />
         ))}
       </div>
@@ -341,8 +345,10 @@ function ChipView({
   ran,
   current,
   stepping,
+  marks,
 }: {
   chip: Chip;
+  marks: string[];
   selected: boolean;
   onSelect: (chip: Chip) => void;
   onOpen: (chip: Chip) => void;
@@ -359,6 +365,7 @@ function ChipView({
     ran === null ? 'idle' : '',
     ran ? 'ran' : '',
     current ? 'current' : '',
+    marks.length > 0 ? 'marked' : '',
   ];
   const end = chip.kind === 'input' || chip.kind === 'output';
   const said =
@@ -390,6 +397,11 @@ function ChipView({
       title={chip.inside ? 'Double-click to step inside' : undefined}
     >
       <div className="chip-head">
+        {marks.length > 0 && (
+          <em className="chip-mark" title={marks.join('\n')} data-marks={marks.join('\n')}>
+            ⚠ {marks.length}
+          </em>
+        )}
         {said !== '' && (
           <em className={`run-tag ${status}`} data-badge={said}>
             {said}

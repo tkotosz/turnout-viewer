@@ -1,0 +1,11 @@
+# The fixture project's PHPStan, as a project on Turnout has it: level max, Turnout's extension
+# and the two it builds on. The end-to-end run gives it a vendor/ of the viewer's packages.
+includes:
+    - vendor/tkotosz/phpstan-utility-types/extension.neon
+    - vendor/tkotosz/phpstan-no-throw/extension.neon
+    - vendor/tkotosz/turnout-phpstan/extension.neon
+
+parameters:
+    level: max
+    paths:
+        - src

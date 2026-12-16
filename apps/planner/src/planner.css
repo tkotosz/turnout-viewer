@@ -1,0 +1,267 @@
+/* The planner's own: the palette on the left, the panel's forms, the marks on chips. The board
+   and its chips are the viewer's (apps/web/src/styles.css). */
+
+.planner .bar .plan-name {
+  font-weight: 600;
+}
+
+.planner .bar .saving {
+  color: var(--muted);
+}
+
+.planner .bar .rescan {
+  margin-left: auto;
+}
+
+.planner button {
+  border: 1px solid var(--line-strong);
+  background: var(--panel-raised);
+  border-radius: 6px;
+  padding: 3px 10px;
+}
+
+.planner .crumbs button {
+  border: none;
+  background: none;
+}
+
+.planner button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.planner button.primary {
+  border-color: var(--tee);
+  background: color-mix(in srgb, var(--tee) 40%, var(--panel));
+}
+
+.planner button.danger {
+  border-color: color-mix(in srgb, var(--bad) 60%, var(--line));
+}
+
+.planner h3 {
+  margin: 16px 0 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.planner .hint {
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.planner .crumbs .replacing {
+  color: var(--example);
+}
+
+/* ---- the palette ---- */
+
+.palette {
+  width: 280px;
+  flex: none;
+  overflow: auto;
+  padding: 14px 12px;
+  background: var(--panel);
+  border-right: 1px solid var(--line);
+}
+
+.palette h2 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.palette-filter {
+  width: 100%;
+}
+
+.palette ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.palette-item {
+  display: block;
+  width: 100%;
+  margin: 3px 0;
+  text-align: left;
+  border-left: 3px solid var(--step) !important;
+}
+
+.palette-item.is-pipeline {
+  border-left-color: var(--construct) !important;
+}
+
+.palette-item b {
+  display: block;
+}
+
+.palette-item span {
+  display: block;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.palette-errors {
+  font-style: normal;
+  color: var(--bad);
+}
+
+.skipped {
+  margin-top: 14px;
+  color: var(--muted);
+}
+
+/* ---- fields ---- */
+
+.planner input:not([type]),
+.planner select {
+  font: inherit;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--line-strong);
+  border-radius: 5px;
+  padding: 4px 6px;
+}
+
+.field {
+  display: block;
+  margin: 8px 0;
+}
+
+.field span {
+  display: block;
+  color: var(--muted);
+  margin-bottom: 3px;
+}
+
+.field input,
+.field select {
+  width: 100%;
+}
+
+.check {
+  display: block;
+  margin: 8px 0;
+}
+
+.planner fieldset {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  margin: 8px 0;
+  padding: 6px 8px;
+}
+
+.planner fieldset label {
+  display: inline-block;
+  margin-right: 10px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0;
+}
+
+/* ---- the start: a new plan, the drafts ---- */
+
+.start {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  display: flex;
+  gap: 40px;
+  padding: 30px 40px;
+}
+
+.new-plan {
+  width: 460px;
+}
+
+.drafts ul {
+  padding-left: 18px;
+}
+
+.drafts li {
+  margin: 6px 0;
+}
+
+/* ---- the panel ---- */
+
+.side {
+  width: 340px;
+}
+
+.side p,
+.side code,
+.side li {
+  overflow-wrap: anywhere;
+}
+
+.side dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  align-items: baseline;
+  gap: 6px 10px;
+}
+
+.side dt {
+  margin: 0;
+  color: var(--muted);
+}
+
+.side dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.marks {
+  padding-left: 0;
+  list-style: none;
+  color: var(--example);
+}
+
+.marks li {
+  margin: 4px 0;
+}
+
+.generated .written {
+  padding-left: 18px;
+}
+
+.phpstan-clean {
+  color: var(--t-float) !important;
+}
+
+.phpstan-errors,
+.problems {
+  color: var(--example) !important;
+}
+
+/* ---- a chip with something wrong: a mark at its top left ---- */
+
+.chip.marked {
+  box-shadow: 0 0 0 2px var(--example);
+}
+
+.chip-head .chip-mark {
+  position: absolute;
+  top: -10px;
+  left: 8px;
+  z-index: 3;
+  font-style: normal;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 17px;
+  padding: 0 7px;
+  border-radius: 9px;
+  color: #2a1f05;
+  background: var(--example);
+}
