@@ -1,6 +1,6 @@
 {
     "name": "tkotosz/turnout-viewer",
-    "description": "A read-only viewer for Turnout's typed two-track pipelines: each drawn as a railway, its recorded runs replayed on it",
+    "description": "A read-only viewer for Turnout's typed two-track pipelines: each drawn as a railway, its recorded runs replayed on it; and a planner writing a new pipeline's code from a board",
     "type": "library",
     "keywords": [
         "turnout",
