@@ -19,7 +19,7 @@ use function Safe\unlink;
  * Generating: a plan written as code into the project, the pipeline's class and each new
  * component's that its stages name, in the files its namespaces give. It never overwrites: when a
  * class is there already, nothing is written. Then the project's own tools on the new files, when
- * it has them: `vendor/bin/phpcbf` (its code style), then `vendor/bin/phpstan`, whose errors are
+ * it has them: `vendor/bin/phpcbf` (with its PHPCS configuration), then `vendor/bin/phpstan`, whose errors are
  * given back by file and line; the files stay written for the developer to fix.
  */
 final readonly class Generator
@@ -68,7 +68,7 @@ final readonly class Generator
         $paths = array_values($paths);
         $tools = [];
         $problems = [];
-        if (is_file($this->project->root . '/vendor/bin/phpcbf')) {
+        if (is_file($this->project->root . '/vendor/bin/phpcbf') && $this->hasCodeStyle()) {
             $tools[] = 'phpcbf';
             $this->run(['vendor/bin/phpcbf', ...$paths]);
         }
@@ -86,6 +86,18 @@ final readonly class Generator
         }
 
         return new Generated($files, $tools, $problems, $written->lines);
+    }
+
+    /** Whether the project says its code style (a PHPCS configuration): without one, phpcbf would apply its own. */
+    private function hasCodeStyle(): bool
+    {
+        foreach (['phpcs.xml', 'phpcs.xml.dist', '.phpcs.xml', '.phpcs.xml.dist'] as $file) {
+            if (is_file($this->project->root . "/$file")) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

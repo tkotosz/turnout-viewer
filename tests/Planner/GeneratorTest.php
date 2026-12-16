@@ -113,6 +113,7 @@ final class GeneratorTest extends TestCase
     public function testRunsTheProjectsCodeStyleFixerThenPhpstanOnTheNewFiles(): void
     {
         mkdir("$this->root/vendor/bin", 0777, true);
+        file_put_contents("$this->root/phpcs.xml.dist", '<ruleset name="shop"><rule ref="PSR12"/></ruleset>');
         file_put_contents(
             "$this->root/vendor/bin/phpcbf",
             '<?php file_put_contents("fixed.txt", implode(" ", array_slice($argv, 1)));',
@@ -154,6 +155,18 @@ final class GeneratorTest extends TestCase
             ],
             $generated->problems,
         );
+    }
+
+    public function testRunsNoCodeStyleFixerWithoutTheProjectsCodeStyle(): void
+    {
+        mkdir("$this->root/vendor/bin", 0777, true);
+        file_put_contents("$this->root/vendor/bin/phpcbf", '<?php file_put_contents("fixed.txt", "PEAR");');
+
+        $generated = $this->generator()->generate(self::plan(), [], []);
+
+        self::assertInstanceOf(Generated::class, $generated);
+        self::assertSame([], $generated->tools);
+        self::assertFileDoesNotExist("$this->root/fixed.txt");
     }
 
     public function testSaysWhenPhpstanDidNotFinish(): void
