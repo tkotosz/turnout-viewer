@@ -18,12 +18,15 @@ final readonly class StepDefinition
      *     new Placeholder('times', true), ' times']`); a Turnip pattern's optional words and
      *     alternatives (`visit(s)`, `visit/visits`) written in one of their forms
      * @param ?StepArgument $argument what it takes on the lines under it, if anything
+     * @param ?string $group the part of the tests that defines it, to group the steps by in the
+     *     picker (a context's name: `Compare users`); null when the tool doesn't say
      */
     public function __construct(
         public StepKeyword $keyword,
         public string $pattern,
         public array $parts,
         public ?StepArgument $argument = null,
+        public ?string $group = null,
     ) {
     }
 }

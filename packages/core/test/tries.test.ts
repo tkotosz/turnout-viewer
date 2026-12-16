@@ -2,13 +2,19 @@ import { describe, expect, it } from 'vitest';
 import {
   gherkinOf,
   lineOf,
+  cellsOf,
+  expectationOf,
   moved,
+  movedTo,
   newStep,
   type ScenarioStep,
   scenarioOf,
   scenarioTitleOf,
   type StepDefinition,
+  tableOf,
   tryFrom,
+  type TryResult,
+  type TryStep,
   writtenValue,
 } from '../src/index.ts';
 
@@ -109,7 +115,7 @@ describe('a try, as Gherkin', () => {
 });
 
 describe('a try from a scenario', () => {
-  it('takes its Givens and Whens with their values, leaving out its Thens and the lines no step defines', () => {
+  it('takes all its steps with their values, its Thens too, leaving out the lines no step defines', () => {
     const scenario: ScenarioStep[] = [
       { keyword: 'Given', text: 'ada has visited 2 times', definition: visited, values: ['ada', '2'], argument: null },
       { keyword: 'Given', text: 'these users:', definition: users, values: [], argument: '| name |' },
@@ -126,9 +132,10 @@ describe('a try from a scenario', () => {
       { definition: visited, values: ['ada', '2'], argument: '' },
       { definition: users, values: [], argument: '| name |' },
       { definition: visits, values: ['ada'], argument: '' },
+      { definition: seen, values: ['ada'], argument: '' },
       { definition: visits, values: [''], argument: '' },
     ]);
-    expect(leftOut.map((line) => line.text)).toEqual(['the moon is full']);
+    expect(leftOut.map((line) => line.text)).toEqual(['the moon is full', 'ada is happy']);
   });
 
   it("finds the scenario's own title in a run's label", () => {
@@ -146,5 +153,71 @@ describe('moving a step', () => {
     const steps = ['a', 'b'];
     expect(moved(steps, 0, -1)).toBe(steps);
     expect(moved(steps, 1, 1)).toBe(steps);
+  });
+});
+
+describe('moving a step by dragging', () => {
+  it('moves it from its place to another, and leaves the steps as they are out of range', () => {
+    expect(movedTo(['a', 'b', 'c'], 0, 2)).toEqual(['b', 'c', 'a']);
+    expect(movedTo(['a', 'b', 'c'], 2, 0)).toEqual(['c', 'a', 'b']);
+    const steps = ['a', 'b'];
+    expect(movedTo(steps, 0, 0)).toBe(steps);
+    expect(movedTo(steps, 0, 2)).toBe(steps);
+    expect(movedTo(steps, -1, 1)).toBe(steps);
+  });
+});
+
+describe('a table as a grid', () => {
+  it("reads a table's cells, a written pipe and backslash as they are meant", () => {
+    expect(cellsOf('| name | email |\n|ada|ada@example.com|\n\n| a \\| b | c \\\\ |\nnot a row')).toEqual([
+      ['name', 'email'],
+      ['ada', 'ada@example.com'],
+      ['a | b', 'c \\'],
+    ]);
+  });
+
+  it('writes the cells back as rows, the columns lined up and short rows filled', () => {
+    expect(tableOf([['name', 'email'], ['grace', 'g@x.org'], ['a|b']])).toBe(
+      '| name  | email   |\n| grace | g@x.org |\n| a\\|b  |         |',
+    );
+    expect(cellsOf(tableOf([['a|b', 'c\\']]))).toEqual([['a|b', 'c\\']]);
+    expect(tableOf([])).toBe('');
+  });
+});
+
+describe("a try's expectation", () => {
+  const given: TryStep = { definition: visited, values: ['ada', '2'], argument: '' };
+  const when: TryStep = { definition: visits, values: ['ada'], argument: '' };
+  const then: TryStep = { definition: seen, values: ['ada'], argument: '' };
+  const result = (passed: boolean, steps?: TryResult['steps']): TryResult => ({
+    passed,
+    output: '',
+    runs: [],
+    pipelines: [],
+    ...(steps === undefined ? {} : { steps }),
+  });
+
+  it('is none without a Then, match or not match by its Thens', () => {
+    expect(expectationOf([given, when], result(true, ['passed', 'passed']))).toEqual({ kind: 'none' });
+    expect(expectationOf([given, when, then], result(true, ['passed', 'passed', 'passed']))).toEqual({ kind: 'match' });
+    expect(expectationOf([given, when, then], result(false, ['passed', 'passed', 'failed']))).toEqual({
+      kind: 'not-match',
+      step: 2,
+    });
+  });
+
+  it('says which step broke before the Thens were checked, or that it cannot tell', () => {
+    expect(expectationOf([given, when, then], result(false, ['passed', 'failed', 'skipped']))).toEqual({
+      kind: 'broke',
+      step: 1,
+      outcome: 'failed',
+    });
+    expect(expectationOf([given, then], result(false, ['passed', 'undefined']))).toEqual({
+      kind: 'broke',
+      step: 1,
+      outcome: 'undefined',
+    });
+    expect(expectationOf([given, when], result(false, []))).toEqual({ kind: 'unknown' });
+    expect(expectationOf([given, when], result(false))).toEqual({ kind: 'unknown' });
   });
 });

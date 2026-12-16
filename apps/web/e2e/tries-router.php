@@ -33,16 +33,19 @@ $hasAccount = new StepDefinition(
     StepKeyword::Given,
     ':name has an account with the email :email and the password :password',
     [$name, ' has an account with the email ', $email, ' and the password ', $password],
+    group: 'Users',
 );
 $signsUp = new StepDefinition(
     StepKeyword::When,
     ':name signs up with the email :email and the password :password',
     [$name, ' signs up with the email ', $email, ' and the password ', $password],
+    group: 'Sign up',
 );
 $hasAccountThen = new StepDefinition(
     StepKeyword::Then,
     ':name has an account with the email :email',
     [$name, ' has an account with the email ', $email],
+    group: 'Users',
 );
 $steps = [
     $hasAccount,
@@ -51,14 +54,16 @@ $steps = [
         'these users have accounts:',
         ['these users have accounts:'],
         StepArgument::Table,
+        'Users',
     ),
     $signsUp,
-    new StepDefinition(StepKeyword::When, 'someone lists the users', ['someone lists the users']),
+    new StepDefinition(StepKeyword::When, 'someone lists the users', ['someone lists the users'], group: 'List users'),
     $hasAccountThen,
     new StepDefinition(
         StepKeyword::Then,
         '/^they see page (\d+) of (\d+): (.+)$/',
         ['they see page ', new Placeholder('1'), ' of ', new Placeholder('2'), ': ', new Placeholder('3')],
+        group: 'List users',
     ),
 ];
 $scenarios = [

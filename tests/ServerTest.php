@@ -238,6 +238,7 @@ final class ServerTest extends TestCase
                         ['text' => ' times'],
                     ],
                     'argument' => null,
+                    'group' => null,
                 ],
                 [
                     'keyword' => 'Then',
@@ -248,6 +249,7 @@ final class ServerTest extends TestCase
                         ['text' => ' are:'],
                     ],
                     'argument' => 'table',
+                    'group' => 'Visits',
                 ],
             ],
             self::json($server->answer('/api/try/steps', [])),
@@ -327,6 +329,7 @@ final class ServerTest extends TestCase
             json_encode([
                 'passed' => true,
                 'output' => "1 scenario (1 passed)\n1 steps (1 passed)\n",
+                'steps' => ['passed'],
                 'runs' => [$created, $conflict, $elsewhere],
                 'pipelines' => [$pipeline],
             ]),
@@ -370,6 +373,7 @@ final class ServerTest extends TestCase
             [
                 'passed' => false,
                 'output' => "1 scenario (1 undefined)\n1 steps (1 undefined)\n\nundefined: When ada leaves\n",
+                'steps' => ['undefined'],
                 'runs' => [],
                 'pipelines' => [],
             ],
@@ -428,6 +432,7 @@ final class ServerTest extends TestCase
                 '/^the visits of (\w+) are:$/',
                 ['the visits of ', new Placeholder('1'), ' are:'],
                 StepArgument::Table,
+                'Visits',
             ),
         ];
     }

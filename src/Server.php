@@ -166,6 +166,7 @@ final readonly class Server
         return Answer::json(200, [
             'passed' => $result->passed,
             'output' => $result->output,
+            'steps' => array_map(static fn (StepOutcome $outcome): string => $outcome->value, $result->steps),
             ...$this->kept($result->documents),
         ]);
     }
@@ -233,6 +234,7 @@ final readonly class Server
                 $step->parts,
             ),
             'argument' => $step->argument?->value,
+            'group' => $step->group,
         ];
     }
 

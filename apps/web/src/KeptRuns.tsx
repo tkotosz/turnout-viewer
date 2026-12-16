@@ -5,8 +5,11 @@ export function KeptRuns({
   runs,
   replaying,
   onReplay,
+  outputOf,
 }: {
   runs: Trace[];
+  /** what a run gave, as the list says it */
+  outputOf: (run: Trace) => string;
   /** the run replayed, if it is one of these */
   replaying: string | null;
   onReplay: (run: Trace) => void;
@@ -25,8 +28,8 @@ export function KeptRuns({
             title="Replay it on its board"
           >
             <span className="run-when">{run.pipeline}</span>
-            <span className="run-outcome">{run.failed ? '✖ failed' : run.outcome === 'value' ? '✓' : run.outcome}</span>
-            <span className="run-result">{run.label ?? <code>{run.result.type}</code>}</span>
+            <span className={`run-outcome ${run.outcome}`}>{run.failed ? '✖ broke' : outputOf(run)}</span>
+            <span className="run-result">{run.label ?? ''}</span>
             <span className="run-ms">{run.ms} ms</span>
           </button>
         </li>

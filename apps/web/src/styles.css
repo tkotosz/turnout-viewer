@@ -390,6 +390,11 @@ code {
   position: relative;
 }
 
+.panel-edge.right {
+  margin-right: 0;
+  margin-left: -6px;
+}
+
 .panel-edge:hover,
 .panel-edge:active {
   background: color-mix(in srgb, var(--accent) 40%, transparent);
@@ -987,7 +992,7 @@ code {
 }
 
 .try {
-  width: 400px;
+  width: var(--try-width, 400px);
   flex: none;
   overflow: auto;
   padding: 14px 16px;
@@ -1058,7 +1063,7 @@ code {
 
 .try-step {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: auto 1fr auto;
   gap: 6px;
   align-items: start;
   padding: 6px;
@@ -1069,6 +1074,8 @@ code {
 }
 
 .try-line {
+  grid-column: 2;
+  grid-row: 1;
   line-height: 2;
   word-break: break-word;
 }
@@ -1106,7 +1113,7 @@ code {
 }
 
 .try-argument {
-  grid-column: 1;
+  grid-column: 1 / -1;
   width: 100%;
   padding: 4px 6px;
   font-family: var(--mono);
@@ -1114,7 +1121,7 @@ code {
 }
 
 .try-step-actions {
-  grid-column: 2;
+  grid-column: 3;
   grid-row: 1;
   display: flex;
   gap: 2px;
@@ -1129,7 +1136,6 @@ code {
   padding: 4px;
 }
 
-.try-gherkin,
 .try-output {
   margin: 0;
   padding: 8px;
@@ -1151,7 +1157,7 @@ code {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  margin-top: 10px;
+  margin-bottom: 10px;
   color: var(--muted);
 }
 
@@ -1165,12 +1171,127 @@ code {
   font-size: 12px;
 }
 
-.try-result.passed h3 {
+.try-result {
+  margin-top: 12px;
+}
+
+.try-verdict {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 10px;
+  margin: 0 0 8px;
+}
+
+.try-verdict dt {
+  color: var(--muted);
+}
+
+.try-verdict dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+.try-verdict .value,
+.try-verdict .match,
+.try-outcome.passed {
   color: var(--tee);
 }
 
-.try-result.failed h3 {
+.try-verdict .error {
+  color: var(--example);
+}
+
+.try-verdict .not-match,
+.try-outcome.failed,
+.try-outcome.undefined,
+.try-outcome.pending {
   color: var(--bad);
+}
+
+.try-verdict .none,
+.try-outcome.skipped {
+  color: var(--muted);
+}
+
+.try-outcome {
+  font-size: 12px;
+}
+
+.try-behat {
+  margin-top: 8px;
+}
+
+.try-behat summary {
+  cursor: pointer;
+  color: var(--muted);
+}
+
+.try-behat .try-output {
+  margin-top: 6px;
+}
+
+.try-step.outcome-failed,
+.try-step.outcome-undefined,
+.try-step.outcome-pending {
+  border-color: var(--bad);
+}
+
+.try-step.drop-here {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.try .try-handle {
+  grid-column: 1;
+  grid-row: 1;
+  padding: 0 4px;
+  border: none;
+  background: none;
+  color: var(--muted);
+  cursor: grab;
+  line-height: 2;
+}
+
+.try-table {
+  grid-column: 1 / -1;
+  overflow-x: auto;
+}
+
+.try-table table {
+  border-collapse: collapse;
+}
+
+.try-table td {
+  padding: 1px;
+}
+
+.try-table input {
+  padding: 1px 4px;
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.try-table .header input {
+  font-weight: 600;
+  background: var(--panel-raised);
+}
+
+.try .try-table button {
+  padding: 0 4px;
+  border: none;
+  background: none;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.try-table-columns td {
+  text-align: center;
+}
+
+.try-table-add {
+  display: flex;
+  gap: 6px;
+  margin-top: 2px;
 }
 
 .kept-runs {
@@ -1190,6 +1311,10 @@ code {
 }
 
 @media (max-width: 760px) {
+  .panel-edge.right {
+    display: none;
+  }
+
   .try {
     width: auto;
     height: 50vh;

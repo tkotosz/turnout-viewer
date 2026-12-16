@@ -176,23 +176,30 @@ no network, no database. A tool that can run the application's tests gives the v
 (below); `vendor/bin/turnout-viewer` alone has none, shows no Try button, and only reads files.
 
 - **Try** at the top right opens the Try panel, on the left of the board.
+- **The title**, at the top, names the scenario for **Copy as scenario**.
 - **Add a step** picks a `Given`, `When` or `Then` from the steps the tests define (what
-  `behat -dl` lists): a try is never typed as free text, so it cannot hold a step the tests do not
-  define. Each placeholder (`:name`, `:email`) is a field of its own; a step taking a table or a
-  text block gets a text area (a table's rows as in a feature file: `| name | email |`).
-- **The steps** are listed in order, each moved up (↑) or down (↓), or removed (✕). The Gherkin
-  they make is shown under them, read only: a value that is not a word or a number is put in quotes
+  `behat -dl` lists), grouped by the part of the tests defining them (a context): a try is never
+  typed as free text, so it cannot hold a step the tests do not define. Each placeholder
+  (`:name`, `:email`) is a field of its own; a step taking a table gets a grid (a field per cell,
+  the first row its header, rows and columns added and removed), one taking a text block a text
+  area.
+- **The steps** are listed in order, each dragged by its handle (≡; or moved with the arrow keys
+  on it) or removed (✕). A value that is not a word or a number is put in quotes
   (`"ada@example.com"`), a keyword repeated is written `And`.
-- **Run** runs the try. When it ends, it says whether it passed, lists the runs it kept, and
-  replays the last one on its board (a try's `Given`s set the state, so its `When`'s run is
-  usually the last); a click replays another. The bar says **Replaying a try**. Behat's output
-  comes under the steps.
-- **Try from here**, in the bar when an example is replayed: the panel is filled with the steps of
-  the example's scenario (found by its label, `<Feature> › <Scenario>`; a scenario outline's row
-  with its values), each value in its field, the `Then`s left out. Change a name, a count, a step,
-  and run. A line no step defines is left out, and the panel says which.
-- **Copy as scenario** copies the try as a scenario, indented for a feature file, under the title
-  written in the panel. The viewer never writes into a feature file: it does not edit code.
+- **Run** runs the try. When it ends, two lines say how it went, apart: **Pipeline output**, what
+  the last run gave (a value, or an error such as `UserNotFound error`), and **Scenario
+  expectation**, what its `Then`s said (match, not match, none without a `Then`, or not checked
+  when a `Given` or a `When` broke first). Each step shows its own outcome. It lists the runs it
+  kept, each with what it gave, and replays the last one on its board (a try's `Given`s set the
+  state, so its `When`'s run is usually the last); a click replays another. The bar says
+  **Replaying a try**. Behat's output is folded under them, opened on a click.
+- **Try from here**, in the bar when an example is replayed: the panel is filled with the whole
+  scenario of the example (found by its label, `<Feature> › <Scenario>`; a scenario outline's row
+  with its values), its `Then`s too, each value in its field. Change a name, a count, an
+  expectation, a step, and run. A line no step defines is left out, and the panel says which.
+- **Copy as scenario** copies the try as a scenario, indented for a feature file, under its
+  title. The viewer never writes into a feature file: it does not edit code.
+- The panel is resized by dragging its right edge (a double-click gives its usual width).
 
 The panel and its last try are kept in the browser's tab: a reload finds them as they were.
 
@@ -219,12 +226,15 @@ new Server($documents, $editorLink, tries: $tries)->serve();
 - A `StepDefinition` is a step a context defines: its `StepKeyword` (`Given`, `When`, `Then`), its
   pattern as Behat lists it, the pattern split into `parts` (text as written, and `Placeholder`s:
   a Turnip placeholder's value is put in quotes when it needs them, a regex group's is written as
-  it is), and the `StepArgument` it takes (`Table`, `Text`), if any.
+  it is), the `StepArgument` it takes (`Table`, `Text`), if any, and its group: the part of the
+  tests defining it (a context's name), for the picker, if the tool says.
 - A `ScenarioStep` is a line of a scenario: its keyword (an `And` takes the one before it), its
   text, the definition it matches (null: none does), its values in the order of the placeholders,
   and its table's rows or its text block's text.
-- A `TryResult` says whether the try passed, Behat's output, and the `Document`s it kept: its runs
-  (`turnout.trace/1`) and the pipelines they ran on (`turnout.pipeline/1`).
+- A `TryResult` says whether the try passed, Behat's output, the `Document`s it kept (its runs,
+  `turnout.trace/1`, and the pipelines they ran on, `turnout.pipeline/1`), and each step's
+  `StepOutcome` (`Passed`, `Failed`, `Skipped`, `Undefined`, `Pending`) in order, if the tool can
+  tell: without them the viewer says only whether the scenario passed.
 
 `InMemoryTries` is one without Behat, for tests: the steps and the scenarios given, and a try
 passing (keeping the documents given) when its every line matches a step given.

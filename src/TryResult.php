@@ -13,11 +13,14 @@ final readonly class TryResult
      * @param string $output Behat's output, as it gave it
      * @param list<Document> $documents the runs the try kept (`turnout.trace/1`), and the
      *     documents of the pipelines they ran on (`turnout.pipeline/1`)
+     * @param list<StepOutcome> $steps how each step went, in the try's order; empty when the
+     *     tool can't tell (the viewer then says only whether the scenario passed)
      */
     public function __construct(
         public bool $passed,
         public string $output,
         public array $documents = [],
+        public array $steps = [],
     ) {
     }
 }
