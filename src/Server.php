@@ -258,8 +258,9 @@ final readonly class Server
         }
         try {
             $data = json_decode($body, true);
-        } catch (JsonException $exception) {
-            return Answer::json(400, ['error' => "not JSON: {$exception->getMessage()}"]);
+        } catch (JsonException) {
+            // PHP's own message changes from one version to the next
+            return Answer::json(400, ['error' => 'the body is not JSON']);
         }
         $data = is_array($data) ? $data : [];
 

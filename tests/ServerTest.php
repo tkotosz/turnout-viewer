@@ -678,7 +678,7 @@ final class ServerTest extends TestCase
             )->status,
         );
         self::assertEquals(
-            Answer::json(400, ['error' => 'not JSON: Syntax error']),
+            Answer::json(400, ['error' => 'the body is not JSON']),
             self::post($server, '/api/scratch', 'code=1'),
         );
     }

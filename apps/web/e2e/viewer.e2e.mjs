@@ -904,8 +904,15 @@ async function runAPieceOfCode() {
     await deep.locator('xpath=preceding-sibling::*[contains(@class, "sf-dump-toggle")][1]').click();
     const after = await deep.getAttribute('class');
     check(before !== after, "var-dumper's own script folds and unfolds the values in the frame");
-    const box = await page.locator('.scratch-dump').boundingBox();
-    const shown = await frame.locator('body').evaluate((body) => body.getBoundingClientRect().height);
+    // the frame follows what it shows (laid out, folded, unfolded): given a moment to settle
+    let box = null;
+    let shown = null;
+    for (let waited = 0; waited < 5000; waited += 100) {
+      box = await page.locator('.scratch-dump').boundingBox();
+      shown = await frame.locator('body').evaluate((body) => body.getBoundingClientRect().height);
+      if (box !== null && Math.abs(box.height - 2 - shown) <= 20) break;
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
     check(
       box !== null && Math.abs(box.height - 2 - shown) <= 20,
       `the frame is as tall as the result (${box?.height} for ${shown})`,

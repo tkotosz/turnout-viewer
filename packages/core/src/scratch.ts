@@ -70,7 +70,11 @@ ${html}
     var scrollbar = document.documentElement.scrollWidth > window.innerWidth ? 16 : 0;
     parent.postMessage({ scratchHeight: Math.ceil(document.body.getBoundingClientRect().height) + scrollbar }, '*');
   };
-  new ResizeObserver(tell).observe(document.body);
+  // every change of size (var-dumper's script laying the dump out, a value folded or unfolded)
+  var observer = new ResizeObserver(tell);
+  observer.observe(document.body);
+  observer.observe(document.documentElement);
+  window.addEventListener('load', tell);
   tell();
 })();
 </script>
