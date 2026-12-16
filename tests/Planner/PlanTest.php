@@ -6,8 +6,10 @@ namespace Turnout\Viewer\Tests\Planner;
 
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Turnout\Viewer\Planner\Field;
 use Turnout\Viewer\Planner\InvalidPlan;
 use Turnout\Viewer\Planner\NewComponent;
+use Turnout\Viewer\Planner\NewType;
 use Turnout\Viewer\Planner\Plan;
 use Turnout\Viewer\Planner\PlanPart;
 use Turnout\Viewer\Planner\PlanStage;
@@ -68,6 +70,42 @@ final class PlanTest extends TestCase
         $plan = Plan::of(['name' => 'P', 'class' => 'Shop\\P', 'inputType' => 'string', 'stages' => []]);
 
         self::assertSame([], $plan->components);
+        self::assertSame([], $plan->types);
+        self::assertFalse($plan->tests);
+    }
+
+    public function testReadsThePlansNewTypesAndWhetherItsTestStubsAreWritten(): void
+    {
+        $plan = Plan::of([
+            'name' => 'P',
+            'class' => 'Shop\\P',
+            'inputType' => 'Shop\\Asked',
+            'stages' => [],
+            'types' => [
+                ['class' => '\\Shop\\Asked', 'kind' => 'data', 'fields' => [
+                    ['name' => 'who', 'type' => ' string '],
+                    ['name' => 'items', 'type' => 'list<Shop\\Item>'],
+                ]],
+                ['class' => 'Shop\\Refused', 'kind' => 'error'],
+            ],
+            'tests' => true,
+        ]);
+
+        self::assertEquals(
+            [
+                new NewType('Shop\\Asked', 'data', [
+                    new Field('who', 'string'),
+                    new Field('items', 'list<Shop\\Item>'),
+                ]),
+                new NewType('Shop\\Refused', 'error', []),
+            ],
+            $plan->types,
+        );
+        self::assertTrue($plan->tests);
+        self::assertSame($plan->types[0], $plan->type('Shop\\Asked'));
+        self::assertNull($plan->type('Shop\\Other'));
+        self::assertFalse($plan->types[0]->isError());
+        self::assertTrue($plan->types[1]->isError());
     }
 
     /** @return iterable<string, array{mixed, string}> */
@@ -142,6 +180,30 @@ final class PlanTest extends TestCase
         yield 'a new component of another kind' => [
             [...$plan, 'components' => [[...$component, 'kind' => 'pipeline']]],
             'the new component Shop\\C: a new component is a step, a tee or a handler, not "pipeline"',
+        ];
+        $type = ['class' => 'Shop\\T', 'kind' => 'data'];
+        yield 'a new type of another kind' => [
+            [...$plan, 'types' => [[...$type, 'kind' => 'enum']]],
+            'the new type Shop\\T: a new type is a data class or a domain error, not "enum"',
+        ];
+        yield 'a field that is no name' => [
+            [...$plan, 'types' => [[...$type, 'fields' => [['name' => '$who', 'type' => 'string']]]]],
+            'the new type Shop\\T: "$who" is not a field\'s name',
+        ];
+        yield 'a field named this' => [
+            [...$plan, 'types' => [[...$type, 'fields' => [['name' => 'this', 'type' => 'string']]]]],
+            'the new type Shop\\T: "this" is not a field\'s name',
+        ];
+        yield 'a field of no type' => [
+            [...$plan, 'types' => [[...$type, 'fields' => [['name' => 'who', 'type' => 'a */']]]]],
+            'the field who of the new type Shop\\T: type is not a type: "a */"',
+        ];
+        yield 'two fields of one name' => [
+            [...$plan, 'types' => [[...$type, 'fields' => [
+                ['name' => 'who', 'type' => 'string'],
+                ['name' => 'who', 'type' => 'int'],
+            ]]]],
+            'the new type Shop\\T: two fields have the same name',
         ];
         yield 'a new component giving no type' => [
             [...$plan, 'components' => [[...$component, 'value' => [7]]]],

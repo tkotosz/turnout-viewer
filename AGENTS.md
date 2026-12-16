@@ -9,8 +9,9 @@ See `README.md` for what it is, how to start it, and how to build and test it.
   itself: trying a scenario is a tool's, given as `Tries` (none: no Try button), and so is running a
   piece of code, given as a `Scratchpad` (none: no scratchpad).
 - The planner (`apps/planner`, `src/Planner`, `vendor/bin/turnout-planner`) is the one part that
-  writes code: a new pipeline's class and its new components', once, never over a file that is
-  there. It works out the rails in the browser only to guide (`apps/planner/src/rails.ts`, as the
+  writes code: a new pipeline's class, its new components' and new types', and its test stubs,
+  once, never over a file that is there (the one file it adds to is a project's `behat.php`: a new
+  use case's context). It works out the rails in the browser only to guide (`apps/planner/src/rails.ts`, as the
   library's export does); PHPStan, run on what it writes, has the last word. Development only:
   127.0.0.1, its own page, refused when the project's `APP_ENV` is `prod`.
 - It is a Composer package (`tkotosz/turnout-viewer`) carrying its build: `dist/` is committed, and

@@ -265,3 +265,46 @@
   color: #2a1f05;
   background: var(--example);
 }
+
+/* ---- new types, test stubs ---- */
+
+.type-field {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 6px;
+  margin-bottom: 6px;
+}
+
+.type-field .field {
+  margin: 4px 0;
+}
+
+.new-types ul {
+  padding-left: 0;
+  list-style: none;
+}
+
+.new-types li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 6px 0;
+}
+
+.new-types code {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.error-type {
+  color: var(--bad);
+}
+
+.test-stubs ul.hint {
+  padding-left: 18px;
+}
+
+.generated .notes {
+  padding-left: 18px;
+  color: var(--muted);
+}

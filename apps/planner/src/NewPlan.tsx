@@ -63,7 +63,15 @@ export function NewPlan({
           event.preventDefault();
           if (wrong === null) {
             setProblem(
-              onStart({ name: name.trim(), class: chosen, inputType: inputType.trim(), stages: [], components: [] }),
+              onStart({
+                name: name.trim(),
+                class: chosen,
+                inputType: inputType.trim(),
+                stages: [],
+                components: [],
+                types: [],
+                tests: true,
+              }),
             );
           }
         }}

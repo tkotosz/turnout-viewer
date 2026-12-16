@@ -12,8 +12,9 @@ use function Safe\json_decode;
 use function Safe\preg_match;
 
 /**
- * A project to plan pipelines in: its folder, and its own Composer namespaces (its composer.json's
- * `autoload.psr-4`), where its classes are found and new ones written.
+ * A project to plan pipelines in: its folder, its own Composer namespaces (its composer.json's
+ * `autoload.psr-4`), where its classes are found and new ones written, and its tests' namespaces
+ * (`autoload-dev.psr-4`), where test stubs are written.
  */
 final readonly class Project
 {
@@ -24,8 +25,9 @@ final readonly class Project
      * @param string $root its folder, a whole path
      * @param array<string, list<string>> $namespaces each namespace (`Shop\`) and its folders,
      *     relative to the root, without a trailing `/`
+     * @param array<string, list<string>> $testNamespaces the same for its tests (`Shop\Tests\`)
      */
-    private function __construct(public string $root, public array $namespaces)
+    private function __construct(public string $root, public array $namespaces, public array $testNamespaces = [])
     {
     }
 
@@ -42,9 +44,23 @@ final readonly class Project
         } catch (FilesystemException | JsonException) {
             return "$file is not JSON";
         }
-        $psr4 = is_array($composer) && is_array($composer['autoload'] ?? null)
-            ? $composer['autoload']['psr-4'] ?? null
-            : null;
+        $composer = is_array($composer) ? $composer : [];
+        $namespaces = self::psr4($composer['autoload'] ?? null);
+        if ($namespaces === []) {
+            return "$file names no namespaces of its own (autoload.psr-4): there is nothing to plan with";
+        }
+
+        return new self($root, $namespaces, self::psr4($composer['autoload-dev'] ?? null));
+    }
+
+    /**
+     * The namespaces of an `autoload` (or `autoload-dev`) section: each prefix and its folders.
+     *
+     * @return array<string, list<string>>
+     */
+    private static function psr4(mixed $autoload): array
+    {
+        $psr4 = is_array($autoload) ? $autoload['psr-4'] ?? null : null;
         $namespaces = [];
         foreach (is_array($psr4) ? $psr4 : [] as $prefix => $folders) {
             $folders = array_values(array_filter(is_array($folders) ? $folders : [$folders], is_string(...)));
@@ -55,11 +71,8 @@ final readonly class Project
                 );
             }
         }
-        if ($namespaces === []) {
-            return "$file names no namespaces of its own (autoload.psr-4): there is nothing to plan with";
-        }
 
-        return new self($root, $namespaces);
+        return $namespaces;
     }
 
     /**
@@ -68,8 +81,29 @@ final readonly class Project
      */
     public function fileOf(string $class): ?string
     {
+        return self::fileIn($class, $this->namespaces);
+    }
+
+    /** The file of a class of the tests, by the tests' namespaces, as `fileOf()` finds one of the code. */
+    public function testFileOf(string $class): ?string
+    {
+        return self::fileIn($class, $this->testNamespaces);
+    }
+
+    /**
+     * The tests' namespace (the first of `autoload-dev.psr-4`, `Shop\Tests\`), or null when the
+     * project names none.
+     */
+    public function testsNamespace(): ?string
+    {
+        return array_key_first($this->testNamespaces);
+    }
+
+    /** @param array<string, list<string>> $namespaces */
+    private static function fileIn(string $class, array $namespaces): ?string
+    {
         $found = null;
-        foreach ($this->namespaces as $prefix => $folders) {
+        foreach ($namespaces as $prefix => $folders) {
             if (str_starts_with($class, $prefix) && ($found === null || strlen($prefix) > strlen($found))) {
                 $found = $prefix;
             }
@@ -77,7 +111,7 @@ final readonly class Project
         if ($found === null) {
             return null;
         }
-        $folder = $this->namespaces[$found][0] ?? '.';
+        $folder = $namespaces[$found][0] ?? '.';
         $path = str_replace('\\', '/', substr($class, strlen($found))) . '.php';
 
         return $folder === '.' ? $path : "$folder/$path";

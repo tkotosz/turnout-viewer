@@ -6,14 +6,17 @@ namespace Turnout\Viewer\Planner;
 
 /**
  * A plan as the planner's page sends it to be written as code: the pipeline's name, the class it
- * goes in, the type it takes, its stages, and the new components it places (classes to write).
- * Types are as written in PHP, classes by their full names.
+ * goes in, the type it takes, its stages, the new components it places and the new types it
+ * defines (classes to write), and whether its test stubs are written too. Types are as written in
+ * PHP, classes by their full names.
  */
 final readonly class Plan
 {
     /**
      * @param list<PlanStage> $stages
      * @param list<NewComponent> $components
+     * @param list<NewType> $types
+     * @param bool $tests whether its test stubs are written (`TestStubs`)
      */
     public function __construct(
         public string $name,
@@ -21,6 +24,8 @@ final readonly class Plan
         public string $inputType,
         public array $stages,
         public array $components,
+        public array $types = [],
+        public bool $tests = false,
     ) {
     }
 
@@ -36,7 +41,21 @@ final readonly class Plan
             Read::type($data, 'inputType', 'the plan'),
             array_map(PlanStage::of(...), Read::list($data, 'stages', 'the plan')),
             array_map(NewComponent::of(...), Read::list($data, 'components', 'the plan', optional: true)),
+            array_map(NewType::of(...), Read::list($data, 'types', 'the plan', optional: true)),
+            ($data['tests'] ?? false) === true,
         );
+    }
+
+    /** The new type of the plan with this name, or null. */
+    public function type(string $class): ?NewType
+    {
+        foreach ($this->types as $type) {
+            if ($type->class === $class) {
+                return $type;
+            }
+        }
+
+        return null;
     }
 
     /**

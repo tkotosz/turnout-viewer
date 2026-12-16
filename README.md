@@ -342,15 +342,33 @@ line of `.env`, then of `.env.local`; `prod` when there is a `.env` naming none.
   its value joins the value. A step whose input does not take the rail's value is marked on its chip
   (⚠), and so is a handler that takes no error the rail carries. This guides; PHPStan has the last
   word.
+- **A new type**, from the plan's panel ("New type…"): a data class or a domain error, its name, its
+  fields (a name and a type each, in order) and its namespace (the plan's `Data` or `Error`
+  namespace at first; the folder it goes in shown). From then on it is a class like the project's:
+  offered in every type field, a domain error among a new component's errors and on the error
+  rail. It is listed in the plan's panel, and can be removed while the plan names it nowhere.
 - **A new component** is given its name and kind (a step, a tee, an error handler), the type it
   takes (the rail's value, or for a handler the errors on the rail, at first), the value it gives,
   the domain errors it gives (the project's, or others written), whether it is `#[NoThrow]`, and
   its namespace (the plan's `Component` namespace at first; the folder it goes in shown). It is
   placed at once and listed in the palette, under **New in this plan**. Types are the project's
   classes and PHP's own, written with their full names (`list<Shop\Domain\Item>`, `?string`).
-- **Generate** writes the pipeline's class and each new component's that the plan places, and
-  removes the draft. It never overwrites: when a class is there already, nothing is written and the
-  panel says which. Then the project's own tools run on the new files, when it has them:
+- **Test stubs**, written by Generate unless "Write test stubs" is unticked, as far as the project
+  allows them (the panel says which, and why not the others):
+  - for a use case (a class named as its namespace's last part, `Shop\Application\PlaceOrder\PlaceOrder`)
+    in a project with a `behat.php` and a `LastResult` in its tests' `Application` namespace (the
+    Turnout skeleton's layout): its feature (`features/place_order.feature`: a title, an empty
+    "Rules:", one scenario to fill) and its context (`<tests>\Application\PlaceOrderContext`), whose
+    `When` runs the use case on its input made from the step's words (`place order with :items`)
+    into `LastResult`, the context added to `behat.php`'s `withContexts(…)`. An input the words
+    cannot give (a class or a list among its parameters) is left to be made by hand: the step
+    throws until it is;
+  - for each new component, in a project with PHPUnit and a tests' namespace
+    (`autoload-dev.psr-4`): a unit test marked incomplete, in the tests' `Unit` namespace as the
+    component's (a last `Component` left out).
+- **Generate** writes the pipeline's class, each new component's that the plan places, each new
+  type's and the test stubs, and removes the draft. It never overwrites: when a class or a file is
+  there already, nothing is written and the panel says which. Then the project's own tools run on the new files, when it has them:
   `vendor/bin/phpcbf` (with its PHPCS configuration), then `vendor/bin/phpstan analyse`. PHPStan's
   errors are shown on the chips, by file and line (one in a new component's file on the chips
   naming it); the files stay written for the developer to fix.
@@ -387,6 +405,23 @@ attribute: its stub's throw is then reported by PHPStan until it is written, whi
 A pipeline's or a part's input that is not a class is written as a `Type` (`Type::string()`,
 `Type::listOf(Item::class)`, `Type::nullable(…)`).
 
+A new type is written as the project's own are, its fields promoted in a `#[NoThrow]` constructor:
+
+```php
+final readonly class Printed
+{
+    /** @param positive-int $copies */
+    #[NoThrow]
+    public function __construct(public Receipt $receipt, public int $copies)
+    {
+    }
+}
+
+final readonly class PrinterOffline implements DomainError
+{
+}
+```
+
 ## Its parts
 
 - `src/`, `bin/`: the PHP package. `bin/turnout-viewer` starts PHP's built-in server with
@@ -415,7 +450,8 @@ A pipeline's or a part's input that is not a class is written as a `Type` (`Type
 - `src/Planner`, `bin/turnout-planner`, `bin/planner-router.php`: the planner's server
   (`PlannerServer`, PHP's built-in server started by `Planner::start()`): the project (`Project`: its
   namespaces, its `APP_ENV`), the palette (`Palette`), the drafts (`Drafts`), a plan as the page
-  sends it (`Plan`) written as code (`Code`) by `Generator`, which runs the project's tools. It
+  sends it (`Plan`, its new components and types) written as code (`Code`), with its test stubs
+  (`TestStubs`), by `Generator`, which runs the project's tools. It
   answers `api/project`, `api/palette`, `api/drafts`, `api/draft?name=…`, `POST api/draft`,
   `POST api/draft/remove` and `POST api/generate`.
 - `apps/planner`: the planner's React app, built into `dist/planner/`, drawing the viewer's board

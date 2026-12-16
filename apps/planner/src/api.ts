@@ -26,6 +26,17 @@ export interface Project {
   root: string;
   /** each namespace prefix (`Shop\`) and its folders, relative to the project */
   namespaces: Record<string, string[]>;
+  /** what it has for test stubs */
+  tests: {
+    /** its tests' namespace (`Shop\Tests\`), autoload-dev's first */
+    namespace: string | null;
+    /** its tests' namespaces and their folders */
+    folders: Record<string, string[]>;
+    /** a behat.php and a LastResult: a use case's feature and context */
+    behat: boolean;
+    /** PHPUnit: a unit test for each new component */
+    phpunit: boolean;
+  };
 }
 
 export interface Saved {
@@ -48,6 +59,10 @@ export interface Generated {
   problems: Problem[];
   /** the line each stage is written at in the pipeline's file, by its id */
   lines: Record<string, number>;
+  /** the test stubs written, relative to the project */
+  tests: string[];
+  /** a stub not written and why; behat.php added to */
+  notes: string[];
 }
 
 export const api = {

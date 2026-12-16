@@ -24,7 +24,8 @@ use function Safe\preg_match;
  * The planner, served by PHP's built-in server on a project: its build (`dist/planner/`) for every
  * address that is not a file of it, and what the planner asks:
  *
- * - GET /api/project: the project's folder and namespaces (`{root, namespaces}`);
+ * - GET /api/project: the project's folder and namespaces, and what it has for test stubs
+ *   (`{root, namespaces, tests: {namespace, folders, behat, phpunit}}`);
  * - GET /api/palette: its components and pipelines, the classes found and named (`Palette`), and
  *   the classes that could not be read;
  * - GET /api/drafts: the drafts, the one saved last first;
@@ -33,8 +34,9 @@ use function Safe\preg_match;
  * - POST /api/draft/remove, `{"name": …}`: removes it;
  * - POST /api/generate, `{"name": …, "plan": {…}, "value": […], "errors": […]}`: the plan written
  *   as code (`Generator`), then its draft removed: the files written (`{class, file}`), the tools run, PHPStan's
- *   errors by file and line, and the line of each stage in the pipeline's file; 409 when nothing
- *   was written (a class is there already), 422 for a plan that cannot be written.
+ *   errors by file and line, the line of each stage in the pipeline's file, the test stubs written
+ *   and notes; 409 when nothing was written (a class or a file is there already), 422 for a plan
+ *   that cannot be written.
  *
  * It writes files and runs the project's tools, so it answers only its own page, on 127.0.0.1 or
  * localhost, a POST only with a JSON body; and nothing at all in a project whose `APP_ENV` is
@@ -99,6 +101,7 @@ final readonly class PlannerServer
                 '/api/project' => Answer::json(200, [
                     'root' => $this->project->root,
                     'namespaces' => $this->project->namespaces,
+                    'tests' => $this->tests(),
                 ]),
                 '/api/palette' => $this->palette(),
                 '/api/drafts' => Answer::json(200, $this->drafts->saved()),
@@ -167,6 +170,27 @@ final readonly class PlannerServer
         } catch (Throwable $exception) {
             return Answer::json(500, ['error' => $exception->getMessage()]);
         }
+    }
+
+    /**
+     * What the project has for test stubs: its tests' namespace and folders, a `behat.php` with a
+     * `LastResult` (a use case's feature and context), PHPUnit (a unit test for each new component).
+     *
+     * @return array{namespace: ?string, folders: array<string, list<string>>, behat: bool, phpunit: bool}
+     */
+    private function tests(): array
+    {
+        $namespace = $this->project->testsNamespace();
+        $lastResult = $namespace === null ? null : $this->project->testFileOf("{$namespace}Application\\LastResult");
+
+        return [
+            'namespace' => $namespace,
+            'folders' => $this->project->testNamespaces,
+            'behat' => is_file("{$this->project->root}/behat.php")
+                && $lastResult !== null
+                && is_file("{$this->project->root}/$lastResult"),
+            'phpunit' => is_file("{$this->project->root}/vendor/bin/phpunit"),
+        ];
     }
 
     private function palette(): Answer
@@ -249,6 +273,8 @@ final readonly class PlannerServer
             ),
             // an object in JSON, also when empty
             'lines' => (object) $generated->lines,
+            'tests' => $generated->tests,
+            'notes' => $generated->notes,
         ]);
     }
 

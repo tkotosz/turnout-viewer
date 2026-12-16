@@ -7,6 +7,7 @@ namespace Turnout\Viewer\Planner;
 use LogicException;
 use Tkotosz\NoThrow\NoThrow;
 use Tkotosz\Types\Type;
+use Turnout\Pipeline\DomainError;
 use Turnout\Pipeline\Pipeline;
 
 use function Safe\preg_match;
@@ -14,8 +15,9 @@ use function Safe\preg_match;
 /**
  * A plan written as PHP: the class making its pipeline (`__invoke()` returning `Pipeline::for(…)`
  * and its stages, steps named by class, with the `@return Pipeline<In, Out, Errors>` its rails
- * give), and an empty class for each new component (`final readonly`, its `__invoke()` typed as
- * given, throwing `LogicException('Not implemented yet')`), its imports sorted, as PSR-12 writes it.
+ * give), an empty class for each new component (`final readonly`, its `__invoke()` typed as
+ * given, throwing `LogicException('Not implemented yet')`), and each new type (`final readonly`,
+ * its fields promoted in its constructor), its imports sorted, as PSR-12 writes it.
  */
 final class Code
 {
@@ -99,11 +101,11 @@ final class Code
         $returns = self::native($imports, $gives);
         $tags = [];
         $written = $imports->type(implode('|', $input));
-        if ($written !== $takes) {
+        if (!self::says($takes, $written)) {
             $tags[] = "@param $written \$$parameter";
         }
         $written = $imports->type(implode('|', $gives));
-        if ($written !== $returns) {
+        if (!self::says($returns, $written)) {
             $tags[] = "@return $written";
         }
         $logic = $imports->name(LogicException::class);
@@ -125,6 +127,50 @@ final class Code
             '}',
             '',
         ]);
+    }
+
+    /**
+     * A new type's class: its fields promoted in a `#[NoThrow]` constructor (none: no constructor),
+     * a domain error implementing `DomainError`.
+     */
+    public static function type(NewType $type): string
+    {
+        $imports = new Imports(TypeText::namespaceOf($type->class), TypeText::short($type->class));
+        $implements = $type->isError() ? ' implements ' . $imports->name(DomainError::class) : '';
+        $body = [];
+        if ($type->fields !== []) {
+            $tags = [];
+            $parameters = [];
+            foreach ($type->fields as $field) {
+                $parts = TypeText::parts($field->type);
+                $native = self::native($imports, $parts);
+                $written = $imports->type(implode('|', $parts));
+                if (!self::says($native, $written)) {
+                    $tags[] = "@param $written \$$field->name";
+                }
+                $parameters[] = "public $native \$$field->name";
+            }
+            $doc = match (count($tags)) {
+                0 => [],
+                1 => ["    /** $tags[0] */"],
+                default => [
+                    '    /**',
+                    ...array_map(static fn (string $tag): string => "     * $tag", $tags),
+                    '     */',
+                ],
+            };
+            $line = '    public function __construct(' . implode(', ', $parameters) . ')';
+            $signature = strlen($line) <= self::WIDTH ? [$line, '    {'] : [
+                '    public function __construct(',
+                ...array_map(static fn (string $parameter): string => "        $parameter,", $parameters),
+                '    ) {',
+            ];
+            $body = [...$doc, '    #[' . $imports->name(NoThrow::class) . ']', ...$signature, '    }'];
+        }
+        $head = self::head($type->class, $imports);
+        $head[count($head) - 1] .= $implements;
+
+        return implode("\n", [...$head, '{', ...$body, '}', '']);
     }
 
     /**
@@ -279,8 +325,26 @@ final class Code
             };
         }
         $native = array_values(array_unique($native));
+        $others = array_values(array_diff($native, ['null']));
+        if (count($native) === 2 && count($others) === 1) {
+            // one type or null: `?string`
+            return "?$others[0]";
+        }
 
         return in_array('mixed', $native, true) ? 'mixed' : implode('|', $native);
+    }
+
+    /** Whether a native type says all a type as written does (`?string` says `string|null`): no PHPDoc needed. */
+    private static function says(string $native, string $written): bool
+    {
+        $parts = static function (string $type): array {
+            $parts = TypeText::parts($type);
+            sort($parts);
+
+            return $parts;
+        };
+
+        return $parts($native) === $parts($written);
     }
 
     /**

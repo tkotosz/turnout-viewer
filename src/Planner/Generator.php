@@ -16,11 +16,13 @@ use function Safe\tempnam;
 use function Safe\unlink;
 
 /**
- * Generating: a plan written as code into the project, the pipeline's class and each new
- * component's that its stages name, in the files its namespaces give. It never overwrites: when a
- * class is there already, nothing is written. Then the project's own tools on the new files, when
- * it has them: `vendor/bin/phpcbf` (with its PHPCS configuration), then `vendor/bin/phpstan`, whose errors are
- * given back by file and line; the files stay written for the developer to fix.
+ * Generating: a plan written as code into the project, the pipeline's class, each new component's
+ * that its stages name and each new type's, in the files its namespaces give, and its test stubs
+ * when it asks for them (`TestStubs`). It never overwrites: when a class or a file is there
+ * already, nothing is written (the one file it adds to is `behat.php`: a use case's context). Then
+ * the project's own tools on the new files, when it has them: `vendor/bin/phpcbf` (with its PHPCS
+ * configuration), then `vendor/bin/phpstan`, whose errors are given back by file and line; the
+ * files stay written for the developer to fix.
  */
 final readonly class Generator
 {
@@ -40,10 +42,15 @@ final readonly class Generator
         $named = $plan->classesNamed();
         $written = Code::pipeline($plan, $value, $errors);
         $files = [$plan->class => $written->code];
+        $components = [];
         foreach ($plan->components as $component) {
             if (in_array($component->class, $named, true)) {
                 $files[$component->class] = Code::component($component);
+                $components[] = $component->class;
             }
+        }
+        foreach ($plan->types as $type) {
+            $files[$type->class] = Code::type($type);
         }
         $paths = [];
         foreach (array_keys($files) as $class) {
@@ -57,15 +64,29 @@ final readonly class Generator
             }
             $paths[$class] = $path;
         }
-        foreach ($files as $class => $code) {
-            $file = $this->project->root . '/' . $paths[$class];
-            if (!is_dir(dirname($file))) {
-                mkdir(dirname($file), recursive: true);
+        $stubs = TestStubs::of($plan, $this->project, $components);
+        foreach (array_keys($stubs->files) as $path) {
+            if (is_file($this->project->root . "/$path")) {
+                return "$path is there already: the planner never overwrites a file, so nothing was written";
             }
-            file_put_contents($file, $code);
+        }
+        foreach ($files as $class => $code) {
+            $this->write($paths[$class], $code);
+        }
+        foreach ($stubs->files as $path => $code) {
+            $this->write($path, $code);
+        }
+        $notes = $stubs->notes;
+        if ($stubs->behat !== null) {
+            file_put_contents($this->project->root . '/behat.php', $stubs->behat);
+            $notes[] = 'behat.php: the use case\'s context added to its contexts';
         }
         $files = $paths;
-        $paths = array_values($paths);
+        $tests = array_map(strval(...), array_keys($stubs->files));
+        $paths = [
+            ...array_values($paths),
+            ...array_values(array_filter($tests, static fn (string $path): bool => str_ends_with($path, '.php'))),
+        ];
         $tools = [];
         $problems = [];
         if (is_file($this->project->root . '/vendor/bin/phpcbf') && $this->hasCodeStyle()) {
@@ -85,7 +106,21 @@ final readonly class Generator
             ]));
         }
 
-        return new Generated($files, $tools, $problems, $written->lines);
+        return new Generated($files, $tools, $problems, $written->lines, $tests, $notes);
+    }
+
+    /**
+     * A new file of the project, its folder made when there is none.
+     *
+     * @throws FilesystemException
+     */
+    private function write(string $path, string $code): void
+    {
+        $file = $this->project->root . "/$path";
+        if (!is_dir(dirname($file))) {
+            mkdir(dirname($file), recursive: true);
+        }
+        file_put_contents($file, $code);
     }
 
     /** Whether the project says its code style (a PHPCS configuration): without one, phpcbf would apply its own. */
