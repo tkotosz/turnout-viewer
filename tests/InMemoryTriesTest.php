@@ -12,6 +12,7 @@ use Turnout\Viewer\ScenarioStep;
 use Turnout\Viewer\StepArgument;
 use Turnout\Viewer\StepDefinition;
 use Turnout\Viewer\StepKeyword;
+use Turnout\Viewer\StepOutcome;
 use Turnout\Viewer\TryResult;
 
 final class InMemoryTriesTest extends TestCase
@@ -37,7 +38,12 @@ final class InMemoryTriesTest extends TestCase
             . "When someone writes:\n  \"\"\"\nGiven nothing\n  \"\"\"";
 
         self::assertEquals(
-            new TryResult(true, "1 scenario (1 passed)\n5 steps (5 passed)\n", $kept),
+            new TryResult(
+                true,
+                "1 scenario (1 passed)\n5 steps (5 passed)\n",
+                $kept,
+                array_fill(0, 5, StepOutcome::Passed),
+            ),
             $tries->run($steps),
         );
         self::assertSame([$steps], $tries->tried());
@@ -53,6 +59,7 @@ final class InMemoryTriesTest extends TestCase
                 false,
                 "1 scenario (1 undefined)\n4 steps (2 undefined)\n\n"
                     . "undefined: Given ada has visited 2 or 3 times\nundefined: When ada leaves\n",
+                steps: [StepOutcome::Undefined, StepOutcome::Skipped, StepOutcome::Undefined, StepOutcome::Skipped],
             ),
             $tries->run(
                 "Given ada has visited 2 or 3 times\nGiven ada has visited 1 times\nWhen ada leaves\nWhen ada visits",

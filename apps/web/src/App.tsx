@@ -107,28 +107,37 @@ function brokenShownAtFirst(): boolean {
   return window.localStorage.getItem('turnout-viewer.broken') !== 'hidden';
 }
 
-/** The panel's width: what it was dragged to last in this browser, or the usual. */
-const PANEL_WIDTH = 300;
-function panelWidthAtFirst(): number {
-  const kept = Number(window.localStorage.getItem('turnout-viewer.panel'));
+/** A side panel: where its width is kept in this browser, and its usual width. */
+interface Side {
+  key: string;
+  usual: number;
+  /** the edge dragged: the right panel's left edge, or the left panel's right edge */
+  edge: 'left' | 'right';
+}
+const PANEL: Side = { key: 'turnout-viewer.panel', usual: 300, edge: 'left' };
+const TRY_PANEL: Side = { key: 'turnout-viewer.try-panel', usual: 400, edge: 'right' };
 
-  return Number.isFinite(kept) && kept >= 240 ? kept : PANEL_WIDTH;
+/** A panel's width: what it was dragged to last in this browser, or the usual. */
+function widthAtFirst(side: Side): number {
+  const kept = Number(window.localStorage.getItem(side.key));
+
+  return Number.isFinite(kept) && kept >= 240 ? kept : side.usual;
 }
 
 /**
- * The panel's left edge: dragged, the panel wider or narrower (kept in this browser);
- * double-clicked, back to the usual width.
+ * A side panel's inner edge: dragged, the panel wider or narrower (kept in this browser);
+ * double-clicked, back to its usual width.
  */
-function PanelEdge({ width, onWidth }: { width: number; onWidth: (width: number) => void }) {
+function PanelEdge({ side, width, onWidth }: { side: Side; width: number; onWidth: (width: number) => void }) {
   const set = (to: number): void => {
     const next = Math.round(Math.max(240, Math.min(window.innerWidth - 320, to)));
-    window.localStorage.setItem('turnout-viewer.panel', String(next));
+    window.localStorage.setItem(side.key, String(next));
     onWidth(next);
   };
 
   return (
     <div
-      className="panel-edge"
+      className={`panel-edge ${side.edge}`}
       role="separator"
       aria-orientation="vertical"
       aria-label="Drag to resize the panel; double-click for its usual width"
@@ -136,7 +145,8 @@ function PanelEdge({ width, onWidth }: { width: number; onWidth: (width: number)
       onPointerDown={(event) => {
         const start = { x: event.clientX, width };
         event.currentTarget.setPointerCapture(event.pointerId);
-        const move = (e: globalThis.PointerEvent): void => set(start.width + (start.x - e.clientX));
+        const move = (e: globalThis.PointerEvent): void =>
+          set(start.width + (side.edge === 'left' ? start.x - e.clientX : e.clientX - start.x));
         const up = (): void => {
           window.removeEventListener('pointermove', move);
           window.removeEventListener('pointerup', up);
@@ -144,7 +154,7 @@ function PanelEdge({ width, onWidth }: { width: number; onWidth: (width: number)
         window.addEventListener('pointermove', move);
         window.addEventListener('pointerup', up);
       }}
-      onDoubleClick={() => set(PANEL_WIDTH)}
+      onDoubleClick={() => set(side.usual)}
     />
   );
 }
@@ -415,7 +425,8 @@ export function App() {
     go({ ...place, path: keys ?? along?.keys ?? [], chip: null, wire: null, step: at }, 'replace');
   };
 
-  const [panelWidth, setPanelWidth] = useState<number>(panelWidthAtFirst);
+  const [panelWidth, setPanelWidth] = useState<number>(() => widthAtFirst(PANEL));
+  const [tryWidth, setTryWidth] = useState<number>(() => widthAtFirst(TRY_PANEL));
   const depth = boards.length;
   useEffect(() => {
     const onKey = (event: KeyboardEvent): void => {
@@ -595,12 +606,16 @@ export function App() {
       )}
       <main className="work">
         {tries.offered === true && tries.open && (
-          <TryPanel
-            tries={tries}
-            replaying={tried ? (trace?.id ?? null) : null}
-            onRun={runTry}
-            onReplay={replayTried}
-          />
+          <>
+            <TryPanel
+              tries={tries}
+              width={tryWidth}
+              replaying={tried ? (trace?.id ?? null) : null}
+              onRun={runTry}
+              onReplay={replayTried}
+            />
+            <PanelEdge side={TRY_PANEL} width={tryWidth} onWidth={setTryWidth} />
+          </>
         )}
         <div className="stage">
           {loaded.state === 'failed' && <p className="empty problem">{loaded.error}</p>}
@@ -621,7 +636,7 @@ export function App() {
             />
           )}
         </div>
-        {board !== undefined && <PanelEdge width={panelWidth} onWidth={setPanelWidth} />}
+        {board !== undefined && <PanelEdge side={PANEL} width={panelWidth} onWidth={setPanelWidth} />}
         {board !== undefined && (
           <Panel
             width={panelWidth}

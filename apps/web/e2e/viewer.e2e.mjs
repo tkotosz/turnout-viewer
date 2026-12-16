@@ -240,14 +240,14 @@ try {
       (await page.locator('.panel .type-card .fields').first().textContent()).includes('email: string'),
     "the Input's type in the panel: what it is, its fields",
   );
-  const edge = await page.locator('.panel-edge').boundingBox();
+  const edge = await page.locator('.panel-edge.left').boundingBox();
   const narrow = (await page.locator('.panel').boundingBox()).width;
   await page.mouse.move(edge.x + 2, edge.y + 200);
   await page.mouse.down();
   await page.mouse.move(edge.x - 120, edge.y + 200, { steps: 5 });
   await page.mouse.up();
   const wide = (await page.locator('.panel').boundingBox()).width;
-  await page.dblclick('.panel-edge');
+  await page.dblclick('.panel-edge.left');
   check(
     Math.round(wide - narrow) === 122 && Math.round((await page.locator('.panel').boundingBox()).width) === 300,
     "the panel's edge drags it wider; a double-click gives it its usual width",
@@ -744,7 +744,22 @@ async function tryAScenario() {
     const options = await page
       .locator('.try-add optgroup')
       .evaluateAll((groups) => groups.map((group) => `${group.label}: ${group.querySelectorAll('option').length}`));
-    check(options.join() === 'Given: 2,When: 2,Then: 2', 'the Try panel offers the steps the tests define, by keyword');
+    check(
+      options.join() === 'Users: 3,Sign up: 1,List users: 2',
+      'the Try panel offers the steps the tests define, by the part of the tests defining them',
+    );
+    const tryEdge = await page.locator('.panel-edge.right').boundingBox();
+    const tryNarrow = (await page.locator('.try').boundingBox()).width;
+    await page.mouse.move(tryEdge.x + 2, tryEdge.y + 200);
+    await page.mouse.down();
+    await page.mouse.move(tryEdge.x + 82, tryEdge.y + 200, { steps: 5 });
+    await page.mouse.up();
+    const tryWide = (await page.locator('.try').boundingBox()).width;
+    await page.dblclick('.panel-edge.right');
+    check(
+      Math.round(tryWide - tryNarrow) === 80 && Math.round((await page.locator('.try').boundingBox()).width) === 400,
+      "the Try panel's edge drags it wider; a double-click gives it its usual width",
+    );
 
     const add = (label) => page.selectOption('.try-add', { label });
     const field = (step, name) => page.locator('.try-step').nth(step).locator(`input[aria-label="${name}"]`);
@@ -756,33 +771,58 @@ async function tryAScenario() {
     await field(1, 'name').fill('grace');
     await field(1, 'email').fill('grace@example.com');
     await field(1, 'password').fill('correct horse');
-    const gherkin = () => page.locator('.try-gherkin').textContent();
+    // the try as Gherkin, as "Copy as scenario" gives it, without its Scenario line and indent
+    const gherkin = async () => {
+      await page.click('.try-copy');
+      const copied = await page.evaluate(() => navigator.clipboard.readText());
+
+      return copied
+        .split('\n')
+        .slice(1, -1)
+        .map((line) => line.slice(4))
+        .join('\n');
+    };
     check(
       (await gherkin()) ===
         'Given ada has an account with the email "ada@example.com" and the password "analytical engine"\n' +
           'When grace signs up with the email "grace@example.com" and the password "correct horse"',
-      'each placeholder is a field; the Gherkin is written under the steps, values quoted when they need it',
+      'each placeholder is a field; the Gherkin written from them, values quoted when they need it',
     );
     await add('Given these users have accounts: (a table)');
-    await page.locator('.try-step').nth(2).locator('textarea').fill('| name | email |\n| bob | bob@example.com |');
-    await page.locator('.try-step').nth(2).getByRole('button', { name: 'Move up' }).click();
+    const table = page.locator('.try-step').nth(2).locator('.try-table');
+    await table.locator('input[aria-label="Column 1\'s name"]').fill('name');
+    await table.getByRole('button', { name: '+ Column' }).click();
+    await table.locator('input[aria-label="Column 2\'s name"]').fill('email');
+    await table.locator('input[aria-label="Row 1, name"]').fill('bob');
+    await table.locator('input[aria-label="Row 1, email"]').fill('bob@example.com');
+    await page.locator('.try-step').nth(2).locator('.try-handle').press('ArrowUp');
     check(
       (await gherkin()).split('\n').slice(1, 4).join('\n') ===
-        'And these users have accounts:\n  | name | email |\n  | bob | bob@example.com |',
-      'a table step takes its rows in a text area, and a step moves up',
+        'And these users have accounts:\n  | name | email           |\n  | bob  | bob@example.com |',
+      'a table step takes its cells in a grid, written back as rows lined up; a step moves up by its handle',
     );
-    await page.locator('.try-step').nth(1).getByRole('button', { name: 'Remove' }).click();
+    await page.locator('.try-step').nth(1).locator('.try-handle').dragTo(page.locator('.try-step').nth(0));
+    check(
+      (await gherkin()).startsWith('Given these users have accounts:\n'),
+      'a step is dragged by its handle to another place',
+    );
+    await page.locator('.try-step').nth(0).getByRole('button', { name: 'Remove the step' }).click();
     check((await page.locator('.try-step').count()) === 2, 'a step is removed');
 
     await page.click('.try-run');
-    await page.waitForSelector('.try-result.passed');
+    await page.waitForSelector('.try-result .try-verdict');
     await page.waitForSelector('.replay .replaying.try');
+    const verdict = await page.locator('.try-verdict').textContent();
     check(
-      (await page.locator('.try-output').textContent()).includes('1 scenario (1 passed)') &&
+      verdict.includes('Pipeline output') &&
+        verdict.includes('Scenario expectationnone, no Then to check') &&
+        (await page.locator('.try-step .try-outcome.passed').count()) === 2 &&
+        (await page.locator('.try-behat').getAttribute('open')) === null &&
+        (await page.locator('.try-output').textContent()).includes('1 scenario (1 passed)') &&
         (await page.locator('.try .kept-runs .run').count()) === 1 &&
         (await page.locator('.replay').textContent()).includes('Replaying a try') &&
         (await page.locator('[data-chip="ToNewUser"] .run-tag').count()) === 1,
-      "a try run: Behat's output under the steps, its run replayed on its board",
+      "a try run: what its run gave apart from its expectation (none without a Then), each step's outcome, Behat's output folded, its run replayed",
     );
     if (shots && !docs) {
       await page.screenshot({ path: `${shots}/viewer-13-try.png` });
@@ -799,25 +839,34 @@ async function tryAScenario() {
       'Copy as scenario: the try as a scenario, indented for a feature file',
     );
 
-    // from an example: its scenario's steps, the Thens left out
+    // from an example: its scenario's steps, its Thens too
     await page.click('text=Clear');
     await page.locator('.runs.examples .run', { hasText: 'A new user signs up' }).click();
     await page.waitForSelector('.try-from-here');
     await page.click('.try-from-here');
-    await page.waitForFunction(() => document.querySelectorAll('.try-step').length === 2);
+    await page.waitForFunction(() => document.querySelectorAll('.try-step').length === 3);
     check(
       (await gherkin()) ===
         'Given ada has an account with the email "ada@example.com" and the password "analytical engine"\n' +
-          'When grace signs up with the email "grace@example.com" and the password "correct horse"' &&
+          'When grace signs up with the email "grace@example.com" and the password "correct horse"\n' +
+          'Then grace has an account with the email "grace@example.com"' &&
         (await field(1, 'email').inputValue()) === 'grace@example.com' &&
         (await page.locator('.try-title input').inputValue()) === 'A new user signs up' &&
-        (await page.locator('.try-note').textContent()).includes('its Thens left out'),
-      "Try from here: the panel filled from the example's scenario, its values in the fields, the Thens left out",
+        (await page.locator('.try-note').textContent()).includes(
+          'Left out, as no step defines them: Then grace can sign in',
+        ),
+      "Try from here: the panel filled from the example's whole scenario, its values in the fields, its Thens too",
+    );
+    await page.click('.try-run');
+    await page.waitForSelector('.try-verdict');
+    check(
+      (await page.locator('.try-verdict').textContent()).includes('Scenario expectation✓ match'),
+      'a try with a Then that holds: its expectation a match',
     );
     await page.reload();
     await page.waitForSelector('.try-step');
     check(
-      (await page.locator('.try-step').count()) === 2,
+      (await page.locator('.try-step').count()) === 3,
       'the Try panel stays open with its steps when the page is reloaded',
     );
   } finally {

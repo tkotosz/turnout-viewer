@@ -166,6 +166,8 @@ final readonly class Server
         return Answer::json(200, [
             'passed' => $result->passed,
             'output' => $result->output,
+            // each outcome as its value (a backed enum)
+            'steps' => $result->steps,
             ...$this->kept($result->documents),
         ]);
     }
@@ -233,6 +235,7 @@ final readonly class Server
                 $step->parts,
             ),
             'argument' => $step->argument?->value,
+            'group' => $step->group,
         ];
     }
 

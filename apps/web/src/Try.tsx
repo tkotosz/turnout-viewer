@@ -1,18 +1,25 @@
 import {
+  cellsOf,
+  type Expectation,
+  expectationOf,
   gherkinOf,
+  groupOf,
   moved,
+  movedTo,
   newStep,
   scenarioOf,
   type ScenarioStep,
   scenarioTitleOf,
   type StepDefinition,
   type StepKeyword,
+  type StepOutcome,
+  tableOf,
   type Trace,
   tryFrom,
   type TryResult,
   type TryStep,
 } from '@turnout-viewer/core';
-import { useCallback, useEffect, useState } from 'react';
+import { type CSSProperties, useCallback, useEffect, useState } from 'react';
 import { openInAddress, setOpenInAddress } from './address.ts';
 import { answerOf } from './answer.ts';
 import { KeptRuns } from './KeptRuns.tsx';
@@ -25,6 +32,8 @@ interface Kept {
   title: string;
   note: string | null;
   result: TryResult | null;
+  /** the steps the result is of: each step's outcome is shown while the try's are the same */
+  ran: TryStep[] | null;
 }
 
 const KEY = 'turnout-viewer.try';
@@ -33,13 +42,13 @@ function keptAtFirst(): Kept {
   try {
     const kept = JSON.parse(window.sessionStorage.getItem(KEY) ?? 'null') as Kept | null;
     if (kept !== null && Array.isArray(kept.steps)) {
-      return kept;
+      return { ...kept, ran: kept.ran ?? null };
     }
   } catch {
     // nothing kept, or not readable: an empty try
   }
 
-  return { steps: [], title: '', note: null, result: null };
+  return { steps: [], title: '', note: null, result: null, ran: null };
 }
 
 /**
@@ -117,7 +126,7 @@ export function useTries() {
 
         return null;
       }
-      keep({ result: answer.data });
+      keep({ result: answer.data, ran: kept.steps });
 
       return answer.data;
     } catch (failure) {
@@ -146,11 +155,11 @@ export function useTries() {
       steps,
       title: scenarioTitleOf(label),
       result: null,
+      ran: null,
       note:
-        `From “${label}”, its Thens left out.` +
-        (leftOut.length > 0
-          ? ` Left out too, as no step defines them: ${leftOut.map((line) => `${line.keyword} ${line.text}`).join('; ')}.`
-          : ''),
+        leftOut.length > 0
+          ? `Left out, as no step defines them: ${leftOut.map((line) => `${line.keyword} ${line.text}`).join('; ')}.`
+          : null,
     });
   };
 
@@ -165,7 +174,7 @@ export function useTries() {
     error,
     setSteps: (steps: TryStep[]) => keep({ steps }),
     setTitle: (title: string) => keep({ title }),
-    clear: () => keep({ steps: [], title: '', note: null, result: null }),
+    clear: () => keep({ steps: [], title: '', note: null, result: null, ran: null }),
     run,
     fromExample,
   };
@@ -182,18 +191,79 @@ function readable(definition: StepDefinition): string {
   return definition.argument === null ? line : `${line} (${definition.argument === 'table' ? 'a table' : 'a text'})`;
 }
 
+/** The step definitions by their group (the part of the tests defining them), in the order first met. */
+function grouped(definitions: StepDefinition[]): [string, { definition: StepDefinition; index: number }[]][] {
+  const groups = new Map<string, { definition: StepDefinition; index: number }[]>();
+  definitions.forEach((definition, index) => {
+    const group = groupOf(definition);
+    groups.set(group, [...(groups.get(group) ?? []), { definition, index }]);
+  });
+
+  return [...groups].map(([group, members]) => [
+    group,
+    KEYWORDS.flatMap((keyword) => members.filter((member) => member.definition.keyword === keyword)),
+  ]);
+}
+
+/** What a run gave: its value's type, its error, or what it threw. */
+function outputOf(run: Trace): string {
+  if (run.outcome === 'error') {
+    return `${run.result.type} error`;
+  }
+  if (run.outcome === 'thrown') {
+    return `threw ${run.result.type}`;
+  }
+
+  return run.result.type;
+}
+
+const OUTCOME_WORDS: Record<StepOutcome, string> = {
+  passed: 'passed',
+  failed: 'failed',
+  skipped: 'not run',
+  undefined: 'no step defines it',
+  pending: 'not written yet',
+};
+
+/** The expectation line: what the Thens said, apart from how the runs ended. */
+function expectationLine(expectation: Expectation, steps: TryStep[]): { text: string; className: string } {
+  const named = (index: number): string => {
+    const step = steps[index];
+
+    return step === undefined ? `step ${index + 1}` : `${step.definition.keyword} (step ${index + 1})`;
+  };
+  switch (expectation.kind) {
+    case 'none':
+      return { text: 'none, no Then to check', className: 'none' };
+    case 'match':
+      return { text: '✓ match', className: 'match' };
+    case 'not-match':
+      return { text: `✖ not match, at the ${named(expectation.step)}`, className: 'not-match' };
+    case 'broke':
+      return {
+        text: `not checked: the ${named(expectation.step)} ${OUTCOME_WORDS[expectation.outcome]}`,
+        className: 'not-match',
+      };
+    case 'unknown':
+      return { text: "✖ failed (see Behat's output)", className: 'not-match' };
+  }
+}
+
 /**
  * The Try panel: a scenario put together from the steps the tests define (never typed as free
- * text), each placeholder a field, run by the application's tests; its runs replayed on their
- * boards, Behat's output under the steps.
+ * text), each placeholder a field, a table a grid, run by the application's tests; what its runs
+ * gave and what its Thens said, apart; its runs replayed on their boards, Behat's output folded.
  */
 export function TryPanel({
   tries,
+  width,
   replaying,
   onRun,
   onReplay,
 }: {
   tries: Tries;
+  /** the panel's width, dragged on its edge */
+  width: number;
   /** the run replayed, if it is one of the try's */
   replaying: string | null;
   onRun: () => void;
@@ -202,7 +272,10 @@ export function TryPanel({
   const { steps, setSteps, definitions, result } = tries;
   const [copied, setCopied] = useState<string | null>(null);
   const [copyFailed, setCopyFailed] = useState(false);
-  const gherkin = gherkinOf(steps);
+  const [dragged, setDragged] = useState<number | null>(null);
+  // each step's outcome, while the steps are those the result is of
+  const outcomes =
+    result !== null && tries.ran !== null && gherkinOf(tries.ran) === gherkinOf(steps) ? (result.steps ?? []) : [];
 
   const change = (index: number, step: TryStep): void => setSteps(steps.map((s, i) => (i === index ? step : s)));
   const add = (key: string): void => {
@@ -219,19 +292,27 @@ export function TryPanel({
       () => setCopyFailed(true),
     );
   };
+  const last = result?.runs[result.runs.length - 1];
+  const expectation =
+    result === null || tries.ran === null ? null : expectationLine(expectationOf(tries.ran, result), tries.ran);
 
   return (
-    <aside className="try" aria-label="Try a scenario">
+    <aside className="try" aria-label="Try a scenario" style={{ '--try-width': `${width}px` } as CSSProperties}>
       <header className="try-head">
         <h2>Try a scenario</h2>
         <button className="close" onClick={() => tries.show(false)} aria-label="Close the Try panel" title="Close">
           ✕
         </button>
       </header>
-      <p className="hint">
-        Steps the tests define, run as the tests run (Behat, on the tests' in-memory adapters): the Givens set the
-        state, a When acts, the Thens (if any) check. The runs it keeps are replayed on their boards.
-      </p>
+      <p className="hint">Givens set the state, a When acts, Thens check: run as the tests run.</p>
+      <label className="try-title">
+        Title
+        <input
+          value={tries.title}
+          placeholder="what the scenario shows"
+          onChange={(event) => tries.setTitle(event.target.value)}
+        />
+      </label>
       {tries.note !== null && <p className="try-note">{tries.note}</p>}
       {tries.definitionsError !== null && (
         <p className="problem">The steps can't be listed: {tries.definitionsError}</p>
@@ -244,10 +325,18 @@ export function TryPanel({
             <TryStepRow
               key={index}
               step={step}
-              first={index === 0}
-              last={index === steps.length - 1}
+              outcome={outcomes[index] ?? null}
+              dropping={dragged !== null && dragged !== index}
               onChange={(changed) => change(index, changed)}
               onMove={(by) => setSteps(moved(steps, index, by))}
+              onDrag={() => setDragged(index)}
+              onDragEnd={() => setDragged(null)}
+              onDrop={() => {
+                if (dragged !== null) {
+                  setSteps(movedTo(steps, dragged, index));
+                }
+                setDragged(null);
+              }}
               onRemove={() => setSteps(steps.filter((_, i) => i !== index))}
             />
           ))}
@@ -262,22 +351,16 @@ export function TryPanel({
       >
         <option value="">{definitions === null ? 'Loading the steps…' : '+ Add a step…'}</option>
         {definitions !== null &&
-          KEYWORDS.map((keyword) => (
-            <optgroup key={keyword} label={keyword}>
-              {definitions.map((definition, index) =>
-                definition.keyword === keyword ? (
-                  <option key={index} value={index} title={definition.pattern}>
-                    {keyword} {readable(definition)}
-                  </option>
-                ) : null,
-              )}
+          grouped(definitions).map(([group, members]) => (
+            <optgroup key={group} label={group}>
+              {members.map(({ definition, index }) => (
+                <option key={index} value={index} title={definition.pattern}>
+                  {definition.keyword} {readable(definition)}
+                </option>
+              ))}
             </optgroup>
           ))}
       </select>
-      <h3>Gherkin</h3>
-      <pre className="try-gherkin" aria-label="The try as Gherkin">
-        {gherkin === '' ? ' ' : gherkin}
-      </pre>
       <div className="try-actions">
         <button className="try-run primary" onClick={onRun} disabled={steps.length === 0 || tries.running}>
           {tries.running ? 'Running…' : 'Run'}
@@ -289,14 +372,6 @@ export function TryPanel({
           Clear
         </button>
       </div>
-      <label className="try-title">
-        Title, for “Copy as scenario”
-        <input
-          value={tries.title}
-          placeholder="what the scenario shows"
-          onChange={(event) => tries.setTitle(event.target.value)}
-        />
-      </label>
       {copied !== null && (
         <div className="try-copied">
           <p className="hint">
@@ -308,39 +383,96 @@ export function TryPanel({
         </div>
       )}
       {tries.error !== null && <p className="problem">The try was not run: {tries.error}</p>}
-      {result !== null && (
-        <section className={`try-result ${result.passed ? 'passed' : 'failed'}`}>
-          <h3>{result.passed ? '✓ Passed' : '✖ Failed'}</h3>
-          <KeptRuns runs={result.runs} replaying={replaying} onReplay={onReplay} />
-          <h3>Behat's output</h3>
-          <pre className="try-output">{result.output}</pre>
+      {result !== null && expectation !== null && (
+        <section className="try-result">
+          <dl className="try-verdict">
+            <dt>Pipeline output</dt>
+            <dd className={last === undefined ? 'none' : last.outcome === 'value' && !last.failed ? 'value' : 'error'}>
+              {last === undefined ? 'no run kept' : `${outputOf(last)} (${last.pipeline})`}
+            </dd>
+            <dt>Scenario expectation</dt>
+            <dd className={expectation.className}>{expectation.text}</dd>
+          </dl>
+          <KeptRuns runs={result.runs} replaying={replaying} onReplay={onReplay} outputOf={outputOf} />
+          <details className="try-behat">
+            <summary>Behat's output</summary>
+            <pre className="try-output">{result.output}</pre>
+          </details>
         </section>
       )}
     </aside>
   );
 }
 
-/** A step of the try: its keyword, its text with a field for each placeholder, its table or text. */
+/**
+ * A step of the try: a handle to drag it by (arrow keys move it too), its keyword, its text with a
+ * field for each placeholder, its table as a grid or its text, and how it went in the last run.
+ */
 function TryStepRow({
   step,
-  first,
-  last,
+  outcome,
+  dropping,
   onChange,
   onMove,
+  onDrag,
+  onDragEnd,
+  onDrop,
   onRemove,
 }: {
   step: TryStep;
-  first: boolean;
-  last: boolean;
+  outcome: StepOutcome | null;
+  /** another step is being dragged: this one takes it when dropped on */
+  dropping: boolean;
   onChange: (step: TryStep) => void;
   onMove: (by: -1 | 1) => void;
+  onDrag: () => void;
+  onDragEnd: () => void;
+  onDrop: () => void;
   onRemove: () => void;
 }) {
   const { definition } = step;
+  const [over, setOver] = useState(false);
   let field = 0;
 
   return (
-    <li className="try-step">
+    <li
+      className={`try-step ${over ? 'drop-here' : ''} ${outcome === null ? '' : `outcome-${outcome}`}`}
+      onDragOver={(event) => {
+        if (dropping) {
+          event.preventDefault();
+          setOver(true);
+        }
+      }}
+      onDragLeave={() => setOver(false)}
+      onDrop={(event) => {
+        event.preventDefault();
+        setOver(false);
+        onDrop();
+      }}
+    >
+      <button
+        className="try-handle"
+        draggable
+        aria-label="Drag to move the step; or the up and down arrow keys"
+        title="Drag to move the step (or ↑ ↓)"
+        onDragStart={(event) => {
+          event.dataTransfer.effectAllowed = 'move';
+          const row = event.currentTarget.parentElement;
+          if (row !== null) {
+            event.dataTransfer.setDragImage(row, 12, 12);
+          }
+          onDrag();
+        }}
+        onDragEnd={onDragEnd}
+        onKeyDown={(event) => {
+          if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+            event.preventDefault();
+            onMove(event.key === 'ArrowUp' ? -1 : 1);
+          }
+        }}
+      >
+        ≡
+      </button>
       <div className="try-line" title={definition.pattern}>
         <b className={`try-keyword ${definition.keyword.toLowerCase()}`}>{definition.keyword}</b>{' '}
         {definition.parts.map((part, index) => {
@@ -364,28 +496,128 @@ function TryStepRow({
             />
           );
         })}
+        {outcome !== null && outcome !== 'passed' && (
+          <span className={`try-outcome ${outcome}`}> {OUTCOME_WORDS[outcome]}</span>
+        )}
       </div>
-      {definition.argument !== null && (
+      <span className="try-step-actions">
+        {outcome === 'passed' && (
+          <span className="try-outcome passed" title="passed">
+            ✓
+          </span>
+        )}
+        <button onClick={onRemove} aria-label="Remove the step" title="Remove the step">
+          ✕
+        </button>
+      </span>
+      {definition.argument === 'table' && (
+        <TableGrid table={step.argument} onChange={(argument) => onChange({ ...step, argument })} />
+      )}
+      {definition.argument === 'text' && (
         <textarea
           className="try-argument"
-          aria-label={definition.argument === 'table' ? 'Its table' : 'Its text'}
-          placeholder={definition.argument === 'table' ? '| name | email |\n| ada  | ada@example.com |' : 'its text'}
+          aria-label="Its text"
+          placeholder="its text"
           rows={Math.max(3, step.argument.split('\n').length)}
           value={step.argument}
           onChange={(event) => onChange({ ...step, argument: event.target.value })}
         />
       )}
-      <span className="try-step-actions">
-        <button onClick={() => onMove(-1)} disabled={first} aria-label="Move up" title="Move up">
-          ↑
-        </button>
-        <button onClick={() => onMove(1)} disabled={last} aria-label="Move down" title="Move down">
-          ↓
-        </button>
-        <button onClick={onRemove} aria-label="Remove" title="Remove">
-          ✕
-        </button>
-      </span>
     </li>
   );
+}
+
+/**
+ * A step's table as a grid: a field per cell, the first row its header; rows and columns added
+ * and removed. Kept as the table's rows (`| … |`), written back on each change.
+ */
+function TableGrid({ table, onChange }: { table: string; onChange: (table: string) => void }) {
+  // the cells as typed (a space at a cell's end kept while typing), read again when the table changes from outside
+  const [source, setSource] = useState(table);
+  const [cells, setCells] = useState<string[][]>(() => gridOf(table));
+  if (table !== source) {
+    setSource(table);
+    setCells(gridOf(table));
+  }
+  const columns = Math.max(1, ...cells.map((row) => row.length));
+  const write = (next: string[][]): void => {
+    const written = tableOf(next);
+    setCells(next);
+    setSource(written);
+    onChange(written);
+  };
+  const set = (row: number, column: number, value: string): void =>
+    write(
+      cells.map((cellsOfRow, r) =>
+        r !== row
+          ? cellsOfRow
+          : Array.from({ length: columns }, (_, c) => (c === column ? value : (cellsOfRow[c] ?? ''))),
+      ),
+    );
+
+  return (
+    <div className="try-table">
+      <table>
+        <tbody>
+          {cells.map((row, r) => (
+            <tr key={r} className={r === 0 ? 'header' : ''}>
+              {Array.from({ length: columns }, (_, c) => (
+                <td key={c}>
+                  <input
+                    aria-label={r === 0 ? `Column ${c + 1}'s name` : `Row ${r}, ${cells[0]?.[c] ?? `column ${c + 1}`}`}
+                    placeholder={r === 0 ? 'column' : ''}
+                    value={row[c] ?? ''}
+                    size={Math.max(4, ...cells.map((each) => (each[c] ?? '').length + 1))}
+                    onChange={(event) => set(r, c, event.target.value)}
+                  />
+                </td>
+              ))}
+              <td className="try-table-remove">
+                {cells.length > 1 && (
+                  <button
+                    onClick={() => write(cells.filter((_, i) => i !== r))}
+                    aria-label={r === 0 ? 'Remove the header row' : `Remove row ${r}`}
+                    title="Remove the row"
+                  >
+                    ✕
+                  </button>
+                )}
+              </td>
+            </tr>
+          ))}
+          {columns > 1 && (
+            <tr className="try-table-columns">
+              {Array.from({ length: columns }, (_, c) => (
+                <td key={c}>
+                  <button
+                    onClick={() => write(cells.map((row) => row.filter((_, i) => i !== c)))}
+                    aria-label={`Remove column ${c + 1}`}
+                    title="Remove the column"
+                  >
+                    ✕
+                  </button>
+                </td>
+              ))}
+              <td />
+            </tr>
+          )}
+        </tbody>
+      </table>
+      <span className="try-table-add">
+        <button onClick={() => write([...cells, Array.from({ length: columns }, () => '')])}>+ Row</button>
+        <button
+          onClick={() => write(cells.map((row) => [...Array.from({ length: columns }, (_, c) => row[c] ?? ''), '']))}
+        >
+          + Column
+        </button>
+      </span>
+    </div>
+  );
+}
+
+/** A table's cells for the grid: a header row and a row to fill when it has none. */
+function gridOf(table: string): string[][] {
+  const cells = cellsOf(table);
+
+  return cells.length === 0 ? [[''], ['']] : cells;
 }

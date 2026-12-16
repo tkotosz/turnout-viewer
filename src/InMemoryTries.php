@@ -63,6 +63,15 @@ final class InMemoryTries implements Tries
                 $undefined[] = $line;
             }
         }
+        // with a step undefined, nothing runs: the others are skipped
+        $outcomes = array_map(
+            fn (array $line): StepOutcome => match (true) {
+                !$this->defines($line[1]) => StepOutcome::Undefined,
+                $undefined !== [] => StepOutcome::Skipped,
+                default => StepOutcome::Passed,
+            },
+            $lines,
+        );
         $count = count($lines);
         if ($undefined !== []) {
             return new TryResult(
@@ -70,10 +79,16 @@ final class InMemoryTries implements Tries
                 "1 scenario (1 undefined)\n$count steps (" . count($undefined) . " undefined)\n\n"
                     . implode("\n", array_map(static fn (string $line): string => "undefined: $line", $undefined))
                     . "\n",
+                steps: $outcomes,
             );
         }
 
-        return new TryResult(true, "1 scenario (1 passed)\n$count steps ($count passed)\n", $this->documents);
+        return new TryResult(
+            true,
+            "1 scenario (1 passed)\n$count steps ($count passed)\n",
+            $this->documents,
+            $outcomes,
+        );
     }
 
     /** @return list<string> the tries run, as they were given */
