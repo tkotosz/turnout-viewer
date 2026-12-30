@@ -17,6 +17,5 @@ See `README.md` for what it is, how to start it, and how to build and test it.
 - Mutation testing (Infection, 95% of the covered mutants caught, in CI): `infection` with PHP 8.4
   and pcov. In CI a pull request mutates only the lines it changes
   (`--git-diff-lines --git-diff-base=origin/main --ignore-msi-with-no-mutations`, the same locally
-  on a branch); a push to `main` and the weekly run mutate all of `src/`, and an escaped mutant
-  found there is fixed in a pull request of its own.
+  on a branch); CI never mutates all of `src/`.
 - TypeScript is pinned to 6.0 (`typescript-eslint` supports up to it).
